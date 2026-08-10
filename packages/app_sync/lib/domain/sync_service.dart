@@ -1,0 +1,29 @@
+import 'package:common/common.dart';
+
+import 'entities/sync_overview.dart';
+
+/// Background sync contract — Firebase implementation in data layer.
+abstract interface class SyncService {
+  Future<void> start();
+
+  Future<void> stop();
+
+  /// Push all outbox entries then pull remote master data.
+  Future<void> syncAll();
+
+  /// Push outbox entries for the given entity types only (no pull).
+  Future<void> syncEntityTypes(List<String> entityTypes, {String? bucketId});
+
+  /// Legacy alias for [syncAll].
+  Future<void> syncNow();
+
+  Stream<SyncStatus> get statusStream;
+
+  SyncStatus get currentStatus;
+
+  Stream<SyncOverview> get overviewStream;
+
+  SyncOverview get currentOverview;
+
+  Future<void> refreshOverview();
+}

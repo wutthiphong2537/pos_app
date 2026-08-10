@@ -1,0 +1,14 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // POS app data lives under stores/{storeId}/…
+    // Paths: products, categories, sales (see FirestorePaths).
+    //
+    // MVP (no Firebase Auth in sync yet): allow read/write for dev/stg.
+    // Phase 2: replace `if true` with authenticated store-scoped checks.
+    match /stores/{storeId}/{document=**} {
+      allow read, write: if true;
+    }
+  }
+}

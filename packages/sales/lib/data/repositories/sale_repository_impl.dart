@@ -1,0 +1,31 @@
+import 'package:injectable/injectable.dart';
+
+import '../../domain/entities/cart_item_entity.dart';
+import '../../domain/entities/sale_summary_entity.dart';
+import '../../domain/repositories/sale_repository.dart';
+import '../datasources/sale/sale_local_datasource.dart';
+
+@LazySingleton(as: SaleRepository)
+class SaleRepositoryImpl implements SaleRepository {
+  SaleRepositoryImpl(this._localDataSource);
+
+  final SaleLocalDataSource _localDataSource;
+
+  @override
+  Future<CompletedSaleEntity> completeSale({
+    required List<CartItemEntity> items,
+    required double cashReceived,
+  }) {
+    return _localDataSource.completeSale(
+      items: items,
+      cashReceived: cashReceived,
+    );
+  }
+
+  @override
+  Future<List<SaleSummaryEntity>> getRecentSales({int limit = 50}) =>
+      _localDataSource.getRecentSales(limit: limit);
+
+  @override
+  Future<void> voidSale(String saleId) => _localDataSource.voidSale(saleId);
+}

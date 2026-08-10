@@ -1,0 +1,13 @@
+export 'core/di/injection.module.dart';
+export 'core/router/products_navigator.dart';
+export 'core/router/products_route_config.dart';
+export 'core/router/products_routes.dart';
+export 'domain/entities/category_entity.dart';
+export 'domain/entities/product_entity.dart';
+export 'domain/usecases/find_product_for_sale_usecase.dart';
+export 'domain/usecases/get_categories_usecase.dart';
+export 'domain/usecases/watch_active_products_usecase.dart';
+export 'presentation/pages/categories_page.dart';
+export 'presentation/pages/product_form_page.dart';
+export 'presentation/pages/products_page.dart';
+export 'presentation/widgets/product_thumbnail.dart';

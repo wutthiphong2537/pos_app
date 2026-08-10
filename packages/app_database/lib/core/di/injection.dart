@@ -1,0 +1,36 @@
+import 'package:injectable/injectable.dart';
+
+import '../../daos/category_dao.dart';
+import '../../daos/product_dao.dart';
+import '../../daos/sale_dao.dart';
+import '../../daos/staff_dao.dart';
+import '../../daos/sync_entity_dao.dart';
+import '../../daos/sync_outbox_dao.dart';
+import '../../database/app_database.dart';
+
+@InjectableInit.microPackage()
+void initMicroPackage() {}
+
+@module
+abstract class AppDatabaseRegisterModule {
+  @lazySingleton
+  AppDatabase appDatabase() => AppDatabase();
+
+  @lazySingleton
+  CategoryDao categoryDao(AppDatabase database) => database.categoryDao;
+
+  @lazySingleton
+  ProductDao productDao(AppDatabase database) => database.productDao;
+
+  @lazySingleton
+  SaleDao saleDao(AppDatabase database) => database.saleDao;
+
+  @lazySingleton
+  StaffDao staffDao(AppDatabase database) => database.staffDao;
+
+  @lazySingleton
+  SyncOutboxDao syncOutboxDao(AppDatabase database) => database.syncOutboxDao;
+
+  @lazySingleton
+  SyncEntityDao syncEntityDao(AppDatabase database) => database.syncEntityDao;
+}

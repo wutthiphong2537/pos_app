@@ -1,0 +1,40 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "dev",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_dev.dart",
+      "args": [
+        "--flavor",
+        "dev",
+        "--dart-define=flavor=dev"
+      ]
+    },
+    {
+      "name": "stg",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_stg.dart",
+      "args": [
+        "--flavor",
+        "stg",
+        "--dart-define=flavor=stg"
+      ],
+      "flutterMode": "profile"
+    },
+    {
+      "name": "prd",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_prd.dart",
+      "args": [
+        "--flavor",
+        "prd",
+        "--dart-define=flavor=prd"
+      ],
+      "flutterMode": "release"
+    }
+  ]
+}

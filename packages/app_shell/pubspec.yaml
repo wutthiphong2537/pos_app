@@ -1,0 +1,44 @@
+name: app_shell
+description: POS shell with NavigationRail sidebar.
+version: 0.0.1
+publish_to: "none"
+
+environment:
+  sdk: ^3.12.2
+  flutter: ">=1.17.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  app_design_system:
+    path: ../app_design_system
+  app_session:
+    path: ../app_session
+  app_sync:
+    path: ../app_sync
+  common:
+    path: ../common
+  inventory:
+    path: ../inventory
+  products:
+    path: ../products
+  reports:
+    path: ../reports
+  sales:
+    path: ../sales
+  settings:
+    path: ../settings
+
+  go_router: 17.3.0
+  get_it: 9.2.1
+  injectable: 3.0.0
+
+dev_dependencies:
+  build_runner: 2.15.0
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  injectable_generator: 3.0.2

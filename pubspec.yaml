@@ -1,0 +1,114 @@
+name: pos_app
+description: POS Mini Mart — Flutter monorepo (Melos + Clean Architecture).
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.2
+
+workspace:
+  - packages/app_config
+  - packages/app_database
+  - packages/app_event_bus
+  - packages/app_session
+  - packages/common
+  - packages/app_sync
+  - packages/app_design_system
+  - packages/app_di
+  - packages/app_router
+  - packages/app_shell
+  - packages/splash
+  - packages/authentication
+  - packages/sales
+  - packages/products
+  - packages/inventory
+  - packages/reports
+  - packages/settings
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  app_di:
+    path: packages/app_di
+  app_design_system:
+    path: packages/app_design_system
+
+  cupertino_icons: ^1.0.9
+
+dev_dependencies:
+  build_runner: 2.15.0
+  flutter_test:
+    sdk: flutter
+
+  bloc_lint: 0.4.1
+  flutter_flavorizr: 2.5.0
+  flutter_lints: ^6.0.0
+  melos: ^8.0.0
+
+dependency_overrides:
+  cli_util: ^0.5.0
+
+melos:
+  useRootAsPackage: true
+  sdkPath: .fvm/flutter_sdk
+
+  scripts:
+    analyze:
+      description: Run flutter analyze in all workspace packages.
+      exec:
+        command: flutter analyze .
+        concurrency: 1
+      packageFilters:
+        flutter: true
+
+    format:
+      description: Format Dart sources in all packages.
+      exec: dart format .
+
+    gen:
+      description: Run build_runner in packages that depend on it.
+      exec:
+        command: dart run build_runner build --delete-conflicting-outputs
+        concurrency: 1
+        orderDependents: true
+      packageFilters:
+        dependsOn: build_runner
+
+    get:
+      description: pub get in all packages.
+      exec:
+        command: dart pub get
+        concurrency: 1
+
+flutter:
+  uses-material-design: true
+
+flavorizr:
+  app:
+    android:
+      flavorDimensions: "default"
+  flavors:
+    dev:
+      app:
+        name: "POS Dev"
+      android:
+        applicationId: "com.dohome.pos.dev"
+      ios:
+        bundleId: "com.dohome.pos.dev"
+    stg:
+      app:
+        name: "POS Stg"
+      android:
+        applicationId: "com.dohome.pos.stg"
+      ios:
+        bundleId: "com.dohome.pos.stg"
+    prd:
+      app:
+        name: "POS"
+      android:
+        applicationId: "com.dohome.pos"
+      ios:
+        bundleId: "com.dohome.pos"
