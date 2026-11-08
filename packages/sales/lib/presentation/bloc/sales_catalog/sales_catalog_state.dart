@@ -41,9 +41,14 @@ final class SalesCatalogReady extends SalesCatalogState {
       ..sort((a, b) => a.stock.compareTo(b.stock));
   }
 
-  List<ProductEntity> get filteredProducts {
+  /// [pinnedIds] stay visible even when the search query would filter them out
+  /// (e.g. products already in the cart while a barcode is being typed).
+  List<ProductEntity> filteredProducts({Set<String> pinnedIds = const {}}) {
     final query = searchQuery.trim().toLowerCase();
     return products.where((product) {
+      if (pinnedIds.contains(product.id)) {
+        return true;
+      }
       final matchesCategory = selectedCategoryId == null ||
           product.categoryId == selectedCategoryId;
       if (!matchesCategory) {

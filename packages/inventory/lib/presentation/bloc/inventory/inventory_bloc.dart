@@ -75,6 +75,8 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
           type: type,
           value: event.value,
           note: event.note,
+          expiryDate: event.expiryDate,
+          locationId: event.locationId,
         ),
       );
       emit(current.copyWith(

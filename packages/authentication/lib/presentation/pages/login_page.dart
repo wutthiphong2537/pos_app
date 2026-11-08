@@ -3,12 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/router/authentication_routes.dart';
+import '../../domain/entities/auth_gate.dart';
 import '../bloc/login/form/login_form_bloc.dart';
 import '../bloc/login/form/login_form_event.dart';
 import '../bloc/login/form/login_form_state.dart';
 import '../bloc/login/save/login_bloc.dart';
 import '../bloc/login/save/login_event.dart';
 import '../bloc/login/save/login_state.dart';
+import '../widgets/auth_frame.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({
@@ -24,7 +27,9 @@ class LoginPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => loginFormBlocFactory()..add(const LoginFormStarted())),
+        BlocProvider(
+          create: (_) => loginFormBlocFactory()..add(const LoginFormStarted()),
+        ),
         BlocProvider(create: (_) => loginBlocFactory()),
       ],
       child: const _LoginView(),
@@ -32,151 +37,127 @@ class LoginPage extends StatelessWidget {
   }
 }
 
-class _LoginView extends StatelessWidget {
+bool loginListenWhen(LoginState previous, LoginState current) =>
+    current is LoginSuccess || current is LoginFailure;
+
+class _LoginView extends StatefulWidget {
   const _LoginView();
+
+  @override
+  State<_LoginView> createState() => _LoginViewState();
+}
+
+class _LoginViewState extends State<_LoginView> {
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void _onLoginState(BuildContext context, LoginState state) {
+    if (state is LoginFailure) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(state.message)));
+      _passwordController.clear();
+      context.read<LoginFormBloc>().add(const LoginFormPasswordCleared());
+      return;
+    }
+    if (state is! LoginSuccess) {
+      return;
+    }
+    switch (state.gate) {
+      case AuthGate.needsPinSetup:
+        context.go(AuthenticationRoutes.setupPin);
+      case AuthGate.locked:
+        context.go(AuthenticationRoutes.unlock);
+      case AuthGate.unlocked:
+        context.go('/sales');
+      case AuthGate.signedOut:
+        break;
+    }
+  }
+
+  void _submit(LoginFormReady ready) {
+    context.read<LoginBloc>().add(
+      LoginSubmitted(email: ready.email, password: ready.password),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return BlocListener<LoginBloc, LoginState>(
-      listener: (context, state) {
-        if (state is LoginSuccess) {
-          context.go('/sales');
-        }
-        if (state is LoginFailure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message)),
-          );
-          context.read<LoginFormBloc>().add(const LoginFormCleared());
-        }
-      },
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        body: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: 360.w),
-            child: Padding(
-              padding: EdgeInsets.all(AppSpacing.xl.w),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text('POS Mini Mart', style: AppTypography.displayTitle),
-                  SizedBox(height: AppSpacing.sm.h),
-                  Text(
-                    'กรอก PIN เพื่อเข้าใช้งาน',
-                    style: AppTypography.bodyM.copyWith(
-                      color: AppColors.onSurfaceVariant,
+      listenWhen: loginListenWhen,
+      listener: _onLoginState,
+      child: AuthFrame(
+        subtitle: 'เข้าสู่ระบบด้วยบัญชี Firebase ผู้จัดการ (อีเมล/รหัสผ่านจริง)',
+        child: BlocBuilder<LoginFormBloc, LoginFormState>(
+          builder: (context, formState) {
+            final ready = formState is LoginFormReady ? formState : null;
+            return BlocBuilder<LoginBloc, LoginState>(
+              builder: (context, loginState) {
+                final isLoading = loginState is LoginLoading;
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CommonTextField(
+                      controller: _emailController,
+                      label: 'อีเมล',
+                      hintText: 'manager@shop.com',
+                      enabled: !isLoading,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      onChanged: (value) => context.read<LoginFormBloc>().add(
+                        LoginFormEmailChanged(value),
+                      ),
                     ),
-                  ),
-                  SizedBox(height: AppSpacing.xl.h),
-                  BlocBuilder<LoginFormBloc, LoginFormState>(
-                    builder: (context, state) {
-                      final ready = state is LoginFormReady ? state : null;
-                      return Column(
-                        children: [
-                          Text(
-                            ready?.maskedPin.padRight(ready.maxLength, '○') ?? '○○○○',
-                            style: AppTypography.displayTitle.copyWith(
-                              letterSpacing: 12.sp,
-                              fontSize: 32.sp,
-                            ),
-                          ),
-                          SizedBox(height: AppSpacing.lg.h),
-                          _PinPad(
-                            onDigit: (digit) => context
-                                .read<LoginFormBloc>()
-                                .add(LoginFormDigitPressed(digit)),
-                            onBackspace: () => context
-                                .read<LoginFormBloc>()
-                                .add(const LoginFormBackspacePressed()),
-                          ),
-                          SizedBox(height: AppSpacing.md.h),
-                          BlocBuilder<LoginBloc, LoginState>(
-                            builder: (context, loginState) {
-                              final isLoading = loginState is LoginLoading;
-                              return SizedBox(
-                                width: double.infinity,
-                                height: 48.h,
-                                child: FilledButton(
-                                  onPressed: ready == null ||
-                                          !ready.isComplete ||
-                                          isLoading
-                                      ? null
-                                      : () => context.read<LoginBloc>().add(
-                                            LoginSubmitted(ready.pin),
-                                          ),
-                                  child: isLoading
-                                      ? SizedBox(
-                                          width: 20.w,
-                                          height: 20.w,
-                                          child: const CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: AppColors.onPrimary,
-                                          ),
-                                        )
-                                      : const Text('เข้าสู่ระบบ'),
-                                ),
-                              );
-                            },
-                          ),
-                          SizedBox(height: AppSpacing.md.h),
-                          Text(
-                            'ทดสอบ: ผู้จัดการ 1234 / แคชเชียร์ 0000',
-                            style: AppTypography.captionM.copyWith(
-                              color: AppColors.onSurfaceVariant,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
+                    SizedBox(height: AppSpacing.sm.h),
+                    CommonTextField(
+                      controller: _passwordController,
+                      label: 'รหัสผ่าน',
+                      enabled: !isLoading,
+                      obscureText: !(ready?.passwordVisible ?? false),
+                      textInputAction: TextInputAction.done,
+                      onChanged: (value) => context.read<LoginFormBloc>().add(
+                        LoginFormPasswordChanged(value),
+                      ),
+                      onSubmitted: (_) {
+                        if (ready != null && ready.canSubmit && !isLoading) {
+                          _submit(ready);
+                        }
+                      },
+                      suffixIcon: IconButton(
+                        onPressed: isLoading
+                            ? null
+                            : () => context.read<LoginFormBloc>().add(
+                                const LoginFormPasswordVisibilityToggled(),
+                              ),
+                        icon: Icon(
+                          ready?.passwordVisible ?? false
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: AppSpacing.lg.h),
+                    CommonButton(
+                      label: 'เข้าสู่ระบบ',
+                      isLoading: isLoading,
+                      onPressed: ready == null || !ready.canSubmit || isLoading
+                          ? null
+                          : () => _submit(ready),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
         ),
       ),
-    );
-  }
-}
-
-class _PinPad extends StatelessWidget {
-  const _PinPad({
-    required this.onDigit,
-    required this.onBackspace,
-  });
-
-  final ValueChanged<String> onDigit;
-  final VoidCallback onBackspace;
-
-  @override
-  Widget build(BuildContext context) {
-    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'];
-
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        mainAxisSpacing: AppSpacing.sm.h,
-        crossAxisSpacing: AppSpacing.sm.w,
-        childAspectRatio: 1.6,
-      ),
-      itemCount: keys.length,
-      itemBuilder: (context, index) {
-        final key = keys[index];
-        if (key.isEmpty) {
-          return const SizedBox.shrink();
-        }
-
-        return OutlinedButton(
-          onPressed: key == '⌫' ? onBackspace : () => onDigit(key),
-          child: Text(
-            key,
-            style: AppTypography.headingH4.copyWith(fontSize: 18.sp),
-          ),
-        );
-      },
     );
   }
 }

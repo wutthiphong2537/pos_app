@@ -54,3 +54,14 @@ app.*.map.json
 .fvm/
 
 .cursor/
+
+# Local product image import scratch (bulk download)
+/docs/product_images_sample/
+/docs/templates/images/
+
+# Local bulk-import scratch (large)
+/docs/product_data.json
+/docs/product_image_import_progress.json
+
+# Vendor sample keystore
+**/test.jks

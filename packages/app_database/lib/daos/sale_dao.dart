@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 
 import '../database/app_database.dart';
+import '../tables/product_batches.dart';
+import '../tables/product_stock_by_location.dart';
 import '../tables/products.dart';
 import '../tables/sale_items.dart';
 import '../tables/sales.dart';
@@ -14,6 +16,8 @@ part 'sale_dao.g.dart';
     Sales,
     SaleItems,
     Products,
+    ProductBatches,
+    ProductStockByLocation,
     StockMovements,
     SyncOutbox,
   ],
@@ -32,14 +36,32 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
   Future<List<SaleItem>> getItemsForSale(String saleId) =>
       (select(saleItems)..where((row) => row.saleId.equals(saleId))).get();
 
-  Future<void> completeSale({
+  Future<int> nextReceiptSeq() async {
+    final maxExp = sales.receiptSeq.max();
+    final row = await (selectOnly(sales)..addColumns([maxExp])).getSingle();
+    return (row.read(maxExp) ?? 0) + 1;
+  }
+
+  /// Returns the assigned receipt number when [receiptPrefix] is given.
+  Future<String?> completeSale({
     required SalesCompanion sale,
     required List<SaleItemsCompanion> items,
     required List<StockMovementsCompanion> stockMovementEntries,
     SyncOutboxCompanion? outboxEntry,
+    String? receiptPrefix,
   }) {
     return transaction(() async {
-      await into(sales).insert(sale);
+      String? receiptNo;
+      var saleRow = sale;
+      if (receiptPrefix != null) {
+        final seq = await nextReceiptSeq();
+        receiptNo = '$receiptPrefix-${seq.toString().padLeft(6, '0')}';
+        saleRow = sale.copyWith(
+          receiptSeq: Value(seq),
+          receiptNo: Value(receiptNo),
+        );
+      }
+      await into(sales).insert(saleRow);
       await batch((batch) {
         batch
           ..insertAll(saleItems, items)
@@ -52,6 +74,13 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
       for (final entry in stockMovementEntries) {
         final productId = entry.productId.value;
         final delta = entry.quantityDelta.value;
+        final hasLocation =
+            entry.locationId.present && entry.locationId.value != null;
+        final hasBatch =
+            entry.batchId.present && entry.batchId.value != null;
+        if (hasLocation || hasBatch) {
+          continue;
+        }
 
         final product = await (select(products)
               ..where((row) => row.id.equals(productId)))
@@ -64,11 +93,11 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
             .write(
           ProductsCompanion(
             stock: Value(product.stock + delta),
-            updatedAt: Value(DateTime.now()),
             syncStatus: const Value('pending'),
           ),
         );
       }
+      return receiptNo;
     });
   }
 
@@ -110,10 +139,144 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
         batch.insert(syncOutbox, outboxEntry);
       });
 
+      final originalMovements = await (select(stockMovements)
+            ..where(
+              (row) =>
+                  row.referenceType.equals('sale') &
+                  row.referenceId.equals(saleId),
+            ))
+          .get();
+
+      final restoredProductIds = <String>{};
+      final locationRestoredProductIds = <String>{};
+      for (final movement in originalMovements) {
+        final locationId = movement.locationId;
+        if (locationId != null && movement.quantityDelta < 0) {
+          final restoreQty = -movement.quantityDelta;
+          final stockRow = await (select(productStockByLocation)
+                ..where(
+                  (row) =>
+                      row.productId.equals(movement.productId) &
+                      row.locationId.equals(locationId),
+                ))
+              .getSingleOrNull();
+
+          if (stockRow != null) {
+            await (update(productStockByLocation)
+                  ..where((row) => row.id.equals(stockRow.id)))
+                .write(
+              ProductStockByLocationCompanion(
+                quantity: Value(stockRow.quantity + restoreQty),
+                updatedAt: Value(now),
+                syncStatus: const Value('pending'),
+              ),
+            );
+          } else {
+            await into(productStockByLocation).insert(
+              ProductStockByLocationCompanion.insert(
+                id: '${saleId}-loc-${movement.id}',
+                productId: movement.productId,
+                locationId: locationId,
+                quantity: Value(restoreQty),
+                updatedAt: now,
+                syncStatus: const Value('pending'),
+              ),
+            );
+          }
+          locationRestoredProductIds.add(movement.productId);
+          continue;
+        }
+
+        final batchId = movement.batchId;
+        if (batchId == null || movement.quantityDelta >= 0) {
+          continue;
+        }
+
+        final batch = await (select(productBatches)
+              ..where((row) => row.id.equals(batchId)))
+            .getSingleOrNull();
+        if (batch == null) {
+          continue;
+        }
+
+        await (update(productBatches)..where((row) => row.id.equals(batchId)))
+            .write(
+          ProductBatchesCompanion(
+            quantity: Value(batch.quantity + (-movement.quantityDelta)),
+            updatedAt: Value(now),
+            syncStatus: const Value('pending'),
+          ),
+        );
+        restoredProductIds.add(batch.productId);
+      }
+
+      for (final productId in restoredProductIds) {
+        final product = await (select(products)
+              ..where((row) => row.id.equals(productId)))
+            .getSingleOrNull();
+        if (product == null || !product.tracksExpiry) {
+          continue;
+        }
+
+        final total = await _sumBatchQuantity(productId);
+        await (update(products)..where((row) => row.id.equals(productId)))
+            .write(
+          ProductsCompanion(
+            stock: Value(total),
+            syncStatus: const Value('pending'),
+          ),
+        );
+      }
+
+      for (final productId in locationRestoredProductIds) {
+        final product = await (select(products)
+              ..where((row) => row.id.equals(productId)))
+            .getSingleOrNull();
+        if (product == null || product.tracksExpiry) {
+          continue;
+        }
+
+        final total = await _sumLocationQuantity(productId);
+        await (update(products)..where((row) => row.id.equals(productId))).write(
+          ProductsCompanion(
+            stock: Value(total),
+            syncStatus: const Value('pending'),
+          ),
+        );
+      }
+
       for (final entry in stockReversals) {
-        await adjustProductStock(entry.productId.value, entry.quantityDelta.value);
+        final productId = entry.productId.value;
+        if (locationRestoredProductIds.contains(productId)) {
+          continue;
+        }
+        final product = await (select(products)
+              ..where((row) => row.id.equals(productId)))
+            .getSingleOrNull();
+        if (product == null || product.tracksExpiry) {
+          continue;
+        }
+        await adjustProductStock(productId, entry.quantityDelta.value);
       }
     });
+  }
+
+  Future<int> _sumLocationQuantity(String productId) async {
+    final sumExp = productStockByLocation.quantity.sum();
+    final query = selectOnly(productStockByLocation)
+      ..addColumns([sumExp])
+      ..where(productStockByLocation.productId.equals(productId));
+    final row = await query.getSingle();
+    return row.read(sumExp) ?? 0;
+  }
+
+  Future<int> _sumBatchQuantity(String productId) async {
+    final sumExp = productBatches.quantity.sum();
+    final query = selectOnly(productBatches)
+      ..addColumns([sumExp])
+      ..where(productBatches.productId.equals(productId));
+    final row = await query.getSingle();
+    return row.read(sumExp) ?? 0;
   }
 
   Future<DailySalesSummaryData> getDailySummary(DateTime day) async {
@@ -131,9 +294,27 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
 
     final totalAmount =
         rows.fold<double>(0, (sum, row) => sum + row.totalAmount);
+    final amountByMethod = <String, double>{};
+    final countByMethod = <String, int>{};
+    var vatableAmount = 0.0;
+    var vatAmount = 0.0;
+    var exemptAmount = 0.0;
+    for (final row in rows) {
+      final method = row.paymentMethod;
+      amountByMethod[method] = (amountByMethod[method] ?? 0) + row.totalAmount;
+      countByMethod[method] = (countByMethod[method] ?? 0) + 1;
+      vatableAmount += row.vatableAmount;
+      vatAmount += row.vatAmount;
+      exemptAmount += row.exemptAmount;
+    }
     return DailySalesSummaryData(
       totalAmount: totalAmount,
       transactionCount: rows.length,
+      amountByPaymentMethod: amountByMethod,
+      countByPaymentMethod: countByMethod,
+      vatableAmount: vatableAmount,
+      vatAmount: vatAmount,
+      exemptAmount: exemptAmount,
     );
   }
 
@@ -194,7 +375,6 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
     await (update(products)..where((row) => row.id.equals(productId))).write(
       ProductsCompanion(
         stock: Value(product.stock + delta),
-        updatedAt: Value(DateTime.now()),
         syncStatus: const Value('pending'),
       ),
     );
@@ -203,17 +383,24 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
   Future<void> recordStockMovement({
     required StockMovementsCompanion movement,
     SyncOutboxCompanion? outboxEntry,
+    bool adjustStock = true,
   }) {
     return transaction(() async {
       await into(stockMovements).insert(movement);
       if (outboxEntry != null) {
         await into(syncOutbox).insert(outboxEntry);
       }
-      await adjustProductStock(
-        movement.productId.value,
-        movement.quantityDelta.value,
-      );
+      if (adjustStock) {
+        await adjustProductStock(
+          movement.productId.value,
+          movement.quantityDelta.value,
+        );
+      }
     });
+  }
+
+  Future<void> insertStockMovement(StockMovementsCompanion movement) {
+    return into(stockMovements).insert(movement);
   }
 }
 
@@ -221,10 +408,20 @@ class DailySalesSummaryData {
   const DailySalesSummaryData({
     required this.totalAmount,
     required this.transactionCount,
+    this.amountByPaymentMethod = const {},
+    this.countByPaymentMethod = const {},
+    this.vatableAmount = 0,
+    this.vatAmount = 0,
+    this.exemptAmount = 0,
   });
 
   final double totalAmount;
   final int transactionCount;
+  final Map<String, double> amountByPaymentMethod;
+  final Map<String, int> countByPaymentMethod;
+  final double vatableAmount;
+  final double vatAmount;
+  final double exemptAmount;
 }
 
 class TopProductSalesData {

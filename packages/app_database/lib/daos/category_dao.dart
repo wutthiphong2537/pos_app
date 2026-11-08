@@ -12,11 +12,17 @@ class CategoryDao extends DatabaseAccessor<AppDatabase>
   CategoryDao(super.db);
 
   Future<List<Category>> getAll() => (select(categories)
-        ..orderBy([(row) => OrderingTerm.asc(row.name)]))
+        ..orderBy([
+          (row) => OrderingTerm.asc(row.sortOrder),
+          (row) => OrderingTerm.asc(row.name),
+        ]))
       .get();
 
   Stream<List<Category>> watchAll() => (select(categories)
-        ..orderBy([(row) => OrderingTerm.asc(row.name)]))
+        ..orderBy([
+          (row) => OrderingTerm.asc(row.sortOrder),
+          (row) => OrderingTerm.asc(row.name),
+        ]))
       .watch();
 
   Future<Category?> findById(String id) =>
@@ -50,4 +56,20 @@ class CategoryDao extends DatabaseAccessor<AppDatabase>
 
   Future<int> deleteCategory(String id) =>
       (delete(categories)..where((row) => row.id.equals(id))).go();
+
+  Future<int> maxSortOrder() async {
+    final query = selectOnly(categories)
+      ..addColumns([categories.sortOrder.max()]);
+    final row = await query.getSingle();
+    return row.read(categories.sortOrder.max()) ?? -1;
+  }
+
+  Future<void> updateSortOrder(String id, int sortOrder) async {
+    await (update(categories)..where((row) => row.id.equals(id))).write(
+      CategoriesCompanion(
+        sortOrder: Value(sortOrder),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
 }

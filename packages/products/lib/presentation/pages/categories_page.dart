@@ -172,6 +172,7 @@ class _CategoriesView extends StatelessWidget {
     List<CategoryEntity> categories,
   ) {
     final saveBloc = context.read<CategorySaveBloc>();
+    final listBloc = context.read<CategoryListBloc>();
 
     return ListView.separated(
       itemCount: categories.length,
@@ -188,6 +189,18 @@ class _CategoriesView extends StatelessWidget {
                   )
               : null,
           onDelete: isManager ? () => _confirmDelete(context, category) : null,
+          onMoveUp: isManager
+              ? () => listBloc.add(
+                    CategoryMoveSubmitted(categoryId: category.id, up: true),
+                  )
+              : null,
+          onMoveDown: isManager
+              ? () => listBloc.add(
+                    CategoryMoveSubmitted(categoryId: category.id, up: false),
+                  )
+              : null,
+          canMoveUp: isManager && index > 0,
+          canMoveDown: isManager && index < categories.length - 1,
         );
       },
     );

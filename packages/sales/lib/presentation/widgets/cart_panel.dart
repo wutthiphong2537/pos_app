@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:products/products.dart';
 
 import '../../domain/entities/cart_item_entity.dart';
+import '../../domain/entities/payment_method.dart';
 
 class CartPanel extends StatefulWidget {
   const CartPanel({
@@ -14,7 +15,7 @@ class CartPanel extends StatefulWidget {
     required this.onIncrease,
     required this.onDecrease,
     required this.onEdit,
-    required this.onCheckout,
+    required this.onPay,
     this.isCheckoutLoading = false,
   });
 
@@ -24,7 +25,7 @@ class CartPanel extends StatefulWidget {
   final ValueChanged<String> onIncrease;
   final ValueChanged<String> onDecrease;
   final ValueChanged<CartItemEntity> onEdit;
-  final VoidCallback onCheckout;
+  final ValueChanged<PaymentMethod> onPay;
   final bool isCheckoutLoading;
 
   @override
@@ -65,78 +66,34 @@ class _CartPanelState extends State<CartPanel> {
               AppSpacing.md.w,
               AppSpacing.sm.h,
             ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Shortcuts(
-                    shortcuts: {
-                      LogicalKeySet(LogicalKeyboardKey.f12): const ActivateIntent(),
+            child: Shortcuts(
+              shortcuts: {
+                LogicalKeySet(LogicalKeyboardKey.f12): const ActivateIntent(),
+              },
+              child: Actions(
+                actions: {
+                  ActivateIntent: CallbackAction<ActivateIntent>(
+                    onInvoke: (_) {
+                      if (!widget.isCheckoutLoading &&
+                          widget.items.isNotEmpty) {
+                        widget.onPay(PaymentMethod.cash);
+                      }
+                      return null;
                     },
-                    child: Actions(
-                      actions: {
-                        ActivateIntent: CallbackAction<ActivateIntent>(
-                          onInvoke: (_) {
-                            if (!widget.isCheckoutLoading &&
-                                widget.items.isNotEmpty) {
-                              widget.onCheckout();
-                            }
-                            return null;
-                          },
-                        ),
-                      },
-                      child: SizedBox(
-                      height: 52.h,
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: widget.items.isEmpty || widget.isCheckoutLoading
-                            ? null
-                            : widget.onCheckout,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          disabledBackgroundColor: AppColors.highlightLight,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(AppRadius.md.r),
-                          ),
-                        ),
-                        child: widget.isCheckoutLoading
-                            ? SizedBox(
-                                width: 20.w,
-                                height: 20.w,
-                                child: const CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AppColors.onPrimary,
-                                ),
-                              )
-                            : Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    'ชำระเงิน',
-                                    style: AppTypography.actionM.copyWith(
-                                      color: AppColors.onPrimary,
-                                      fontSize: 14.sp,
-                                    ),
-                                  ),
-                                  Text(
-                                    '(F12)',
-                                    style: AppTypography.captionM.copyWith(
-                                      color: AppColors.onPrimary,
-                                      fontSize: 10.sp,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                      ),
-                    ),
                   ),
-                ),
-                ),
-                SizedBox(width: AppSpacing.sm.w),
-                _ToolbarIconButton(
-                  icon: Icons.more_vert,
-                  onPressed: () {},
-                ),
-              ],
+                },
+                child: widget.isCheckoutLoading
+                    ? SizedBox(
+                        height: 108.h,
+                        child: const Center(
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    : _PaymentButtons(
+                        enabled: widget.items.isNotEmpty,
+                        onPay: widget.onPay,
+                      ),
+              ),
             ),
           ),
           Padding(
@@ -282,8 +239,6 @@ class _CartLineItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final canIncrease = item.quantity < item.availableStock;
-
     return Padding(
       padding: EdgeInsets.symmetric(vertical: AppSpacing.sm.h),
       child: Column(
@@ -299,6 +254,7 @@ class _CartLineItem extends StatelessWidget {
                   height: 40.w,
                   child: ProductThumbnail(
                     imageLocalPath: item.imageLocalPath,
+                    imageUrl: item.imageUrl,
                     placeholderLabel: item.productName,
                   ),
                 ),
@@ -335,9 +291,9 @@ class _CartLineItem extends StatelessWidget {
               const Spacer(),
               _QuantityStepper(
                 quantity: item.quantity,
-                canIncrease: canIncrease,
+                canIncrease: true,
                 onDecrease: onDecrease,
-                onIncrease: canIncrease ? onIncrease : null,
+                onIncrease: onIncrease,
               ),
             ],
           ),
@@ -445,30 +401,117 @@ class _SmallActionButton extends StatelessWidget {
   }
 }
 
-class _ToolbarIconButton extends StatelessWidget {
-  const _ToolbarIconButton({
-    required this.icon,
-    this.onPressed,
+class _PaymentButtons extends StatelessWidget {
+  const _PaymentButtons({
+    required this.enabled,
+    required this.onPay,
   });
 
-  final IconData icon;
-  final VoidCallback? onPressed;
+  final bool enabled;
+  final ValueChanged<PaymentMethod> onPay;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _PayButton(
+                label: 'เงินสด',
+                hint: 'F12',
+                enabled: enabled,
+                primary: true,
+                onPressed: () => onPay(PaymentMethod.cash),
+              ),
+            ),
+            SizedBox(width: AppSpacing.sm.w),
+            Expanded(
+              child: _PayButton(
+                label: 'โอน',
+                enabled: enabled,
+                onPressed: () => onPay(PaymentMethod.transfer),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: AppSpacing.sm.h),
+        Row(
+          children: [
+            Expanded(
+              child: _PayButton(
+                label: 'QR PromptPay',
+                enabled: enabled,
+                onPressed: () => onPay(PaymentMethod.promptPay),
+              ),
+            ),
+            SizedBox(width: AppSpacing.sm.w),
+            Expanded(
+              child: _PayButton(
+                label: 'บัตร',
+                enabled: enabled,
+                onPressed: () => onPay(PaymentMethod.card),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _PayButton extends StatelessWidget {
+  const _PayButton({
+    required this.label,
+    required this.enabled,
+    required this.onPressed,
+    this.hint,
+    this.primary = false,
+  });
+
+  final String label;
+  final String? hint;
+  final bool enabled;
+  final bool primary;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 40.w,
-      height: 40.w,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          padding: EdgeInsets.zero,
-          side: BorderSide(color: AppColors.outline.withValues(alpha: 0.6)),
+      height: 48.h,
+      child: FilledButton(
+        onPressed: enabled ? onPressed : null,
+        style: FilledButton.styleFrom(
+          backgroundColor: primary ? AppColors.primary : AppColors.surface,
+          foregroundColor: primary ? AppColors.onPrimary : AppColors.primary,
+          disabledBackgroundColor: AppColors.highlightLight,
+          side: primary
+              ? null
+              : const BorderSide(color: AppColors.outline),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.sm.r),
+            borderRadius: BorderRadius.circular(AppRadius.md.r),
           ),
         ),
-        child: Icon(icon, size: 18.sp),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              label,
+              style: AppTypography.actionM.copyWith(
+                color: primary ? AppColors.onPrimary : AppColors.primary,
+                fontSize: 13.sp,
+              ),
+            ),
+            if (hint != null)
+              Text(
+                hint!,
+                style: AppTypography.captionM.copyWith(
+                  color: primary ? AppColors.onPrimary : AppColors.onSurfaceVariant,
+                  fontSize: 10.sp,
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

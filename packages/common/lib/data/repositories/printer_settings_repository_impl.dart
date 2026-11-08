@@ -33,6 +33,11 @@ class PrinterSettingsRepositoryImpl implements PrinterSettingsRepository {
   }
 
   @override
+  Future<bool> hasSavedPaperWidth() async {
+    return _prefs.containsKey(_paperWidthKey);
+  }
+
+  @override
   Future<void> savePaperWidthMm(int paperWidthMm) async {
     await _prefs.setInt(_paperWidthKey, paperWidthMm);
   }

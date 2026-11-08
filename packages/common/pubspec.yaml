@@ -18,6 +18,7 @@ dependencies:
   shared_preferences: ^2.5.3
   crypto: ^3.0.6
   intl: ^0.20.2
+  equatable: 2.0.8
 
 dev_dependencies:
   build_runner: 2.15.0

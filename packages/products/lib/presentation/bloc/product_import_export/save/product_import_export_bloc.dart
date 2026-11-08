@@ -2,7 +2,10 @@ import 'package:common/common.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../domain/entities/exported_excel_file.dart';
+import '../../../../domain/entities/product_import_result.dart';
 import '../../../../domain/repositories/product_excel_repository.dart';
+import '../../../../domain/usecases/export_import_errors_usecase.dart';
 import '../../../../domain/usecases/export_product_template_usecase.dart';
 import '../../../../domain/usecases/export_products_usecase.dart';
 import '../../../../domain/usecases/import_products_usecase.dart';
@@ -18,6 +21,7 @@ class ProductImportExportBloc
     this._exportTemplateUseCase,
     this._previewImportUseCase,
     this._importProductsUseCase,
+    this._exportImportErrorsUseCase,
   ) : super(const ProductImportExportInitial()) {
     on<ProductExportRequested>(_onExportRequested);
     on<ProductTemplateExportRequested>(_onTemplateExportRequested);
@@ -30,6 +34,7 @@ class ProductImportExportBloc
   final ExportProductTemplateUseCase _exportTemplateUseCase;
   final PreviewProductImportUseCase _previewImportUseCase;
   final ImportProductsUseCase _importProductsUseCase;
+  final ExportImportErrorsUseCase _exportImportErrorsUseCase;
 
   Future<void> _onExportRequested(
     ProductExportRequested event,
@@ -40,6 +45,7 @@ class ProductImportExportBloc
       ExportProductsParams(
         categoryId: event.categoryId,
         includeInactive: event.includeInactive,
+        columns: event.columns,
       ),
     );
     await result.when(
@@ -93,9 +99,41 @@ class ProductImportExportBloc
         mode: event.mode,
       ),
     );
+
+    ProductImportResult? importResult;
     await result.when(
-      success: (importResult) => emit(ProductImportSuccess(importResult)),
-      failure: (error) => emit(ProductImportExportFailure(error.message)),
+      success: (data) async {
+        importResult = data;
+      },
+      failure: (error) async {
+        emit(ProductImportExportFailure(error.message));
+      },
+    );
+    if (importResult == null) {
+      return;
+    }
+
+    ExportedExcelFile? errorLogFile;
+    if (importResult!.errors.isNotEmpty) {
+      final errorResult = await _exportImportErrorsUseCase.execute(
+        ExportImportErrorsParams(
+          sourceFilePath: event.filePath,
+          errors: importResult!.errors,
+        ),
+      );
+      await errorResult.when(
+        success: (file) async {
+          errorLogFile = file;
+        },
+        failure: (_) async {},
+      );
+    }
+
+    emit(
+      ProductImportSuccess(
+        result: importResult!,
+        errorLogFile: errorLogFile,
+      ),
     );
   }
 

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:app_database/app_database.dart' as db;
+import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
 
@@ -21,6 +22,8 @@ abstract interface class CategoryLocalDataSource {
   Future<void> updateCategory(CategoryEntity category);
 
   Future<void> deleteCategory(String id);
+
+  Future<void> moveCategory(String categoryId, {required bool up});
 
   Future<int> countProducts(String categoryId);
 }
@@ -71,10 +74,14 @@ class CategoryLocalDataSourceImpl implements CategoryLocalDataSource {
 
   @override
   Future<void> insertCategory(CategoryEntity category) async {
+    final sortOrder = category.sortOrder != 0
+        ? category.sortOrder
+        : (await _categoryDao.maxSortOrder()) + 1;
     await _categoryDao.insertCategory(
       db.CategoriesCompanion.insert(
         id: category.id,
         name: category.name,
+        sortOrder: Value(sortOrder),
         createdAt: category.createdAt,
         updatedAt: category.updatedAt,
       ),
@@ -92,10 +99,32 @@ class CategoryLocalDataSourceImpl implements CategoryLocalDataSource {
     await _categoryDao.updateCategory(
       row.copyWith(
         name: category.name,
+        sortOrder: category.sortOrder,
         updatedAt: category.updatedAt,
       ),
     );
     await _enqueueCategorySync(category.id);
+  }
+
+  @override
+  Future<void> moveCategory(String categoryId, {required bool up}) async {
+    final categories = await _categoryDao.getAll();
+    final index = categories.indexWhere((row) => row.id == categoryId);
+    if (index < 0) {
+      return;
+    }
+
+    final swapIndex = up ? index - 1 : index + 1;
+    if (swapIndex < 0 || swapIndex >= categories.length) {
+      return;
+    }
+
+    final current = categories[index];
+    final neighbor = categories[swapIndex];
+    await _categoryDao.updateSortOrder(current.id, neighbor.sortOrder);
+    await _categoryDao.updateSortOrder(neighbor.id, current.sortOrder);
+    await _enqueueCategorySync(current.id);
+    await _enqueueCategorySync(neighbor.id);
   }
 
   @override

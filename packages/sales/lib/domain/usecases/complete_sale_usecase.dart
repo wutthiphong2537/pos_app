@@ -2,16 +2,19 @@ import 'package:common/common.dart';
 import 'package:injectable/injectable.dart';
 
 import '../entities/cart_item_entity.dart';
+import '../entities/payment_method.dart';
 import '../repositories/sale_repository.dart';
 
 class CompleteSaleParams {
   const CompleteSaleParams({
     required this.items,
-    required this.cashReceived,
+    required this.amountReceived,
+    required this.paymentMethod,
   });
 
   final List<CartItemEntity> items;
-  final double cashReceived;
+  final double amountReceived;
+  final PaymentMethod paymentMethod;
 }
 
 @injectable
@@ -24,7 +27,8 @@ class CompleteSaleUseCase extends BaseUseCase<CompleteSaleParams, CompletedSaleE
   Future<CompletedSaleEntity> call(CompleteSaleParams params) {
     return _repository.completeSale(
       items: params.items,
-      cashReceived: params.cashReceived,
+      amountReceived: params.amountReceived,
+      paymentMethod: params.paymentMethod,
     );
   }
 }

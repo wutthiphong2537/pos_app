@@ -48,9 +48,9 @@ class SyncStatusIndicator extends StatelessWidget {
       return 'ออฟไลน์ — เปิดหน้าซิงค์';
     }
     if (overview.totalPending > 0) {
-      return 'ค้าง ${overview.totalPending} รายการ — เปิดหน้าซิงค์';
+      return 'ค้าง ${overview.totalPending} รายการ — เปิดหน้าซิงค์แล้วกดซิงค์';
     }
-    return 'ซิงค์ข้อมูล';
+    return 'ซิงค์ข้อมูล (กดเมื่อต้องการ)';
   }
 
   IconData _iconFor(SyncStatus status) => switch (status) {

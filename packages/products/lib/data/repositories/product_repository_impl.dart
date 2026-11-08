@@ -2,6 +2,8 @@ import 'package:common/common.dart';
 import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:app_database/app_database.dart' as db;
+
 import '../../domain/entities/category_entity.dart';
 import '../../domain/entities/product_entity.dart';
 import '../../domain/repositories/product_repository.dart';
@@ -10,10 +12,19 @@ import '../storage/product_image_storage.dart';
 
 @LazySingleton(as: ProductRepository)
 class ProductRepositoryImpl implements ProductRepository {
-  ProductRepositoryImpl(this._localDataSource, this._imageStorage);
+  ProductRepositoryImpl(
+    this._localDataSource,
+    this._imageStorage,
+    this._batchDao,
+    this._storageLocationDao,
+    this._stockByLocationDao,
+  );
 
   final ProductLocalDataSource _localDataSource;
   final ProductImageStorage _imageStorage;
+  final db.ProductBatchDao _batchDao;
+  final db.StorageLocationDao _storageLocationDao;
+  final db.ProductStockByLocationDao _stockByLocationDao;
   final Uuid _uuid = const Uuid();
 
   @override
@@ -130,9 +141,19 @@ class ProductRepositoryImpl implements ProductRepository {
       unit: product.unit.trim().isEmpty ? 'ชิ้น' : product.unit.trim(),
       price: product.price,
       cost: product.cost,
-      stock: product.stock,
+      stock: product.tracksExpiry
+          ? (existing?.stock ?? 0)
+          : product.stock,
       isActive: product.isActive,
       isQuickKey: product.isQuickKey,
+      tracksExpiry: product.tracksExpiry,
+      expiryAlertDays: product.tracksExpiry ? (product.expiryAlertDays ?? 7) : null,
+      defaultShelfLifeDays: product.defaultShelfLifeDays,
+      primaryLocationId: product.primaryLocationId,
+      allowedLocationIds: _normalizeAllowedLocationIds(
+        allowedLocationIds: product.allowedLocationIds,
+        primaryLocationId: product.primaryLocationId,
+      ),
       imageLocalPath: imageLocalPath,
       imageStoragePath: existing?.imageStoragePath,
       imageUrl: existing?.imageUrl,
@@ -145,6 +166,28 @@ class ProductRepositoryImpl implements ProductRepository {
       await _localDataSource.insertProduct(normalized);
     } else {
       await _localDataSource.updateProduct(normalized);
+    }
+
+    await _localDataSource.replaceLocationAssignments(
+      productId: normalized.id,
+      locationIds: normalized.allowedLocationIds,
+    );
+
+    if (normalized.tracksExpiry) {
+      final locationId = normalized.primaryLocationId ??
+          await _storageLocationDao.ensureDefaultLocation();
+      await _batchDao.reconcileProductStock(
+        productId: normalized.id,
+        targetStock: normalized.stock,
+        preferredLocationId: locationId,
+        defaultShelfLifeDays: normalized.defaultShelfLifeDays ?? 7,
+      );
+    } else {
+      await _stockByLocationDao.reconcileProductStock(
+        productId: normalized.id,
+        targetStock: normalized.stock,
+        preferredLocationId: normalized.primaryLocationId,
+      );
     }
 
     if (removeImage) {
@@ -173,6 +216,24 @@ class ProductRepositoryImpl implements ProductRepository {
         includeInactive: includeInactive,
       );
 
+  List<String> _normalizeAllowedLocationIds({
+    required List<String> allowedLocationIds,
+    required String? primaryLocationId,
+  }) {
+    final unique = <String>{};
+    for (final id in allowedLocationIds) {
+      final trimmed = id.trim();
+      if (trimmed.isNotEmpty) {
+        unique.add(trimmed);
+      }
+    }
+    final primary = primaryLocationId?.trim();
+    if (unique.isEmpty && primary != null && primary.isNotEmpty) {
+      unique.add(primary);
+    }
+    return unique.toList();
+  }
+
   void _validate(ProductEntity product) {
     if (product.name.trim().isEmpty) {
       throw const UnknownException(message: 'กรุณาระบุชื่อสินค้า');
@@ -185,6 +246,21 @@ class ProductRepositoryImpl implements ProductRepository {
     }
     if (product.cost != null && product.cost! < 0) {
       throw const UnknownException(message: 'ต้นทุนต้องไม่ต่ำกว่า 0');
+    }
+
+    final allowed = product.allowedLocationIds.toSet();
+    final primary = product.primaryLocationId;
+    if (allowed.isNotEmpty) {
+      if (primary == null || primary.isEmpty) {
+        throw const UnknownException(
+          message: 'กรุณาเลือกตำแหน่งหลักจากตำแหน่งที่อนุญาต',
+        );
+      }
+      if (!allowed.contains(primary)) {
+        throw const UnknownException(
+          message: 'ตำแหน่งหลักต้องอยู่ในรายการตำแหน่งที่อนุญาต',
+        );
+      }
     }
   }
 }

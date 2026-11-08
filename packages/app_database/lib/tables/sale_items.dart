@@ -14,6 +14,7 @@ class SaleItems extends Table {
   RealColumn get unitPrice => real()();
   IntColumn get quantity => integer()();
   RealColumn get subtotal => real()();
+  BoolColumn get isVatable => boolean().withDefault(const Constant(true))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

@@ -6,6 +6,8 @@ import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
+import '../widgets/cloud_account_card.dart';
+
 class SyncPage extends StatefulWidget {
   const SyncPage({super.key});
 
@@ -40,6 +42,10 @@ class _SyncPageState extends State<SyncPage> {
             child: ListView(
               padding: EdgeInsets.all(AppSpacing.xl.w),
               children: [
+                CloudAccountCard(
+                  onSignedIn: () => unawaited(_syncService.syncAll()),
+                ),
+                SizedBox(height: AppSpacing.md.h),
                 _SummaryHeader(
                   overview: overview,
                   onSyncAll: overview.isSyncing || !overview.isOnline
@@ -104,12 +110,12 @@ class _SummaryHeader extends StatelessWidget {
     };
 
     final subtitle = !overview.isOnline
-        ? 'ไม่มีอินเทอร์เน็ต'
+        ? 'ไม่มีอินเทอร์เน็ต — ขาย/ใช้งาน local ได้ตามปกติ กดซิงค์เมื่อมีเน็ต'
         : overview.totalPending > 0
-            ? 'ค้างทั้งหมด ${overview.totalPending} รายการ'
+            ? 'ค้างทั้งหมด ${overview.totalPending} รายการ — กดซิงค์เมื่อพร้อม (ไม่ซิงค์อัตโนมัติ)'
             : overview.lastSyncedAt != null
                 ? 'ซิงค์ล่าสุด ${overview.lastSyncedAt!.toThaiDateTimeRow()}'
-                : 'ยังไม่เคยซิงค์ในรอบนี้';
+                : 'ยังไม่เคยซิงค์ในรอบนี้ — กดซิงค์ทั้งหมดเมื่อต้องการอัปเดตคลาวด์';
 
     return CommonCard(
       child: Row(
@@ -280,6 +286,7 @@ class _SyncBucketCard extends StatelessWidget {
   IconData _iconFor(String id) => switch (id) {
         'products' => Icons.inventory_2_outlined,
         'categories' => Icons.category_outlined,
+        'storageLocations' => Icons.place_outlined,
         'sales' => Icons.receipt_long_outlined,
         'productImages' => Icons.image_outlined,
         _ => Icons.cloud_outlined,

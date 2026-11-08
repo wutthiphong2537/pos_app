@@ -1,0 +1,46 @@
+group 'com.imin.printer.imin_printer'
+version '1.0'
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.5.2'
+    }
+}
+
+rootProject.allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://www.jitpack.io' }
+    }
+}
+
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'com.imin.printer.imin_printer'
+    compileSdk 36
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    defaultConfig {
+        minSdk 24
+    }
+}
+
+dependencies {
+    implementation files('libs/iminPrinterSDK-15_V1.3.2_2505261539.jar')
+    implementation 'io.reactivex.rxjava2:rxandroid:2.1.1'
+    implementation 'androidx.multidex:multidex:2.0.1'
+    implementation 'com.github.iminsoftware:IminPrinterLibrary:V1.0.0.15'
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+}
+

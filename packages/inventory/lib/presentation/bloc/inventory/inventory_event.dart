@@ -37,13 +37,18 @@ final class InventoryStockAdjustRequested extends InventoryEvent {
     required this.type,
     required this.value,
     this.note,
+    this.expiryDate,
+    this.locationId,
   });
 
   final String productId;
   final String type;
   final int value;
   final String? note;
+  final DateTime? expiryDate;
+  final String? locationId;
 
   @override
-  List<Object?> get props => [productId, type, value, note];
+  List<Object?> get props =>
+      [productId, type, value, note, expiryDate, locationId];
 }

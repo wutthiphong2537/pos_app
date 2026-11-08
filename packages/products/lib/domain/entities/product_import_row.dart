@@ -10,6 +10,9 @@ class ProductImportRow {
     this.cost,
     this.stock,
     this.isActive,
+    this.tracksExpiry,
+    this.expiryAlertDays,
+    this.defaultShelfLifeDays,
   });
 
   final int rowNumber;
@@ -22,6 +25,9 @@ class ProductImportRow {
   final double? cost;
   final int? stock;
   final bool? isActive;
+  final bool? tracksExpiry;
+  final int? expiryAlertDays;
+  final int? defaultShelfLifeDays;
 
   bool get isEmpty =>
       (name == null || name!.trim().isEmpty) &&

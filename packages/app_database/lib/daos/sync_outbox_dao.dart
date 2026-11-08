@@ -35,6 +35,19 @@ class SyncOutboxDao extends DatabaseAccessor<AppDatabase>
     return row.read(countExp) ?? 0;
   }
 
+  Future<bool> hasEntry({
+    required String entityType,
+    required String entityId,
+  }) async {
+    final row = await (select(syncOutbox)
+          ..where(
+            (r) => r.entityType.equals(entityType) & r.entityId.equals(entityId),
+          )
+          ..limit(1))
+        .getSingleOrNull();
+    return row != null;
+  }
+
   Future<Map<String, int>> countGroupedByEntityType() async {
     final rows = await select(syncOutbox).get();
     final counts = <String, int>{};

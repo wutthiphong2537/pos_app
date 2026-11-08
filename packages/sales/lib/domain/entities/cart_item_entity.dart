@@ -1,3 +1,5 @@
+import 'payment_method.dart';
+
 class CartItemEntity {
   const CartItemEntity({
     required this.productId,
@@ -8,6 +10,7 @@ class CartItemEntity {
     this.barcode,
     this.unit = 'ชิ้น',
     this.imageLocalPath,
+    this.imageUrl,
   });
 
   final String productId;
@@ -18,6 +21,7 @@ class CartItemEntity {
   final int quantity;
   final int availableStock;
   final String? imageLocalPath;
+  final String? imageUrl;
 
   double get subtotal => unitPrice * quantity;
 
@@ -33,6 +37,7 @@ class CartItemEntity {
       quantity: quantity ?? this.quantity,
       availableStock: availableStock,
       imageLocalPath: imageLocalPath,
+      imageUrl: imageUrl,
     );
   }
 }
@@ -59,12 +64,14 @@ class CompletedSaleEntity {
     required this.changeAmount,
     required this.items,
     required this.createdAt,
+    this.paymentMethod = PaymentMethod.cash,
   });
 
   final String saleId;
   final double totalAmount;
   final double cashReceived;
   final double changeAmount;
+  final PaymentMethod paymentMethod;
   final List<SaleReceiptItemEntity> items;
   final DateTime createdAt;
 
@@ -74,6 +81,7 @@ class CompletedSaleEntity {
       totalAmount: 100,
       cashReceived: 100,
       changeAmount: 0,
+      paymentMethod: PaymentMethod.cash,
       createdAt: DateTime.now(),
       items: const [
         SaleReceiptItemEntity(

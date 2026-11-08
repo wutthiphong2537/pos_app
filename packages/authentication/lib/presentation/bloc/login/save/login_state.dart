@@ -1,5 +1,6 @@
-import 'package:app_session/app_session.dart';
 import 'package:equatable/equatable.dart';
+
+import '../../../../domain/entities/auth_gate.dart';
 
 sealed class LoginState extends Equatable {
   const LoginState();
@@ -17,12 +18,12 @@ final class LoginLoading extends LoginState {
 }
 
 final class LoginSuccess extends LoginState {
-  const LoginSuccess(this.session);
+  const LoginSuccess(this.gate);
 
-  final StaffSession session;
+  final AuthGate gate;
 
   @override
-  List<Object?> get props => [session];
+  List<Object?> get props => [gate];
 }
 
 final class LoginFailure extends LoginState {

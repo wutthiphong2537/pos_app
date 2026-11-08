@@ -5,10 +5,10 @@ Each flavor maps to its own Firebase Android app via Gradle product flavors. The
 `google-services.json` from the matching source set at build time.
 
 | Flavor | Application ID       | `google-services.json` location            | Firebase Android app to register |
-| ------ | -------------------- | ------------------------------------------- | -------------------------------- |
-| dev    | `com.dohome.pos.dev` | `android/app/src/dev/google-services.json`  | `com.dohome.pos.dev`             |
-| stg    | `com.dohome.pos.stg` | `android/app/src/stg/google-services.json`  | `com.dohome.pos.stg`             |
-| prd    | `com.dohome.pos`     | `android/app/src/prd/google-services.json`  | `com.dohome.pos`                 |
+| ------ | -------------------- | ------------------------------------------ | -------------------------------- |
+| dev    | `com.dohome.pos.dev` | `android/app/src/dev/google-services.json` | `com.dohome.pos.dev`             |
+| stg    | `com.dohome.pos.stg` | `android/app/src/stg/google-services.json` | `com.dohome.pos.stg`             |
+| prd    | `com.dohome.pos`     | `android/app/src/prd/google-services.json` | `com.dohome.pos`                 |
 
 The Gradle plugin resolves the file for the active flavor first
 (`src/<flavor>/google-services.json`), so no root-level
@@ -39,6 +39,22 @@ fvm flutter run   --flavor stg -t lib/main_stg.dart
 fvm flutter run   --flavor prd -t lib/main_prd.dart
 
 fvm flutter build apk --flavor prd -t lib/main_prd.dart --release
+```
+
+## Release APK to Firebase Storage
+
+Fastlane builds the release APK and uploads it to
+`releases/android/<flavor>/pos-<flavor>.apk` in bucket
+`pos-app-3f0c4.firebasestorage.app`. The printed URL keeps the same download
+token when that object is replaced, so a shared link stays valid.
+
+Requires `gcloud auth login` with access to project `pos-app-3f0c4`, and
+`bundle install` once inside `android/`.
+
+```bash
+(cd android && bundle install)
+./scripts/deploy_android_apk.sh              # flavor prd
+./scripts/deploy_android_apk.sh flavor:stg   # or flavor:dev
 ```
 
 ## Secrets note

@@ -2,26 +2,28 @@ import 'package:bloc/bloc.dart';
 import 'package:common/common.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../../domain/usecases/login_usecase.dart';
+import '../../../../domain/usecases/sign_in_with_email_usecase.dart';
 import 'login_event.dart';
 import 'login_state.dart';
 
 @injectable
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
-  LoginBloc(this._loginUseCase) : super(const LoginInitial()) {
+  LoginBloc(this._signInWithEmailUseCase) : super(const LoginInitial()) {
     on<LoginSubmitted>(_onSubmitted);
   }
 
-  final LoginUseCase _loginUseCase;
+  final SignInWithEmailUseCase _signInWithEmailUseCase;
 
   Future<void> _onSubmitted(
     LoginSubmitted event,
     Emitter<LoginState> emit,
   ) async {
     emit(const LoginLoading());
-    final result = await _loginUseCase.execute(LoginParams(pin: event.pin));
+    final result = await _signInWithEmailUseCase.execute(
+      SignInWithEmailParams(email: event.email, password: event.password),
+    );
     await result.when(
-      success: (session) => emit(LoginSuccess(session)),
+      success: (gate) => emit(LoginSuccess(gate)),
       failure: (error) => emit(LoginFailure(error.message)),
     );
   }

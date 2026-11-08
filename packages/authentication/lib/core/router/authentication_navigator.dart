@@ -5,4 +5,8 @@ import 'authentication_routes.dart';
 
 extension AuthenticationNavigator on BuildContext {
   void goToLogin() => go(AuthenticationRoutes.login);
+
+  void goToSetupPin() => go(AuthenticationRoutes.setupPin);
+
+  void goToUnlock() => go(AuthenticationRoutes.unlock);
 }

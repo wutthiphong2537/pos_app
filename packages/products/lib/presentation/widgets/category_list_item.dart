@@ -11,12 +11,20 @@ class CategoryListItem extends StatelessWidget {
     this.isLoading = false,
     this.onTap,
     this.onDelete,
+    this.onMoveUp,
+    this.onMoveDown,
+    this.canMoveUp = false,
+    this.canMoveDown = false,
   });
 
   final CategoryEntity category;
   final bool isLoading;
   final VoidCallback? onTap;
   final VoidCallback? onDelete;
+  final VoidCallback? onMoveUp;
+  final VoidCallback? onMoveDown;
+  final bool canMoveUp;
+  final bool canMoveDown;
 
   static final CategoryEntity skeletonPlaceholder = CategoryEntity(
     id: 'skeleton',
@@ -54,6 +62,18 @@ class CategoryListItem extends StatelessWidget {
                   ],
                 ),
               ),
+              if (!isLoading && onMoveUp != null && onMoveDown != null) ...[
+                IconButton(
+                  onPressed: canMoveUp ? onMoveUp : null,
+                  icon: const Icon(Icons.arrow_upward),
+                  tooltip: 'เลื่อนขึ้น',
+                ),
+                IconButton(
+                  onPressed: canMoveDown ? onMoveDown : null,
+                  icon: const Icon(Icons.arrow_downward),
+                  tooltip: 'เลื่อนลง',
+                ),
+              ],
               if (!isLoading && onDelete != null)
                 IconButton(
                   onPressed: category.productCount > 0 ? null : onDelete,

@@ -11,19 +11,28 @@ final class LoginFormStarted extends LoginFormEvent {
   const LoginFormStarted();
 }
 
-final class LoginFormDigitPressed extends LoginFormEvent {
-  const LoginFormDigitPressed(this.digit);
+final class LoginFormEmailChanged extends LoginFormEvent {
+  const LoginFormEmailChanged(this.email);
 
-  final String digit;
+  final String email;
 
   @override
-  List<Object?> get props => [digit];
+  List<Object?> get props => [email];
 }
 
-final class LoginFormBackspacePressed extends LoginFormEvent {
-  const LoginFormBackspacePressed();
+final class LoginFormPasswordChanged extends LoginFormEvent {
+  const LoginFormPasswordChanged(this.password);
+
+  final String password;
+
+  @override
+  List<Object?> get props => [password];
 }
 
-final class LoginFormCleared extends LoginFormEvent {
-  const LoginFormCleared();
+final class LoginFormPasswordVisibilityToggled extends LoginFormEvent {
+  const LoginFormPasswordVisibilityToggled();
+}
+
+final class LoginFormPasswordCleared extends LoginFormEvent {
+  const LoginFormPasswordCleared();
 }

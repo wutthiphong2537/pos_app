@@ -5,6 +5,7 @@ import 'package:excel/excel.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/product_entity.dart';
+import '../../domain/entities/product_export_column.dart';
 import '../../domain/entities/product_import_row.dart';
 
 @lazySingleton
@@ -20,6 +21,17 @@ class ProductExcelCodec {
     'cost',
     'stock',
     'is_active',
+    'tracks_expiry',
+    'expiry_alert_days',
+    'default_shelf_life_days',
+  ];
+
+  static const _importErrorHeaders = [
+    'row_number',
+    'barcode',
+    'sku',
+    'name',
+    'error',
   ];
 
   static const _headerAliases = <String, List<String>>{
@@ -32,6 +44,13 @@ class ProductExcelCodec {
     'cost': ['cost', 'ต้นทุน'],
     'stock': ['stock', 'สต็อก', 'คงเหลือ'],
     'is_active': ['is_active', 'active', 'เปิดขาย', 'ใช้งาน'],
+    'tracks_expiry': ['tracks_expiry', 'ติดตามอายุ', 'หมดอายุ'],
+    'expiry_alert_days': ['expiry_alert_days', 'แจ้งเตือนอายุ', 'alert_days'],
+    'default_shelf_life_days': [
+      'default_shelf_life_days',
+      'อายุเก็บ',
+      'shelf_life_days',
+    ],
   };
 
   List<ProductImportRow> parseRows(
@@ -148,43 +167,112 @@ class ProductExcelCodec {
       cost: _readMappedDouble(values, columnMap['cost']),
       stock: _readMappedInt(values, columnMap['stock']),
       isActive: _readMappedBool(values, columnMap['is_active']),
+      tracksExpiry: _readMappedBool(values, columnMap['tracks_expiry']),
+      expiryAlertDays: _readMappedInt(values, columnMap['expiry_alert_days']),
+      defaultShelfLifeDays:
+          _readMappedInt(values, columnMap['default_shelf_life_days']),
     );
   }
 
-  Uint8List writeProducts(List<ProductEntity> products) {
+  Uint8List writeProducts(
+    List<ProductEntity> products, {
+    List<ProductExportColumn> columns = ProductExportColumn.defaults,
+  }) {
+    final selected = columns.isEmpty ? ProductExportColumn.defaults : columns;
     final excel = Excel.createExcel();
     final defaultSheet = excel.getDefaultSheet();
     if (defaultSheet != null) {
       excel.delete(defaultSheet);
     }
     final sheet = excel[_sheetName];
-    _writeHeader(sheet);
+    _writeSelectedHeader(sheet, selected);
 
     for (var index = 0; index < products.length; index++) {
       final product = products[index];
       final rowIndex = index + 1;
-      sheet
-        ..cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex))
-            .value = TextCellValue(product.barcode ?? '')
-        ..cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIndex))
-            .value = TextCellValue(product.sku ?? '')
-        ..cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIndex))
-            .value = TextCellValue(product.name)
-        ..cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rowIndex))
-            .value = TextCellValue(product.categoryName ?? '')
-        ..cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: rowIndex))
-            .value = TextCellValue(product.unit)
-        ..cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: rowIndex))
-            .value = DoubleCellValue(product.price)
-        ..cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: rowIndex))
-            .value = DoubleCellValue(product.cost ?? 0)
-        ..cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: rowIndex))
-            .value = IntCellValue(product.stock)
-        ..cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: rowIndex))
-            .value = TextCellValue(product.isActive ? 'true' : 'false');
+      for (var columnIndex = 0; columnIndex < selected.length; columnIndex++) {
+        sheet
+            .cell(
+              CellIndex.indexByColumnRow(
+                columnIndex: columnIndex,
+                rowIndex: rowIndex,
+              ),
+            )
+            .value = _exportCellValue(product, selected[columnIndex]);
+      }
     }
 
     return Uint8List.fromList(excel.encode()!);
+  }
+
+  Uint8List writeImportErrors(
+    List<({int rowNumber, ProductImportRow? row, String message})> errors,
+  ) {
+    final excel = Excel.createExcel();
+    final defaultSheet = excel.getDefaultSheet();
+    if (defaultSheet != null) {
+      excel.delete(defaultSheet);
+    }
+    final sheet = excel['import_errors'];
+    for (var index = 0; index < _importErrorHeaders.length; index++) {
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: index, rowIndex: 0))
+          .value = TextCellValue(_importErrorHeaders[index]);
+    }
+
+    for (var index = 0; index < errors.length; index++) {
+      final entry = errors[index];
+      final row = entry.row;
+      final rowIndex = index + 1;
+      final values = [
+        entry.rowNumber.toString(),
+        row?.barcode ?? '',
+        row?.sku ?? '',
+        row?.name ?? '',
+        entry.message,
+      ];
+      for (var columnIndex = 0; columnIndex < values.length; columnIndex++) {
+        sheet
+            .cell(
+              CellIndex.indexByColumnRow(
+                columnIndex: columnIndex,
+                rowIndex: rowIndex,
+              ),
+            )
+            .value = TextCellValue(values[columnIndex]);
+      }
+    }
+
+    return Uint8List.fromList(excel.encode()!);
+  }
+
+  CellValue _exportCellValue(ProductEntity product, ProductExportColumn column) {
+    return switch (column) {
+      ProductExportColumn.barcode => TextCellValue(product.barcode ?? ''),
+      ProductExportColumn.sku => TextCellValue(product.sku ?? ''),
+      ProductExportColumn.name => TextCellValue(product.name),
+      ProductExportColumn.category => TextCellValue(product.categoryName ?? ''),
+      ProductExportColumn.unit => TextCellValue(product.unit),
+      ProductExportColumn.price => DoubleCellValue(product.price),
+      ProductExportColumn.cost => DoubleCellValue(product.cost ?? 0),
+      ProductExportColumn.stock => IntCellValue(product.stock),
+      ProductExportColumn.isActive =>
+        TextCellValue(product.isActive ? 'true' : 'false'),
+      ProductExportColumn.tracksExpiry =>
+        TextCellValue(product.tracksExpiry ? 'true' : 'false'),
+      ProductExportColumn.expiryAlertDays =>
+        IntCellValue(product.expiryAlertDays ?? 0),
+      ProductExportColumn.defaultShelfLifeDays =>
+        IntCellValue(product.defaultShelfLifeDays ?? 0),
+    };
+  }
+
+  void _writeSelectedHeader(Sheet sheet, List<ProductExportColumn> columns) {
+    for (var index = 0; index < columns.length; index++) {
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: index, rowIndex: 0))
+          .value = TextCellValue(columns[index].key);
+    }
   }
 
   Uint8List writeTemplate() {

@@ -1,5 +1,5 @@
-import '../entities/inventory_product_entity.dart';
-import '../entities/stock_adjustment_type.dart';
+import '../../domain/entities/inventory_product_entity.dart';
+import '../../domain/entities/stock_adjustment_type.dart';
 
 abstract interface class InventoryRepository {
   Stream<List<InventoryProductEntity>> watchProducts();
@@ -9,5 +9,7 @@ abstract interface class InventoryRepository {
     required StockAdjustmentType type,
     required int value,
     String? note,
+    DateTime? expiryDate,
+    String? locationId,
   });
 }

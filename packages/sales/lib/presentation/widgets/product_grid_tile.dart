@@ -136,6 +136,7 @@ class _ProductImage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ProductThumbnail(
       imageLocalPath: isLoading ? null : product.imageLocalPath,
+      imageUrl: isLoading ? null : product.imageUrl,
       placeholderLabel: isLoading ? '...' : product.name,
     );
   }

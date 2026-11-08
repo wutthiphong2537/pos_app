@@ -1,0 +1,33 @@
+default_platform(:android)
+
+require_relative "lib/firebase_storage_apk"
+
+FLAVORS = {
+  "dev" => "lib/main_dev.dart",
+  "stg" => "lib/main_stg.dart",
+  "prd" => "lib/main_prd.dart",
+}.freeze
+
+platform :android do
+  desc "Build a release APK and upload it to Firebase Storage. Prints a stable download URL. Options: flavor:dev|stg|prd (default prd)"
+  lane :deploy do |options|
+    flavor = (options[:flavor] || "prd").to_s
+    UI.user_error!("flavor must be one of: #{FLAVORS.keys.join(', ')}") unless FLAVORS.key?(flavor)
+
+    repo_root = File.expand_path("../..", __dir__)
+    Dir.chdir(repo_root) do
+      sh("fvm", "flutter", "build", "apk", "--flavor", flavor, "-t", FLAVORS[flavor], "--release")
+    end
+
+    apk = File.join(repo_root, "build/app/outputs/flutter-apk/app-#{flavor}-release.apk")
+    UI.user_error!("APK not found at #{apk}") unless File.file?(apk)
+
+    object_name = "releases/android/#{flavor}/pos-#{flavor}.apk"
+    url = FirebaseStorageApk.upload(apk, object_name)
+    url_file = File.join(repo_root, "build/app/outputs/flutter-apk/download-url.txt")
+    File.write(url_file, "#{url}\n")
+
+    UI.success("Download link: #{url}")
+    url
+  end
+end

@@ -36,13 +36,7 @@ class AppShellRouteConfig {
               routes: const ProductsRouteConfig().routes,
             ),
             StatefulShellBranch(
-              routes: [
-                GoRoute(
-                  path: AppShellRoutes.inventory,
-                  name: AppShellRouteNames.inventory,
-                  builder: (context, state) => const InventoryPage(),
-                ),
-              ],
+              routes: const InventoryRouteConfig().routes,
             ),
             StatefulShellBranch(
               routes: [

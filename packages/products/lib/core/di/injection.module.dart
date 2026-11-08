@@ -26,14 +26,19 @@ import 'package:products/domain/repositories/product_repository.dart' as _i183;
 import 'package:products/domain/usecases/deactivate_product_usecase.dart'
     as _i132;
 import 'package:products/domain/usecases/delete_category_usecase.dart' as _i376;
+import 'package:products/domain/usecases/export_import_errors_usecase.dart'
+    as _i579;
 import 'package:products/domain/usecases/export_product_template_usecase.dart'
     as _i410;
 import 'package:products/domain/usecases/export_products_usecase.dart' as _i171;
 import 'package:products/domain/usecases/find_product_for_sale_usecase.dart'
     as _i372;
+import 'package:products/domain/usecases/get_active_storage_locations_usecase.dart'
+    as _i848;
 import 'package:products/domain/usecases/get_categories_usecase.dart' as _i366;
 import 'package:products/domain/usecases/get_product_usecase.dart' as _i422;
 import 'package:products/domain/usecases/import_products_usecase.dart' as _i107;
+import 'package:products/domain/usecases/move_category_usecase.dart' as _i277;
 import 'package:products/domain/usecases/preview_product_import_usecase.dart'
     as _i3;
 import 'package:products/domain/usecases/save_category_usecase.dart' as _i706;
@@ -68,30 +73,18 @@ class ProductsPackageModule extends _i526.MicroPackageModule {
               gh<_i524.ProductDao>(),
               gh<_i524.CategoryDao>(),
               gh<_i524.SyncOutboxDao>(),
-            ));
-    gh.lazySingleton<_i463.CategoryLocalDataSource>(
-        () => _i463.CategoryLocalDataSourceImpl(
-              gh<_i524.CategoryDao>(),
-              gh<_i524.SyncOutboxDao>(),
+              gh<_i524.ProductBatchDao>(),
+              gh<_i524.ProductLocationAssignmentDao>(),
             ));
     gh.lazySingleton<_i183.ProductRepository>(() => _i259.ProductRepositoryImpl(
           gh<_i1016.ProductLocalDataSource>(),
           gh<_i842.ProductImageStorage>(),
+          gh<_i524.ProductBatchDao>(),
+          gh<_i524.StorageLocationDao>(),
+          gh<_i524.ProductStockByLocationDao>(),
         ));
-    gh.lazySingleton<_i821.ProductExcelRepository>(
-        () => _i804.ProductExcelRepositoryImpl(
-              gh<_i841.ProductExcelCodec>(),
-              gh<_i183.ProductRepository>(),
-              gh<_i1016.ProductLocalDataSource>(),
-            ));
-    gh.factory<_i410.ExportProductTemplateUseCase>(() =>
-        _i410.ExportProductTemplateUseCase(gh<_i821.ProductExcelRepository>()));
-    gh.factory<_i171.ExportProductsUseCase>(
-        () => _i171.ExportProductsUseCase(gh<_i821.ProductExcelRepository>()));
-    gh.factory<_i107.ImportProductsUseCase>(
-        () => _i107.ImportProductsUseCase(gh<_i821.ProductExcelRepository>()));
-    gh.factory<_i3.PreviewProductImportUseCase>(() =>
-        _i3.PreviewProductImportUseCase(gh<_i821.ProductExcelRepository>()));
+    gh.factory<_i848.GetActiveStorageLocationsUseCase>(() =>
+        _i848.GetActiveStorageLocationsUseCase(gh<_i524.StorageLocationDao>()));
     gh.factory<_i132.DeactivateProductUseCase>(
         () => _i132.DeactivateProductUseCase(gh<_i183.ProductRepository>()));
     gh.factory<_i372.FindProductForSaleUseCase>(
@@ -108,22 +101,55 @@ class ProductsPackageModule extends _i526.MicroPackageModule {
           gh<_i520.SaveProductUseCase>(),
           gh<_i132.DeactivateProductUseCase>(),
         ));
+    gh.lazySingleton<_i463.CategoryLocalDataSource>(
+        () => _i463.CategoryLocalDataSourceImpl(
+              gh<_i524.CategoryDao>(),
+              gh<_i524.SyncOutboxDao>(),
+            ));
+    gh.lazySingleton<_i821.ProductExcelRepository>(
+        () => _i804.ProductExcelRepositoryImpl(
+              gh<_i841.ProductExcelCodec>(),
+              gh<_i183.ProductRepository>(),
+              gh<_i1016.ProductLocalDataSource>(),
+            ));
+    gh.factory<_i579.ExportImportErrorsUseCase>(() =>
+        _i579.ExportImportErrorsUseCase(gh<_i821.ProductExcelRepository>()));
+    gh.factory<_i410.ExportProductTemplateUseCase>(() =>
+        _i410.ExportProductTemplateUseCase(gh<_i821.ProductExcelRepository>()));
+    gh.factory<_i171.ExportProductsUseCase>(
+        () => _i171.ExportProductsUseCase(gh<_i821.ProductExcelRepository>()));
+    gh.factory<_i107.ImportProductsUseCase>(
+        () => _i107.ImportProductsUseCase(gh<_i821.ProductExcelRepository>()));
+    gh.factory<_i3.PreviewProductImportUseCase>(() =>
+        _i3.PreviewProductImportUseCase(gh<_i821.ProductExcelRepository>()));
     gh.lazySingleton<_i249.CategoryRepository>(() =>
         _i615.CategoryRepositoryImpl(gh<_i463.CategoryLocalDataSource>()));
     gh.factory<_i376.DeleteCategoryUseCase>(
         () => _i376.DeleteCategoryUseCase(gh<_i249.CategoryRepository>()));
     gh.factory<_i366.GetCategoriesUseCase>(
         () => _i366.GetCategoriesUseCase(gh<_i249.CategoryRepository>()));
+    gh.factory<_i277.MoveCategoryUseCase>(
+        () => _i277.MoveCategoryUseCase(gh<_i249.CategoryRepository>()));
     gh.factory<_i706.SaveCategoryUseCase>(
         () => _i706.SaveCategoryUseCase(gh<_i249.CategoryRepository>()));
     gh.factory<_i691.WatchCategoriesUseCase>(
         () => _i691.WatchCategoriesUseCase(gh<_i249.CategoryRepository>()));
+    gh.factory<_i547.ProductFormBloc>(() => _i547.ProductFormBloc(
+          gh<_i422.GetProductUseCase>(),
+          gh<_i366.GetCategoriesUseCase>(),
+          gh<_i848.GetActiveStorageLocationsUseCase>(),
+        ));
+    gh.factory<_i47.CategoryListBloc>(() => _i47.CategoryListBloc(
+          gh<_i691.WatchCategoriesUseCase>(),
+          gh<_i277.MoveCategoryUseCase>(),
+        ));
     gh.factory<_i766.ProductImportExportBloc>(
         () => _i766.ProductImportExportBloc(
               gh<_i171.ExportProductsUseCase>(),
               gh<_i410.ExportProductTemplateUseCase>(),
               gh<_i3.PreviewProductImportUseCase>(),
               gh<_i107.ImportProductsUseCase>(),
+              gh<_i579.ExportImportErrorsUseCase>(),
             ));
     gh.factory<_i20.ProductListBloc>(() => _i20.ProductListBloc(
           gh<_i552.WatchProductsUseCase>(),
@@ -132,12 +158,6 @@ class ProductsPackageModule extends _i526.MicroPackageModule {
     gh.factory<_i757.CategorySaveBloc>(() => _i757.CategorySaveBloc(
           gh<_i706.SaveCategoryUseCase>(),
           gh<_i376.DeleteCategoryUseCase>(),
-        ));
-    gh.factory<_i47.CategoryListBloc>(
-        () => _i47.CategoryListBloc(gh<_i691.WatchCategoriesUseCase>()));
-    gh.factory<_i547.ProductFormBloc>(() => _i547.ProductFormBloc(
-          gh<_i422.GetProductUseCase>(),
-          gh<_i366.GetCategoriesUseCase>(),
         ));
   }
 }

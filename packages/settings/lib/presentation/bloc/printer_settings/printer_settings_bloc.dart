@@ -11,10 +11,8 @@ import 'printer_settings_state.dart';
 @injectable
 class PrinterSettingsBloc
     extends Bloc<PrinterSettingsEvent, PrinterSettingsState> {
-  PrinterSettingsBloc(
-    this._printerSettings,
-    this._printReceiptUseCase,
-  ) : super(const PrinterSettingsInitial()) {
+  PrinterSettingsBloc(this._printerSettings, this._printReceiptUseCase)
+    : super(const PrinterSettingsInitial()) {
     on<PrinterSettingsStarted>(_onStarted);
     on<PrinterSettingsDevicesRefreshRequested>(_onDevicesRefreshRequested);
     on<PrinterSettingsDeviceSelected>(_onDeviceSelected);
@@ -31,7 +29,12 @@ class PrinterSettingsBloc
   ) async {
     try {
       final macAddress = await _printerSettings.getPrinterMacAddress();
-      final paperWidthMm = await _printerSettings.getPaperWidthMm();
+      final builtIn = await _printReceiptUseCase.builtInPrinterStatus();
+      var paperWidthMm = await _printerSettings.getPaperWidthMm();
+      if (builtIn.present && !await _printerSettings.hasSavedPaperWidth()) {
+        paperWidthMm = 80;
+        await _printerSettings.savePaperWidthMm(80);
+      }
       final devices = await _loadDevices();
 
       emit(
@@ -40,6 +43,8 @@ class PrinterSettingsBloc
           selectedMacAddress: macAddress,
           selectedDeviceName: _deviceNameForMac(devices, macAddress),
           paperWidthMm: paperWidthMm,
+          builtInPrinterReady: builtIn.ready,
+          builtInPrinterMessage: builtIn.message,
         ),
       );
     } on Object catch (error) {
@@ -69,16 +74,15 @@ class PrinterSettingsBloc
             current.selectedMacAddress,
           ),
           message: devices.isEmpty
-              ? 'ไม่พบเครื่องพิมพ์ที่จับคู่แล้ว — จับคู่ใน Bluetooth ก่อน'
+              ? (current.builtInPrinterReady
+                    ? 'ใช้เครื่องพิมพ์ในตัวอยู่ ยังไม่พบเครื่องพิมพ์ Bluetooth สำรอง'
+                    : 'ไม่พบเครื่องพิมพ์ Bluetooth ที่จับคู่แล้ว')
               : 'อัปเดตรายการเครื่องพิมพ์แล้ว',
         ),
       );
     } on Object catch (error) {
       emit(
-        current.copyWith(
-          isRefreshingDevices: false,
-          message: error.toString(),
-        ),
+        current.copyWith(isRefreshingDevices: false, message: error.toString()),
       );
     }
   }
@@ -149,36 +153,35 @@ class PrinterSettingsBloc
       emit(
         current.copyWith(
           isPrintingTest: false,
-          message: current.selectedMacAddress == null
-              ? 'พิมพ์ทดสอบไปที่ console (ยังไม่ได้เลือกเครื่องพิมพ์)'
+          message: current.builtInPrinterReady
+              ? 'ส่งใบเสร็จทดสอบไปเครื่องพิมพ์ในตัวแล้ว'
               : 'ส่งใบเสร็จทดสอบแล้ว',
         ),
       );
     } on Object catch (error) {
-      emit(
-        current.copyWith(
-          isPrintingTest: false,
-          message: error.toString(),
-        ),
-      );
+      emit(current.copyWith(isPrintingTest: false, message: error.toString()));
     }
   }
 
   Future<List<PrinterDeviceOption>> _loadDevices() async {
-    final bluetoothEnabled = await PrintBluetoothThermal.bluetoothEnabled;
-    if (!bluetoothEnabled) {
-      throw StateError('กรุณาเปิด Bluetooth ก่อน');
-    }
+    try {
+      final bluetoothEnabled = await PrintBluetoothThermal.bluetoothEnabled;
+      if (!bluetoothEnabled) {
+        return const [];
+      }
 
-    final devices = await PrintBluetoothThermal.pairedBluetooths;
-    return devices
-        .map(
-          (device) => PrinterDeviceOption(
-            name: device.name,
-            macAddress: device.macAdress,
-          ),
-        )
-        .toList();
+      final devices = await PrintBluetoothThermal.pairedBluetooths;
+      return devices
+          .map(
+            (device) => PrinterDeviceOption(
+              name: device.name,
+              macAddress: device.macAdress,
+            ),
+          )
+          .toList();
+    } on Object {
+      return const [];
+    }
   }
 
   String? _deviceNameForMac(

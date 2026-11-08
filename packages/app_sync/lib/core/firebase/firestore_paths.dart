@@ -19,6 +19,28 @@ class FirestorePaths {
 
   String saleDoc(String saleId) => '${salesCollection()}/$saleId';
 
+  String productBatchesCollection() => '$storeDoc/product_batches';
+
+  String productBatchDoc(String batchId) =>
+      '${productBatchesCollection()}/$batchId';
+
+  String storageLocationsCollection() => '$storeDoc/storage_locations';
+
+  String storageLocationDoc(String locationId) =>
+      '${storageLocationsCollection()}/$locationId';
+
+  String productStockByLocationCollection() =>
+      '$storeDoc/product_stock_by_location';
+
+  String productStockByLocationDoc(String id) =>
+      '${productStockByLocationCollection()}/$id';
+
+  String productLocationAssignmentsCollection() =>
+      '$storeDoc/product_location_assignments';
+
+  String productLocationAssignmentDoc(String id) =>
+      '${productLocationAssignmentsCollection()}/$id';
+
   String productImageStoragePath(String productId, String extension) =>
       'stores/$_storeId/products/$productId/image$extension';
 }

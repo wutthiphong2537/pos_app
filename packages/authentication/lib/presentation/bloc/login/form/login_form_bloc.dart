@@ -8,43 +8,57 @@ import 'login_form_state.dart';
 class LoginFormBloc extends Bloc<LoginFormEvent, LoginFormState> {
   LoginFormBloc() : super(const LoginFormReady()) {
     on<LoginFormStarted>(_onStarted);
-    on<LoginFormDigitPressed>(_onDigitPressed);
-    on<LoginFormBackspacePressed>(_onBackspacePressed);
-    on<LoginFormCleared>(_onCleared);
+    on<LoginFormEmailChanged>(_onEmailChanged);
+    on<LoginFormPasswordChanged>(_onPasswordChanged);
+    on<LoginFormPasswordVisibilityToggled>(_onPasswordVisibilityToggled);
+    on<LoginFormPasswordCleared>(_onPasswordCleared);
   }
 
   void _onStarted(LoginFormStarted event, Emitter<LoginFormState> emit) {
     emit(const LoginFormReady());
   }
 
-  void _onDigitPressed(
-    LoginFormDigitPressed event,
+  void _onEmailChanged(
+    LoginFormEmailChanged event,
     Emitter<LoginFormState> emit,
   ) {
     final current = state;
     if (current is! LoginFormReady) {
       return;
     }
-    if (current.pin.length >= current.maxLength) {
-      return;
-    }
-
-    emit(current.copyWith(pin: '${current.pin}${event.digit}'));
+    emit(current.copyWith(email: event.email));
   }
 
-  void _onBackspacePressed(
-    LoginFormBackspacePressed event,
+  void _onPasswordChanged(
+    LoginFormPasswordChanged event,
     Emitter<LoginFormState> emit,
   ) {
     final current = state;
-    if (current is! LoginFormReady || current.pin.isEmpty) {
+    if (current is! LoginFormReady) {
       return;
     }
-
-    emit(current.copyWith(pin: current.pin.substring(0, current.pin.length - 1)));
+    emit(current.copyWith(password: event.password));
   }
 
-  void _onCleared(LoginFormCleared event, Emitter<LoginFormState> emit) {
-    emit(const LoginFormReady());
+  void _onPasswordVisibilityToggled(
+    LoginFormPasswordVisibilityToggled event,
+    Emitter<LoginFormState> emit,
+  ) {
+    final current = state;
+    if (current is! LoginFormReady) {
+      return;
+    }
+    emit(current.copyWith(passwordVisible: !current.passwordVisible));
+  }
+
+  void _onPasswordCleared(
+    LoginFormPasswordCleared event,
+    Emitter<LoginFormState> emit,
+  ) {
+    final current = state;
+    if (current is! LoginFormReady) {
+      return;
+    }
+    emit(current.copyWith(password: ''));
   }
 }

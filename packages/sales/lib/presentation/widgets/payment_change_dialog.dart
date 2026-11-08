@@ -106,12 +106,16 @@ class _PaymentChangeDialogState extends State<PaymentChangeDialog> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'เงินทอน',
+                    widget.sale.paymentMethod.recordsChange
+                        ? 'เงินทอน'
+                        : 'ชำระสำเร็จ',
                     style: AppTypography.headingH3,
                   ),
                   SizedBox(height: AppSpacing.lg.h),
                   Text(
-                    '฿${widget.sale.changeAmount.toStringAsFixed(2)}',
+                    widget.sale.paymentMethod.recordsChange
+                        ? '฿${widget.sale.changeAmount.toStringAsFixed(2)}'
+                        : widget.sale.paymentMethod.label,
                     style: AppTypography.displayTitle.copyWith(
                       color: AppColors.primary,
                       fontSize: 48.sp,
@@ -122,6 +126,11 @@ class _PaymentChangeDialogState extends State<PaymentChangeDialog> {
                   _SummaryRow(
                     label: 'ยอดชำระ',
                     value: widget.sale.totalAmount,
+                  ),
+                  SizedBox(height: AppSpacing.xs.h),
+                  _SummaryRow(
+                    label: 'ช่องทาง',
+                    textValue: widget.sale.paymentMethod.label,
                   ),
                   SizedBox(height: AppSpacing.xs.h),
                   _SummaryRow(
@@ -171,11 +180,13 @@ class _PaymentChangeDialogState extends State<PaymentChangeDialog> {
 class _SummaryRow extends StatelessWidget {
   const _SummaryRow({
     required this.label,
-    required this.value,
+    this.value,
+    this.textValue,
   });
 
   final String label;
-  final double value;
+  final double? value;
+  final String? textValue;
 
   @override
   Widget build(BuildContext context) {
@@ -189,7 +200,7 @@ class _SummaryRow extends StatelessWidget {
           ),
         ),
         Text(
-          '฿${value.toStringAsFixed(2)}',
+          textValue ?? '฿${value!.toStringAsFixed(2)}',
           style: AppTypography.bodyM,
         ),
       ],

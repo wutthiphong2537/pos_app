@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../domain/entities/category_entity.dart';
 import '../../../../domain/entities/product_entity.dart';
+import '../../../../domain/entities/product_form_location_option.dart';
 
 enum ProductFormFieldError {
   nameRequired,
@@ -9,6 +10,11 @@ enum ProductFormFieldError {
   priceInvalid,
   costInvalid,
   stockInvalid,
+  expiryAlertDaysInvalid,
+  defaultShelfLifeDaysInvalid,
+  primaryLocationRequired,
+  primaryLocationNotAllowed,
+  cannotRemovePrimaryLocation,
 }
 
 sealed class ProductFormState extends Equatable {
@@ -40,6 +46,12 @@ final class ProductFormReady extends ProductFormState {
     this.pendingImagePath,
     this.removeImage = false,
     this.isQuickKey = false,
+    this.tracksExpiry = false,
+    this.expiryAlertDays = '7',
+    this.defaultShelfLifeDays = '',
+    this.storageLocations = const [],
+    this.selectedAllowedLocationIds = const [],
+    this.selectedPrimaryLocationId,
   });
 
   final String productId;
@@ -58,6 +70,12 @@ final class ProductFormReady extends ProductFormState {
   final String? pendingImagePath;
   final bool removeImage;
   final bool isQuickKey;
+  final bool tracksExpiry;
+  final String expiryAlertDays;
+  final String defaultShelfLifeDays;
+  final List<ProductFormLocationOption> storageLocations;
+  final List<String> selectedAllowedLocationIds;
+  final String? selectedPrimaryLocationId;
 
   String? get displayImagePath {
     if (removeImage) {
@@ -86,6 +104,13 @@ final class ProductFormReady extends ProductFormState {
     bool clearPendingImage = false,
     bool? removeImage,
     bool? isQuickKey,
+    bool? tracksExpiry,
+    String? expiryAlertDays,
+    String? defaultShelfLifeDays,
+    List<ProductFormLocationOption>? storageLocations,
+    List<String>? selectedAllowedLocationIds,
+    String? selectedPrimaryLocationId,
+    bool clearPrimaryLocation = false,
   }) {
     return ProductFormReady(
       productId: productId,
@@ -107,6 +132,16 @@ final class ProductFormReady extends ProductFormState {
           clearPendingImage ? null : pendingImagePath ?? this.pendingImagePath,
       removeImage: removeImage ?? this.removeImage,
       isQuickKey: isQuickKey ?? this.isQuickKey,
+      tracksExpiry: tracksExpiry ?? this.tracksExpiry,
+      expiryAlertDays: expiryAlertDays ?? this.expiryAlertDays,
+      defaultShelfLifeDays:
+          defaultShelfLifeDays ?? this.defaultShelfLifeDays,
+      storageLocations: storageLocations ?? this.storageLocations,
+      selectedAllowedLocationIds:
+          selectedAllowedLocationIds ?? this.selectedAllowedLocationIds,
+      selectedPrimaryLocationId: clearPrimaryLocation
+          ? null
+          : selectedPrimaryLocationId ?? this.selectedPrimaryLocationId,
     );
   }
 
@@ -133,6 +168,12 @@ final class ProductFormReady extends ProductFormState {
     final parsedPrice = double.parse(price.trim());
     final parsedCost = cost.trim().isEmpty ? null : double.parse(cost.trim());
     final parsedStock = int.parse(stock.trim());
+    final parsedExpiryAlertDays = tracksExpiry && expiryAlertDays.trim().isNotEmpty
+        ? int.parse(expiryAlertDays.trim())
+        : null;
+    final parsedShelfLife = defaultShelfLifeDays.trim().isEmpty
+        ? null
+        : int.parse(defaultShelfLifeDays.trim());
 
     return ProductEntity(
       id: productId,
@@ -147,6 +188,11 @@ final class ProductFormReady extends ProductFormState {
       stock: parsedStock,
       isActive: true,
       isQuickKey: isQuickKey,
+      tracksExpiry: tracksExpiry,
+      expiryAlertDays: parsedExpiryAlertDays,
+      defaultShelfLifeDays: parsedShelfLife,
+      primaryLocationId: selectedPrimaryLocationId,
+      allowedLocationIds: selectedAllowedLocationIds,
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
     );
@@ -170,6 +216,12 @@ final class ProductFormReady extends ProductFormState {
         pendingImagePath,
         removeImage,
         isQuickKey,
+        tracksExpiry,
+        expiryAlertDays,
+        defaultShelfLifeDays,
+        storageLocations,
+        selectedAllowedLocationIds,
+        selectedPrimaryLocationId,
       ];
 }
 
@@ -204,8 +256,32 @@ ProductFormFieldError? resolveProductFormFieldError(ProductFormReady state) {
   }
 
   final stock = int.tryParse(state.stock.trim());
-  if (stock == null || stock < 0) {
+  if (!state.tracksExpiry && (stock == null || stock < 0)) {
     return ProductFormFieldError.stockInvalid;
+  }
+
+  if (state.tracksExpiry && state.expiryAlertDays.trim().isNotEmpty) {
+    final alertDays = int.tryParse(state.expiryAlertDays.trim());
+    if (alertDays == null || alertDays < 0) {
+      return ProductFormFieldError.expiryAlertDaysInvalid;
+    }
+  }
+
+  if (state.defaultShelfLifeDays.trim().isNotEmpty) {
+    final shelfLife = int.tryParse(state.defaultShelfLifeDays.trim());
+    if (shelfLife == null || shelfLife <= 0) {
+      return ProductFormFieldError.defaultShelfLifeDaysInvalid;
+    }
+  }
+
+  if (state.selectedAllowedLocationIds.isNotEmpty) {
+    final primary = state.selectedPrimaryLocationId;
+    if (primary == null || primary.isEmpty) {
+      return ProductFormFieldError.primaryLocationRequired;
+    }
+    if (!state.selectedAllowedLocationIds.contains(primary)) {
+      return ProductFormFieldError.primaryLocationNotAllowed;
+    }
   }
 
   return null;

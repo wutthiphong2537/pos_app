@@ -1,10 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 class PrinterDeviceOption extends Equatable {
-  const PrinterDeviceOption({
-    required this.name,
-    required this.macAddress,
-  });
+  const PrinterDeviceOption({required this.name, required this.macAddress});
 
   final String name;
   final String macAddress;
@@ -30,6 +27,8 @@ final class PrinterSettingsReady extends PrinterSettingsState {
     this.selectedMacAddress,
     this.selectedDeviceName,
     this.paperWidthMm = 58,
+    this.builtInPrinterReady = false,
+    this.builtInPrinterMessage,
     this.isRefreshingDevices = false,
     this.isPrintingTest = false,
     this.message,
@@ -39,6 +38,8 @@ final class PrinterSettingsReady extends PrinterSettingsState {
   final String? selectedMacAddress;
   final String? selectedDeviceName;
   final int paperWidthMm;
+  final bool builtInPrinterReady;
+  final String? builtInPrinterMessage;
   final bool isRefreshingDevices;
   final bool isPrintingTest;
   final String? message;
@@ -48,6 +49,8 @@ final class PrinterSettingsReady extends PrinterSettingsState {
     String? selectedMacAddress,
     String? selectedDeviceName,
     int? paperWidthMm,
+    bool? builtInPrinterReady,
+    String? builtInPrinterMessage,
     bool? isRefreshingDevices,
     bool? isPrintingTest,
     String? message,
@@ -58,8 +61,10 @@ final class PrinterSettingsReady extends PrinterSettingsState {
       selectedMacAddress: selectedMacAddress ?? this.selectedMacAddress,
       selectedDeviceName: selectedDeviceName ?? this.selectedDeviceName,
       paperWidthMm: paperWidthMm ?? this.paperWidthMm,
-      isRefreshingDevices:
-          isRefreshingDevices ?? this.isRefreshingDevices,
+      builtInPrinterReady: builtInPrinterReady ?? this.builtInPrinterReady,
+      builtInPrinterMessage:
+          builtInPrinterMessage ?? this.builtInPrinterMessage,
+      isRefreshingDevices: isRefreshingDevices ?? this.isRefreshingDevices,
       isPrintingTest: isPrintingTest ?? this.isPrintingTest,
       message: clearMessage ? null : message ?? this.message,
     );
@@ -67,14 +72,16 @@ final class PrinterSettingsReady extends PrinterSettingsState {
 
   @override
   List<Object?> get props => [
-        devices,
-        selectedMacAddress,
-        selectedDeviceName,
-        paperWidthMm,
-        isRefreshingDevices,
-        isPrintingTest,
-        message,
-      ];
+    devices,
+    selectedMacAddress,
+    selectedDeviceName,
+    paperWidthMm,
+    builtInPrinterReady,
+    builtInPrinterMessage,
+    isRefreshingDevices,
+    isPrintingTest,
+    message,
+  ];
 }
 
 final class PrinterSettingsFailure extends PrinterSettingsState {

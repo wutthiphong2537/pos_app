@@ -7,6 +7,7 @@ extension CategoryRowMapper on db.Category {
   CategoryEntity toEntity({int productCount = 0}) => CategoryEntity(
         id: id,
         name: name,
+        sortOrder: sortOrder,
         createdAt: createdAt,
         updatedAt: updatedAt,
         productCount: productCount,
@@ -14,7 +15,13 @@ extension CategoryRowMapper on db.Category {
 }
 
 extension ProductRowMapper on db.Product {
-  ProductEntity toEntity({String? categoryName}) => ProductEntity(
+  ProductEntity toEntity({
+    String? categoryName,
+    DateTime? nearestExpiryDate,
+    ProductExpiryStatus expiryStatus = ProductExpiryStatus.none,
+    List<String> allowedLocationIds = const [],
+  }) =>
+      ProductEntity(
         id: id,
         barcode: barcode,
         sku: sku,
@@ -27,10 +34,17 @@ extension ProductRowMapper on db.Product {
         stock: stock,
         isActive: isActive,
         isQuickKey: isQuickKey,
+        tracksExpiry: tracksExpiry,
+        expiryAlertDays: expiryAlertDays,
+        defaultShelfLifeDays: defaultShelfLifeDays,
+        primaryLocationId: primaryLocationId,
+        allowedLocationIds: allowedLocationIds,
         imageLocalPath: imageLocalPath,
         imageStoragePath: imageStoragePath,
         imageUrl: imageUrl,
         imageUpdatedAt: imageUpdatedAt,
+        nearestExpiryDate: nearestExpiryDate,
+        expiryStatus: expiryStatus,
         createdAt: createdAt,
         updatedAt: updatedAt,
       );
@@ -39,9 +53,17 @@ extension ProductRowMapper on db.Product {
 ProductEntity mapProductRow(
   db.Product row, {
   Map<String, db.Category>? categoriesById,
+  DateTime? nearestExpiryDate,
+  ProductExpiryStatus expiryStatus = ProductExpiryStatus.none,
+  List<String> allowedLocationIds = const [],
 }) {
   final categoryName = row.categoryId == null
       ? null
       : categoriesById?[row.categoryId]?.name;
-  return row.toEntity(categoryName: categoryName);
+  return row.toEntity(
+    categoryName: categoryName,
+    nearestExpiryDate: nearestExpiryDate,
+    expiryStatus: expiryStatus,
+    allowedLocationIds: allowedLocationIds,
+  );
 }

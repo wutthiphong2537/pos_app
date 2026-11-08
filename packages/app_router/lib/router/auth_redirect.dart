@@ -1,24 +1,35 @@
-import 'package:app_session/app_session.dart';
-import 'package:authentication/authentication.dart';
 import 'package:app_shell/app_shell.dart';
+import 'package:authentication/authentication.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:splash/splash.dart';
 
-Future<String?> resolveAuthRedirect(
-  GetIt getIt,
-  GoRouterState state,
-) async {
-  final session = await getIt<GetStaffSessionUseCase>().call();
+Future<String?> resolveAuthRedirect(GetIt getIt, GoRouterState state) async {
   final location = state.matchedLocation;
-  final isLogin = location == AuthenticationRoutes.login;
-  final isSplash = location == SplashRoutes.splash;
+  if (location == SplashRoutes.splash) {
+    return null;
+  }
 
-  if (session == null && !isLogin && !isSplash) {
-    return AuthenticationRoutes.login;
+  final gate = await getIt<GetAuthGateUseCase>().call();
+  final target = switch (gate) {
+    AuthGate.signedOut => AuthenticationRoutes.login,
+    AuthGate.needsPinSetup => AuthenticationRoutes.setupPin,
+    AuthGate.locked => AuthenticationRoutes.unlock,
+    AuthGate.unlocked => null,
+  };
+
+  if (target == null) {
+    final isAuthRoute =
+        location == AuthenticationRoutes.login ||
+        location == AuthenticationRoutes.setupPin ||
+        location == AuthenticationRoutes.unlock;
+    if (isAuthRoute) {
+      return AppShellRoutes.sales;
+    }
+    return null;
   }
-  if (session != null && isLogin) {
-    return AppShellRoutes.sales;
+  if (location == target) {
+    return null;
   }
-  return null;
+  return target;
 }

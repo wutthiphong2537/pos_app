@@ -48,9 +48,15 @@ class ProductImagePicker extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       CommonButton(
+                        label: 'ถ่ายรูป',
+                        variant: CommonButtonVariant.secondary,
+                        onPressed: () => _pickImage(context, ImageSource.camera),
+                      ),
+                      SizedBox(height: AppSpacing.sm.h),
+                      CommonButton(
                         label: 'เลือกรูป',
                         variant: CommonButtonVariant.secondary,
-                        onPressed: () => _pickImage(context),
+                        onPressed: () => _pickImage(context, ImageSource.gallery),
                       ),
                       if (state.displayImagePath != null) ...[
                         SizedBox(height: AppSpacing.sm.h),
@@ -73,12 +79,13 @@ class ProductImagePicker extends StatelessWidget {
     );
   }
 
-  Future<void> _pickImage(BuildContext context) async {
+  Future<void> _pickImage(BuildContext context, ImageSource source) async {
     final picker = ImagePicker();
     final file = await picker.pickImage(
-      source: ImageSource.gallery,
+      source: source,
       maxWidth: 1024,
       imageQuality: 80,
+      preferredCameraDevice: CameraDevice.rear,
     );
     if (!context.mounted || file == null) {
       return;

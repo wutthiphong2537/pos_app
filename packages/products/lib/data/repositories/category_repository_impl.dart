@@ -39,6 +39,7 @@ class CategoryRepositoryImpl implements CategoryRepository {
     final normalized = CategoryEntity(
       id: category.id,
       name: name,
+      sortOrder: existing?.sortOrder ?? category.sortOrder,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
       productCount: existing?.productCount ?? 0,
@@ -68,4 +69,8 @@ class CategoryRepositoryImpl implements CategoryRepository {
 
     await _localDataSource.deleteCategory(id);
   }
+
+  @override
+  Future<void> moveCategory(String categoryId, {required bool up}) =>
+      _localDataSource.moveCategory(categoryId, up: up);
 }

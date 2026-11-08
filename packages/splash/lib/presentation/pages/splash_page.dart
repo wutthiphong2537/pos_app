@@ -38,14 +38,9 @@ class _SplashPageState extends State<SplashPage> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                'POS Mini Mart',
-                style: AppTypography.displayTitle,
-              ),
+              Text('POS Mini Mart', style: AppTypography.displayTitle),
               SizedBox(height: AppSpacing.lg.h),
-              const CircularProgressIndicator(
-                color: AppColors.primary,
-              ),
+              const CircularProgressIndicator(color: AppColors.primary),
             ],
           ),
         ),

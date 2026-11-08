@@ -10,4 +10,6 @@ abstract interface class CategoryRepository {
   Future<void> saveCategory(CategoryEntity category);
 
   Future<void> deleteCategory(String id);
+
+  Future<void> moveCategory(String categoryId, {required bool up});
 }

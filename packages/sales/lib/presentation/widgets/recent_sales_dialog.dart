@@ -58,7 +58,7 @@ class RecentSalesDialog extends StatelessWidget {
                             style: AppTypography.headingH3,
                           ),
                           subtitle: Text(
-                            '${sale.createdAt.toThaiDateTimeRow()} · ${sale.itemCount} รายการ',
+                            '${sale.createdAt.toThaiDateTimeRow()} · ${sale.paymentMethod.label} · ${sale.itemCount} รายการ',
                           ),
                           trailing: sale.isCompleted
                               ? TextButton(

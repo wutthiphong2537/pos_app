@@ -28,6 +28,8 @@
 	<true/>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>ใช้เลือกรูปภาพสินค้า</string>
+	<key>NSCameraUsageDescription</key>
+	<string>ใช้ถ่ายรูปภาพสินค้า</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>ใช้เชื่อมต่อเครื่องพิมพ์ใบเสร็จ Bluetooth</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>

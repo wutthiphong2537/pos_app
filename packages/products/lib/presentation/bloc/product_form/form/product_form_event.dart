@@ -112,6 +112,51 @@ final class ProductFormQuickKeyChanged extends ProductFormEvent {
   List<Object?> get props => [isQuickKey];
 }
 
+final class ProductFormTracksExpiryChanged extends ProductFormEvent {
+  const ProductFormTracksExpiryChanged(this.tracksExpiry);
+
+  final bool tracksExpiry;
+
+  @override
+  List<Object?> get props => [tracksExpiry];
+}
+
+final class ProductFormExpiryAlertDaysChanged extends ProductFormEvent {
+  const ProductFormExpiryAlertDaysChanged(this.days);
+
+  final String days;
+
+  @override
+  List<Object?> get props => [days];
+}
+
+final class ProductFormDefaultShelfLifeDaysChanged extends ProductFormEvent {
+  const ProductFormDefaultShelfLifeDaysChanged(this.days);
+
+  final String days;
+
+  @override
+  List<Object?> get props => [days];
+}
+
+final class ProductFormPrimaryLocationChanged extends ProductFormEvent {
+  const ProductFormPrimaryLocationChanged(this.locationId);
+
+  final String? locationId;
+
+  @override
+  List<Object?> get props => [locationId];
+}
+
+final class ProductFormAllowedLocationToggled extends ProductFormEvent {
+  const ProductFormAllowedLocationToggled(this.locationId);
+
+  final String locationId;
+
+  @override
+  List<Object?> get props => [locationId];
+}
+
 final class ProductFormValidationFailed extends ProductFormEvent {
   const ProductFormValidationFailed(this.error);
 

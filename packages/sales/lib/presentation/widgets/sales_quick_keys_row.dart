@@ -73,6 +73,7 @@ class _QuickKeyButton extends StatelessWidget {
                   height: double.infinity,
                   child: ProductThumbnail(
                     imageLocalPath: product.imageLocalPath,
+                    imageUrl: product.imageUrl,
                     placeholderLabel: product.name,
                     borderRadius: BorderRadius.zero,
                   ),
@@ -95,12 +96,12 @@ class _QuickKeyButton extends StatelessWidget {
                         ),
                         SizedBox(height: 2.h),
                         Text(
-                          isOutOfStock
-                              ? 'หมด'
+                          product.stock <= 0
+                              ? '฿${product.price.toStringAsFixed(0)} · หมด'
                               : '฿${product.price.toStringAsFixed(0)}',
                           style: AppTypography.captionM.copyWith(
-                            color: isOutOfStock
-                                ? AppColors.error
+                            color: product.stock <= 0
+                                ? AppColors.warningDark
                                 : AppColors.primary,
                             fontSize: 10.sp,
                           ),

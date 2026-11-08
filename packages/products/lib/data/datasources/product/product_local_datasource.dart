@@ -47,6 +47,11 @@ abstract interface class ProductLocalDataSource {
 
   Future<void> enqueueProductSync(String productId);
 
+  Future<void> replaceLocationAssignments({
+    required String productId,
+    required List<String> locationIds,
+  });
+
   Future<void> enqueueProductImageSync(
     String productId, {
     required String action,
@@ -61,11 +66,15 @@ class ProductLocalDataSourceImpl implements ProductLocalDataSource {
     this._productDao,
     this._categoryDao,
     this._syncOutboxDao,
+    this._batchDao,
+    this._assignmentDao,
   );
 
   final db.ProductDao _productDao;
   final db.CategoryDao _categoryDao;
   final db.SyncOutboxDao _syncOutboxDao;
+  final db.ProductBatchDao _batchDao;
+  final db.ProductLocationAssignmentDao _assignmentDao;
   final Uuid _uuid = const Uuid();
 
   @override
@@ -81,9 +90,40 @@ class ProductLocalDataSourceImpl implements ProductLocalDataSource {
   Future<List<ProductEntity>> _mapProductRows(List<db.Product> rows) async {
     final categories = await _categoryDao.getAll();
     final categoriesById = {for (final row in categories) row.id: row};
-    return rows
-        .map((row) => mapProductRow(row, categoriesById: categoriesById))
-        .toList();
+    final mapped = <ProductEntity>[];
+    for (final row in rows) {
+      mapped.add(await _mapSingleRow(row, categoriesById: categoriesById));
+    }
+    return mapped;
+  }
+
+  Future<ProductEntity> _mapSingleRow(
+    db.Product row, {
+    Map<String, db.Category>? categoriesById,
+  }) async {
+    final categories = categoriesById ?? {
+      for (final category in await _categoryDao.getAll()) category.id: category,
+    };
+    DateTime? nearestExpiryDate;
+    var expiryStatus = ProductExpiryStatus.none;
+    if (row.tracksExpiry) {
+      nearestExpiryDate = await _batchDao.nearestExpiryDate(row.id);
+      final alertDays = row.expiryAlertDays ?? 7;
+      expiryStatus = resolveExpiryStatus(
+        tracksExpiry: true,
+        nearestExpiryDate: nearestExpiryDate,
+        hasExpiredStock: await _batchDao.hasExpiredStock(row.id),
+        hasNearExpiryStock: await _batchDao.hasNearExpiryStock(row.id, alertDays),
+      );
+    }
+
+    return mapProductRow(
+      row,
+      categoriesById: categories,
+      nearestExpiryDate: nearestExpiryDate,
+      expiryStatus: expiryStatus,
+      allowedLocationIds: await _assignmentDao.locationIdsForProduct(row.id),
+    );
   }
 
   @override
@@ -93,12 +133,7 @@ class ProductLocalDataSourceImpl implements ProductLocalDataSource {
       return null;
     }
 
-    String? categoryName;
-    if (row.categoryId != null) {
-      categoryName = (await _categoryDao.findById(row.categoryId!))?.name;
-    }
-
-    return row.toEntity(categoryName: categoryName);
+    return _mapSingleRow(row);
   }
 
   @override
@@ -108,12 +143,7 @@ class ProductLocalDataSourceImpl implements ProductLocalDataSource {
       return null;
     }
 
-    String? categoryName;
-    if (row.categoryId != null) {
-      categoryName = (await _categoryDao.findById(row.categoryId!))?.name;
-    }
-
-    return row.toEntity(categoryName: categoryName);
+    return _mapSingleRow(row);
   }
 
   @override
@@ -123,12 +153,7 @@ class ProductLocalDataSourceImpl implements ProductLocalDataSource {
       return null;
     }
 
-    String? categoryName;
-    if (row.categoryId != null) {
-      categoryName = (await _categoryDao.findById(row.categoryId!))?.name;
-    }
-
-    return row.toEntity(categoryName: categoryName);
+    return _mapSingleRow(row);
   }
 
   @override
@@ -138,12 +163,7 @@ class ProductLocalDataSourceImpl implements ProductLocalDataSource {
       return null;
     }
 
-    String? categoryName;
-    if (row.categoryId != null) {
-      categoryName = (await _categoryDao.findById(row.categoryId!))?.name;
-    }
-
-    return row.toEntity(categoryName: categoryName);
+    return _mapSingleRow(row);
   }
 
   @override
@@ -153,12 +173,7 @@ class ProductLocalDataSourceImpl implements ProductLocalDataSource {
       return null;
     }
 
-    String? categoryName;
-    if (row.categoryId != null) {
-      categoryName = (await _categoryDao.findById(row.categoryId!))?.name;
-    }
-
-    return row.toEntity(categoryName: categoryName);
+    return _mapSingleRow(row);
   }
 
   @override
@@ -218,6 +233,10 @@ class ProductLocalDataSourceImpl implements ProductLocalDataSource {
         stock: product.stock,
         isActive: product.isActive,
         isQuickKey: product.isQuickKey,
+        tracksExpiry: product.tracksExpiry,
+        expiryAlertDays: Value(product.expiryAlertDays),
+        defaultShelfLifeDays: Value(product.defaultShelfLifeDays),
+        primaryLocationId: Value(product.primaryLocationId),
         imageLocalPath: Value(product.imageLocalPath),
         imageStoragePath: Value(product.imageStoragePath),
         imageUrl: Value(product.imageUrl),
@@ -243,6 +262,41 @@ class ProductLocalDataSourceImpl implements ProductLocalDataSource {
       entityId: productId,
       payload: jsonEncode({'productId': productId}),
     );
+  }
+
+  @override
+  Future<void> replaceLocationAssignments({
+    required String productId,
+    required List<String> locationIds,
+  }) async {
+    final result = await _assignmentDao.replaceForProduct(
+      productId: productId,
+      locationIds: locationIds,
+    );
+
+    for (final assignmentId in result.upsertedIds) {
+      await _syncOutboxDao.enqueueUpsert(
+        id: _uuid.v4(),
+        entityType: 'product_location_assignment',
+        entityId: assignmentId,
+        payload: jsonEncode({
+          'assignmentId': assignmentId,
+          'action': 'upsert',
+        }),
+      );
+    }
+
+    for (final assignmentId in result.deletedIds) {
+      await _syncOutboxDao.enqueueUpsert(
+        id: _uuid.v4(),
+        entityType: 'product_location_assignment',
+        entityId: assignmentId,
+        payload: jsonEncode({
+          'assignmentId': assignmentId,
+          'action': 'delete',
+        }),
+      );
+    }
   }
 
   @override
@@ -298,23 +352,20 @@ class ProductLocalDataSourceImpl implements ProductLocalDataSource {
     final categories = await _categoryDao.getAll();
     final categoriesById = {for (final row in categories) row.id: row};
 
-    return rows
-        .where((row) {
-          if (!includeInactive && !row.isActive) {
-            return false;
-          }
-          if (categoryId != null && row.categoryId != categoryId) {
-            return false;
-          }
-          return true;
-        })
-        .map(
-          (row) => mapProductRow(
-            row,
-            categoriesById: categoriesById,
-          ),
-        )
-        .toList();
+    final filtered = rows.where((row) {
+      if (!includeInactive && !row.isActive) {
+        return false;
+      }
+      if (categoryId != null && row.categoryId != categoryId) {
+        return false;
+      }
+      return true;
+    });
+    final mapped = <ProductEntity>[];
+    for (final row in filtered) {
+      mapped.add(await _mapSingleRow(row, categoriesById: categoriesById));
+    }
+    return mapped;
   }
 
   db.ProductsCompanion _toCompanion(ProductEntity product) {
@@ -330,6 +381,10 @@ class ProductLocalDataSourceImpl implements ProductLocalDataSource {
       stock: Value(product.stock),
       isActive: Value(product.isActive),
       isQuickKey: Value(product.isQuickKey),
+      tracksExpiry: Value(product.tracksExpiry),
+      expiryAlertDays: Value(product.expiryAlertDays),
+      defaultShelfLifeDays: Value(product.defaultShelfLifeDays),
+      primaryLocationId: Value(product.primaryLocationId),
       imageLocalPath: Value(product.imageLocalPath),
       imageStoragePath: Value(product.imageStoragePath),
       imageUrl: Value(product.imageUrl),

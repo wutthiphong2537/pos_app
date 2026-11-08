@@ -1,19 +1,29 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:uuid/uuid.dart';
 
 import '../daos/category_dao.dart';
+import '../daos/location_count_dao.dart';
+import '../daos/product_batch_dao.dart';
 import '../daos/product_dao.dart';
+import '../daos/product_location_assignment_dao.dart';
+import '../daos/product_stock_by_location_dao.dart';
 import '../daos/sale_dao.dart';
 import '../daos/staff_dao.dart';
+import '../daos/storage_location_dao.dart';
 import '../daos/sync_entity_dao.dart';
 import '../daos/sync_outbox_dao.dart';
 import '../tables/categories.dart';
+import '../tables/product_batches.dart';
+import '../tables/product_location_assignments.dart';
+import '../tables/product_stock_by_location.dart';
 import '../tables/products.dart';
 import '../tables/sale_items.dart';
 import '../tables/sales.dart';
 import '../tables/staff.dart';
 import '../tables/stock_movements.dart';
+import '../tables/storage_locations.dart';
 import '../tables/sync_outbox.dart';
 
 part 'app_database.g.dart';
@@ -21,7 +31,11 @@ part 'app_database.g.dart';
 @DriftDatabase(
   tables: [
     Categories,
+    StorageLocations,
     Products,
+    ProductBatches,
+    ProductStockByLocation,
+    ProductLocationAssignments,
     Sales,
     SaleItems,
     StockMovements,
@@ -30,7 +44,12 @@ part 'app_database.g.dart';
   ],
   daos: [
     CategoryDao,
+    StorageLocationDao,
+    LocationCountDao,
     ProductDao,
+    ProductBatchDao,
+    ProductStockByLocationDao,
+    ProductLocationAssignmentDao,
     SaleDao,
     StaffDao,
     SyncOutboxDao,
@@ -41,7 +60,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -57,8 +76,291 @@ class AppDatabase extends _$AppDatabase {
           if (from < 3) {
             await m.createTable(staff);
           }
+          if (from < 4) {
+            await m.addColumn(products, products.tracksExpiry);
+            await m.addColumn(products, products.expiryAlertDays);
+            await m.addColumn(products, products.defaultShelfLifeDays);
+            await m.createTable(productBatches);
+            await m.addColumn(stockMovements, stockMovements.batchId);
+            await m.addColumn(stockMovements, stockMovements.note);
+          }
+          if (from < 5) {
+            await m.createTable(storageLocations);
+            await m.createTable(productStockByLocation);
+            await m.addColumn(products, products.primaryLocationId);
+            await m.addColumn(productBatches, productBatches.locationId);
+            await m.addColumn(stockMovements, stockMovements.locationId);
+            await _migrateStorageLocationsV5();
+          }
+          if (from < 6) {
+            await m.createTable(productLocationAssignments);
+            await _migrateProductLocationAssignmentsV6();
+          }
+          if (from < 7) {
+            await _migrateProductStockByLocationV7();
+          }
+          if (from < 8) {
+            await _migrateProductBatchStockV8();
+          }
+          if (from < 9) {
+            await m.addColumn(categories, categories.sortOrder);
+            await _migrateCategorySortOrderV9();
+          }
+          if (from < 10) {
+            await m.addColumn(sales, sales.paymentMethod);
+          }
+          if (from < 11) {
+            await m.addColumn(products, products.isVatable);
+            await m.addColumn(saleItems, saleItems.isVatable);
+            await m.addColumn(sales, sales.vatRate);
+            await m.addColumn(sales, sales.vatableAmount);
+            await m.addColumn(sales, sales.vatAmount);
+            await m.addColumn(sales, sales.exemptAmount);
+            await m.addColumn(sales, sales.receiptNo);
+            await m.addColumn(sales, sales.receiptSeq);
+          }
         },
       );
+
+  Future<void> _migrateStorageLocationsV5() async {
+    const uuid = Uuid();
+    final now = DateTime.now();
+    final defaultId = uuid.v4();
+
+    await into(storageLocations).insert(
+      StorageLocationsCompanion.insert(
+        id: defaultId,
+        code: StorageLocationDao.defaultLocationCode,
+        name: 'คลังหลัก',
+        sortOrder: const Value(0),
+        isActive: const Value(true),
+        createdAt: now,
+        updatedAt: now,
+        syncStatus: const Value('synced'),
+      ),
+    );
+
+    final allProducts = await select(products).get();
+    for (final product in allProducts) {
+      if (product.tracksExpiry) {
+        await (update(productBatches)
+              ..where((row) => row.productId.equals(product.id)))
+            .write(
+          ProductBatchesCompanion(
+            locationId: Value(defaultId),
+            updatedAt: Value(now),
+          ),
+        );
+        continue;
+      }
+
+      if (product.stock <= 0) {
+        continue;
+      }
+
+      await into(productStockByLocation).insert(
+        ProductStockByLocationCompanion.insert(
+          id: uuid.v4(),
+          productId: product.id,
+          locationId: defaultId,
+          quantity: Value(product.stock),
+          updatedAt: now,
+          syncStatus: const Value('synced'),
+        ),
+      );
+
+      await (update(products)..where((row) => row.id.equals(product.id))).write(
+        ProductsCompanion(
+          primaryLocationId: Value(defaultId),
+          updatedAt: Value(now),
+        ),
+      );
+    }
+  }
+
+  Future<void> _migrateProductLocationAssignmentsV6() async {
+    const uuid = Uuid();
+    final now = DateTime.now();
+    final allProducts = await select(products).get();
+    for (final product in allProducts) {
+      final primaryId = product.primaryLocationId;
+      if (primaryId == null || primaryId.isEmpty) {
+        continue;
+      }
+
+      await into(productLocationAssignments).insert(
+        ProductLocationAssignmentsCompanion.insert(
+          id: uuid.v4(),
+          productId: product.id,
+          locationId: primaryId,
+          updatedAt: now,
+          syncStatus: const Value('synced'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _migrateProductStockByLocationV7() async {
+    const uuid = Uuid();
+    final now = DateTime.now();
+
+    var defaultLocation = await (select(storageLocations)
+          ..where(
+            (row) => row.code.upper().equals(
+                  StorageLocationDao.defaultLocationCode,
+                ),
+          ))
+        .getSingleOrNull();
+    defaultLocation ??= await (select(storageLocations)
+          ..orderBy([
+            (row) => OrderingTerm.asc(row.sortOrder),
+            (row) => OrderingTerm.asc(row.code),
+          ])
+          ..limit(1))
+        .getSingleOrNull();
+    if (defaultLocation == null) {
+      return;
+    }
+
+    final defaultId = defaultLocation.id;
+    final allProducts = await select(products).get();
+    for (final product in allProducts) {
+      if (product.tracksExpiry || product.stock <= 0) {
+        continue;
+      }
+
+      final sumExp = productStockByLocation.quantity.sum();
+      final sumQuery = selectOnly(productStockByLocation)
+        ..addColumns([sumExp])
+        ..where(productStockByLocation.productId.equals(product.id));
+      final sumRow = await sumQuery.getSingle();
+      final locationSum = sumRow.read(sumExp) ?? 0;
+      if (locationSum == product.stock) {
+        continue;
+      }
+
+      final locationId = product.primaryLocationId ?? defaultId;
+      final delta = product.stock - locationSum;
+      if (delta > 0) {
+        final existing = await (select(productStockByLocation)
+              ..where(
+                (row) =>
+                    row.productId.equals(product.id) &
+                    row.locationId.equals(locationId),
+              ))
+            .getSingleOrNull();
+        if (existing == null) {
+          await into(productStockByLocation).insert(
+            ProductStockByLocationCompanion.insert(
+              id: uuid.v4(),
+              productId: product.id,
+              locationId: locationId,
+              quantity: Value(delta),
+              updatedAt: now,
+              syncStatus: const Value('pending'),
+            ),
+          );
+        } else {
+          await (update(productStockByLocation)
+                ..where((row) => row.id.equals(existing.id)))
+              .write(
+            ProductStockByLocationCompanion(
+              quantity: Value(existing.quantity + delta),
+              updatedAt: Value(now),
+              syncStatus: const Value('pending'),
+            ),
+          );
+        }
+      }
+    }
+  }
+
+  Future<void> _migrateProductBatchStockV8() async {
+    const uuid = Uuid();
+    final now = DateTime.now();
+
+    var defaultLocation = await (select(storageLocations)
+          ..where(
+            (row) => row.code.upper().equals(
+                  StorageLocationDao.defaultLocationCode,
+                ),
+          ))
+        .getSingleOrNull();
+    defaultLocation ??= await (select(storageLocations)
+          ..orderBy([
+            (row) => OrderingTerm.asc(row.sortOrder),
+            (row) => OrderingTerm.asc(row.code),
+          ])
+          ..limit(1))
+        .getSingleOrNull();
+
+    final today = DateTime(now.year, now.month, now.day);
+    final allProducts = await select(products).get();
+    for (final product in allProducts) {
+      if (!product.tracksExpiry) {
+        continue;
+      }
+
+      final countExp = productBatches.id.count();
+      final countQuery = selectOnly(productBatches)
+        ..addColumns([countExp])
+        ..where(productBatches.productId.equals(product.id));
+      final batchCountRow = await countQuery.getSingle();
+      final batchCount = batchCountRow.read(countExp) ?? 0;
+
+      final sumExp = productBatches.quantity.sum();
+      final nonExpiredQuery = selectOnly(productBatches)
+        ..addColumns([sumExp])
+        ..where(
+          productBatches.productId.equals(product.id) &
+              productBatches.quantity.isBiggerThanValue(0) &
+              productBatches.expiryDate.isBiggerOrEqualValue(today),
+        );
+      var sellable = (await nonExpiredQuery.getSingle()).read(sumExp) ?? 0;
+
+      if (sellable == 0 &&
+          batchCount == 0 &&
+          product.stock > 0 &&
+          defaultLocation != null) {
+        await into(productBatches).insert(
+          ProductBatchesCompanion.insert(
+            id: uuid.v4(),
+            productId: product.id,
+            quantity: Value(product.stock),
+            expiryDate: today.add(
+              Duration(days: product.defaultShelfLifeDays ?? 7),
+            ),
+            receivedAt: now,
+            locationId: Value(product.primaryLocationId ?? defaultLocation.id),
+            createdAt: now,
+            updatedAt: now,
+            syncStatus: const Value('pending'),
+          ),
+        );
+        sellable = product.stock;
+      }
+
+      await (update(products)..where((row) => row.id.equals(product.id))).write(
+        ProductsCompanion(
+          stock: Value(sellable),
+          updatedAt: Value(now),
+          syncStatus: const Value('pending'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _migrateCategorySortOrderV9() async {
+    final rows = await (select(categories)
+          ..orderBy([(row) => OrderingTerm.asc(row.name)]))
+        .get();
+    for (var index = 0; index < rows.length; index++) {
+      await (update(categories)..where((row) => row.id.equals(rows[index].id)))
+          .write(
+        CategoriesCompanion(sortOrder: Value(index)),
+      );
+    }
+  }
 
   static QueryExecutor _openConnection() {
     return driftDatabase(

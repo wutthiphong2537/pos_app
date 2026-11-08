@@ -75,9 +75,20 @@ class ProductDao extends DatabaseAccessor<AppDatabase> with _$ProductDaoMixin {
     return (update(products)..where((row) => row.id.equals(productId))).write(
       ProductsCompanion(
         stock: Value(product.stock + delta),
-        updatedAt: Value(DateTime.now()),
         syncStatus: const Value('pending'),
       ),
     );
   }
+
+  Future<int> setPrimaryLocationId({
+    required String productId,
+    required String? locationId,
+  }) =>
+      (update(products)..where((row) => row.id.equals(productId))).write(
+        ProductsCompanion(
+          primaryLocationId: Value(locationId),
+          updatedAt: Value(DateTime.now()),
+          syncStatus: const Value('pending'),
+        ),
+      );
 }

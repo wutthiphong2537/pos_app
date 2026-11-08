@@ -36,10 +36,7 @@ class SalesToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        _ToolbarIconButton(
-          icon: Icons.tune_rounded,
-          onPressed: onTunePressed,
-        ),
+        _ToolbarIconButton(icon: Icons.tune_rounded, onPressed: onTunePressed),
         SizedBox(width: AppSpacing.sm.w),
         _CategoryDropdown(
           label: selectedCategoryLabel,
@@ -160,10 +157,7 @@ class _CategoryDropdown extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.sm.r),
       ),
       itemBuilder: (context) => [
-        const PopupMenuItem<String?>(
-          value: null,
-          child: Text('ทั้งหมด'),
-        ),
+        const PopupMenuItem<String?>(value: null, child: Text('ทั้งหมด')),
         for (final category in categories)
           PopupMenuItem<String?>(
             value: category.id,
@@ -181,7 +175,11 @@ class _CategoryDropdown extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.filter_list_rounded, size: 16.sp, color: AppColors.onSurface),
+            Icon(
+              Icons.filter_list_rounded,
+              size: 16.sp,
+              color: AppColors.onSurface,
+            ),
             SizedBox(width: AppSpacing.sm.w),
             Text(label, style: AppTypography.bodyM),
             SizedBox(width: AppSpacing.sm.w),
@@ -233,11 +231,12 @@ class _SalesSearchField extends StatelessWidget {
             child: TextField(
               controller: controller,
               focusNode: focusNode,
+              textInputAction: TextInputAction.done,
               onChanged: onChanged,
               onSubmitted: onSubmitted,
               style: AppTypography.bodyM,
               decoration: InputDecoration(
-                hintText: 'ค้นหา name/serial/barcode (Ctrl+f)',
+                hintText: 'สแกนบาร์โค้ด หรือค้นหาชื่อสินค้า',
                 hintStyle: AppTypography.bodyM.copyWith(
                   color: AppColors.onSurfaceVariant,
                   fontSize: 12.sp,

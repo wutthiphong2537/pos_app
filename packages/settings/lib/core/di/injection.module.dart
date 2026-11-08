@@ -8,6 +8,8 @@ import 'dart:async' as _i687;
 import 'package:common/common.dart' as _i107;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:sales/domain/usecases/print_receipt_usecase.dart' as _i478;
+import 'package:settings/presentation/bloc/payment_settings/payment_settings_bloc.dart'
+    as _i154;
 import 'package:settings/presentation/bloc/printer_settings/printer_settings_bloc.dart'
     as _i255;
 
@@ -18,6 +20,10 @@ class SettingsPackageModule extends _i526.MicroPackageModule {
     gh.factory<_i255.PrinterSettingsBloc>(() => _i255.PrinterSettingsBloc(
           gh<_i107.PrinterSettingsRepository>(),
           gh<_i478.PrintReceiptUseCase>(),
+        ));
+    gh.factory<_i154.PaymentSettingsBloc>(() => _i154.PaymentSettingsBloc(
+          gh<_i107.GetPromptPayIdUseCase>(),
+          gh<_i107.SavePromptPayIdUseCase>(),
         ));
   }
 }

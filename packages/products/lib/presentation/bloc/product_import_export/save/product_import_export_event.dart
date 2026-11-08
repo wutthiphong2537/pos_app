@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../domain/entities/product_export_column.dart';
 import '../../../../domain/entities/product_import_mode.dart';
 
 sealed class ProductImportExportEvent extends Equatable {
@@ -13,13 +14,15 @@ final class ProductExportRequested extends ProductImportExportEvent {
   const ProductExportRequested({
     this.categoryId,
     this.includeInactive = true,
+    this.columns = ProductExportColumn.defaults,
   });
 
   final String? categoryId;
   final bool includeInactive;
+  final List<ProductExportColumn> columns;
 
   @override
-  List<Object?> get props => [categoryId, includeInactive];
+  List<Object?> get props => [categoryId, includeInactive, columns];
 }
 
 final class ProductTemplateExportRequested extends ProductImportExportEvent {

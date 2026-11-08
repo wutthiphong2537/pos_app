@@ -1,14 +1,194 @@
 rules_version = '2';
 
+// Single rules file for Firebase project pos-app-3f0c4, shared by:
+//   1. POS tablet (Flutter, pos_app)  — signed in with a manager email (sync page)
+//   2. POS web (React, pos_web)        — Email/Password managers (back office) with users/{uid} profile
+//   3. money-monthly (shop-finance)    — Google sign-in owners / viewers
+// Anonymous Auth is not used anymore; anonymous sessions get no access.
+// Keep pos_app/firebase/firestore.rules identical to this file.
+// Deploy manually after review: firebase deploy --only firestore:rules,firestore:indexes
 service cloud.firestore {
   match /databases/{database}/documents {
-    // POS app data lives under stores/{storeId}/…
-    // Paths: products, categories, sales (see FirestorePaths).
-    //
-    // MVP (no Firebase Auth in sync yet): allow read/write for dev/stg.
-    // Phase 2: replace `if true` with authenticated store-scoped checks.
+
+    // ---------------------------------------------------------------------
+    // Shared helpers
+    // ---------------------------------------------------------------------
+
+    function userPath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    // Web staff: a non-anonymous account with an active users/{uid} profile.
+    function isStaff() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && exists(userPath())
+        && get(userPath()).data.active == true
+        && get(userPath()).data.role in ['cashier', 'manager'];
+    }
+
+    function isManager() {
+      return isStaff() && get(userPath()).data.role == 'manager';
+    }
+
+    // ---------------------------------------------------------------------
+    // POS tablet sync — full access under stores/** for managers (rules
+    // allow if any match allows, so the checks below only bind cashiers).
+    // ---------------------------------------------------------------------
     match /stores/{storeId}/{document=**} {
-      allow read, write: if true;
+      allow read, write: if isManager();
+    }
+
+    // ---------------------------------------------------------------------
+    // POS web — staff profiles. Managers list/edit role+active+displayName
+    // for *other* users. Creating Auth accounts stays Admin/script-only
+    // (never Admin SDK in the browser).
+    // ---------------------------------------------------------------------
+    match /users/{uid} {
+      allow read: if request.auth != null
+        && (request.auth.uid == uid || isManager());
+
+      allow update: if isManager()
+        && request.auth.uid != uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['displayName', 'role', 'active'])
+        && request.resource.data.get('email', '') == resource.data.get('email', '')
+        && request.resource.data.get('createdAt', null)
+            == resource.data.get('createdAt', null)
+        && request.resource.data.displayName is string
+        && request.resource.data.role in ['cashier', 'manager']
+        && request.resource.data.active is bool;
+
+      allow create, delete: if false;
+    }
+
+    // ---------------------------------------------------------------------
+    // POS web — master data (products, categories, storage_locations,
+    // expenses, suppliers, purchase_bills) is edited by managers only,
+    // through the stores/** match above. Cashiers may read products for the
+    // (currently hidden) web sell page.
+    // Expenses: stores/{storeId}/expenses/{id}
+    // Purchases: stores/{storeId}/suppliers/{id},
+    //            stores/{storeId}/purchase_bills/{id},
+    //            stores/{storeId}/counters/purchase_bills
+    // ---------------------------------------------------------------------
+    match /stores/{storeId}/products/{productId} {
+      allow read: if isStaff();
+    }
+
+    // ---------------------------------------------------------------------
+    // POS web — sales. Amounts are integer satang; totalAmount (baht) mirrors
+    // the tablet field for shared reports. A bill and counters/sales are
+    // written in one transaction so saleSeq is gapless and unique.
+    // Per-line math (qty x price, sum = subtotal) is NOT checked here: rules
+    // stop at 1,000 evaluated expressions per request, which an unrolled
+    // 50-line check exceeds. The client computes it in buildSaleTotals.
+    // ---------------------------------------------------------------------
+    function counterPath(storeId) {
+      return /databases/$(database)/documents/stores/$(storeId)/counters/sales;
+    }
+
+    function salePath(storeId, saleId) {
+      return /databases/$(database)/documents/stores/$(storeId)/sales/$(saleId);
+    }
+
+    function isValidNewSale(storeId, saleId, d) {
+      let lastNumber = exists(counterPath(storeId))
+        ? get(counterPath(storeId)).data.lastNumber
+        : 0;
+      let counterAfter = getAfter(counterPath(storeId)).data;
+      return d.keys().hasOnly([
+          'id', 'saleNo', 'saleSeq', 'cashierUid', 'cashierName', 'lines',
+          'subtotalSatang', 'discountSatang', 'totalSatang', 'totalAmount',
+          'paymentMethod', 'status', 'source', 'createdAt'
+        ])
+        && d.keys().hasAll([
+          'id', 'saleNo', 'saleSeq', 'cashierUid', 'cashierName', 'lines',
+          'subtotalSatang', 'discountSatang', 'totalSatang', 'totalAmount',
+          'paymentMethod', 'status', 'source', 'createdAt'
+        ])
+        && d.id == saleId
+        && d.cashierUid == request.auth.uid
+        && d.cashierName is string
+        && d.saleSeq is int
+        && d.saleSeq == lastNumber + 1
+        && counterAfter.lastNumber == d.saleSeq
+        && counterAfter.lastSaleId == saleId
+        && d.saleNo is string && d.saleNo.matches('^S[0-9]{6,}$')
+        && d.lines is list && d.lines.size() >= 1 && d.lines.size() <= 50
+        && d.subtotalSatang is int
+        && d.subtotalSatang >= 0
+        && d.discountSatang is int
+        && d.discountSatang >= 0
+        && d.discountSatang <= d.subtotalSatang
+        && d.totalSatang == d.subtotalSatang - d.discountSatang
+        && d.totalAmount is number
+        && d.paymentMethod == 'cash'
+        && d.status == 'completed'
+        && d.source == 'web'
+        && d.createdAt == request.time;
+    }
+
+    match /stores/{storeId}/sales/{saleId} {
+      // Cashiers query with where('cashierUid', '==', uid); managers see all,
+      // including tablet bills.
+      allow read: if isManager()
+        || (isStaff() && resource.data.get('cashierUid', null) == request.auth.uid);
+      allow create: if isStaff() && isValidNewSale(storeId, saleId, request.resource.data);
+      // Voiding / editing bills from the web is not supported yet.
+      allow update, delete: if false;
+    }
+
+    // The counter only moves together with a new bill in the same transaction.
+    function isCounterBump(storeId, d) {
+      return d.keys().hasOnly(['lastNumber', 'lastSaleId'])
+        && d.lastNumber is int
+        && d.lastSaleId is string
+        && !exists(salePath(storeId, d.lastSaleId))
+        && getAfter(salePath(storeId, d.lastSaleId)).data.saleSeq == d.lastNumber;
+    }
+
+    match /stores/{storeId}/counters/sales {
+      // Read access is needed for the transaction read; values are not secret.
+      allow read: if isStaff();
+      allow create: if isStaff()
+        && request.resource.data.lastNumber == 1
+        && isCounterBump(storeId, request.resource.data);
+      allow update: if isStaff()
+        && request.resource.data.lastNumber == resource.data.lastNumber + 1
+        && isCounterBump(storeId, request.resource.data);
+      allow delete: if false;
+    }
+
+    // ---------------------------------------------------------------------
+    // money-monthly web app (shop-finance.html) — unchanged.
+    // Owners edit; emails in moneyMonthly/shop.viewerEmails can only read.
+    // ---------------------------------------------------------------------
+    function isMoneyOwner() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'wutthiphong.thu.phyton@gmail.com',
+          'wutthiphong.thu@gmail.com'
+        ];
+    }
+
+    function isMoneyViewer() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/moneyMonthly/shop)
+        && request.auth.token.email in
+          get(/databases/$(database)/documents/moneyMonthly/shop).data.viewerEmails;
+    }
+
+    match /moneyMonthly/shop {
+      allow read: if isMoneyOwner() || isMoneyViewer();
+      allow write: if isMoneyOwner();
+
+      match /months/{monthKey} {
+        allow read: if isMoneyOwner() || isMoneyViewer();
+        allow write: if isMoneyOwner() && monthKey.matches('^[0-9]{4}-[0-9]{2}$');
+      }
     }
   }
 }

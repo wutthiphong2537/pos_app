@@ -60,6 +60,7 @@ Future<void> showCategoryFormDialog({
                               CategoryEntity(
                                 id: category?.id ?? const Uuid().v4(),
                                 name: name,
+                                sortOrder: category?.sortOrder ?? 0,
                                 createdAt: category?.createdAt ?? now,
                                 updatedAt: now,
                                 productCount: category?.productCount ?? 0,

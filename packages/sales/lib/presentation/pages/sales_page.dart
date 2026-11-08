@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:app_design_system/app_design_system.dart';
+import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,6 +10,7 @@ import 'package:products/products.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../domain/entities/cart_item_entity.dart';
+import '../../domain/entities/payment_method.dart';
 import '../../domain/usecases/print_receipt_usecase.dart';
 import '../bloc/cart/cart_bloc.dart';
 import '../bloc/cart/cart_event.dart';
@@ -17,13 +21,16 @@ import '../bloc/checkout/checkout_state.dart';
 import '../bloc/sales_catalog/sales_catalog_bloc.dart';
 import '../bloc/sales_catalog/sales_catalog_event.dart';
 import '../bloc/sales_catalog/sales_catalog_state.dart';
+import '../widgets/barcode_key_capture.dart';
 import '../widgets/calculator_dialog.dart';
 import '../widgets/cart_panel.dart';
 import '../widgets/cart_quantity_dialog.dart';
 import '../widgets/cash_payment_dialog.dart';
+import '../widgets/confirm_payment_dialog.dart';
 import '../widgets/low_stock_notifications_dialog.dart';
 import '../widgets/payment_change_dialog.dart';
 import '../widgets/product_grid_tile.dart';
+import '../widgets/prompt_pay_qr_dialog.dart';
 import '../widgets/quick_settings_dialog.dart';
 import '../widgets/sales_quick_keys_row.dart';
 import '../widgets/sales_toolbar.dart';
@@ -69,7 +76,7 @@ class _SalesPageState extends State<SalesPage> {
   }
 }
 
-class _SalesView extends StatelessWidget {
+class _SalesView extends StatefulWidget {
   const _SalesView({
     required this.searchController,
     required this.searchFocusNode,
@@ -78,41 +85,129 @@ class _SalesView extends StatelessWidget {
   final TextEditingController searchController;
   final FocusNode searchFocusNode;
 
+  @override
+  State<_SalesView> createState() => _SalesViewState();
+}
+
+class _SalesViewState extends State<_SalesView> {
+  Timer? _searchDebounce;
+
+  TextEditingController get searchController => widget.searchController;
+  FocusNode get searchFocusNode => widget.searchFocusNode;
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    super.dispose();
+  }
+
+  void _onSearchTextChanged(BuildContext context, String value) {
+    // Debounce so a HID burst into the search field does not filter the grid
+    // (and hide other in-cart tiles) on every keystroke.
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 350), () {
+      if (!mounted) return;
+      context.read<SalesCatalogBloc>().add(SalesCatalogSearchChanged(value));
+    });
+  }
+
+  void _clearSearchFilter(BuildContext context) {
+    _searchDebounce?.cancel();
+    searchController.clear();
+    context.read<SalesCatalogBloc>().add(const SalesCatalogSearchChanged(''));
+    searchFocusNode.unfocus();
+  }
+
   Future<void> _onScanSubmitted(BuildContext context, String value) async {
     final trimmed = value.trim();
     if (trimmed.isEmpty) {
       return;
     }
 
-    final product = await GetIt.I<FindProductForSaleUseCase>()(trimmed);
-    if (!context.mounted) {
-      return;
-    }
+    try {
+      final product = await GetIt.I<FindProductForSaleUseCase>()(trimmed);
+      if (!context.mounted) {
+        return;
+      }
 
-    if (product == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('ไม่พบสินค้า')));
-      return;
-    }
+      if (product == null) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('ไม่พบสินค้า')));
+        return;
+      }
 
-    context.read<CartBloc>().add(CartProductAdded(product));
-    searchController.clear();
-    context.read<SalesCatalogBloc>().add(const SalesCatalogSearchChanged(''));
+      // (3) Found → add to cart immediately.
+      context.read<CartBloc>().add(CartProductAdded(product));
+      if (product.hasExpiryWarning) {
+        final message = product.expiryStatus == ProductExpiryStatus.expired
+            ? '${product.name} — มีล็อตหมดอายุแล้วในคลัง'
+            : '${product.name} — ใกล้หมดอายุ';
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
+      }
+    } finally {
+      if (context.mounted) {
+        _clearSearchFilter(context);
+      }
+    }
   }
 
-  Future<void> _onCheckout(BuildContext context) async {
+  Future<void> _onCheckout(BuildContext context, PaymentMethod method) async {
     final cartState = context.read<CartBloc>().state as CartReady;
-    final cashReceived = await CashPaymentDialog.show(
-      context: context,
-      totalAmount: cartState.totalAmount,
-    );
-    if (!context.mounted || cashReceived == null) {
+    final totalAmount = cartState.totalAmount;
+    double? amountReceived;
+
+    switch (method) {
+      case PaymentMethod.cash:
+        amountReceived = await CashPaymentDialog.show(
+          context: context,
+          totalAmount: totalAmount,
+        );
+      case PaymentMethod.transfer:
+      case PaymentMethod.card:
+        final confirmed = await ConfirmPaymentDialog.show(
+          context: context,
+          title: method.label,
+          totalAmount: totalAmount,
+        );
+        if (confirmed) {
+          amountReceived = totalAmount;
+        }
+      case PaymentMethod.promptPay:
+        final promptPayId = await GetIt.I<GetPromptPayIdUseCase>()();
+        if (!context.mounted) {
+          return;
+        }
+        if (promptPayId == null || promptPayId.isEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('ตั้งค่า PromptPay ในหน้าตั้งค่าก่อน'),
+            ),
+          );
+          return;
+        }
+        final confirmed = await PromptPayQrDialog.show(
+          context: context,
+          totalAmount: totalAmount,
+          promptPayId: promptPayId,
+        );
+        if (confirmed) {
+          amountReceived = totalAmount;
+        }
+    }
+
+    if (!context.mounted || amountReceived == null) {
       return;
     }
 
     context.read<CheckoutBloc>().add(
-      CheckoutSubmitted(items: cartState.items, cashReceived: cashReceived),
+      CheckoutSubmitted(
+        items: cartState.items,
+        amountReceived: amountReceived,
+        paymentMethod: method,
+      ),
     );
   }
 
@@ -137,14 +232,22 @@ class _SalesView extends StatelessWidget {
     BuildContext context,
     CompletedSaleEntity sale,
   ) async {
-    await GetIt.I<PrintReceiptUseCase>()(sale);
-    if (!context.mounted) {
-      return;
+    try {
+      await GetIt.I<PrintReceiptUseCase>()(sale);
+      if (!context.mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('ส่งคำสั่งพิมพ์ใบเสร็จแล้ว')),
+      );
+    } on Object catch (error) {
+      if (!context.mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('$error')));
     }
-
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('ส่งคำสั่งพิมพ์ใบเสร็จแล้ว')));
   }
 
   String _categoryLabel(SalesCatalogState state) {
@@ -174,157 +277,169 @@ class _SalesView extends StatelessWidget {
             },
           ),
         },
-        child: MultiBlocListener(
-          listeners: [
-            BlocListener<CartBloc, CartState>(
-              listenWhen: _cartFeedbackListenWhen,
-              listener: _onCartFeedback,
-            ),
-            BlocListener<CheckoutBloc, CheckoutState>(
-              listener: (context, state) async {
-                if (state is CheckoutSuccess) {
-                  final sale = state.sale;
-                  context.read<CartBloc>().add(const CartCleared());
-                  context.read<CheckoutBloc>().add(const CheckoutReset());
-                  if (!context.mounted) {
-                    return;
+        child: BarcodeKeyCapture(
+          onScan: (value) => _onScanSubmitted(context, value),
+          child: MultiBlocListener(
+            listeners: [
+              const BlocListener<CartBloc, CartState>(
+                listenWhen: _cartFeedbackListenWhen,
+                listener: _onCartFeedback,
+              ),
+              BlocListener<CheckoutBloc, CheckoutState>(
+                listener: (context, state) async {
+                  if (state is CheckoutSuccess) {
+                    final sale = state.sale;
+                    context.read<CartBloc>().add(const CartCleared());
+                    context.read<CheckoutBloc>().add(const CheckoutReset());
+                    if (!context.mounted) {
+                      return;
+                    }
+                    await PaymentChangeDialog.show(
+                      context: context,
+                      sale: sale,
+                      onPrintReceipt: () => _onPrintReceipt(context, sale),
+                    );
+                    if (context.mounted) {
+                      searchFocusNode.unfocus();
+                    }
+                  } else if (state is CheckoutFailure) {
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(state.message)));
+                    context.read<CheckoutBloc>().add(const CheckoutReset());
                   }
-                  await PaymentChangeDialog.show(
-                    context: context,
-                    sale: sale,
-                    onPrintReceipt: () => _onPrintReceipt(context, sale),
-                  );
-                } else if (state is CheckoutFailure) {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text(state.message)));
-                  context.read<CheckoutBloc>().add(const CheckoutReset());
-                }
-              },
-            ),
-          ],
-          child: Scaffold(
-            backgroundColor: AppColors.background,
-            body: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  flex: 7,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          AppSpacing.md.w,
-                          AppSpacing.md.h,
-                          AppSpacing.md.w,
-                          AppSpacing.sm.h,
-                        ),
-                        child: BlocBuilder<SalesCatalogBloc, SalesCatalogState>(
-                          builder: (context, catalogState) {
-                            final categories = catalogState is SalesCatalogReady
-                                ? catalogState.categories
-                                : const <CategoryEntity>[];
-                            final lowStock =
-                                catalogState is SalesCatalogReady
-                                ? catalogState.lowStockProducts
-                                : const <ProductEntity>[];
+                },
+              ),
+            ],
+            child: Scaffold(
+              backgroundColor: AppColors.background,
+              body: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    flex: 7,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            AppSpacing.md.w,
+                            AppSpacing.md.h,
+                            AppSpacing.md.w,
+                            AppSpacing.sm.h,
+                          ),
+                          child:
+                              BlocBuilder<SalesCatalogBloc, SalesCatalogState>(
+                                builder: (context, catalogState) {
+                                  final categories =
+                                      catalogState is SalesCatalogReady
+                                      ? catalogState.categories
+                                      : const <CategoryEntity>[];
+                                  final lowStock =
+                                      catalogState is SalesCatalogReady
+                                      ? catalogState.lowStockProducts
+                                      : const <ProductEntity>[];
 
-                            return SalesToolbar(
-                              searchController: searchController,
-                              searchFocusNode: searchFocusNode,
-                              categories: categories,
-                              selectedCategoryId:
-                                  catalogState is SalesCatalogReady
-                                  ? catalogState.selectedCategoryId
-                                  : null,
-                              selectedCategoryLabel: _categoryLabel(
-                                catalogState,
+                                  return SalesToolbar(
+                                    searchController: searchController,
+                                    searchFocusNode: searchFocusNode,
+                                    categories: categories,
+                                    selectedCategoryId:
+                                        catalogState is SalesCatalogReady
+                                        ? catalogState.selectedCategoryId
+                                        : null,
+                                    selectedCategoryLabel: _categoryLabel(
+                                      catalogState,
+                                    ),
+                                    lowStockCount: lowStock.length,
+                                    onSearchChanged: (value) =>
+                                        _onSearchTextChanged(context, value),
+                                    onSearchSubmitted: (value) =>
+                                        _onScanSubmitted(context, value),
+                                    onCategorySelected: (categoryId) =>
+                                        context.read<SalesCatalogBloc>().add(
+                                          SalesCatalogCategoryChanged(
+                                            categoryId,
+                                          ),
+                                        ),
+                                    onTunePressed: () =>
+                                        QuickSettingsDialog.show(
+                                          context: context,
+                                        ),
+                                    onNotificationsPressed: () =>
+                                        LowStockNotificationsDialog.show(
+                                          context: context,
+                                          products: lowStock,
+                                        ),
+                                    onCalculatorPressed: () =>
+                                        CalculatorDialog.show(context: context),
+                                  );
+                                },
                               ),
-                              lowStockCount: lowStock.length,
-                              onSearchChanged: (value) => context
-                                  .read<SalesCatalogBloc>()
-                                  .add(SalesCatalogSearchChanged(value)),
-                              onSearchSubmitted: (value) =>
-                                  _onScanSubmitted(context, value),
-                              onCategorySelected: (categoryId) => context
-                                  .read<SalesCatalogBloc>()
-                                  .add(SalesCatalogCategoryChanged(categoryId)),
-                              onTunePressed: () =>
-                                  QuickSettingsDialog.show(context: context),
-                              onNotificationsPressed: () =>
-                                  LowStockNotificationsDialog.show(
-                                    context: context,
-                                    products: lowStock,
-                                  ),
-                              onCalculatorPressed: () =>
-                                  CalculatorDialog.show(context: context),
+                        ),
+                        BlocBuilder<SalesCatalogBloc, SalesCatalogState>(
+                          builder: (context, catalogState) {
+                            if (catalogState is! SalesCatalogReady) {
+                              return const SizedBox.shrink();
+                            }
+
+                            final quickKeys = catalogState.quickKeyProducts;
+                            if (quickKeys.isEmpty) {
+                              return const SizedBox.shrink();
+                            }
+
+                            return Padding(
+                              padding: EdgeInsets.only(bottom: AppSpacing.sm.h),
+                              child: SalesQuickKeysRow(
+                                products: quickKeys,
+                                onProductTap: (product) => context
+                                    .read<CartBloc>()
+                                    .add(CartProductAdded(product)),
+                              ),
                             );
                           },
                         ),
-                      ),
-                      BlocBuilder<SalesCatalogBloc, SalesCatalogState>(
-                        builder: (context, catalogState) {
-                          if (catalogState is! SalesCatalogReady) {
-                            return const SizedBox.shrink();
-                          }
-
-                          final quickKeys = catalogState.quickKeyProducts;
-                          if (quickKeys.isEmpty) {
-                            return const SizedBox.shrink();
-                          }
-
-                          return Padding(
-                            padding: EdgeInsets.only(bottom: AppSpacing.sm.h),
-                            child: SalesQuickKeysRow(
-                              products: quickKeys,
-                              onProductTap: (product) => context
-                                  .read<CartBloc>()
-                                  .add(CartProductAdded(product)),
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md.w,
                             ),
-                          );
-                        },
-                      ),
-                      Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md.w,
+                            child: _ProductGrid(),
                           ),
-                          child: _ProductGrid(),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                SizedBox(
-                  width: 300.w,
-                  child: BlocBuilder<CartBloc, CartState>(
-                    builder: (context, cartState) {
-                      final cart = cartState as CartReady;
-                      final isLoading = context.select<CheckoutBloc, bool>(
-                        (bloc) => bloc.state is CheckoutLoading,
-                      );
+                  SizedBox(
+                    width: 300.w,
+                    child: BlocBuilder<CartBloc, CartState>(
+                      builder: (context, cartState) {
+                        final cart = cartState as CartReady;
+                        final isLoading = context.select<CheckoutBloc, bool>(
+                          (bloc) => bloc.state is CheckoutLoading,
+                        );
 
-                      return CartPanel(
-                        items: cart.items,
-                        totalAmount: cart.totalAmount,
-                        isCheckoutLoading: isLoading,
-                        onRemove: (productId) => context.read<CartBloc>().add(
-                          CartItemRemoved(productId),
-                        ),
-                        onIncrease: (productId) => context.read<CartBloc>().add(
-                          CartQuantityIncreased(productId),
-                        ),
-                        onDecrease: (productId) => context.read<CartBloc>().add(
-                          CartQuantityDecreased(productId),
-                        ),
-                        onEdit: (item) => _onEditCartItem(context, item),
-                        onCheckout: () => _onCheckout(context),
-                      );
-                    },
+                        return CartPanel(
+                          items: cart.items,
+                          totalAmount: cart.totalAmount,
+                          isCheckoutLoading: isLoading,
+                          onRemove: (productId) => context.read<CartBloc>().add(
+                            CartItemRemoved(productId),
+                          ),
+                          onIncrease: (productId) => context
+                              .read<CartBloc>()
+                              .add(CartQuantityIncreased(productId)),
+                          onDecrease: (productId) => context
+                              .read<CartBloc>()
+                              .add(CartQuantityDecreased(productId)),
+                          onEdit: (item) => _onEditCartItem(context, item),
+                          onPay: (method) => _onCheckout(context, method),
+                        );
+                      },
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -382,8 +497,8 @@ class _ProductGrid extends StatelessWidget {
               );
             }
 
-            final products =
-                (catalogState as SalesCatalogReady).filteredProducts;
+            final products = (catalogState as SalesCatalogReady)
+                .filteredProducts(pinnedIds: quantities.keys.toSet());
 
             if (products.isEmpty) {
               return Center(

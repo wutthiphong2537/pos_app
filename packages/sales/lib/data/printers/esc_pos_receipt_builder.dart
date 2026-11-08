@@ -19,10 +19,7 @@ class EscPosReceiptBuilder {
       width: PosTextSize.size2,
     );
     const boldStyle = PosStyles(codeTable: 'CP874', bold: true);
-    const centerStyle = PosStyles(
-      codeTable: 'CP874',
-      align: PosAlign.center,
-    );
+    const centerStyle = PosStyles(codeTable: 'CP874', align: PosAlign.center);
     final bytes = <int>[];
 
     bytes
@@ -64,23 +61,27 @@ class EscPosReceiptBuilder {
       )
       ..addAll(
         generator.text(
-          'รับเงิน: ${sale.cashReceived.toStringAsFixed(2)}',
+          'ช่องทาง: ${sale.paymentMethod.label}',
           styles: thaiStyle,
         ),
       )
       ..addAll(
+        generator.text(
+          'รับเงิน: ${sale.cashReceived.toStringAsFixed(2)}',
+          styles: thaiStyle,
+        ),
+      );
+    if (sale.paymentMethod.recordsChange) {
+      bytes.addAll(
         generator.text(
           'เงินทอน: ${sale.changeAmount.toStringAsFixed(2)}',
           styles: thaiStyle,
         ),
-      )
+      );
+    }
+    bytes
       ..addAll(generator.hr())
-      ..addAll(
-        generator.text(
-          'ขอบคุณที่ใช้บริการ',
-          styles: centerStyle,
-        ),
-      )
+      ..addAll(generator.text('ขอบคุณที่ใช้บริการ', styles: centerStyle))
       ..addAll(generator.feed(2))
       ..addAll(generator.cut());
 

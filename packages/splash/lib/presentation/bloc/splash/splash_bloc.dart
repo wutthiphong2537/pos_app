@@ -1,4 +1,3 @@
-import 'package:app_session/app_session.dart';
 import 'package:authentication/authentication.dart';
 import 'package:bloc/bloc.dart';
 import 'package:injectable/injectable.dart';
@@ -8,28 +7,26 @@ import 'splash_state.dart';
 
 @injectable
 class SplashBloc extends Bloc<SplashEvent, SplashState> {
-  SplashBloc(
-    this._getStaffSessionUseCase,
-    this._authRepository,
-  ) : super(const SplashInitial()) {
+  SplashBloc(this._getAuthGateUseCase) : super(const SplashInitial()) {
     on<SplashStarted>(_onStarted);
   }
 
-  final GetStaffSessionUseCase _getStaffSessionUseCase;
-  final AuthRepository _authRepository;
+  final GetAuthGateUseCase _getAuthGateUseCase;
 
   Future<void> _onStarted(
     SplashStarted event,
     Emitter<SplashState> emit,
   ) async {
     emit(const SplashLoading());
-    await _authRepository.ensureDefaultStaff();
     await Future<void>.delayed(const Duration(milliseconds: 800));
-    final session = await _getStaffSessionUseCase.call();
+    final gate = await _getAuthGateUseCase.call();
     emit(
-      SplashNavigate(
-        session == null ? SplashDestination.login : SplashDestination.sales,
-      ),
+      SplashNavigate(switch (gate) {
+        AuthGate.signedOut => SplashDestination.login,
+        AuthGate.needsPinSetup => SplashDestination.setupPin,
+        AuthGate.locked => SplashDestination.unlock,
+        AuthGate.unlocked => SplashDestination.sales,
+      }),
     );
   }
 }

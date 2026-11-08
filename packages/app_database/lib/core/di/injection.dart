@@ -1,6 +1,11 @@
 import 'package:injectable/injectable.dart';
 
 import '../../daos/category_dao.dart';
+import '../../daos/location_count_dao.dart';
+import '../../daos/product_batch_dao.dart';
+import '../../daos/product_location_assignment_dao.dart';
+import '../../daos/product_stock_by_location_dao.dart';
+import '../../daos/storage_location_dao.dart';
 import '../../daos/product_dao.dart';
 import '../../daos/sale_dao.dart';
 import '../../daos/staff_dao.dart';
@@ -23,6 +28,24 @@ abstract class AppDatabaseRegisterModule {
   ProductDao productDao(AppDatabase database) => database.productDao;
 
   @lazySingleton
+  StorageLocationDao storageLocationDao(AppDatabase database) =>
+      database.storageLocationDao;
+
+  @lazySingleton
+  ProductStockByLocationDao productStockByLocationDao(AppDatabase database) =>
+      database.productStockByLocationDao;
+
+  @lazySingleton
+  ProductLocationAssignmentDao productLocationAssignmentDao(
+    AppDatabase database,
+  ) =>
+      database.productLocationAssignmentDao;
+
+  @lazySingleton
+  ProductBatchDao productBatchDao(AppDatabase database) =>
+      database.productBatchDao;
+
+  @lazySingleton
   SaleDao saleDao(AppDatabase database) => database.saleDao;
 
   @lazySingleton
@@ -33,4 +56,8 @@ abstract class AppDatabaseRegisterModule {
 
   @lazySingleton
   SyncEntityDao syncEntityDao(AppDatabase database) => database.syncEntityDao;
+
+  @lazySingleton
+  LocationCountDao locationCountDao(AppDatabase database) =>
+      database.locationCountDao;
 }

@@ -1,7 +1,18 @@
 import 'package:app_session/app_session.dart';
 
-abstract interface class AuthRepository {
-  Future<void> ensureDefaultStaff();
+import '../entities/auth_gate.dart';
 
-  Future<StaffSession> loginWithPin(String pin);
+abstract interface class AuthRepository {
+  Future<AuthGate> currentGate();
+
+  Future<AuthGate> signInWithEmail({
+    required String email,
+    required String password,
+  });
+
+  Future<StaffSession> setDevicePin(String pin);
+
+  Future<StaffSession> unlockWithPin(String pin);
+
+  Future<void> signOut();
 }

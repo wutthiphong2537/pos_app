@@ -118,6 +118,24 @@ class _ReportsContent extends StatelessWidget {
           value: '฿${dailyReport.totalAmount.toStringAsFixed(2)}',
           subtitle: '${dailyReport.transactionCount} รายการ',
         ),
+        if (dailyReport.byPaymentMethod.isNotEmpty) ...[
+          SizedBox(height: AppSpacing.lg.h),
+          Text('แยกตามช่องทางชำระ', style: AppTypography.headingH4),
+          SizedBox(height: AppSpacing.sm.h),
+          ...dailyReport.byPaymentMethod.map(
+            (item) => Card(
+              margin: EdgeInsets.only(bottom: AppSpacing.sm.h),
+              child: ListTile(
+                title: Text(item.label),
+                subtitle: Text('${item.count} รายการ'),
+                trailing: Text(
+                  '฿${item.amount.toStringAsFixed(2)}',
+                  style: AppTypography.headingH4,
+                ),
+              ),
+            ),
+          ),
+        ],
         SizedBox(height: AppSpacing.lg.h),
         Text(
           'สินค้าขายดี',

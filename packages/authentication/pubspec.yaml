@@ -13,17 +13,19 @@ dependencies:
   flutter:
     sdk: flutter
 
-  app_database:
-    path: ../app_database
   app_design_system:
     path: ../app_design_system
   app_event_bus:
     path: ../app_event_bus
   app_session:
     path: ../app_session
+  app_sync:
+    path: ../app_sync
   common:
     path: ../common
+  shared_preferences: ^2.5.3
 
+  bloc: 9.2.0
   equatable: 2.0.8
   flutter_bloc: ^9.1.1
   go_router: 17.3.0

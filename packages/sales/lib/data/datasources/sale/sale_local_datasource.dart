@@ -7,12 +7,14 @@ import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../domain/entities/cart_item_entity.dart';
+import '../../../domain/entities/payment_method.dart';
 import '../../../domain/entities/sale_summary_entity.dart';
 
 abstract interface class SaleLocalDataSource {
   Future<CompletedSaleEntity> completeSale({
     required List<CartItemEntity> items,
-    required double cashReceived,
+    required double amountReceived,
+    required PaymentMethod paymentMethod,
   });
 
   Future<List<SaleSummaryEntity>> getRecentSales({int limit = 50});
@@ -26,25 +28,33 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
     this._saleDao,
     this._productDao,
     this._syncOutboxDao,
+    this._batchDao,
+    this._stockByLocationDao,
   );
 
   final db.SaleDao _saleDao;
   final db.ProductDao _productDao;
   final db.SyncOutboxDao _syncOutboxDao;
+  final db.ProductBatchDao _batchDao;
+  final db.ProductStockByLocationDao _stockByLocationDao;
   final Uuid _uuid = const Uuid();
 
   @override
   Future<CompletedSaleEntity> completeSale({
     required List<CartItemEntity> items,
-    required double cashReceived,
+    required double amountReceived,
+    required PaymentMethod paymentMethod,
   }) async {
     if (items.isEmpty) {
       throw const UnknownException(message: 'ตะกร้าว่าง ไม่สามารถชำระเงินได้');
     }
 
-    final totalAmount = items.fold<double>(0, (sum, item) => sum + item.subtotal);
-    if (cashReceived < totalAmount) {
-      throw const UnknownException(message: 'เงินที่รับน้อยกว่ายอดชำระ');
+    final totalAmount = items.fold<double>(
+      0,
+      (sum, item) => sum + item.subtotal,
+    );
+    if (amountReceived < totalAmount) {
+      throw const UnknownException(message: 'ยอดที่รับน้อยกว่ายอดชำระ');
     }
 
     for (final item in items) {
@@ -56,13 +66,16 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
 
     final saleId = _uuid.v4();
     final now = DateTime.now();
-    final changeAmount = cashReceived - totalAmount;
+    final changeAmount = paymentMethod.recordsChange
+        ? amountReceived - totalAmount
+        : 0.0;
 
     final sale = db.SalesCompanion.insert(
       id: saleId,
       totalAmount: totalAmount,
-      cashReceived: Value(cashReceived),
+      cashReceived: Value(amountReceived),
       changeAmount: Value(changeAmount),
+      paymentMethod: Value(paymentMethod.name),
       createdAt: now,
     );
 
@@ -81,18 +94,36 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
         )
         .toList();
 
-    final stockMovements = items
-        .map(
-          (item) => db.StockMovementsCompanion.insert(
-            id: _uuid.v4(),
-            productId: item.productId,
-            quantityDelta: -item.quantity,
-            referenceType: 'sale',
-            referenceId: saleId,
-            createdAt: now,
-          ),
-        )
-        .toList();
+    final stockMovements = <db.StockMovementsCompanion>[];
+    for (final item in items) {
+      final product = await _productDao.findById(item.productId);
+      if (product == null) {
+        continue;
+      }
+
+      if (product.tracksExpiry) {
+        final batchMovements = await _batchDao.deductFifoMovements(
+          productId: item.productId,
+          quantity: item.quantity,
+          referenceType: 'sale',
+          referenceId: saleId,
+          createdAt: now,
+          allowNegative: true,
+        );
+        stockMovements.addAll(batchMovements);
+      } else {
+        final locationMovements = await _stockByLocationDao.deductFromLocations(
+          productId: item.productId,
+          quantity: item.quantity,
+          primaryLocationId: product.primaryLocationId,
+          referenceType: 'sale',
+          referenceId: saleId,
+          createdAt: now,
+          allowNegative: true,
+        );
+        stockMovements.addAll(locationMovements);
+      }
+    }
 
     final outboxEntry = db.SyncOutboxCompanion.insert(
       id: _uuid.v4(),
@@ -101,8 +132,9 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
       payload: jsonEncode({
         'saleId': saleId,
         'totalAmount': totalAmount,
-        'cashReceived': cashReceived,
+        'cashReceived': amountReceived,
         'changeAmount': changeAmount,
+        'paymentMethod': paymentMethod.name,
         'itemCount': items.length,
         'createdAt': now.toIso8601String(),
       }),
@@ -116,11 +148,52 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
       outboxEntry: outboxEntry,
     );
 
+    for (final item in items) {
+      await _syncOutboxDao.enqueueUpsert(
+        id: _uuid.v4(),
+        entityType: 'product_stock',
+        entityId: item.productId,
+        payload: jsonEncode({'productId': item.productId}),
+      );
+    }
+
+    for (final movement in stockMovements) {
+      final batchId = movement.batchId.value;
+      if (batchId != null) {
+        await _syncOutboxDao.enqueueUpsert(
+          id: _uuid.v4(),
+          entityType: 'product_batch',
+          entityId: batchId,
+          payload: jsonEncode({'batchId': batchId}),
+        );
+        continue;
+      }
+
+      final locationId = movement.locationId.value;
+      if (locationId == null) {
+        continue;
+      }
+      final stockRow = await _stockByLocationDao.findByProductAndLocation(
+        productId: movement.productId.value,
+        locationId: locationId,
+      );
+      if (stockRow == null) {
+        continue;
+      }
+      await _syncOutboxDao.enqueueUpsert(
+        id: _uuid.v4(),
+        entityType: 'product_stock_by_location',
+        entityId: stockRow.id,
+        payload: jsonEncode({'rowId': stockRow.id}),
+      );
+    }
+
     return CompletedSaleEntity(
       saleId: saleId,
       totalAmount: totalAmount,
-      cashReceived: cashReceived,
+      cashReceived: amountReceived,
       changeAmount: changeAmount,
+      paymentMethod: paymentMethod,
       createdAt: now,
       items: items
           .map(
@@ -149,6 +222,7 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
           status: sale.status,
           createdAt: sale.createdAt,
           itemCount: items.length,
+          paymentMethod: PaymentMethod.fromStorage(sale.paymentMethod),
         ),
       );
     }
@@ -188,7 +262,7 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
       }
       await _syncOutboxDao.enqueueUpsert(
         id: _uuid.v4(),
-        entityType: 'product',
+        entityType: 'product_stock',
         entityId: productId,
         payload: jsonEncode({'productId': productId}),
       );

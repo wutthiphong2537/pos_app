@@ -1,3 +1,4 @@
+import '../../domain/entities/product_export_column.dart';
 import '../entities/exported_excel_file.dart';
 import '../entities/product_import_mode.dart';
 import '../entities/product_import_preview.dart';
@@ -7,10 +8,12 @@ class ExportProductsParams {
   const ExportProductsParams({
     this.categoryId,
     this.includeInactive = true,
+    this.columns = ProductExportColumn.defaults,
   });
 
   final String? categoryId;
   final bool includeInactive;
+  final List<ProductExportColumn> columns;
 }
 
 abstract interface class ProductExcelRepository {
@@ -27,4 +30,9 @@ abstract interface class ProductExcelRepository {
     String filePath,
     ProductImportMode mode,
   );
+
+  Future<ExportedExcelFile> exportImportErrors({
+    required String sourceFilePath,
+    required List<ProductImportRowError> errors,
+  });
 }

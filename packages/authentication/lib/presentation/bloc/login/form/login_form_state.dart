@@ -9,27 +9,29 @@ sealed class LoginFormState extends Equatable {
 
 final class LoginFormReady extends LoginFormState {
   const LoginFormReady({
-    this.pin = '',
-    this.maxLength = 4,
+    this.email = '',
+    this.password = '',
+    this.passwordVisible = false,
   });
 
-  final String pin;
-  final int maxLength;
+  final String email;
+  final String password;
+  final bool passwordVisible;
 
-  bool get isComplete => pin.length == maxLength;
-
-  String get maskedPin => List.filled(pin.length, '•').join();
+  bool get canSubmit => email.trim().contains('@') && password.isNotEmpty;
 
   LoginFormReady copyWith({
-    String? pin,
-    int? maxLength,
+    String? email,
+    String? password,
+    bool? passwordVisible,
   }) {
     return LoginFormReady(
-      pin: pin ?? this.pin,
-      maxLength: maxLength ?? this.maxLength,
+      email: email ?? this.email,
+      password: password ?? this.password,
+      passwordVisible: passwordVisible ?? this.passwordVisible,
     );
   }
 
   @override
-  List<Object?> get props => [pin, maxLength];
+  List<Object?> get props => [email, password, passwordVisible];
 }

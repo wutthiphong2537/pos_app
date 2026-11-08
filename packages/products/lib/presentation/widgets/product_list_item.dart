@@ -48,6 +48,7 @@ class ProductListItem extends StatelessWidget {
                   height: 56.w,
                   child: ProductThumbnail(
                     imageLocalPath: product.imageLocalPath,
+                    imageUrl: product.imageUrl,
                     placeholderLabel: product.name,
                   ),
                 ),

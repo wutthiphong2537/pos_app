@@ -37,7 +37,10 @@ class ProductExcelRepositoryImpl implements ProductExcelRepository {
       categoryId: params.categoryId,
       includeInactive: params.includeInactive,
     );
-    final bytes = _codec.writeProducts(products);
+    final bytes = _codec.writeProducts(
+      products,
+      columns: params.columns,
+    );
     return _writeTempFile(
       bytes: bytes,
       prefix: 'products',
@@ -116,6 +119,34 @@ class ProductExcelRepositoryImpl implements ProductExcelRepository {
       skipped: skipped,
       failed: failed,
       errors: errors,
+    );
+  }
+
+  @override
+  Future<ExportedExcelFile> exportImportErrors({
+    required String sourceFilePath,
+    required List<ProductImportRowError> errors,
+  }) async {
+    if (errors.isEmpty) {
+      throw const UnknownException(message: 'ไม่มีแถวที่ล้มเหลว');
+    }
+
+    final rows = await _readRows(sourceFilePath);
+    final rowsByNumber = {for (final row in rows) row.rowNumber: row};
+    final payload = errors
+        .map(
+          (error) => (
+            rowNumber: error.rowNumber,
+            row: rowsByNumber[error.rowNumber],
+            message: error.message,
+          ),
+        )
+        .toList();
+    final bytes = _codec.writeImportErrors(payload);
+    return _writeTempFile(
+      bytes: bytes,
+      prefix: 'import_errors',
+      extension: 'xlsx',
     );
   }
 
@@ -315,6 +346,10 @@ class ProductExcelRepositoryImpl implements ProductExcelRepository {
       stock: row.stock ?? existing?.stock ?? 0,
       isActive: row.isActive ?? existing?.isActive ?? true,
       isQuickKey: existing?.isQuickKey ?? false,
+      tracksExpiry: row.tracksExpiry ?? existing?.tracksExpiry ?? false,
+      expiryAlertDays: row.expiryAlertDays ?? existing?.expiryAlertDays,
+      defaultShelfLifeDays:
+          row.defaultShelfLifeDays ?? existing?.defaultShelfLifeDays,
       imageLocalPath: existing?.imageLocalPath,
       imageStoragePath: existing?.imageStoragePath,
       imageUrl: existing?.imageUrl,

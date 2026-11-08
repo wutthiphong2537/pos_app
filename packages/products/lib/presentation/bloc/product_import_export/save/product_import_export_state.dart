@@ -42,12 +42,16 @@ final class ProductImportPreviewReady extends ProductImportExportState {
 }
 
 final class ProductImportSuccess extends ProductImportExportState {
-  const ProductImportSuccess(this.result);
+  const ProductImportSuccess({
+    required this.result,
+    this.errorLogFile,
+  });
 
   final ProductImportResult result;
+  final ExportedExcelFile? errorLogFile;
 
   @override
-  List<Object?> get props => [result];
+  List<Object?> get props => [result, errorLogFile];
 }
 
 final class ProductImportExportFailure extends ProductImportExportState {

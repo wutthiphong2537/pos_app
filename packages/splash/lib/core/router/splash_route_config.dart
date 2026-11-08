@@ -13,15 +13,15 @@ class SplashRouteConfig {
   final SplashBlocFactory _createSplashBloc;
 
   List<RouteBase> get routes => [
-        GoRoute(
-          path: SplashRoutes.splash,
-          name: SplashRouteNames.splash,
-          builder: (context, state) {
-            return BlocProvider(
-              create: (_) => _createSplashBloc(),
-              child: const SplashPage(),
-            );
-          },
-        ),
-      ];
+    GoRoute(
+      path: SplashRoutes.splash,
+      name: SplashRouteNames.splash,
+      builder: (context, state) {
+        return BlocProvider(
+          create: (_) => _createSplashBloc(),
+          child: const SplashPage(),
+        );
+      },
+    ),
+  ];
 }

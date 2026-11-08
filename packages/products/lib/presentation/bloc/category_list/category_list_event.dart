@@ -39,3 +39,16 @@ final class CategoryListStreamFailed extends CategoryListEvent {
   @override
   List<Object?> get props => [message];
 }
+
+final class CategoryMoveSubmitted extends CategoryListEvent {
+  const CategoryMoveSubmitted({
+    required this.categoryId,
+    required this.up,
+  });
+
+  final String categoryId;
+  final bool up;
+
+  @override
+  List<Object?> get props => [categoryId, up];
+}

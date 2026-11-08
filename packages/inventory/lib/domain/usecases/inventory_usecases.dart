@@ -19,12 +19,16 @@ class AdjustStockParams {
     required this.type,
     required this.value,
     this.note,
+    this.expiryDate,
+    this.locationId,
   });
 
   final String productId;
   final StockAdjustmentType type;
   final int value;
   final String? note;
+  final DateTime? expiryDate;
+  final String? locationId;
 }
 
 @injectable
@@ -38,5 +42,7 @@ class AdjustStockUseCase {
         type: params.type,
         value: params.value,
         note: params.note,
+        expiryDate: params.expiryDate,
+        locationId: params.locationId,
       );
 }

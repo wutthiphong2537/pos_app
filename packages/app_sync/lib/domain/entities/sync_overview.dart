@@ -46,13 +46,19 @@ class SyncOverview {
     SyncEntityBucket(
       id: 'products',
       label: 'สินค้า',
-      entityTypes: ['product'],
+      entityTypes: ['product', 'product_stock'],
       pendingCount: 0,
     ),
     SyncEntityBucket(
       id: 'categories',
       label: 'หมวดหมู่',
       entityTypes: ['category'],
+      pendingCount: 0,
+    ),
+    SyncEntityBucket(
+      id: 'storageLocations',
+      label: 'ตำแหน่งจัดเก็บ',
+      entityTypes: ['storage_location'],
       pendingCount: 0,
     ),
     SyncEntityBucket(

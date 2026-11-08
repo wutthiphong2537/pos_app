@@ -28,6 +28,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
   final _priceController = TextEditingController();
   final _costController = TextEditingController();
   final _stockController = TextEditingController();
+  final _expiryAlertDaysController = TextEditingController();
+  final _defaultShelfLifeDaysController = TextEditingController();
   var _hydrated = false;
 
   @override
@@ -39,6 +41,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
     _priceController.dispose();
     _costController.dispose();
     _stockController.dispose();
+    _expiryAlertDaysController.dispose();
+    _defaultShelfLifeDaysController.dispose();
     super.dispose();
   }
 
@@ -165,6 +169,56 @@ class _ProductFormPageState extends State<ProductFormPage> {
                       ProductFormCategoryChanged(value),
                     ),
           ),
+          if (state.storageLocations.isNotEmpty) ...[
+            SizedBox(height: AppSpacing.lg.h),
+            Text('ตำแหน่งที่อนุญาต', style: AppTypography.captionM),
+            SizedBox(height: AppSpacing.sm.h),
+            Wrap(
+              spacing: AppSpacing.sm.w,
+              runSpacing: AppSpacing.sm.h,
+              children: [
+                for (final location in state.storageLocations)
+                  FilterChip(
+                    label: Text(location.displayLabel),
+                    selected: state.selectedAllowedLocationIds
+                        .contains(location.id),
+                    onSelected: (_) => context.read<ProductFormBloc>().add(
+                          ProductFormAllowedLocationToggled(location.id),
+                        ),
+                  ),
+              ],
+            ),
+            SizedBox(height: AppSpacing.md.h),
+            CommonDropdown<String?>(
+              label: 'ตำแหน่งหลัก',
+              hintText: 'เลือกตำแหน่งหลัก',
+              value: state.selectedPrimaryLocationId,
+              enabled: state.selectedAllowedLocationIds.isNotEmpty ||
+                  state.storageLocations.isNotEmpty,
+              items: [
+                const CommonDropdownOption<String?>(
+                  value: null,
+                  label: 'ไม่ระบุ',
+                ),
+                ...state.storageLocations
+                    .where(
+                      (location) =>
+                          state.selectedAllowedLocationIds.isEmpty ||
+                          state.selectedAllowedLocationIds
+                              .contains(location.id),
+                    )
+                    .map(
+                      (location) => CommonDropdownOption<String?>(
+                        value: location.id,
+                        label: location.displayLabel,
+                      ),
+                    ),
+              ],
+              onChanged: (String? value) => context.read<ProductFormBloc>().add(
+                    ProductFormPrimaryLocationChanged(value),
+                  ),
+            ),
+          ],
           SizedBox(height: AppSpacing.lg.h),
           Row(
             children: [
@@ -210,13 +264,69 @@ class _ProductFormPageState extends State<ProductFormPage> {
                   controller: _stockController,
                   label: 'สต็อก',
                   hintText: '0',
-                  onChanged: (value) => context
-                      .read<ProductFormBloc>()
-                      .add(ProductFormStockChanged(value)),
+                  enabled: !state.tracksExpiry,
+                  onChanged: state.tracksExpiry
+                      ? null
+                      : (value) => context
+                          .read<ProductFormBloc>()
+                          .add(ProductFormStockChanged(value)),
                 ),
               ),
             ],
           ),
+          if (state.tracksExpiry)
+            Padding(
+              padding: EdgeInsets.only(top: AppSpacing.sm.h),
+              child: Text(
+                'สต็อกสินค้าที่ติดตามอายุจัดการผ่านหน้าคลังสินค้า (รับเข้า/ปรับยอด)',
+                style: AppTypography.captionM.copyWith(
+                  color: AppColors.onSurfaceVariant,
+                ),
+              ),
+            ),
+          SizedBox(height: AppSpacing.lg.h),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: state.tracksExpiry,
+            onChanged: (value) => context
+                .read<ProductFormBloc>()
+                .add(ProductFormTracksExpiryChanged(value)),
+            title: Text('ติดตามวันหมดอายุ', style: AppTypography.bodyM),
+            subtitle: Text(
+              'แยกล็อตตามวันหมดอายุ — ขายแบบ FEFO',
+              style: AppTypography.captionM.copyWith(
+                color: AppColors.onSurfaceVariant,
+              ),
+            ),
+          ),
+          if (state.tracksExpiry) ...[
+            SizedBox(height: AppSpacing.md.h),
+            Row(
+              children: [
+                Expanded(
+                  child: CommonTextField(
+                    controller: _expiryAlertDaysController,
+                    label: 'แจ้งเตือนล่วงหน้า (วัน)',
+                    hintText: '7',
+                    onChanged: (value) => context.read<ProductFormBloc>().add(
+                          ProductFormExpiryAlertDaysChanged(value),
+                        ),
+                  ),
+                ),
+                SizedBox(width: AppSpacing.md.w),
+                Expanded(
+                  child: CommonTextField(
+                    controller: _defaultShelfLifeDaysController,
+                    label: 'อายุเก็บมาตรฐาน (วัน)',
+                    hintText: 'ไม่บังคับ',
+                    onChanged: (value) => context.read<ProductFormBloc>().add(
+                          ProductFormDefaultShelfLifeDaysChanged(value),
+                        ),
+                  ),
+                ),
+              ],
+            ),
+          ],
           SizedBox(height: AppSpacing.lg.h),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
@@ -320,6 +430,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
     _priceController.text = state.price;
     _costController.text = state.cost;
     _stockController.text = state.stock;
+    _expiryAlertDaysController.text = state.expiryAlertDays;
+    _defaultShelfLifeDaysController.text = state.defaultShelfLifeDays;
     _hydrated = true;
   }
 }
@@ -369,4 +481,14 @@ String _localizedFieldError(ProductFormFieldError error) => switch (error) {
       ProductFormFieldError.priceInvalid => 'ราคาไม่ถูกต้อง',
       ProductFormFieldError.costInvalid => 'ต้นทุนไม่ถูกต้อง',
       ProductFormFieldError.stockInvalid => 'สต็อกไม่ถูกต้อง',
+      ProductFormFieldError.expiryAlertDaysInvalid =>
+        'จำนวนวันแจ้งเตือนไม่ถูกต้อง',
+      ProductFormFieldError.defaultShelfLifeDaysInvalid =>
+        'อายุเก็บมาตรฐานไม่ถูกต้อง',
+      ProductFormFieldError.primaryLocationRequired =>
+        'กรุณาเลือกตำแหน่งหลักจากตำแหน่งที่อนุญาต',
+      ProductFormFieldError.primaryLocationNotAllowed =>
+        'ตำแหน่งหลักต้องอยู่ในรายการตำแหน่งที่อนุญาต',
+      ProductFormFieldError.cannotRemovePrimaryLocation =>
+        'เลือกตำแหน่งหลักใหม่ก่อนถอดตำแหน่งนี้ออก',
     };

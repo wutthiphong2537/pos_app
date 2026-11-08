@@ -7,15 +7,18 @@ import 'package:app_database/app_database.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:common/common.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:drift/drift.dart' hide Column;
+import 'package:drift/drift.dart' hide Column, Query;
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:injectable/injectable.dart';
 import 'package:path/path.dart' as p;
 
+import '../../core/firebase/firebase_auth_session.dart';
 import '../../core/firebase/firebase_initializer.dart';
 import '../../core/firebase/firestore_paths.dart';
 import '../../domain/entities/sync_overview.dart';
 import '../../domain/sync_service.dart';
+import 'sync_product_image_cache.dart';
 
 @LazySingleton(as: SyncService)
 class FirebaseSyncService implements SyncService {
@@ -24,21 +27,26 @@ class FirebaseSyncService implements SyncService {
     this._syncOutboxDao,
     this._syncEntityDao,
     this._categoryDao,
+    this._productStockByLocationDao,
     this._firestore,
     this._storage,
+    this._auth,
     this._connectivity,
+    this._productImageCache,
   );
 
   static const _maxRetries = 5;
-  static const _periodicInterval = Duration(minutes: 5);
 
   final AppConfig _appConfig;
   final SyncOutboxDao _syncOutboxDao;
   final SyncEntityDao _syncEntityDao;
   final CategoryDao _categoryDao;
+  final ProductStockByLocationDao _productStockByLocationDao;
   final FirebaseFirestore _firestore;
   final FirebaseStorage _storage;
+  final FirebaseAuth _auth;
   final Connectivity _connectivity;
+  final SyncProductImageCache _productImageCache;
 
   final StreamController<SyncStatus> _statusController =
       StreamController<SyncStatus>.broadcast();
@@ -46,7 +54,6 @@ class FirebaseSyncService implements SyncService {
       StreamController<SyncOverview>.broadcast();
 
   SyncOverview _overview = SyncOverview.initial();
-  Timer? _periodicTimer;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
   bool _isFlushing = false;
 
@@ -73,24 +80,22 @@ class FirebaseSyncService implements SyncService {
       return;
     }
 
+    // Offline-first: never auto push/pull. Only refresh badge (online +
+    // pending outbox counts). User syncs from /sync when ready.
     _connectivitySub ??= _connectivity.onConnectivityChanged.listen((_) {
       unawaited(refreshOverview());
-      unawaited(syncAll());
     });
-    _periodicTimer ??=
-        Timer.periodic(_periodicInterval, (_) => unawaited(syncAll()));
 
     await refreshOverview();
-    await syncAll();
   }
 
   @override
   Future<void> stop() async {
     await _connectivitySub?.cancel();
     _connectivitySub = null;
-    _periodicTimer?.cancel();
-    _periodicTimer = null;
-    _publish(_overview.copyWith(status: SyncStatus.idle, clearSyncingBucket: true));
+    _publish(
+      _overview.copyWith(status: SyncStatus.idle, clearSyncingBucket: true),
+    );
   }
 
   @override
@@ -165,6 +170,20 @@ class FirebaseSyncService implements SyncService {
       return;
     }
 
+    final authResult = await FirebaseAuthSession.requireStaffUser(_auth);
+    if (!authResult.isSignedIn) {
+      await refreshOverview();
+      _publish(
+        _overview.copyWith(
+          status: SyncStatus.error,
+          lastErrorMessage: _friendlyError(
+            authResult.error ?? const CloudSignInRequired(),
+          ),
+        ),
+      );
+      return;
+    }
+
     _isFlushing = true;
     _publish(
       _overview.copyWith(
@@ -228,15 +247,20 @@ class FirebaseSyncService implements SyncService {
   }
 
   String _friendlyError(Object error) {
+    if (error is CloudSignInRequired) {
+      return 'ยังไม่ได้เข้าสู่ระบบบัญชีคลาวด์ — เข้าสู่ระบบด้วยอีเมลผู้จัดการที่หน้าเข้าแอป';
+    }
     final text = error.toString();
     if (text.contains('SocketException') ||
         text.contains('Failed host lookup') ||
         text.contains('Network is unreachable') ||
-        text.contains('Connection refused')) {
+        text.contains('Connection refused') ||
+        text.contains('network-request-failed') ||
+        text.contains('Network error')) {
       return 'เชื่อมต่ออินเทอร์เน็ตไม่ได้';
     }
     if (text.contains('PERMISSION_DENIED')) {
-      return 'ไม่มีสิทธิ์เขียน Firebase — ตรวจ rules / โปรเจกต์';
+      return 'ไม่มีสิทธิ์เขียน Firebase — บัญชีต้องเป็นผู้จัดการที่เปิดใช้งาน และต้อง deploy rules ล่าสุด';
     }
     return 'ซิงค์ไม่สำเร็จ ลองใหม่อีกครั้ง';
   }
@@ -263,10 +287,20 @@ class FirebaseSyncService implements SyncService {
             await _pushSale(entry.entityId);
           case 'product':
             await _pushProduct(entry.entityId);
+          case 'product_stock':
+            await _pushProductStock(entry.entityId);
           case 'product_image':
             await _pushProductImage(entry);
           case 'category':
             await _pushCategory(entry.entityId);
+          case 'product_batch':
+            await _pushProductBatch(entry.entityId);
+          case 'storage_location':
+            await _pushStorageLocation(entry);
+          case 'product_stock_by_location':
+            await _pushProductStockByLocation(entry.entityId);
+          case 'product_location_assignment':
+            await _pushProductLocationAssignment(entry);
           default:
             // Unknown type — drop to avoid blocking the queue forever.
             break;
@@ -290,6 +324,7 @@ class FirebaseSyncService implements SyncService {
       'totalAmount': sale.totalAmount,
       'cashReceived': sale.cashReceived,
       'changeAmount': sale.changeAmount,
+      'paymentMethod': sale.paymentMethod,
       'status': sale.status,
       'createdAt': Timestamp.fromDate(sale.createdAt),
       'syncedAt': FieldValue.serverTimestamp(),
@@ -317,11 +352,38 @@ class FirebaseSyncService implements SyncService {
       return;
     }
 
-    await _firestore.doc(_paths.productDoc(productId)).set(
-      _productToFirestore(product),
-      SetOptions(merge: true),
-    );
+    await _firestore
+        .doc(_paths.productDoc(productId))
+        .set(_productToFirestore(product), SetOptions(merge: true));
     await _syncEntityDao.markProductSynced(productId);
+  }
+
+  /// Sales and stock adjustments only change `stock`. Writing the whole doc
+  /// here would overwrite name / price edits made on the web since the last
+  /// pull.
+  Future<void> _pushProductStock(String productId) async {
+    final product = await _syncEntityDao.findProduct(productId);
+    if (product == null) {
+      return;
+    }
+
+    final ref = _firestore.doc(_paths.productDoc(productId));
+    try {
+      await ref.update({'stock': product.stock});
+    } on FirebaseException catch (error) {
+      if (error.code != 'not-found') {
+        rethrow;
+      }
+      await ref.set(_productToFirestore(product), SetOptions(merge: true));
+    }
+
+    final fullPushPending = await _syncOutboxDao.hasEntry(
+      entityType: 'product',
+      entityId: productId,
+    );
+    if (!fullPushPending) {
+      await _syncEntityDao.markProductSynced(productId);
+    }
   }
 
   Future<void> _pushCategory(String categoryId) async {
@@ -333,9 +395,265 @@ class FirebaseSyncService implements SyncService {
     await _firestore.doc(_paths.categoryDoc(categoryId)).set({
       'id': category.id,
       'name': category.name,
+      'sortOrder': category.sortOrder,
       'createdAt': Timestamp.fromDate(category.createdAt),
       'updatedAt': Timestamp.fromDate(category.updatedAt),
     });
+  }
+
+  Future<void> _pushProductBatch(String batchId) async {
+    final batch = await _syncEntityDao.findProductBatch(batchId);
+    if (batch == null) {
+      return;
+    }
+
+    await _firestore
+        .doc(_paths.productBatchDoc(batchId))
+        .set(_batchToFirestore(batch), SetOptions(merge: true));
+    await _syncEntityDao.markProductBatchSynced(batchId);
+  }
+
+  Future<void> _pushStorageLocation(SyncOutboxData entry) async {
+    final payload = jsonDecode(entry.payload) as Map<String, dynamic>;
+    final locationId = payload['locationId'] as String? ?? entry.entityId;
+    final action = payload['action'] as String? ?? 'upsert';
+
+    if (action == 'delete') {
+      await _firestore.doc(_paths.storageLocationDoc(locationId)).delete();
+      return;
+    }
+
+    final location = await _syncEntityDao.findStorageLocation(locationId);
+    if (location == null) {
+      return;
+    }
+
+    await _firestore.doc(_paths.storageLocationDoc(locationId)).set({
+      'id': location.id,
+      'code': location.code,
+      'name': location.name,
+      'zone': location.zone,
+      'sortOrder': location.sortOrder,
+      'isActive': location.isActive,
+      'createdAt': Timestamp.fromDate(location.createdAt),
+      'updatedAt': Timestamp.fromDate(location.updatedAt),
+    }, SetOptions(merge: true));
+    await _syncEntityDao.markStorageLocationSynced(locationId);
+  }
+
+  Future<void> _pushProductStockByLocation(String rowId) async {
+    final row = await _syncEntityDao.findProductLocationStock(rowId);
+    if (row == null) {
+      return;
+    }
+
+    await _firestore.doc(_paths.productStockByLocationDoc(rowId)).set({
+      'id': row.id,
+      'productId': row.productId,
+      'locationId': row.locationId,
+      'quantity': row.quantity,
+      'updatedAt': Timestamp.fromDate(row.updatedAt),
+    }, SetOptions(merge: true));
+    await _syncEntityDao.markProductLocationStockSynced(rowId);
+  }
+
+  Future<void> _pushProductLocationAssignment(SyncOutboxData entry) async {
+    final payload = jsonDecode(entry.payload) as Map<String, dynamic>;
+    final assignmentId = payload['assignmentId'] as String? ?? entry.entityId;
+    final action = payload['action'] as String? ?? 'upsert';
+
+    if (action == 'delete') {
+      await _firestore
+          .doc(_paths.productLocationAssignmentDoc(assignmentId))
+          .delete();
+      return;
+    }
+
+    final row = await _syncEntityDao.findProductLocationAssignment(
+      assignmentId,
+    );
+    if (row == null) {
+      await _firestore
+          .doc(_paths.productLocationAssignmentDoc(assignmentId))
+          .delete();
+      return;
+    }
+
+    await _firestore
+        .doc(_paths.productLocationAssignmentDoc(assignmentId))
+        .set({
+          'id': row.id,
+          'productId': row.productId,
+          'locationId': row.locationId,
+          'updatedAt': Timestamp.fromDate(row.updatedAt),
+        }, SetOptions(merge: true));
+    await _syncEntityDao.markProductLocationAssignmentSynced(assignmentId);
+  }
+
+  Future<void> _pullStorageLocations() async {
+    final snapshot = await _firestore
+        .collection(_paths.storageLocationsCollection())
+        .get();
+    final localRows = await _syncEntityDao.getStorageLocationsEligibleForPull();
+    final localById = {for (final row in localRows) row.id: row};
+
+    for (final doc in snapshot.docs) {
+      final data = doc.data();
+      final local = localById[doc.id];
+      if (local != null && local.syncStatus == 'pending') {
+        continue;
+      }
+
+      final remoteUpdatedAt = _readDateTime(data['updatedAt']);
+      if (local != null && !local.updatedAt.isBefore(remoteUpdatedAt)) {
+        continue;
+      }
+
+      await _syncEntityDao.upsertStorageLocationFromRemote(
+        StorageLocationsCompanion.insert(
+          id: doc.id,
+          code: data['code'] as String? ?? doc.id,
+          name: data['name'] as String? ?? data['code'] as String? ?? doc.id,
+          zone: Value(data['zone'] as String?),
+          sortOrder: Value((data['sortOrder'] as num?)?.toInt() ?? 0),
+          isActive: Value(data['isActive'] as bool? ?? true),
+          createdAt: _readDateTime(data['createdAt']),
+          updatedAt: remoteUpdatedAt,
+          syncStatus: const Value('synced'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _pullProductStockByLocation() async {
+    final snapshot = await _firestore
+        .collection(_paths.productStockByLocationCollection())
+        .get();
+    final localRows = await _syncEntityDao
+        .getProductLocationStockEligibleForPull();
+    final localById = {for (final row in localRows) row.id: row};
+
+    for (final doc in snapshot.docs) {
+      final data = doc.data();
+      final local = localById[doc.id];
+      if (local != null && local.syncStatus == 'pending') {
+        continue;
+      }
+
+      final remoteUpdatedAt = _readDateTime(data['updatedAt']);
+      if (local != null && !local.updatedAt.isBefore(remoteUpdatedAt)) {
+        continue;
+      }
+
+      final productId = data['productId'] as String;
+      await _syncEntityDao.upsertProductLocationStockFromRemote(
+        ProductStockByLocationCompanion.insert(
+          id: doc.id,
+          productId: productId,
+          locationId: data['locationId'] as String,
+          quantity: Value((data['quantity'] as num?)?.toInt() ?? 0),
+          updatedAt: remoteUpdatedAt,
+          syncStatus: const Value('synced'),
+        ),
+      );
+      await _productStockByLocationDao.syncProductStockFromLocations(
+        productId,
+        fromRemote: true,
+      );
+    }
+  }
+
+  Future<void> _pullProductLocationAssignments() async {
+    final snapshot = await _firestore
+        .collection(_paths.productLocationAssignmentsCollection())
+        .get();
+    final localRows = await _syncEntityDao
+        .getProductLocationAssignmentsEligibleForPull();
+    final localById = {for (final row in localRows) row.id: row};
+    final remoteIds = <String>{};
+
+    for (final doc in snapshot.docs) {
+      remoteIds.add(doc.id);
+      final data = doc.data();
+      final local = localById[doc.id];
+      if (local != null && local.syncStatus == 'pending') {
+        continue;
+      }
+
+      final remoteUpdatedAt = _readDateTime(data['updatedAt']);
+      if (local != null && !local.updatedAt.isBefore(remoteUpdatedAt)) {
+        continue;
+      }
+
+      await _syncEntityDao.upsertProductLocationAssignmentFromRemote(
+        ProductLocationAssignmentsCompanion.insert(
+          id: doc.id,
+          productId: data['productId'] as String,
+          locationId: data['locationId'] as String,
+          updatedAt: remoteUpdatedAt,
+          syncStatus: const Value('synced'),
+        ),
+      );
+    }
+
+    for (final local in localRows) {
+      if (local.syncStatus == 'pending') {
+        continue;
+      }
+      if (!remoteIds.contains(local.id)) {
+        await _syncEntityDao.deleteProductLocationAssignment(local.id);
+      }
+    }
+  }
+
+  Map<String, Object?> _batchToFirestore(ProductBatch batch) {
+    return {
+      'id': batch.id,
+      'productId': batch.productId,
+      'quantity': batch.quantity,
+      'expiryDate': Timestamp.fromDate(batch.expiryDate),
+      'receivedAt': Timestamp.fromDate(batch.receivedAt),
+      'lotCode': batch.lotCode,
+      'locationId': batch.locationId,
+      'updatedAt': Timestamp.fromDate(batch.updatedAt),
+    };
+  }
+
+  Future<void> _pullProductBatches() async {
+    final snapshot = await _firestore
+        .collection(_paths.productBatchesCollection())
+        .get();
+    final localBatches = await _syncEntityDao
+        .getProductBatchesEligibleForPull();
+    final localById = {for (final row in localBatches) row.id: row};
+
+    for (final doc in snapshot.docs) {
+      final data = doc.data();
+      final local = localById[doc.id];
+      if (local != null && local.syncStatus == 'pending') {
+        continue;
+      }
+
+      final remoteUpdatedAt = _readDateTime(data['updatedAt']);
+      if (local != null && !local.updatedAt.isBefore(remoteUpdatedAt)) {
+        continue;
+      }
+
+      await _syncEntityDao.upsertProductBatchFromRemote(
+        ProductBatchesCompanion.insert(
+          id: doc.id,
+          productId: data['productId'] as String,
+          quantity: Value((data['quantity'] as num?)?.toInt() ?? 0),
+          expiryDate: _readDateTime(data['expiryDate']),
+          receivedAt: _readDateTime(data['receivedAt']),
+          lotCode: Value(data['lotCode'] as String?),
+          locationId: Value(data['locationId'] as String?),
+          createdAt: _readDateTime(data['createdAt'] ?? data['receivedAt']),
+          updatedAt: remoteUpdatedAt,
+          syncStatus: const Value('synced'),
+        ),
+      );
+    }
   }
 
   Future<void> _pushProductImage(SyncOutboxData entry) async {
@@ -353,15 +671,12 @@ class FirebaseSyncService implements SyncService {
         await _storage.ref(storagePath).delete();
       }
       await _syncEntityDao.clearProductImageFields(productId);
-      await _firestore.doc(_paths.productDoc(productId)).set(
-        {
-          'imageStoragePath': null,
-          'imageUrl': null,
-          'imageUpdatedAt': null,
-          'updatedAt': FieldValue.serverTimestamp(),
-        },
-        SetOptions(merge: true),
-      );
+      await _firestore.doc(_paths.productDoc(productId)).set({
+        'imageStoragePath': null,
+        'imageUrl': null,
+        'imageUpdatedAt': null,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
       return;
     }
 
@@ -376,8 +691,7 @@ class FirebaseSyncService implements SyncService {
     }
 
     final extension = _normalizeImageExtension(p.extension(localPath));
-    final storagePath =
-        _paths.productImageStoragePath(productId, extension);
+    final storagePath = _paths.productImageStoragePath(productId, extension);
     await _storage.ref(storagePath).putFile(file);
     final downloadUrl = await _storage.ref(storagePath).getDownloadURL();
     final updatedAt = DateTime.now();
@@ -391,21 +705,25 @@ class FirebaseSyncService implements SyncService {
 
     final refreshed = await _syncEntityDao.findProduct(productId);
     if (refreshed != null) {
-      await _firestore.doc(_paths.productDoc(productId)).set(
-        _productToFirestore(refreshed),
-        SetOptions(merge: true),
-      );
+      await _firestore
+          .doc(_paths.productDoc(productId))
+          .set(_productToFirestore(refreshed), SetOptions(merge: true));
     }
   }
 
   Future<void> _pullRemote() async {
     await _pullCategories();
+    await _pullStorageLocations();
     await _pullProducts();
+    await _pullProductBatches();
+    await _pullProductStockByLocation();
+    await _pullProductLocationAssignments();
   }
 
   Future<void> _pullCategories() async {
-    final snapshot =
-        await _firestore.collection(_paths.categoriesCollection()).get();
+    final snapshot = await _firestore
+        .collection(_paths.categoriesCollection())
+        .get();
 
     for (final doc in snapshot.docs) {
       final data = doc.data();
@@ -419,6 +737,7 @@ class FirebaseSyncService implements SyncService {
         CategoriesCompanion.insert(
           id: doc.id,
           name: data['name'] as String? ?? 'ไม่ระบุ',
+          sortOrder: Value((data['sortOrder'] as num?)?.toInt() ?? 0),
           createdAt: _readDateTime(data['createdAt']),
           updatedAt: remoteUpdatedAt,
         ),
@@ -427,46 +746,171 @@ class FirebaseSyncService implements SyncService {
   }
 
   Future<void> _pullProducts() async {
-    final snapshot =
-        await _firestore.collection(_paths.productsCollection()).get();
+    const pageSize = 300;
     final localProducts = await _syncEntityDao.getProductsEligibleForPull();
     final localById = {for (final row in localProducts) row.id: row};
+    final imageDownloadIds = <String>{};
 
-    for (final doc in snapshot.docs) {
-      final data = doc.data();
-      final local = localById[doc.id];
-      if (local != null && local.syncStatus == 'pending') {
-        continue;
+    Query<Map<String, dynamic>> query = _firestore
+        .collection(_paths.productsCollection())
+        .orderBy(FieldPath.documentId)
+        .limit(pageSize);
+
+    while (true) {
+      final snapshot = await query.get();
+      if (snapshot.docs.isEmpty) {
+        break;
       }
 
-      final remoteUpdatedAt = _readDateTime(data['updatedAt']);
-      if (local != null && !local.updatedAt.isBefore(remoteUpdatedAt)) {
-        continue;
+      for (final doc in snapshot.docs) {
+        final data = doc.data();
+        final local = localById[doc.id];
+        if (local != null && local.syncStatus == 'pending') {
+          continue;
+        }
+
+        final remoteUpdatedAt = _readDateTime(data['updatedAt']);
+        final remoteImageUpdatedAt = _readNullableDateTime(
+          data['imageUpdatedAt'],
+        );
+        final remoteImageUrl = data['imageUrl'] as String?;
+        final productBodyChanged =
+            local == null || local.updatedAt.isBefore(remoteUpdatedAt);
+        final imageChanged = _remoteImageChanged(
+          local: local,
+          remoteImageUrl: remoteImageUrl,
+          remoteImageUpdatedAt: remoteImageUpdatedAt,
+        );
+
+        if (!productBodyChanged && !imageChanged) {
+          continue;
+        }
+
+        if (productBodyChanged) {
+          await _syncEntityDao.upsertProductFromRemote(
+            ProductsCompanion.insert(
+              id: doc.id,
+              barcode: Value(data['barcode'] as String?),
+              sku: Value(data['sku'] as String?),
+              name: data['name'] as String? ?? 'ไม่ระบุ',
+              categoryId: Value(data['categoryId'] as String?),
+              unit: Value(data['unit'] as String? ?? 'ชิ้น'),
+              price: (data['price'] as num?)?.toDouble() ?? 0,
+              cost: Value((data['cost'] as num?)?.toDouble()),
+              stock: Value((data['stock'] as num?)?.toInt() ?? 0),
+              isActive: Value(data['isActive'] as bool? ?? true),
+              isQuickKey: Value(data['isQuickKey'] as bool? ?? false),
+              isVatable: Value(data['isVatable'] as bool? ?? true),
+              tracksExpiry: Value(data['tracksExpiry'] as bool? ?? false),
+              expiryAlertDays: Value(
+                (data['expiryAlertDays'] as num?)?.toInt(),
+              ),
+              defaultShelfLifeDays: Value(
+                (data['defaultShelfLifeDays'] as num?)?.toInt(),
+              ),
+              primaryLocationId: Value(data['primaryLocationId'] as String?),
+              imageLocalPath: Value(local?.imageLocalPath),
+              imageStoragePath: Value(data['imageStoragePath'] as String?),
+              imageUrl: Value(remoteImageUrl),
+              imageUpdatedAt: Value(remoteImageUpdatedAt),
+              createdAt: _readDateTime(data['createdAt']),
+              updatedAt: remoteUpdatedAt,
+              syncStatus: const Value('synced'),
+            ),
+          );
+          if (imageChanged &&
+              remoteImageUrl != null &&
+              remoteImageUrl.isNotEmpty) {
+            imageDownloadIds.add(doc.id);
+          }
+          continue;
+        }
+
+        await _syncEntityDao.updateProductImageFields(
+          productId: doc.id,
+          imageStoragePath: data['imageStoragePath'] as String?,
+          imageUrl: remoteImageUrl,
+          imageUpdatedAt: remoteImageUpdatedAt,
+        );
+        if (remoteImageUrl != null && remoteImageUrl.isNotEmpty) {
+          imageDownloadIds.add(doc.id);
+        }
       }
 
-      await _syncEntityDao.upsertProductFromRemote(
-        ProductsCompanion.insert(
-          id: doc.id,
-          barcode: Value(data['barcode'] as String?),
-          sku: Value(data['sku'] as String?),
-          name: data['name'] as String? ?? 'ไม่ระบุ',
-          categoryId: Value(data['categoryId'] as String?),
-          unit: Value(data['unit'] as String? ?? 'ชิ้น'),
-          price: (data['price'] as num?)?.toDouble() ?? 0,
-          cost: Value((data['cost'] as num?)?.toDouble()),
-          stock: Value((data['stock'] as num?)?.toInt() ?? 0),
-          isActive: Value(data['isActive'] as bool? ?? true),
-          isQuickKey: Value(data['isQuickKey'] as bool? ?? false),
-          imageLocalPath: Value(local?.imageLocalPath),
-          imageStoragePath: Value(data['imageStoragePath'] as String?),
-          imageUrl: Value(data['imageUrl'] as String?),
-          imageUpdatedAt: Value(_readNullableDateTime(data['imageUpdatedAt'])),
-          createdAt: _readDateTime(data['createdAt']),
-          updatedAt: remoteUpdatedAt,
-          syncStatus: const Value('synced'),
-        ),
-      );
+      if (snapshot.docs.length < pageSize) {
+        break;
+      }
+      query = _firestore
+          .collection(_paths.productsCollection())
+          .orderBy(FieldPath.documentId)
+          .startAfterDocument(snapshot.docs.last)
+          .limit(pageSize);
     }
+
+    await _downloadProductImages(imageDownloadIds);
+    await _downloadMissingProductImages();
+  }
+
+  Future<void> _downloadProductImages(Set<String> productIds) async {
+    for (final productId in productIds) {
+      await _downloadProductImage(productId);
+    }
+  }
+
+  Future<void> _downloadMissingProductImages() async {
+    final pending = await _syncEntityDao.getProductsNeedingImageDownload();
+    for (final product in pending) {
+      if (product.imageUrl == null || product.imageUrl!.isEmpty) {
+        continue;
+      }
+      await _downloadProductImage(product.id);
+    }
+  }
+
+  Future<void> _downloadProductImage(String productId) async {
+    final product = await _syncEntityDao.findProduct(productId);
+    final imageUrl = product?.imageUrl;
+    if (product == null || imageUrl == null || imageUrl.isEmpty) {
+      return;
+    }
+
+    final localPath = await _productImageCache.persistFromUrl(
+      productId: productId,
+      imageUrl: imageUrl,
+    );
+    if (localPath == null) {
+      return;
+    }
+
+    await _syncEntityDao.updateProductImageFields(
+      productId: productId,
+      imageStoragePath: product.imageStoragePath,
+      imageUrl: imageUrl,
+      imageUpdatedAt: product.imageUpdatedAt,
+      imageLocalPath: localPath,
+    );
+  }
+
+  bool _remoteImageChanged({
+    required Product? local,
+    required String? remoteImageUrl,
+    required DateTime? remoteImageUpdatedAt,
+  }) {
+    if (remoteImageUrl == null || remoteImageUrl.isEmpty) {
+      return false;
+    }
+    if (local == null) {
+      return true;
+    }
+    if (local.imageUrl != remoteImageUrl) {
+      return true;
+    }
+    if (remoteImageUpdatedAt == null) {
+      return local.imageUrl == null;
+    }
+    final localImageUpdatedAt = local.imageUpdatedAt;
+    return localImageUpdatedAt == null ||
+        localImageUpdatedAt.isBefore(remoteImageUpdatedAt);
   }
 
   Map<String, Object?> _productToFirestore(Product product) {
@@ -482,6 +926,11 @@ class FirebaseSyncService implements SyncService {
       'stock': product.stock,
       'isActive': product.isActive,
       'isQuickKey': product.isQuickKey,
+      'isVatable': product.isVatable,
+      'tracksExpiry': product.tracksExpiry,
+      'expiryAlertDays': product.expiryAlertDays,
+      'defaultShelfLifeDays': product.defaultShelfLifeDays,
+      'primaryLocationId': product.primaryLocationId,
       'imageStoragePath': product.imageStoragePath,
       'imageUrl': product.imageUrl,
       'imageUpdatedAt': product.imageUpdatedAt == null

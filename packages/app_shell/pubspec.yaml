@@ -15,6 +15,8 @@ dependencies:
 
   app_design_system:
     path: ../app_design_system
+  authentication:
+    path: ../authentication
   app_session:
     path: ../app_session
   app_sync:

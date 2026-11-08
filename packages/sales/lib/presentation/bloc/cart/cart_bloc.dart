@@ -38,6 +38,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
           quantity: 1,
           availableStock: product.stock,
           imageLocalPath: product.imageLocalPath,
+          imageUrl: product.imageUrl,
         ),
       );
     }

@@ -1,9 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-enum SplashDestination {
-  login,
-  sales,
-}
+enum SplashDestination { login, setupPin, unlock, sales }
 
 sealed class SplashState extends Equatable {
   const SplashState();

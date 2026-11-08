@@ -1,10 +1,32 @@
 rules_version = '2';
 
+// Single Storage rules file for Firebase project pos-app-3f0c4.
+// Keep pos_app/firebase/storage.rules identical to this file.
+// Role checks read Firestore users/{uid}; the first deploy asks to grant
+// Storage permission to read Firestore (cross-service rules).
 service firebase.storage {
   match /b/{bucket}/o {
-    // Product images: stores/{storeId}/products/{productId}/image.{ext}
+    function webUserPath() {
+      return /databases/(default)/documents/users/$(request.auth.uid);
+    }
+
+    function isStaff() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && firestore.exists(webUserPath())
+        && firestore.get(webUserPath()).data.active == true;
+    }
+
+    function isManager() {
+      return isStaff() && firestore.get(webUserPath()).data.role == 'manager';
+    }
+
+    // Managers (tablet sync + web) upload / delete product images; any staff
+    // may read them. Anonymous sessions get nothing. The web client limits
+    // uploads to images under 5 MB.
     match /stores/{storeId}/{allPaths=**} {
-      allow read, write: if true;
+      allow read: if isStaff();
+      allow write: if isManager();
     }
   }
 }

@@ -1,7 +1,7 @@
 # POS Mini Mart — Requirements
 
 > เอกสารเก็บ requirement ก่อนเริ่มพัฒนา `pos_app`  
-> อัปเดตล่าสุด: 2026-08-10 (หน้าซิงค์ต่อชนิดข้อมูล `/sync`)
+> อัปเดตล่าสุด: 2026-11-06 (แท็บเล็ต: sync แบบ manual / offline-first)
 
 ---
 
@@ -15,13 +15,13 @@
 
 ## 2. Platform & Device
 
-| รายการ | รายละเอียด |
-|--------|------------|
-| **อุปกรณ์หลัก** | Tablet / iPad (tablet-first) |
-| **Orientation** | Landscape เป็นหลัก |
-| **iOS** | iPadOS — ไม่เน้น iPhone layout |
-| **Android** | Tablet (`smallestWidthDp` ≥ 600) |
-| **Phone** | Fallback ได้ แต่ไม่ใช่เป้าหมายหลัก |
+| รายการ          | รายละเอียด                         |
+| --------------- | ---------------------------------- |
+| **อุปกรณ์หลัก** | Tablet / iPad (tablet-first)       |
+| **Orientation** | Landscape เป็นหลัก                 |
+| **iOS**         | iPadOS — ไม่เน้น iPhone layout     |
+| **Android**     | Tablet เป็นหลัก (iMin 8" / 10.1" / 15.6", Android 11 ทั้ง 32-bit และ 64-bit ติดตั้งได้) |
+| **Phone**       | Fallback ได้ แต่ไม่ใช่เป้าหมายหลัก |
 
 ### Layout หลัก (หน้าขาย)
 
@@ -55,73 +55,73 @@
 
 #### Highlight — Primary brand (น้ำเงิน)
 
-| Token | Hex | ใช้เมื่อ |
-|-------|-----|----------|
-| `highlightDarkest` | `#006FFD` | Primary button, link, accent หลัก |
-| `highlightDark` | `#2897FF` | Hover / pressed |
-| `highlightMedium` | `#6FBAFF` | — |
-| `highlightLight` | `#B4DBFF` | — |
-| `highlightLightest` | `#EAF2FF` | Background tint โทน primary |
+| Token               | Hex       | ใช้เมื่อ                          |
+| ------------------- | --------- | --------------------------------- |
+| `highlightDarkest`  | `#006FFD` | Primary button, link, accent หลัก |
+| `highlightDark`     | `#2897FF` | Hover / pressed                   |
+| `highlightMedium`   | `#6FBAFF` | —                                 |
+| `highlightLight`    | `#B4DBFF` | —                                 |
+| `highlightLightest` | `#EAF2FF` | Background tint โทน primary       |
 
 #### Neutral — Light (พื้นหลัง / เส้น / border)
 
-| Token | Hex | ใช้เมื่อ |
-|-------|-----|----------|
-| `neutralLightDarkest` | `#C5C6CC` | Border, divider |
-| `neutralLightDark` | `#D4D6DD` | — |
-| `neutralLightMedium` | `#E8E9F1` | Surface secondary, icon bg |
-| `neutralLightLight` | `#F8F9FE` | Page background |
-| `neutralLightLightest` | `#FFFFFF` | Card, modal |
+| Token                  | Hex       | ใช้เมื่อ                   |
+| ---------------------- | --------- | -------------------------- |
+| `neutralLightDarkest`  | `#C5C6CC` | Border, divider            |
+| `neutralLightDark`     | `#D4D6DD` | —                          |
+| `neutralLightMedium`   | `#E8E9F1` | Surface secondary, icon bg |
+| `neutralLightLight`    | `#F8F9FE` | Page background            |
+| `neutralLightLightest` | `#FFFFFF` | Card, modal                |
 
 #### Neutral — Dark (ข้อความ)
 
-| Token | Hex | ใช้เมื่อ |
-|-------|-----|----------|
-| `neutralDarkDarkest` | `#1F2024` | Heading, ข้อความหลัก |
-| `neutralDarkDark` | `#2F3036` | — |
-| `neutralDarkMedium` | `#494A50` | — |
-| `neutralDarkLight` | `#71727A` | Body secondary, label |
-| `neutralDarkLightest` | `#8F9098` | Caption, placeholder |
+| Token                 | Hex       | ใช้เมื่อ              |
+| --------------------- | --------- | --------------------- |
+| `neutralDarkDarkest`  | `#1F2024` | Heading, ข้อความหลัก  |
+| `neutralDarkDark`     | `#2F3036` | —                     |
+| `neutralDarkMedium`   | `#494A50` | —                     |
+| `neutralDarkLight`    | `#71727A` | Body secondary, label |
+| `neutralDarkLightest` | `#8F9098` | Caption, placeholder  |
 
 #### Support — Semantic
 
-| กลุ่ม | Dark | Medium | Light (background) |
-|-------|------|--------|---------------------|
-| **Success** | `#298267` | `#3AC0A0` | `#E7F4E8` |
-| **Warning** | `#E86339` | `#FFB37C` | `#FFF4E4` |
-| **Error** | `#ED3241` | `#FF616D` | `#FFE2E5` |
+| กลุ่ม       | Dark      | Medium    | Light (background) |
+| ----------- | --------- | --------- | ------------------ |
+| **Success** | `#298267` | `#3AC0A0` | `#E7F4E8`          |
+| **Warning** | `#E86339` | `#FFB37C` | `#FFF4E4`          |
+| **Error**   | `#ED3241` | `#FF616D` | `#FFE2E5`          |
 
 ### 3.2 Typography
 
 **Font family:** `Inter` (โหลดเป็น asset ใน `app_design_system`)
 
-| Token | Font | Size | Weight | Line height | ใช้เมื่อ |
-|-------|------|------|--------|-------------|----------|
-| `headingH4` | Inter | 14 | Bold (700) | 100% | Section title |
-| `bodyM` | Inter | 14 | Regular (400) | 20px | ข้อความทั่วไป |
-| `actionM` | Inter | 12 | Semi Bold (600) | 100% | ปุ่ม, CTA |
-| `captionM` | Inter | 10 | Semi Bold (600) | 100%, tracking +5% | Label เล็ก, badge |
-| `displayTitle` | Inter | 24 | Black (900) | — | หัวข้อหน้า (จาก Figma header) |
+| Token          | Font  | Size | Weight          | Line height        | ใช้เมื่อ                      |
+| -------------- | ----- | ---- | --------------- | ------------------ | ----------------------------- |
+| `headingH4`    | Inter | 14   | Bold (700)      | 100%               | Section title                 |
+| `bodyM`        | Inter | 14   | Regular (400)   | 20px               | ข้อความทั่วไป                 |
+| `actionM`      | Inter | 12   | Semi Bold (600) | 100%               | ปุ่ม, CTA                     |
+| `captionM`     | Inter | 10   | Semi Bold (600) | 100%, tracking +5% | Label เล็ก, badge             |
+| `displayTitle` | Inter | 24   | Black (900)     | —                  | หัวข้อหน้า (จาก Figma header) |
 
 **POS tablet overrides (draft):**
 
-| Token | Size | หมายเหตุ |
-|-------|------|----------|
-| ราคา / ยอดรวม | 28–36 | ตัวเลขใหญ่ชัดบนหน้าขาย |
+| Token              | Size  | หมายเหตุ                |
+| ------------------ | ----- | ----------------------- |
+| ราคา / ยอดรวม      | 28–36 | ตัวเลขใหญ่ชัดบนหน้าขาย  |
 | `actionM` (tablet) | 14–16 | ปุ่มชำระเงิน, quick key |
 
 ### 3.3 Spacing & Radius
 
-| Token | ค่า (จาก Figma) | ใช้เมื่อ |
-|-------|----------------|----------|
-| `spaceXs` | 4 | Gap เล็ก |
-| `spaceSm` | 8 | Gap ใน button, icon |
-| `spaceMd` | 16 | Padding มาตรฐาน |
-| `spaceLg` | 24 | Gap ระหว่าง section |
-| `spaceXl` | 32 | Page padding |
-| `radiusSm` | 8 | Tertiary button |
-| `radiusMd` | 12 | Primary / Secondary button |
-| `radiusLg` | 16 | Card, color swatch, icon container |
+| Token      | ค่า (จาก Figma) | ใช้เมื่อ                           |
+| ---------- | --------------- | ---------------------------------- |
+| `spaceXs`  | 4               | Gap เล็ก                           |
+| `spaceSm`  | 8               | Gap ใน button, icon                |
+| `spaceMd`  | 16              | Padding มาตรฐาน                    |
+| `spaceLg`  | 24              | Gap ระหว่าง section                |
+| `spaceXl`  | 32              | Page padding                       |
+| `radiusSm` | 8               | Tertiary button                    |
+| `radiusMd` | 12              | Primary / Secondary button         |
+| `radiusLg` | 16              | Card, color swatch, icon container |
 
 ### 3.4 Components (อ้างอิง Figma)
 
@@ -154,7 +154,7 @@ Navigation, Input, Badge, Card, Search, Tag, Dialog — ดูหน้า `❖ 
 ### 3.5 Theme (Flutter — `app_design_system`)
 
 ```dart
-// โครงสร้างเป้าหมาย (ยังไม่ implement)
+// โครงสร้างใน `app_design_system` — implement แล้ว
 AppColors       // จาก §3.1
 AppTypography   // จาก §3.2
 AppSpacing      // จาก §3.3
@@ -172,11 +172,11 @@ DesignSystemTheme.light()  // Material ThemeData + extensions
 
 ### 3.6 Figma links สำหรับอ้างอิงเพิ่ม
 
-| หัวข้อ | Node | Link |
-|--------|------|------|
-| Color | `261:8659` | [เปิด](https://www.figma.com/design/1G4Fb954IHM5AvTAOF8mgv?node-id=261-8659) |
-| Button | `248:4131` | [เปิด](https://www.figma.com/design/1G4Fb954IHM5AvTAOF8mgv?node-id=248-4131) |
-| Components ทั้งหมด | `6:757` | [เปิด](https://www.figma.com/design/1G4Fb954IHM5AvTAOF8mgv?node-id=6-757) |
+| หัวข้อ             | Node       | Link                                                                         |
+| ------------------ | ---------- | ---------------------------------------------------------------------------- |
+| Color              | `261:8659` | [เปิด](https://www.figma.com/design/1G4Fb954IHM5AvTAOF8mgv?node-id=261-8659) |
+| Button             | `248:4131` | [เปิด](https://www.figma.com/design/1G4Fb954IHM5AvTAOF8mgv?node-id=248-4131) |
+| Components ทั้งหมด | `6:757`    | [เปิด](https://www.figma.com/design/1G4Fb954IHM5AvTAOF8mgv?node-id=6-757)    |
 
 ---
 
@@ -184,15 +184,16 @@ DesignSystemTheme.light()  // Material ThemeData + extensions
 
 ### 4.1 Core — ขายหน้าร้าน (MVP ต้องมี)
 
-- [ ] สแกน/ค้นหาสินค้า (บาร์โค้ด, ชื่อ, รหัส)
-- [ ] ปุ่มสินค้าขายดี (Quick keys)
-- [ ] ตะกร้าสินค้า — เพิ่ม/ลดจำนวน, ลบรายการ
-- [ ] ชำระเงินเงินสด + คำนวณเงินทอน
-- [ ] พิมพ์ใบเสร็จ (thermal printer)
-- [ ] จัดการสินค้าพื้นฐาน (ชื่อ, บาร์โค้ด, ราคา, หมวดหมู่, รูปภาพ) — ดู §4.1.1, §4.1.2
-- [ ] จัดการหมวดหมู่พื้นฐาน (เลือก/สร้างหมวดตอนเพิ่มสินค้า) — ดู §4.2.2
-- [ ] ตัดสต็อกอัตโนมัติเมื่อขาย (local DB ก่อน — sync ไป Firebase ทีหลัง); **อนุญาตขายแม้สต็อก 0/ติดลบ** (แจ้งเตือน “หมด” บน UI แต่ไม่บล็อก)
-- [ ] เก็บข้อมูลทุก transaction ลง local database ก่อนเสมอ (ขายได้แม้ offline)
+- [x] สแกนขายสินค้า (USB HID) — เฉพาะหน้าขาย; ไม่โฟกัสช่องกรอกก็ค้นหาแล้ว **เพิ่มตะกร้าทันที**; ถ้าโฟกัสช่องกรอกใด ๆ ให้วางรหัสลงช่องนั้น; debounce ค้นหา + pin สินค้าในตะกร้าไว้ในกริดไม่ให้ถูก filter ซ่อนระหว่างสแกน; Ctrl+F โฟกัสช่องค้นหาเมื่อพิมพ์ชื่อ
+- [x] ปุ่มสินค้าขายดี (Quick keys) — `SalesQuickKeysRow` + `isQuickKey` บนสินค้า
+- [x] ตะกร้าสินค้า — เพิ่ม/ลดจำนวน, ลบรายการ (`CartBloc`)
+- [x] ชำระเงินเงินสด + คำนวณเงินทอน — เปิดลิ้นชัก RJ11 ของเครื่อง iMin เมื่อรับเงินสด
+- [x] ชำระหลายช่องทาง — **เงินสด / โอน / QR PromptPay / บัตร** (หน้าขาย; F12 = เงินสด)
+- [x] พิมพ์ใบเสร็จ — เครื่องพิมพ์ในตัว iMin (`printText` ภาษาไทย + ตัดกระดาษ, กระดาษ 80 mm ถ้ายังไม่ได้ตั้งค่า); ถ้าไม่มีเครื่องในตัวจึงใช้ Bluetooth ESC/POS; ไม่แจ้งว่าพิมพ์สำเร็จถ้าไม่ได้ส่งไปเครื่องพิมพ์
+- [x] จัดการสินค้าพื้นฐาน (ชื่อ, บาร์โค้ด, ราคา, หมวดหมู่, รูปภาพ) — ดู §4.1.1, §4.1.2
+- [x] จัดการหมวดหมู่พื้นฐาน (เลือก/สร้างหมวดตอนเพิ่มสินค้า) — ดู §4.2.2
+- [x] ตัดสต็อกอัตโนมัติเมื่อขาย (local DB ก่อน — sync ไป Firebase ทีหลัง); **อนุญาตขายแม้สต็อก 0/ติดลบ** (แบดจ์ “หมด” บน UI แต่ไม่บล็อกตะกร้า)
+- [x] เก็บข้อมูลทุก transaction ลง local database ก่อนเสมอ (ขายได้แม้ offline)
 
 ### 4.1.1 Products — จัดการสินค้า (MVP)
 
@@ -200,14 +201,15 @@ DesignSystemTheme.light()  // Material ThemeData + extensions
 
 - [x] รายการสินค้า (stream จาก Drift) + ค้นหาชื่อ / บาร์โค้ด / SKU
 - [x] เพิ่ม / แก้ไขสินค้า (ชื่อ, บาร์โค้ด, SKU, หมวด, หน่วย, ราคา, ต้นทุน, สต็อก)
-- [ ] **รูปภาพสินค้า** — เลือก/ถ่าย/ลบรูปในฟอร์ม; เก็บไฟล์บน **Firebase Storage** — ดู §4.1.2
+- [x] **รูปภาพสินค้า** — เลือก/ลบรูปในฟอร์ม + sync Storage — ดู §4.1.2
+- [x] **ติดตามวันหมดอายุ** (optional ต่อ SKU) — ดู §4.1.3
 - [x] ปิดการขายสินค้า (soft delete — `is_active = false`)
-- [ ] แสดง thumbnail รูปในรายการสินค้า + grid หน้าขาย (fallback placeholder ถ้าไม่มีรูป)
-- [ ] กรองตามหมวดหมู่บนหน้ารายการ
-- [ ] แสดงสินค้าที่ปิดการขาย (toggle แสดง inactive)
-- [ ] **Export สินค้า** — ดู §4.2.1
-- [ ] **Import สินค้า** — ดู §4.2.1
-- [ ] **ดาวน์โหลด Template Excel** — ดู §4.2.3
+- [x] แสดง thumbnail รูปในรายการสินค้า + grid หน้าขาย (fallback placeholder ถ้าไม่มีรูป)
+- [x] กรองตามหมวดหมู่บนหน้ารายการ
+- [x] แสดงสินค้าที่ปิดการขาย (toggle แสดง inactive)
+- [x] **Export สินค้า** — ดู §4.2.1
+- [x] **Import สินค้า** — ดู §4.2.1
+- [x] **ดาวน์โหลด Template Excel** — ดู §4.2.3
 
 ### 4.1.2 Products — รูปภาพสินค้า (Firebase Storage)
 
@@ -215,19 +217,20 @@ DesignSystemTheme.light()  // Material ThemeData + extensions
 
 #### ฟีเจอร์
 
-- [ ] ฟอร์มสินค้า — เลือกรูปจาก **แกลเลอรี** หรือ **กล้อง** (tablet)
-- [ ] แสดง preview รูปก่อนบันทึก; ปุ่ม **ลบรูป** (ลบทั้ง local cache และไฟล์บน Storage เมื่อ sync สำเร็จ)
-- [ ] รายการสินค้า — thumbnail ขนาดเล็ก (placeholder icon ถ้าไม่มีรูป)
-- [ ] Grid หน้าขาย — แสดงรูปสินค้า (โหลดจาก cache ก่อนเมื่อ offline)
-- [ ] บีบอัด/resize ก่อนอัปโหลด (เช่น สูงสุด 1024px, JPEG quality ~80%) — ลดขนาดไฟล์และเวลา sync
+- [x] ฟอร์มสินค้า — เลือกรูปจาก **แกลเลอรี** (`ProductImagePicker`)
+- [x] ฟอร์มสินค้า — ถ่ายจาก **กล้อง** (tablet) — ปุ่ม "ถ่ายรูป" (`ImageSource.camera`, กล้องหลัง)
+- [x] แสดง preview รูปก่อนบันทึก; ปุ่ม **ลบรูป** (ลบ local + enqueue ลบ Storage ผ่าน outbox)
+- [x] รายการสินค้า — thumbnail ขนาดเล็ก (placeholder icon ถ้าไม่มีรูป)
+- [x] Grid หน้าขาย — แสดงรูปสินค้า (โหลดจาก local cache ก่อนเมื่อ offline)
+- [x] บีบอัด/resize ก่อนเลือกไฟล์ (`maxWidth: 1024`, `imageQuality: 80` ผ่าน `image_picker`)
 
 #### ที่เก็บข้อมูล
 
-| ชั้น | เก็บอะไร | หมายเหตุ |
-|------|----------|----------|
-| **Firebase Storage** | ไฟล์รูปจริง (binary) | source of truth สำหรับรูป — ดู path ด้านล่าง |
+| ชั้น                      | เก็บอะไร                          | หมายเหตุ                                        |
+| ------------------------- | --------------------------------- | ----------------------------------------------- |
+| **Firebase Storage**      | ไฟล์รูปจริง (binary)              | source of truth สำหรับรูป — ดู path ด้านล่าง    |
 | **Local DB** (`products`) | `image_storage_path`, `image_url` | path ใน Storage + download URL (cache metadata) |
-| **Local disk** | thumbnail / ไฟล์ชั่วคราว | cache สำหรับแสดง offline; ลบได้เมื่อเต็ม |
+| **Local disk**            | thumbnail / ไฟล์ชั่วคราว          | cache สำหรับแสดง offline; ลบได้เมื่อเต็ม        |
 
 #### Path บน Firebase Storage (draft)
 
@@ -242,11 +245,11 @@ stores/{storeId}/products/{productId}/image.{ext}
 
 #### ฟิลด์ใน local DB (เพิ่มในตาราง `products`)
 
-| ฟิลด์ | ประเภท | หมายเหตุ |
-|-------|--------|----------|
-| `image_storage_path` | text, nullable | path ใน Firebase Storage |
-| `image_url` | text, nullable | download URL ล่าสุด (อัปเดตหลังอัปโหลดสำเร็จ) |
-| `image_updated_at` | datetime, nullable | ใช้เปรียบเทียบ sync / cache invalidation |
+| ฟิลด์                | ประเภท             | หมายเหตุ                                      |
+| -------------------- | ------------------ | --------------------------------------------- |
+| `image_storage_path` | text, nullable     | path ใน Firebase Storage                      |
+| `image_url`          | text, nullable     | download URL ล่าสุด (อัปเดตหลังอัปโหลดสำเร็จ) |
+| `image_updated_at`   | datetime, nullable | ใช้เปรียบเทียบ sync / cache invalidation      |
 
 #### Flow บันทึกรูป (local-first)
 
@@ -254,28 +257,29 @@ stores/{storeId}/products/{productId}/image.{ext}
 2. บันทึกสินค้าลง **local DB** ก่อน (มี `image_storage_path` แต่ `image_url` อาจยัง null)
 3. **Enqueue** งานอัปโหลดรูปใน outbox (`app_sync`) — ไม่ block UI — **ทำแล้ว** (`entityType: product_image`)
 4. เมื่อมีเน็ต → อัปโหลดไป Firebase Storage → อัปเดต `image_url` ใน local DB + metadata บน Firestore — **ทำแล้ว** (`FirebaseSyncService`)
+5. **Pull ลงเครื่อง** — หลัง sync ดึง metadata จาก Firestore (paginate 300/หน้า) แล้ว download รูปจาก `imageUrl` → `image_local_path` (`SyncProductImageCache`) — **ทำแล้ว**
 5. ลบรูป → ลบ cache local ทันที + enqueue ลบไฟล์บน Storage
 
 #### กฎและข้อจำกัด
 
-| รายการ | ค่า |
-|--------|-----|
-| รูปแบบที่รองรับ | JPEG, PNG, WebP |
-| ขนาดไฟล์สูงสุด (หลังบีบอัด) | 2 MB |
-| จำนวนรูปต่อสินค้า | 1 |
-| Offline | แสดงจาก local cache ได้; อัปโหลดรอเมื่อมีเน็ต |
-| สิทธิ์ Storage | ผูกกับ Firebase Auth + rules ตาม `storeId` (Phase 2) |
+| รายการ                      | ค่า                                                                                 |
+| --------------------------- | ----------------------------------------------------------------------------------- |
+| รูปแบบที่รองรับ             | JPEG, PNG, WebP                                                                     |
+| ขนาดไฟล์สูงสุด (หลังบีบอัด) | 2 MB                                                                                |
+| จำนวนรูปต่อสินค้า           | 1                                                                                   |
+| Offline                     | แสดงจาก local cache ได้; อัปโหลดรอเมื่อมีเน็ต                                       |
+| สิทธิ์ Storage              | บัญชีผู้จัดการ (Email/Password) + rules ใต้ `stores/{storeId}/…`; custom claims ต่อร้าน TBD |
 
 #### Technical (draft)
 
-| รายการ | แนวทาง |
-|--------|--------|
-| Package | `products` (domain + data + presentation) |
-| Storage SDK | `firebase_storage` |
-| เลือกรูป | `image_picker` |
-| Cache รูป | `cached_network_image` + local file path สำหรับ offline |
-| Upload | ผ่าน `app_sync` outbox แยกจาก sync ข้อมูลสินค้า (หรือรวมใน transaction เดียว — ตัดสินใจทีหลัง) |
-| Security rules | อ่าน/เขียนเฉพาะ authenticated user ของร้านนั้น |
+| รายการ         | แนวทาง                                                                                         |
+| -------------- | ---------------------------------------------------------------------------------------------- |
+| Package        | `products` (domain + data + presentation)                                                      |
+| Storage SDK    | `firebase_storage`                                                                             |
+| เลือกรูป       | `image_picker`                                                                                 |
+| Cache รูป      | `cached_network_image` + local file path สำหรับ offline                                        |
+| Upload         | ผ่าน `app_sync` outbox แยกจาก sync ข้อมูลสินค้า (หรือรวมใน transaction เดียว — ตัดสินใจทีหลัง) |
+| Security rules | อ่าน/เขียนเฉพาะ authenticated user ของร้านนั้น                                                 |
 
 #### Import / Export Excel
 
@@ -283,11 +287,143 @@ stores/{storeId}/products/{productId}/image.{ext}
 - Import Excel ไม่สร้างรูป — ต้องเพิ่มรูปทีละรายการในแอป
 - Export Excel อาจมีคอลัมน์ `image_url` (optional, read-only) ใน Phase 2 — ไม่ใช่ MVP
 
+### 4.1.3 Products — วันหมดอายุ (Batch / FEFO)
+
+สินค้าที่เปิด **ติดตามวันหมดอายุ** เก็บสต็อกเป็น **ล็อต** (`product_batches`) — แต่ละล็อตมี `quantity` + `expiry_date`
+
+#### Product master (`products`)
+
+| ฟิลด์                     | ประเภท | หมายเหตุ                                        |
+| ------------------------- | ------ | ----------------------------------------------- |
+| `tracks_expiry`           | bool   | เปิดติดตามอายุ (default false)                  |
+| `expiry_alert_days`       | int?   | แจ้งเตือนล่วงหน้า (default 7 เมื่อเปิด)         |
+| `default_shelf_life_days` | int?   | อายุเก็บมาตรฐาน — ใช้สร้างล็อตเปิดเมื่อ migrate |
+
+#### ล็อต (`product_batches`)
+
+| ฟิลด์                                                               | หมายเหตุ                                  |
+| ------------------------------------------------------------------- | ----------------------------------------- |
+| `product_id`, `quantity`, `expiry_date`, `received_at`, `lot_code?` | สต็อกจริงต่อล็อต                          |
+| `products.stock`                                                    | cache = ผลรวมล็อต (เมื่อ `tracks_expiry`) |
+
+#### Flow
+
+- [x] ฟอร์มสินค้า — toggle ติดตามอายุ + วันแจ้งเตือน + อายุเก็บมาตรฐาน; สต็อก read-only → จัดการผ่านคลัง
+- [x] คลังสินค้า — รับเข้า/ปรับ+/นับ+ ระบุวันหมดอายุ; แสดงวันหมดเร็วสุด + badge ใกล้หมดอายุ
+- [x] ขาย — หักสต็อกแบบ **FEFO** (ข้ามล็อตหมดอายุ); เตือน SnackBar เมื่อใกล้หมด/หมดอายุ
+- [x] ยกเลิกบิล — คืนจำนวนเข้าล็อตเดิม (จาก `stock_movements.batch_id`)
+- [x] Sync Firestore — `stores/{storeId}/product_batches/{batchId}` + ฟิลด์ expiry บน product doc
+- [x] Excel — คอลัมน์ `tracks_expiry`, `expiry_alert_days`, `default_shelf_life_days`
+
+#### ข้อจำกัด MVP
+
+- ไม่ import ล็อตจาก Excel — ระบุวันหมดอายุตอนรับเข้าในแอป
+- ไม่บล็อกขายของหมดอายุ — แจ้งเตือนอย่างเดียว (ล็อตหมดอายุไม่ถูกหัก FEFO)
+
+### 4.1.4 ตำแหน่งจัดเก็บ (Storage Location — Level B+C)
+
+Master ตำแหน่ง + สต็อกแยกตามตำแหน่ง (WMS-lite) — สินค้าหนึ่ง SKU อยู่ได้หลายตำแหน่งพร้อมกัน
+
+#### Master (`storage_locations`)
+
+| ฟิลด์                                                       | หมายเหตุ                                    |
+| ----------------------------------------------------------- | ------------------------------------------- |
+| `code` (unique), `name`, `zone?`, `sort_order`, `is_active` | CRUD ในหน้า **คลังสินค้า → ตำแหน่งจัดเก็บ** |
+
+#### สต็อกต่อตำแหน่ง (`product_stock_by_location`)
+
+| ฟิลด์                                   | หมายเหตุ                                 |
+| --------------------------------------- | ---------------------------------------- |
+| `product_id`, `location_id`, `quantity` | สินค้าที่ไม่ติดตามอายุ — source of truth |
+| `products.stock`                        | cache = ผลรวมทุกตำแหน่ง                  |
+
+#### Product master
+
+| ฟิลด์                 | หมายเหตุ                                                              |
+| --------------------- | --------------------------------------------------------------------- |
+| `primary_location_id` | ตำแหน่งหลัก — default รับเข้า/ขาย/แสดงผล (dual-write กับ assignments) |
+
+#### ผูกตำแหน่งที่อนุญาต (`product_location_assignments`)
+
+| ฟิลด์                       | หมายเหตุ                                                                                                                    |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `product_id`, `location_id` | Master — SKU หนึ่งรายการผูกได้หลายตำแหน่ง (แม้สต็อก = 0)                                                                    |
+| Soft                        | ไม่บล็อกรับเข้า/ขายนอก list — เป็นคำแนะนำ                                                                                   |
+| Primary                     | ถ้ามี allowed อย่างน้อย 1 → ต้องมี primary และอยู่ใน list                                                                   |
+| ว่างได้                     | ไม่บังคับ assignment; fallback เดิม (MAIN / sort_order)                                                                     |
+| UI                          | ฟอร์มสินค้า — multi-select chips + dropdown ตำแหน่งหลัก; **หน้าตำแหน่ง** — `/inventory/locations/:id/products` ดู/เพิ่ม/ถอด |
+| สิทธิ์ (มุมตำแหน่ง)         | ทุกคนดูได้; เพิ่ม/ถอดเฉพาะผู้จัดการ                                                                                         |
+| ถอดตำแหน่งที่เป็น primary   | `primary_location_id = null` เสมอ                                                                                           |
+| เพิ่ม SKU ที่ไม่มี primary  | ตั้งตำแหน่งนี้เป็น primary อัตโนมัติ                                                                                        |
+| Sync                        | Firestore `product_location_assignments` + outbox                                                                           |
+| Migrate v6                  | seed จาก `primary_location_id` เดิม                                                                                         |
+
+- [x] ตาราง assignments + migrate seed จาก primary
+- [x] ฟอร์มสินค้า — เลือกหลายตำแหน่ง + primary (ถอด primary ต้องเลือกตัวแทนก่อน)
+- [x] บันทึก dual-write assignments + `primary_location_id`
+- [x] Sync push/pull assignments (รวม delete)
+- [x] หน้าจัดการสินค้าในตำแหน่ง (ดู + สแกนเพิ่ม + ถอด) — manager แก้ได้
+- [ ] Excel import/export assignments — นอกขอบเขตรอบนี้
+
+#### ร่วมกับล็อตอายุ
+
+| ฟิลด์                         | หมายเหตุ                   |
+| ----------------------------- | -------------------------- |
+| `product_batches.location_id` | ล็อตผูกตำแหน่งเมื่อรับเข้า |
+
+#### Flow
+
+- [x] CRUD ตำแหน่งจัดเก็บ (manager) — ลบได้เมื่อไม่มีสต็อกในตำแหน่ง
+- [x] ฟอร์มสินค้า — เลือกตำแหน่งหลัก
+- [x] คลัง — รับเข้า/ปรับ/นับ ระบุตำแหน่ง (dropdown)
+- [x] ขาย — หักจากตำแหน่งหลักก่อน แล้วตาม `sort_order` (สินค้าไม่ติดอายุ); FEFO สำหรับสินค้าติดอายุ
+- [x] ยกเลิกบิล — คืนสต็อกเข้าตำแหน่งเดิม (จาก `stock_movements.location_id`)
+- [x] Migrate v5 — สร้างตำแหน่ง `MAIN` / คลังหลัก + ย้ายสต็อกเดิม
+- [x] Sync Firestore — `storage_locations`, `product_stock_by_location`, `primaryLocationId`, `locationId` บน batch
+
+#### ข้อจำกัด MVP
+
+- ไม่ import สต็อกต่อตำแหน่งจาก Excel
+- นับสต็อก = นับต่อตำแหน่ง (ไม่ใช่ยอดรวมทั้ง SKU ในครั้งเดียว)
+
+#### Hub UI (`/inventory`)
+
+- [x] หน้าแรกคลังสินค้า — **การ์ด 4 ใบ** (สินค้า | ตำแหน่ง | นับสต็อก | แจ้งเตือน) — ทุก role เห็นครบ
+- [x] `/inventory/products` — รายการ SKU + dialog รับเข้า/ปรับ/นับ (เดิม)
+- [x] `/inventory/locations` — CRUD ตำแหน่ง + พิมพ์ป้าย QR
+- [x] `/inventory/count` — เลือกตำแหน่งหรือสแกน QR เปิด session นับ
+- [x] `/inventory/alerts` — แท็บใกล้หมด (stock ≤ 5) และหมดอายุ/ใกล้หมดอายุ ตาม `expiry_alert_days`
+
+#### ป้าย QR ตำแหน่ง (PDF)
+
+| รายการ  | รายละเอียด                                             |
+| ------- | ------------------------------------------------------ |
+| Payload | `POSLOC:{locationId}` — แยกจากบาร์โค้ดสินค้า           |
+| รูปแบบ  | PDF A4 grid 2×2 — QR + รหัส + ชื่อ + โซน               |
+| พิมพ์   | Share/print ผ่านระบบ (`printing`) — ไม่ใช่ BT thermal  |
+| จุดเข้า | ปุ่ม "พิมพ์ป้าย" ต่อแถว + "พิมพ์ทั้งหมด" ในหน้าตำแหน่ง |
+
+#### นับสต็อกตามตำแหน่ง (Cycle count)
+
+| รายการ     | รายละเอียด                                                                 |
+| ---------- | -------------------------------------------------------------------------- |
+| Flow       | สแกน QR ตำแหน่ง (`POSLOC:`) หรือเลือกจากรายการ → session นับ               |
+| สแกนสินค้า | Handheld HID — **+1 ต่อการสแกน** + แก้จำนวนด้วยมือ                         |
+| เริ่มนับ   | `countedQty = 0` — นับจากศูนย์                                             |
+| ยืนยัน     | ปรับเฉพาะ SKU ที่ `countedQty ≠ expectedQty` → `adjustStock(count)` + note |
+| Layout     | Split view (tablet ≥600dp) + stack (มือถือ)                                |
+
+#### ข้อจำกัด MVP (นับตามตำแหน่ง)
+
+- ไม่บันทึก draft session ค้าง
+- ไม่เพิ่ม SKU ที่ไม่อยู่ใน expected list จากการสแกน
+- ไม่พิมพ์ป้ายผ่าน Bluetooth thermal
+
 ### 4.2 Phase 2
 
 - [x] ยกเลิกบิล / คืนสินค้า (ต้องมีสิทธิ์ผู้จัดการ) — `VoidSaleUseCase` + บิลล่าสุดใน Settings
-- [x] Login พนักงาน (PIN) — local Drift `staff` + `authentication` package
-- [x] Role-based access (แคชเชียร์ vs ผู้จัดการ) — `StaffPermissions`; ซ่อน Inventory / Excel / หมวดหมู่ CRUD สำหรับแคชเชียร์
+- [x] Login เข้าแอป — อีเมล/รหัสผ่านผู้จัดการ (Firebase `users/{uid}`) ครั้งแรก แล้วตั้ง PIN 4 หลักบนเครื่อง; เปิดแอปครั้งถัดไปกรอกแค่ PIN (`authentication`); session ใช้ `displayName` + `role` จากโปรไฟล์คลาวด์ — **เลิก** seed user จำลองใน Drift (`staff-manager-default` / `staff-cashier-default`) และ PIN พนักงาน `1234` / `0000`
+- [x] Role-based access (แคชเชียร์ vs ผู้จัดการ) — `StaffPermissions`; ซ่อน Inventory / Excel / หมวดหมู่ CRUD สำหรับแคชเชียร์; แท็บเล็ตตอนนี้รับเฉพาะ manager จาก Firebase (cashier ยังเข้าแอปไม่ได้)
 - [x] รายงานพื้นฐาน — ยอดขายรายวัน, สินค้าขายดี (`reports` package)
 - [x] รับสินค้าเข้า / นับสต็อก / ปรับยอด — `inventory` package + `SaleDao.recordStockMovement`
 - [x] **จัดการหมวดหมู่** (CRUD + sync outbox บน insert/update/delete) — ดู §4.2.2
@@ -303,47 +439,47 @@ stores/{storeId}/products/{productId}/image.{ext}
 
 #### Export สินค้า
 
-- [ ] Export รายการสินค้าทั้งหมด (หรือตาม filter หมวดหมู่ / สถานะ active) เป็นไฟล์ **`.xlsx`**
-- [ ] รองรับเลือกคอลัมน์ที่ต้องการ export (optional)
-- [ ] รูปแบบ export:
+- [x] Export รายการสินค้าทั้งหมด (หรือตาม filter หมวดหมู่ / สถานะ active) เป็นไฟล์ **`.xlsx`**
+- [x] รองรับเลือกคอลัมน์ที่ต้องการ export (dialog ก่อนส่งออก — `ProductExportColumn`)
+- [x] รูปแบบ export:
   - **ข้อมูลสินค้า** — ตามโครงสร้าง §4.2.3 (default)
   - **Template ว่าง** — header + แถวตัวอย่าง 1 แถว (ดู §4.2.3)
-- [ ] แชร์ / บันทึกไฟล์ผ่าน system share sheet (tablet)
-- [ ] ชื่อไฟล์มี timestamp เช่น `products_20260701_1430.xlsx` / `products_template_20260701.xlsx`
-- [ ] Export จากหน้า Products — ปุ่ม **ส่งออก Excel** และ **ดาวน์โหลด Template**
+- [x] แชร์ / บันทึกไฟล์ผ่าน system share sheet (tablet) — `share_plus`
+- [x] ชื่อไฟล์มี timestamp เช่น `products_…xlsx` / `products_template_…xlsx`
+- [x] Export จากหน้า Products — ปุ่ม **ส่งออก Excel** และ **Template**
 
 #### Import สินค้า
 
-- [ ] เลือกไฟล์ `.xlsx` / `.xls` / `.csv` จากเครื่อง (file picker)
+- [x] เลือกไฟล์ `.xlsx` / `.xls` / `.csv` จากเครื่อง (file picker)
   - CSV: UTF-8 (รองรับ BOM), คั่นด้วย `,` / `;` / tab; header แถวแรกเหมือน Excel
-- [ ] อ่านและ validate ก่อน import — แสดง **preview** + รายการ error ต่อแถว (ไม่ import จนกว่าจะ confirm)
-- [ ] โหมด import:
-  - **เพิ่มใหม่** — สินค้าที่ไม่มีในระบบ
-  - **อัปเดต** — match ด้วย `barcode` หรือ `sku` แล้วอัปเดตฟิลด์ที่ระบุ
+- [x] อ่านและ validate ก่อน import — แสดง **preview** + รายการ error ต่อแถว (ไม่ import จนกว่าจะ confirm)
+- [x] โหมด import:
+  - **เพิ่มใหม่** — สินค้าที่ไม่มีในระบบ (`addOnly`)
+  - **อัปเดต** — match ด้วย `barcode` หรือ `sku` แล้วอัปเดตฟิลด์ที่ระบุ (`updateOnly`)
   - **เพิ่ม + อัปเดต** (upsert) — **default**
-- [ ] หมวดหมู่ในไฟล์: สร้างหมวดใหม่อัตโนมัติถ้ายังไม่มี (match ชื่อหมวด — case-insensitive)
-- [ ] บันทึกลง **local DB ก่อน** — ไม่ block UI (batch + progress bar)
-- [ ] หลัง import สำเร็จ enqueue sync ไป Firebase (เมื่อถึง Phase sync)
-- [ ] Import จากหน้า Products — ปุ่ม **นำเข้า Excel**
+- [x] หมวดหมู่ในไฟล์: สร้างหมวดใหม่อัตโนมัติถ้ายังไม่มี (match ชื่อหมวด — case-insensitive)
+- [x] บันทึกลง **local DB ก่อน** — batch ใน repository; UI แสดง loading ระหว่างนำเข้า
+- [x] หลัง import สำเร็จ enqueue sync ไป Firebase (outbox ต่อสินค้า/หมวด)
+- [x] Import จากหน้า Products — ปุ่ม **นำเข้า Excel**
 
 #### Validation & UX (Import)
 
-- [ ] แถวซ้ำ `barcode` / `sku` ในไฟล์เดียวกัน → แจ้ง error
-- [ ] `barcode` / `sku` ซ้ำกับข้อมูลในระบบ (โหมดเพิ่มใหม่) → แจ้ง error
-- [ ] ราคา / ต้นทุน / สต็อก ต้องเป็นตัวเลข ≥ 0
-- [ ] `is_active` รับ `true`/`false`, `1`/`0`, `ใช่`/`ไม่` (map อัตโนมัติ)
-- [ ] แสดงสรุปหลัง import: **เพิ่ม X**, **อัปเดต Y**, **ข้าม Z**, **ล้มเหลว W**
-- [ ] แถวที่ล้มเหลว export เป็นไฟล์ error log (optional — `.xlsx` หรือแสดงในหน้า)
+- [x] แถวซ้ำ `barcode` / `sku` ในไฟล์เดียวกัน → แจ้ง error
+- [x] `barcode` / `sku` ซ้ำกับข้อมูลในระบบ (โหมดเพิ่มใหม่) → แจ้ง error
+- [x] ราคา / ต้นทุน / สต็อก ต้องเป็นตัวเลข ≥ 0
+- [x] `is_active` รับ `true`/`false`, `1`/`0`, `ใช่`/`ไม่` (map อัตโนมัติ)
+- [x] แสดงสรุปหลัง import: **เพิ่ม X**, **อัปเดต Y**, **ข้าม Z**, **ล้มเหลว W**
+- [x] แถวที่ล้มเหลว export เป็นไฟล์ `.xlsx` อัตโนมัติ (แชร์หลัง import — `import_errors_*.xlsx`)
 
 #### Technical (draft)
 
-| รายการ | แนวทาง |
-|--------|--------|
-| Package | `products` |
-| Library | `excel` หรือ `syncfusion_flutter_xlsio` (ตัดสินใจทีหลัง) |
-| ไฟล์ชั่วคราว | app documents dir — ลบหลัง import/export เสร็จ |
-| ขนาดไฟล์ | แจ้งเตือนถ้าเกิน limit (เช่น 5 MB / 10,000 แถว) |
-| Background | ใช้ `compute` / isolate สำหรับ parse ไฟล์ใหญ่ (ถ้าจำเป็น) |
+| รายการ       | แนวทาง                                                    |
+| ------------ | --------------------------------------------------------- |
+| Package      | `products`                                                |
+| Library      | **`excel`** (+ CSV ใน `product_excel_codec`)              |
+| ไฟล์ชั่วคราว | app documents dir — ลบหลัง import/export เสร็จ            |
+| ขนาดไฟล์     | แจ้งเตือนถ้าเกิน limit (เช่น 5 MB / 10,000 แถว)           |
+| Background   | ใช้ `compute` / isolate สำหรับ parse ไฟล์ใหญ่ (ถ้าจำเป็น) |
 
 ### 4.2.2 Categories — จัดการหมวดหมู่
 
@@ -353,37 +489,37 @@ stores/{storeId}/products/{productId}/image.{ext}
 
 #### ฟีเจอร์
 
-- [ ] หน้ารายการหมวดหมู่ — ชื่อ, จำนวนสินค้าในหมวด, วันที่สร้าง
-- [ ] เพิ่มหมวดหมู่ (ชื่อไม่ซ้ำ — trim + case-insensitive)
-- [ ] แก้ไขชื่อหมวดหมู่
-- [ ] ลบหมวดหมู่ — ได้เฉพาะเมื่อ **ไม่มีสินค้าผูกอยู่** (หรือบังคับย้ายสินค้าไปหมวดอื่นก่อนลบ)
-- [ ] ค้นหาหมวดหมู่
-- [ ] เรียงลำดับหมวด (manual sort order — optional, เก็บ `sort_order` ใน DB)
-- [ ] เลือกหมวดจาก **dropdown / searchable list** ในฟอร์มสินค้า (แทนการพิมพ์ชื่ออย่างเดียว)
+- [x] หน้ารายการหมวดหมู่ — ชื่อ, จำนวนสินค้าในหมวด (`CategoriesPage`)
+- [x] เพิ่มหมวดหมู่ (ชื่อไม่ซ้ำ — trim + case-insensitive)
+- [x] แก้ไขชื่อหมวดหมู่
+- [x] ลบหมวดหมู่ — ได้เฉพาะเมื่อ **ไม่มีสินค้าผูกอยู่**
+- [x] ค้นหาหมวดหมู่
+- [x] เรียงลำดับหมวด (manual sort — ฟิลด์ `sort_order` ใน DB + ปุ่ม ↑↓ บน `CategoriesPage`; sync Firestore)
+- [x] เลือกหมวดจาก **dropdown** ในฟอร์มสินค้า
 
 #### ข้อมูล (local DB — ตาราง `categories`)
 
-| ฟิลด์ | ประเภท | หมายเหตุ |
-|-------|--------|----------|
-| `id` | UUID | primary key |
-| `name` | text | unique (case-insensitive) |
-| `sort_order` | int | optional — สำหรับเรียงบน UI |
-| `created_at` | datetime | |
-| `updated_at` | datetime | |
+| ฟิลด์        | ประเภท   | หมายเหตุ                    |
+| ------------ | -------- | --------------------------- |
+| `id`         | UUID     | primary key                 |
+| `name`       | text     | unique (case-insensitive)   |
+| `sort_order` | int      | optional — สำหรับเรียงบน UI |
+| `created_at` | datetime |                             |
+| `updated_at` | datetime |                             |
 
 #### UX
 
-- [ ] เข้าจากหน้า Products — ปุ่ม **จัดการหมวดหมู่**
-- [ ] ยืนยันก่อนลบ (`CommonDialog.showConfirm`)
-- [ ] แสดงจำนวนสินค้าในหมวดก่อนลบ
+- [x] เข้าจากหน้า Products — ปุ่ม **จัดการหมวดหมู่**
+- [x] ยืนยันก่อนลบ (`CommonDialog.showConfirm`)
+- [x] แสดงจำนวนสินค้าในหมวดก่อนลบ
 
 #### Technical (draft)
 
-| รายการ | แนวทาง |
-|--------|--------|
-| Package | `products` (vertical slice เดียวกับสินค้า) |
-| DAO | `CategoryDao` ใน `app_database` (มีแล้ว) |
-| Domain | `CategoryEntity`, `CategoryRepository`, use cases CRUD |
+| รายการ  | แนวทาง                                                 |
+| ------- | ------------------------------------------------------ |
+| Package | `products` (vertical slice เดียวกับสินค้า)             |
+| DAO     | `CategoryDao` ใน `app_database` (มีแล้ว)               |
+| Domain  | `CategoryEntity`, `CategoryRepository`, use cases CRUD |
 
 ### 4.2.3 Products — โครงสร้างไฟล์ Excel
 
@@ -391,25 +527,25 @@ stores/{storeId}/products/{productId}/image.{ext}
 
 #### Sheet
 
-| รายการ | ค่า |
-|--------|-----|
-| ชื่อ sheet | `products` (หรือ `สินค้า`) |
-| แถวที่ 1 | Header (ชื่อคอลัมน์) |
-| แถวที่ 2+ | ข้อมูลสินค้า (template มีแถวตัวอย่าง 1 แถว) |
+| รายการ     | ค่า                                         |
+| ---------- | ------------------------------------------- |
+| ชื่อ sheet | `products` (หรือ `สินค้า`)                  |
+| แถวที่ 1   | Header (ชื่อคอลัมน์)                        |
+| แถวที่ 2+  | ข้อมูลสินค้า (template มีแถวตัวอย่าง 1 แถว) |
 
 #### คอลัมน์ (ลำดับมาตรฐาน)
 
-| # | คอลัมน์ (EN) | Header ไทย (รองรับ) | บังคับ | ประเภท | ตัวอย่าง | หมายเหตุ |
-|---|--------------|---------------------|--------|--------|----------|----------|
-| A | `barcode` | `บาร์โค้ด` | ใช่* | text | `8850999123456` | *บังคับถ้าไม่มี `sku` |
-| B | `sku` | `รหัสสินค้า` / `SKU` | ใช่* | text | `SKU-001` | *บังคับถ้าไม่มี `barcode` |
-| C | `name` | `ชื่อสินค้า` / `ชื่อ` | ใช่ | text | `น้ำดื่ม 600ml` | |
-| D | `category` | `หมวดหมู่` / `หมวด` | ไม่ | text | `เครื่องดื่ม` | สร้างหมวดใหม่ถ้ายังไม่มี |
-| E | `unit` | `หน่วย` | ไม่ | text | `ขวด` | default `ชิ้น` |
-| F | `price` | `ราคาขาย` / `ราคา` | ใช่ | number | `15.00` | ≥ 0 |
-| G | `cost` | `ต้นทุน` | ไม่ | number | `10.50` | ≥ 0 |
-| H | `stock` | `สต็อก` / `คงเหลือ` | ไม่ | integer | `100` | ≥ 0; upsert อัปเดตยอด |
-| I | `is_active` | `เปิดขาย` / `ใช้งาน` | ไม่ | boolean | `true` | default `true` |
+| #   | คอลัมน์ (EN) | Header ไทย (รองรับ)   | บังคับ | ประเภท  | ตัวอย่าง        | หมายเหตุ                   |
+| --- | ------------ | --------------------- | ------ | ------- | --------------- | -------------------------- |
+| A   | `barcode`    | `บาร์โค้ด`            | ใช่\*  | text    | `8850999123456` | \*บังคับถ้าไม่มี `sku`     |
+| B   | `sku`        | `รหัสสินค้า` / `SKU`  | ใช่\*  | text    | `SKU-001`       | \*บังคับถ้าไม่มี `barcode` |
+| C   | `name`       | `ชื่อสินค้า` / `ชื่อ` | ใช่    | text    | `น้ำดื่ม 600ml` |                            |
+| D   | `category`   | `หมวดหมู่` / `หมวด`   | ไม่    | text    | `เครื่องดื่ม`   | สร้างหมวดใหม่ถ้ายังไม่มี   |
+| E   | `unit`       | `หน่วย`               | ไม่    | text    | `ขวด`           | default `ชิ้น`             |
+| F   | `price`      | `ราคาขาย` / `ราคา`    | ใช่    | number  | `15.00`         | ≥ 0                        |
+| G   | `cost`       | `ต้นทุน`              | ไม่    | number  | `10.50`         | ≥ 0                        |
+| H   | `stock`      | `สต็อก` / `คงเหลือ`   | ไม่    | integer | `100`           | ≥ 0; upsert อัปเดตยอด      |
+| I   | `is_active`  | `เปิดขาย` / `ใช้งาน`  | ไม่    | boolean | `true`          | default `true`             |
 
 > **รูปภาพ:** ไม่มีคอลัมน์รูปใน Excel (MVP) — จัดการรูปในแอปเท่านั้น; ดู §4.1.2. คอลัมน์ `image_url` (read-only) อาจเพิ่มใน Phase 2 สำหรับ export เท่านั้น
 
@@ -417,17 +553,17 @@ stores/{storeId}/products/{productId}/image.{ext}
 
 ระบบ map header จากชื่อคอลัมน์ — ไม่สนลำดับคอลัมน์ (อ่านจากแถวแรก):
 
-| ฟิลด์ | รับชื่อ header (case-insensitive) |
-|-------|-----------------------------------|
-| `barcode` | `barcode`, `บาร์โค้ด`, `bar code` |
-| `sku` | `sku`, `รหัสสินค้า`, `รหัส` |
-| `name` | `name`, `ชื่อ`, `ชื่อสินค้า`, `product name` |
-| `category` | `category`, `หมวด`, `หมวดหมู่` |
-| `unit` | `unit`, `หน่วย` |
-| `price` | `price`, `ราคา`, `ราคาขาย` |
-| `cost` | `cost`, `ต้นทุน` |
-| `stock` | `stock`, `สต็อก`, `คงเหลือ` |
-| `is_active` | `is_active`, `active`, `เปิดขาย`, `ใช้งาน` |
+| ฟิลด์       | รับชื่อ header (case-insensitive)            |
+| ----------- | -------------------------------------------- |
+| `barcode`   | `barcode`, `บาร์โค้ด`, `bar code`            |
+| `sku`       | `sku`, `รหัสสินค้า`, `รหัส`                  |
+| `name`      | `name`, `ชื่อ`, `ชื่อสินค้า`, `product name` |
+| `category`  | `category`, `หมวด`, `หมวดหมู่`               |
+| `unit`      | `unit`, `หน่วย`                              |
+| `price`     | `price`, `ราคา`, `ราคาขาย`                   |
+| `cost`      | `cost`, `ต้นทุน`                             |
+| `stock`     | `stock`, `สต็อก`, `คงเหลือ`                  |
+| `is_active` | `is_active`, `active`, `เปิดขาย`, `ใช้งาน`   |
 
 #### ตัวอย่างไฟล์ Template
 
@@ -450,16 +586,16 @@ stores/{storeId}/products/{productId}/image.{ext}
 3. ฟิลด์ว่างในโหมดอัปเดต = **ไม่ทับ** ค่าเดิม (ยกเว้น `stock` ถ้าเลือกโหมด "ปรับยอดสต็อก" — ตัดสินใจทีหลัง)
 4. หมวดหมู่: สร้างใหม่หรือผูกกับหมวดที่ชื่อตรงกัน
 
-- [ ] มี **template Excel ว่าง** ให้ดาวน์โหลดจากหน้า Products
-- [ ] รองรับ header ภาษาไทยและอังกฤษ (map คอลัมน์อัตโนมัติตามตารางด้านบน)
+- [x] มี **template Excel ว่าง** ให้ดาวน์โหลดจากหน้า Products (ปุ่ม **Template**)
+- [x] รองรับ header ภาษาไทยและอังกฤษ (map คอลัมน์อัตโนมัติตามตารางด้านบน)
 
 ### 4.3 Phase 3
 
-- [ ] ชำระเงินหลายช่องทาง — โอน, QR PromptPay, บัตร
+- [x] ชำระเงินหลายช่องทาง — โอน, QR PromptPay, บัตร (บิลเก็บ `payment_method`; QR ใช้ PromptPay ID จากหน้าตั้งค่า; โอน/บัตร/QR = ยืนยันรับเงินแล้ว ไม่คิดทอน)
 - [ ] โปรโมชัน & ส่วนลด (รายการ/ทั้งบิล, ซื้อ X แถม Y)
 - [ ] สมาชิก / สะสมแต้ม
 - [ ] Pull ข้อมูลจาก Firebase (สินค้า/ราคา/โปรโมชันจากส่วนกลาง)
-- [ ] แจ้งเตือนสินค้าใกล้หมด / หมดอายุ
+- [x] แจ้งเตือนสินค้าใกล้หมด / หมดอายุ — หน้า `/inventory/alerts` (แท็บใกล้หมด + หมดอายุ); หน้าขายยังมี dialog/SnackBar เดิม
 - [ ] Multi-branch (หลายสาขา)
 
 ### 4.4 มินิมาร์ทเฉพาะ (Optional)
@@ -472,11 +608,11 @@ stores/{storeId}/products/{productId}/image.{ext}
 
 ## 5. Hardware
 
-| อุปกรณ์ | รายละเอียด |
-|---------|------------|
-| Barcode scanner | Bluetooth / USB HID |
-| Thermal printer | 58mm / 80mm, ESC/POS |
-| Cash drawer | ผ่าน printer (optional) |
+| อุปกรณ์         | รายละเอียด              |
+| --------------- | ----------------------- |
+| Barcode scanner | USB HID หน้าขาย: ไม่โฟกัส → หาสินค้าแล้วใส่ตะกร้า; โฟกัสช่องกรอก → วางรหัสในช่องนั้น |
+| Thermal printer | เครื่องในตัว iMin D4 (58/80 mm, ข้อความไทย + ตัดกระดาษ) หรือ Bluetooth ESC/POS สำรอง |
+| Cash drawer     | RJ11 ผ่านเครื่องพิมพ์ในตัว เมื่อรับเงินสด |
 
 ---
 
@@ -484,13 +620,13 @@ stores/{storeId}/products/{productId}/image.{ext}
 
 ### หลักการ
 
-| หลักการ | รายละเอียด |
-|---------|------------|
-| **Local-first** | อ่าน/เขียนข้อมูลผ่าน **local database** เป็นหลัก — UI และ business logic ไม่รอ network |
-| **Offline ได้** | ขาย, ตัดสต็อก, พิมพ์ใบเสร็จ ทำงานได้ครบเมื่อไม่มีเน็ต |
-| **Asset offline** | ฟอนต์ Inter **bundle ลงแอป** (`app_design_system/assets/fonts/`) — ไม่ดึงจาก network ตอน runtime (เลิกใช้ `google_fonts`) |
-| **Firebase = remote** | ใช้ **Firebase** เป็นที่เก็บข้อมูลกลาง + sync ขึ้น/ลงตามเวลาที่เหมาะสม |
-| **ไม่ block UX** | Sync ทำ background — ไม่ block หน้าขาย |
+| หลักการ               | รายละเอียด                                                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Local-first**       | อ่าน/เขียนข้อมูลผ่าน **local database** เป็นหลัก — UI และ business logic ไม่รอ network                                    |
+| **Offline ได้**       | ขาย, ตัดสต็อก, พิมพ์ใบเสร็จ ทำงานได้ครบเมื่อไม่มีเน็ต                                                                     |
+| **Asset offline**     | ฟอนต์ Inter **bundle ลงแอป** (`app_design_system/assets/fonts/`) — ไม่ดึงจาก network ตอน runtime (เลิกใช้ `google_fonts`) |
+| **Firebase = remote** | ใช้ **Firebase** เป็นที่เก็บข้อมูลกลาง + sync ขึ้น/ลงตามเวลาที่เหมาะสม                                                    |
+| **ไม่ block UX**      | Sync ทำ background — ไม่ block หน้าขาย                                                                                    |
 
 ### ข้อมูลที่เก็บ local (source of truth ขณะใช้งานหน้าร้าน)
 
@@ -509,17 +645,16 @@ stores/{storeId}/products/{productId}/image.{ext}
 - ผู้ใช้ / สิทธิ์ (ถ้าใช้ Firebase Auth)
 - รายงานรวม / multi-branch (Phase 3)
 
-### เวลาที่ sync (timing)
+### เวลาที่ sync (timing) — **manual only / offline-first**
 
-| เหตุการณ์ | ทิศทาง | หมายเหตุ |
-|-----------|--------|----------|
-| หลังชำระเงินสำเร็จ | Local → Firebase | enqueue ทันที, push เมื่อมีเน็ต |
-| หลังแก้สต็อก / รับของเข้า | Local → Firebase | batch ได้ถ้าหลายรายการ |
-| หลังบันทึก/แก้ไขรูปสินค้า | Local → **Firebase Storage** | enqueue อัปโหลด/ลบ; อัปเดต `image_url` หลังสำเร็จ |
-| เปิดแอป / กลับมา foreground | สองทาง | pull สินค้า/ราคาล่าสุด + push outbox + flush คิวรูป |
-| มีเน็ตกลับมาหลัง offline | Local → Firebase | flush outbox ทั้งหมด (retry with backoff) |
-| Periodic background | สองทาง | ช่วงเวลาที่เหมาะสม (เช่น ทุก 5–15 นาที เมื่อแอปเปิดอยู่) |
-| Manual refresh | Pull | ผู้จัดการดึงข้อมูลล่าสุดจาก Firebase |
+| เหตุการณ์                   | ทิศทาง                       | หมายเหตุ                                                 |
+| --------------------------- | ---------------------------- | -------------------------------------------------------- |
+| หลังชำระเงินสำเร็จ          | Local → outbox               | enqueue ทันที — **ไม่** push จนกดซิงค์                   |
+| หลังแก้สต็อก / รับของเข้า   | Local → outbox               | enqueue — push เมื่อผู้ใช้กดซิงค์                        |
+| หลังบันทึก/แก้ไขรูปสินค้า   | Local → outbox               | enqueue อัปโหลด/ลบ — flush ตอนกดซิงค์                    |
+| เปิดแอป / เน็ตกลับมา        | —                            | อัปเดตสถานะ online + นับค้างเท่านั้น — **ไม่** auto sync |
+| Periodic background         | —                            | **ปิดแล้ว** (เดิมทุก 5 นาที)                             |
+| Manual `/sync`              | สองทาง                       | ปุ่มซิงค์ทั้งหมด / ซิงค์ต่อชนิด = push outbox + pull     |
 
 ### Sync flow (สรุป) — implemented
 
@@ -535,31 +670,56 @@ stores/{storeId}/products/{productId}/image.{ext}
 ```
 
 - Package: `app_sync` — `FirebaseSyncService` (แทน stub)
-- Outbox types: `sale`, `sale_void`, `product`, `product_image`, `category`
+- Outbox types: `sale`, `sale_void`, `product` (ทั้ง doc — แก้ master), `product_stock` (เฉพาะ `stock` — หลังขาย/ปรับสต็อก), `product_image`, `category`
 - Firestore path: `stores/{storeId}/…` (`storeId` จาก `AppConfig`, default `default`)
-- Security rules: `firebase/firestore.rules` + `firebase/storage.rules` (MVP เปิด read/write; Phase 2 ผูก Auth) — ดู `docs/firebase-rules.md`
-- Trigger: เปิดแอป, connectivity กลับมา, ทุก 5 นาที
+- Security rules: `firebase/firestore.rules` + `firebase/storage.rules` (สำเนาจาก `pos_web/firebase/`) — sync เขียน `stores/{storeId}/…` ได้เมื่อ login ด้วย **บัญชีผู้จัดการ** (`users/{uid}` `role: manager`, `active: true`) ตั้งแต่หน้าเข้าแอป (`CloudAccountService`) — ไม่ใช้ Anonymous Auth แล้ว; ยังไม่ login → sync แจ้ง error — ดู `docs/firebase-rules.md`
+  - Custom claims ผูก `storeId` ต่อร้านยัง TBD (multi-branch)
+  - Firebase จำอีเมลไว้บนเครื่อง — เปิดแอปครั้งถัดไปกรอก PIN ที่ตั้งไว้หลังล็อกอิน; กดใช้บัญชีอื่นหรือออกจากระบบที่หน้า `/sync` แล้วต้องใส่อีเมลใหม่ (PIN เดิมของบัญชีนั้นยังใช้ได้)
+- Trigger: **เฉพาะเมื่อผู้ใช้กดซิงค์** ที่ `/sync` (หรือหลัง login บัญชีคลาวด์บนหน้านั้น) — ไม่มี periodic / ไม่ auto ตอนเปิดแอปหรือเน็ตกลับ
 - UI:
   - `SyncStatusIndicator` ที่ NavigationRail — กดเปิดหน้า `/sync` + badge จำนวนค้าง (ไม่ sync ทันที)
-  - หน้า `SyncPage` (`packages/app_shell`) — การ์ดต่อชนิด (สินค้า / หมวด / บิล=`sale`+`sale_void` / รูป) แสดงจำนวนค้าง + ปุ่มซิงค์ต่อชนิด; ปุ่ม **ซิงค์ทั้งหมด** = push outbox ทุกชนิด + pull; ข้อความ error/offline อ่านง่าย
+  - หน้า `SyncPage` (`packages/app_shell`) — การ์ดต่อชนิด (สินค้า / หมวด / **ตำแหน่งจัดเก็บ** / บิล=`sale`+`sale_void` / รูป) แสดงจำนวนค้าง + ปุ่มซิงค์ต่อชนิด; ปุ่ม **ซิงค์ทั้งหมด** = push outbox ทุกชนิด + pull; ข้อความ error/offline อ่านง่าย
   - API: `SyncService.overviewStream` / `syncAll` / `syncEntityTypes`
 
 ### กฎ sync
 
-- ทุก write สำคัญต้อง **commit local ก่อน** แล้วค่อย mark `pending_sync`
+- ทุก write สำคัญต้อง **commit local ก่อน** แล้วค่อย mark `pending_sync` (ขาย/คลังใช้ได้ offline เต็มที่)
 - Push ใช้ **idempotent key** (เช่น `saleId` UUID) ป้องกันบิลซ้ำ
-- Retry: exponential backoff เมื่อ Firebase ล้มเหลว
+- Retry: exponential backoff เมื่อ Firebase ล้มเหลว **ระหว่าง** ที่ผู้ใช้กดซิงค์
 - แสดงสถานะ sync ใน UI — ไอคอน rail + หน้า `/sync` แยกการ์ดต่อชนิด; ไม่รบกวนการขาย
-  - เมื่อ error/offline แสดงคำแนะนำว่าขายได้ตามปกติ และจะส่งเมื่อมีเน็ต
+  - เมื่อมีรายการค้าง / offline แนะนำให้เปิดหน้าซิงค์แล้วกดซิงค์เมื่อพร้อม
 - Conflict: หน้าร้าน (local sale) ชนะสำหรับบิลที่ขายแล้ว; master สินค้า/ราคา ใช้ `updatedAt` ล่าสุด (รายละเอียดตัดสินใจทีหลัง)
+
+### 6.1 POS Web (`dohome/webs/pos_web`) — ใช้ข้อมูลชุดเดียวกัน
+
+เว็บ React **หลังบ้าน (master data) สำหรับผู้จัดการเท่านั้น** ใช้ Firebase project `pos-app-3f0c4` และ `stores/default/**` ร่วมกับแท็บเล็ต — การขายทำที่แท็บเล็ต — ดู `pos_web/README.md`
+
+- [x] Login ด้วย **Email/Password** + โปรไฟล์ `users/{uid}` (`role`, `active`) — สร้างใน Console เท่านั้น; เว็บรับเฉพาะ `role: manager`
+- [x] **สินค้า**: ชื่อ/SKU/บาร์โค้ด/ราคา/ต้นทุน (บาท)/หน่วย/หมวดหมู่/ตำแหน่งหลัก/เปิดขาย/ปุ่มลัด/`isVatable`/ติดตามวันหมดอายุ (+ วันแจ้งเตือน, อายุเก็บมาตรฐาน)/รูป บน doc เดียวกับแท็บเล็ต — เขียน `updatedAt` ทุกครั้ง; ไม่แตะ `stock`; เปลี่ยน `tracksExpiry` ได้เมื่อสต็อก = 0; ตำแหน่งหลักต้องอยู่ใน `product_location_assignments` ถ้ามี
+- [x] **หมวดหมู่**: เพิ่ม/เปลี่ยนชื่อ/จัดลำดับ (`sortOrder` 0..n-1) — ไม่มีลบ (แท็บเล็ตไม่ลบหมวดที่ pull มาแล้ว)
+- [x] **ตำแหน่งจัดเก็บ**: เพิ่ม/แก้/เปิด-ปิดใช้ (`code` ห้ามซ้ำ ตาม unique index แท็บเล็ต) — ไม่มีลบ
+- [x] **สต็อก**: ดูสต็อกตามตำแหน่ง + ล็อตวันหมดอายุ (อ่านอย่างเดียว) — รับเข้า/ปรับ/นับ ยังทำที่แท็บเล็ต
+- [x] **แจ้งเตือนคลังบนเว็บ** — `/app/alerts` แท็บใกล้หมด (`stock` ≤ 5) + ล็อตใกล้หมดอายุ/หมดอายุตาม `expiryAlertDays`; การ์ดสรุปบนภาพรวมกดเข้าหน้าแจ้งเตือนได้; ปุ่มดูสินค้าเปิด `/app/products?search=…`
+- [x] ประวัติการขาย + สรุปวันนี้ (อ่านอย่างเดียว)
+- [x] **รายงานบนเว็บ** — `/app/reports` กรองวันนี้/7 วัน/เดือนนี้/กำหนดเอง; สรุปยอด บิล ส่วนลด ต้นทุนโดยประมาณ (จาก `cost` ปัจจุบัน) กำไรหยาบ; สินค้าขายดี Top 20; แยกช่องทางชำระ (`paymentMethod`); ส่งออก CSV สรุปรายวัน + รายบิล (ดึงสูงสุด 3,000 บิลล่าสุดต่อช่วง)
+- [x] **Excel สินค้าบนเว็บ** — หน้า Products: ส่งออก `.xlsx` ตาม filter, Template, นำเข้าพร้อม preview (โหมดเพิ่ม/อัปเดต/upsert); สร้างหมวดจากชื่ออัตโนมัติ; เขียน Firestore + `updatedAt`; **ไม่แตะ `stock`** (คอลัมน์สต็อกในไฟล์ถูกข้าม — ปรับที่แท็บเล็ต); คอลัมน์สอดคล้อง §4.2.3 + `tracks_expiry` / `expiry_alert_days` / `default_shelf_life_days`
+- [x] **พนักงานบนเว็บ** — `/app/staff` รายชื่อจาก `users/{uid}`; ผู้จัดการแก้ `displayName` / `role` / `active` ของบัญชีอื่น (rules กันแก้ตัวเอง); สร้างบัญชีใหม่ด้วย `pos_web/scripts/create-staff-user.mjs` (ไม่ใส่ Admin SDK ในเบราว์เซอร์) — **ต้อง deploy `firestore.rules` ใหม่**
+- [x] **ค่าใช้จ่ายบนเว็บ** — `/app/expenses` CRUD (`spentAt`, `category`, `amountSatang`, `note`) ที่ `stores/default/expenses/{id}`; รายงานหักค่าใช้จ่ายเป็นกำไรสุทธิโดยประมาณ; ภาพรวมโชว์ยอดวันนี้/เดือนนี้ — ยังไม่โชว์บนแท็บเล็ต
+- [x] **ซื้อของเข้าร้าน P1** — `/app/suppliers` + `/app/purchases` (`purchase_bills`, counter `PB……`, แนบรูป/PDF, draft/posted/void); สรุปเงินซื้อบน home/reports **ไม่หักจากกำไร** (คนละประเภทกับ expenses); รับเข้าสต็อกยังที่แท็บเล็ต — ดู `pos_web/docs/purchase-accounting-design.md`
+- [x] **ซื้อของเข้าร้าน P2** — ตอนยืนยันใบซื้อ (`posted`) อัปเดต `products.cost` จากทุน/หน่วยล่าสุดต่อ `productId` ในใบ (+ `updatedAt`); ยกเลิกใบไม่ย้อนทุนอัตโนมัติ
+- [ ] **ซื้อของเข้าร้าน P3** — ผูก `tabletMovementId` / รับเข้าอ้างอิงใบซื้อจากแท็บเล็ต
+- [ ] **ขายบนเว็บ** — โค้ด `features/sell` + rules `counters/sales` ยังอยู่ แต่ซ่อน route ไว้ (ยังไม่เปิดใช้)
+- [x] แท็บเล็ตไม่เขียนทับการแก้จากเว็บ: การขาย/ปรับสต็อก enqueue outbox `product_stock` → push เฉพาะ `stock` (ถ้า doc ยังไม่มีจึง push ทั้ง doc); การเปลี่ยนสต็อกไม่ขยับ `products.updatedAt` และ `markProductSynced` ไม่ขยับ `updatedAt` แล้ว; pull สต็อกตามตำแหน่งไม่ mark สินค้าเป็น pending; push/pull `isVatable`
+- [x] Rules รวม (แท็บเล็ต + เว็บ + money-monthly) — deploy แล้วที่ `pos-app-3f0c4` (`firestore:rules`, `firestore:indexes`, `storage`). Anonymous ไม่มีสิทธิ์อะไรเลย; แท็บเล็ตต้องใช้บัญชีผู้จัดการ
+- [x] ลบ anonymous user + ปิด Anonymous provider — ทำแล้ว 2026-11-06 (`pos_web/scripts/delete-anonymous-users.mjs --apply`); เหลือบัญชี Email/Password จริง + `users/{uid}`
 
 ### Tech (draft)
 
-| ชั้น | เทคโนโลยี |
-|------|-----------|
-| Local DB | **Drift** (`app_database`) |
-| Remote | **Firebase** — Firestore และ/หรือ Realtime DB + **Firebase Storage** (รูปสินค้า) + Firebase Auth |
-| Sync layer | package `app_sync` — outbox, scheduler, conflict handler, **image upload queue** |
+| ชั้น       | เทคโนโลยี                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------ |
+| Local DB   | **Drift** (`app_database`)                                                                       |
+| Remote     | **Firebase** — Firestore และ/หรือ Realtime DB + **Firebase Storage** (รูปสินค้า) + Firebase Auth |
+| Sync layer | package `app_sync` — outbox, scheduler, conflict handler, **image upload queue**                 |
 
 ---
 
@@ -567,21 +727,21 @@ stores/{storeId}/products/{productId}/image.{ext}
 
 ### Tech stack
 
-| หมวด | เทคโนโลยี |
-|------|-----------|
-| Monorepo | Melos 8 + Dart `workspace:` |
-| Flutter | FVM (อ้างอิง `3.44.2` จาก ldd-zoning-officer) |
-| Architecture | Clean Architecture (domain / data / presentation) |
-| State | `flutter_bloc` |
-| DI | `get_it` + `injectable` |
-| Routing | `go_router` |
-| Local DB | **Drift** — **local-first** (`app_database`) |
-| Remote / Sync | **Firebase** (Firestore, **Storage**, Auth) + sync service |
-| Image picker / cache | `image_picker`, `cached_network_image` |
-| Network | `dio` + `retrofit` (ถ้ามี REST เสริมนอก Firebase) |
-| i18n | `slang` |
-| Assets | `flutter_gen` |
-| Flavors | `dev` / `stg` / `prd` |
+| หมวด                 | เทคโนโลยี                                                  |
+| -------------------- | ---------------------------------------------------------- |
+| Monorepo             | Melos 8 + Dart `workspace:`                                |
+| Flutter              | FVM (อ้างอิง `3.44.2` จาก ldd-zoning-officer)              |
+| Architecture         | Clean Architecture (domain / data / presentation)          |
+| State                | `flutter_bloc`                                             |
+| DI                   | `get_it` + `injectable`                                    |
+| Routing              | `go_router`                                                |
+| Local DB             | **Drift** — **local-first** (`app_database`)               |
+| Remote / Sync        | **Firebase** (Firestore, **Storage**, Auth) + sync service |
+| Image picker / cache | `image_picker`, `cached_network_image`                     |
+| Network              | `dio` + `retrofit` (ถ้ามี REST เสริมนอก Firebase)          |
+| i18n                 | `slang`                                                    |
+| Assets               | `flutter_gen`                                              |
+| Flavors              | `dev` / `stg` / `prd`                                      |
 
 ### โครงสร้าง package (draft)
 
@@ -634,11 +794,11 @@ Repository (interface — domain)
 
 ## 8. ลำดับพัฒนา (Roadmap)
 
-| Phase | ขอบเขต |
-|-------|--------|
-| **MVP** | Local DB + ขาย + สินค้า (CRUD) + หมวดพื้นฐาน + **รูปสินค้า (UI + local cache)** + เงินสด + ใบเสร็จ + สต็อก (offline ได้) |
+| Phase       | ขอบเขต                                                                                                                      |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **MVP**     | Local DB + ขาย + สินค้า (CRUD) + หมวดพื้นฐาน + **รูปสินค้า (UI + local cache)** + เงินสด + ใบเสร็จ + สต็อก (offline ได้)    |
 | **Phase 2** | Firebase sync + **อัปโหลดรูปสินค้า Storage**, รายงาน, สิทธิ์, คืนสินค้า, **จัดการหมวดหมู่**, **Import/Export สินค้า Excel** |
-| **Phase 3** | Pull master จาก Firebase, โปรโมชัน, ชำระหลายช่องทาง, multi-branch, สมาชิก |
+| **Phase 3** | Pull master จาก Firebase, โปรโมชัน, ชำระหลายช่องทาง, multi-branch, สมาชิก                                                   |
 
 ---
 
@@ -647,7 +807,13 @@ Repository (interface — domain)
 - [x] รวบรวม requirement เบื้องต้น
 - [x] กำหนด Design System อ้างอิง Figma
 - [x] Scaffold โครง monorepo
-- [ ] พัฒนา MVP
+- [x] พัฒนา MVP (ขาย / สินค้า / หมวด / เงินสด / ใบเสร็จ BT / สต็อก offline)
+- [x] Phase 2 หลัก (PIN, RBAC, void, รายงาน, inventory, Excel, Firebase sync + รูป, หน้า `/sync`, Firebase rules)
+- [x] Phase 2 เศษค้าง — เลือกคอลัมน์ export; `sort_order` หมวด; export error log import
+- [ ] Phase 3 — ดู §4.3
+- [ ] ตรวจสอบบน iMin D4-503 จริง (พิมพ์ใบเสร็จเครื่องในตัว + ตัดกระดาษ + ลิ้นชักเงินสด + สแกน USB HID) — โค้ดพร้อม ยังไม่ได้ลองบนเครื่อง
+- [ ] Sync บน device จริงเสถียร — **โค้ดพร้อม**: pull สินค้าแบบ paginate + ดึงรูปจาก `imageUrl` ลง local; ต้องทดสอบบนแท็บเล็ต (บัญชีผู้จัดการ + rules + เน็ต)
+- [ ] WMS / ขยายคลังหลังร้าน — **เลื่อนไว้** (นอก scope ปัจจุบัน)
 
 ---
 
@@ -661,10 +827,12 @@ Repository (interface — domain)
 - [x] **Local database = Drift** — package `app_database`
 - [x] **รูปสินค้า = Firebase Storage** — metadata (`image_storage_path`, `image_url`) ใน local DB + Firestore; ไฟล์รูปใน Storage (§4.1.2)
 - [x] **ไม่ทำระบบ Shift** — ตัดเปิด/ปิดกะออกจาก scope; ขายได้โดยไม่ต้องเปิดกะ; บิล sync ตาม outbox ปกติ
+- [x] **Firestore** สำหรับ master/บิล (ไม่ใช้ Realtime Database ในรอบนี้)
+- [x] Excel library = `excel` (+ CSV ใน codec)
 
 ### ยังไม่ตัดสินใจ
 
-- Firebase: Firestore vs Realtime Database (หรือใช้ร่วมกัน)
-- รูปสินค้า: อัปโหลดใน MVP (พร้อม UI) หรือรอ Phase 2 sync — default: UI + local cache ใน MVP, อัปโหลด Storage เมื่อเปิด sync
 - รองรับ phone fallback ระดับไหน
 - Font ภาษาไทย: ใช้ Inter อย่างเดียวหรือเพิ่ม Kanit/Sarabun
+- Custom claims `storeId` สำหรับ multi-branch
+- App Check ในแอป (ตอนนี้ยังไม่ติดตั้ง provider)

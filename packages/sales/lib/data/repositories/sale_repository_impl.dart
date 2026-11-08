@@ -1,6 +1,7 @@
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/cart_item_entity.dart';
+import '../../domain/entities/payment_method.dart';
 import '../../domain/entities/sale_summary_entity.dart';
 import '../../domain/repositories/sale_repository.dart';
 import '../datasources/sale/sale_local_datasource.dart';
@@ -14,11 +15,13 @@ class SaleRepositoryImpl implements SaleRepository {
   @override
   Future<CompletedSaleEntity> completeSale({
     required List<CartItemEntity> items,
-    required double cashReceived,
+    required double amountReceived,
+    required PaymentMethod paymentMethod,
   }) {
     return _localDataSource.completeSale(
       items: items,
-      cashReceived: cashReceived,
+      amountReceived: amountReceived,
+      paymentMethod: paymentMethod,
     );
   }
 

@@ -8,7 +8,10 @@ import 'dart:async' as _i687;
 import 'package:app_config/app_config.dart' as _i651;
 import 'package:app_database/app_database.dart' as _i524;
 import 'package:app_sync/core/di/injection.dart' as _i992;
+import 'package:app_sync/data/firebase_cloud_account_service.dart' as _i542;
 import 'package:app_sync/data/firebase_sync_service.dart' as _i328;
+import 'package:app_sync/data/sync_product_image_cache.dart' as _i115;
+import 'package:app_sync/domain/cloud_account_service.dart' as _i660;
 import 'package:app_sync/domain/sync_service.dart' as _i861;
 import 'package:cloud_firestore/cloud_firestore.dart' as _i974;
 import 'package:connectivity_plus/connectivity_plus.dart' as _i895;
@@ -25,14 +28,24 @@ class AppSyncPackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i457.FirebaseStorage>(() => firebaseModule.storage);
     gh.lazySingleton<_i59.FirebaseAuth>(() => firebaseModule.auth);
     gh.lazySingleton<_i895.Connectivity>(() => firebaseModule.connectivity);
+    gh.lazySingleton<_i115.SyncProductImageCache>(
+        () => _i115.SyncProductImageCache());
+    gh.lazySingleton<_i660.CloudAccountService>(
+        () => _i542.FirebaseCloudAccountService(
+              gh<_i59.FirebaseAuth>(),
+              gh<_i974.FirebaseFirestore>(),
+            ));
     gh.lazySingleton<_i861.SyncService>(() => _i328.FirebaseSyncService(
           gh<_i651.AppConfig>(),
           gh<_i524.SyncOutboxDao>(),
           gh<_i524.SyncEntityDao>(),
           gh<_i524.CategoryDao>(),
+          gh<_i524.ProductStockByLocationDao>(),
           gh<_i974.FirebaseFirestore>(),
           gh<_i457.FirebaseStorage>(),
+          gh<_i59.FirebaseAuth>(),
           gh<_i895.Connectivity>(),
+          gh<_i115.SyncProductImageCache>(),
         ));
   }
 }

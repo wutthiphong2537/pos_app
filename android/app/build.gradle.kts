@@ -29,6 +29,15 @@ android {
         resValues = true
     }
 
+    // iMin POS is mostly Android 11, often 32-bit. Uncompressed .so files in
+    // this Flutter build are 64KB-aligned, and those devices reject the APK
+    // with INSTALL_FAILED_INVALID_APK (failed to extract native libraries).
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     flavorDimensions += "default"
 
     productFlavors {

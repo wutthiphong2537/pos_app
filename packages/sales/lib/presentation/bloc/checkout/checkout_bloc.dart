@@ -3,17 +3,20 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../domain/usecases/complete_sale_usecase.dart';
+import '../../../domain/usecases/open_cash_drawer_usecase.dart';
 import 'checkout_event.dart';
 import 'checkout_state.dart';
 
 @injectable
 class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
-  CheckoutBloc(this._completeSaleUseCase) : super(const CheckoutInitial()) {
+  CheckoutBloc(this._completeSaleUseCase, this._openCashDrawerUseCase)
+    : super(const CheckoutInitial()) {
     on<CheckoutSubmitted>(_onSubmitted);
     on<CheckoutReset>(_onReset);
   }
 
   final CompleteSaleUseCase _completeSaleUseCase;
+  final OpenCashDrawerUseCase _openCashDrawerUseCase;
 
   Future<void> _onSubmitted(
     CheckoutSubmitted event,
@@ -24,12 +27,22 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     final result = await _completeSaleUseCase.execute(
       CompleteSaleParams(
         items: event.items,
-        cashReceived: event.cashReceived,
+        amountReceived: event.amountReceived,
+        paymentMethod: event.paymentMethod,
       ),
     );
 
     await result.when(
-      success: (sale) => emit(CheckoutSuccess(sale)),
+      success: (sale) async {
+        if (sale.paymentMethod.recordsChange) {
+          try {
+            await _openCashDrawerUseCase();
+          } on Object {
+            // ลิ้นชักเป็นอุปกรณ์เสริม การขายยังสำเร็จ
+          }
+        }
+        emit(CheckoutSuccess(sale));
+      },
       failure: (error) => emit(CheckoutFailure(error.message)),
     );
   }

@@ -7,9 +7,15 @@ import 'dart:async' as _i687;
 
 import 'package:app_database/core/di/injection.dart' as _i137;
 import 'package:app_database/daos/category_dao.dart' as _i890;
+import 'package:app_database/daos/location_count_dao.dart' as _i713;
+import 'package:app_database/daos/product_batch_dao.dart' as _i172;
 import 'package:app_database/daos/product_dao.dart' as _i302;
+import 'package:app_database/daos/product_location_assignment_dao.dart'
+    as _i150;
+import 'package:app_database/daos/product_stock_by_location_dao.dart' as _i95;
 import 'package:app_database/daos/sale_dao.dart' as _i743;
 import 'package:app_database/daos/staff_dao.dart' as _i413;
+import 'package:app_database/daos/storage_location_dao.dart' as _i43;
 import 'package:app_database/daos/sync_entity_dao.dart' as _i655;
 import 'package:app_database/daos/sync_outbox_dao.dart' as _i165;
 import 'package:app_database/database/app_database.dart' as _i632;
@@ -26,6 +32,16 @@ class AppDatabasePackageModule extends _i526.MicroPackageModule {
         () => appDatabaseRegisterModule.categoryDao(gh<_i632.AppDatabase>()));
     gh.lazySingleton<_i302.ProductDao>(
         () => appDatabaseRegisterModule.productDao(gh<_i632.AppDatabase>()));
+    gh.lazySingleton<_i43.StorageLocationDao>(() =>
+        appDatabaseRegisterModule.storageLocationDao(gh<_i632.AppDatabase>()));
+    gh.lazySingleton<_i95.ProductStockByLocationDao>(() =>
+        appDatabaseRegisterModule
+            .productStockByLocationDao(gh<_i632.AppDatabase>()));
+    gh.lazySingleton<_i150.ProductLocationAssignmentDao>(() =>
+        appDatabaseRegisterModule
+            .productLocationAssignmentDao(gh<_i632.AppDatabase>()));
+    gh.lazySingleton<_i172.ProductBatchDao>(() =>
+        appDatabaseRegisterModule.productBatchDao(gh<_i632.AppDatabase>()));
     gh.lazySingleton<_i743.SaleDao>(
         () => appDatabaseRegisterModule.saleDao(gh<_i632.AppDatabase>()));
     gh.lazySingleton<_i413.StaffDao>(
@@ -34,6 +50,8 @@ class AppDatabasePackageModule extends _i526.MicroPackageModule {
         () => appDatabaseRegisterModule.syncOutboxDao(gh<_i632.AppDatabase>()));
     gh.lazySingleton<_i655.SyncEntityDao>(
         () => appDatabaseRegisterModule.syncEntityDao(gh<_i632.AppDatabase>()));
+    gh.lazySingleton<_i713.LocationCountDao>(() =>
+        appDatabaseRegisterModule.locationCountDao(gh<_i632.AppDatabase>()));
   }
 }
 

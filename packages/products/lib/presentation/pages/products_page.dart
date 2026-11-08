@@ -15,6 +15,7 @@ import '../bloc/product_import_export/save/product_import_export_state.dart';
 import '../bloc/product_list/product_list_bloc.dart';
 import '../bloc/product_list/product_list_event.dart';
 import '../bloc/product_list/product_list_state.dart';
+import '../widgets/product_export_columns_dialog.dart';
 import '../widgets/product_import_preview_dialog.dart';
 import '../widgets/product_list_item.dart';
 
@@ -238,9 +239,14 @@ class _ProductsView extends StatelessWidget {
     );
   }
 
-  void _onExport(BuildContext context) {
+  Future<void> _onExport(BuildContext context) async {
     final listState = context.read<ProductListBloc>().state;
     if (listState is! ProductListReady) {
+      return;
+    }
+
+    final columns = await showProductExportColumnsDialog(context);
+    if (!context.mounted || columns == null || columns.isEmpty) {
       return;
     }
 
@@ -248,6 +254,7 @@ class _ProductsView extends StatelessWidget {
           ProductExportRequested(
             categoryId: listState.selectedCategoryId,
             includeInactive: listState.showInactive,
+            columns: columns,
           ),
         );
   }
@@ -326,6 +333,23 @@ class _ProductsView extends StatelessWidget {
             '${result.failed > 0 ? ' · ล้มเหลว ${result.failed}' : ''}',
         okLabel: 'ตกลง',
       );
+      if (!context.mounted) {
+        return;
+      }
+      if (state.errorLogFile != null) {
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [
+              XFile(
+                state.errorLogFile!.filePath,
+                name: state.errorLogFile!.fileName,
+              ),
+            ],
+            subject: state.errorLogFile!.fileName,
+            text: 'รายการแถวที่นำเข้าไม่สำเร็จ',
+          ),
+        );
+      }
       if (!context.mounted) {
         return;
       }

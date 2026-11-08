@@ -1,10 +1,12 @@
 import 'package:app_design_system/app_design_system.dart';
+import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-
 import '../../domain/entities/inventory_product_entity.dart';
+import '../../domain/entities/storage_location_entity.dart';
 import '../../domain/entities/stock_adjustment_type.dart';
+import '../../domain/usecases/storage_location_usecases.dart';
 import '../bloc/inventory/inventory_bloc.dart';
 import '../bloc/inventory/inventory_event.dart';
 import '../bloc/inventory/inventory_state.dart';
@@ -29,14 +31,16 @@ class _InventoryView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text('สินค้า'),
+        backgroundColor: AppColors.background,
+      ),
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.all(AppSpacing.xl.w),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('คลังสินค้า', style: AppTypography.displayTitle),
-              SizedBox(height: AppSpacing.lg.h),
               Expanded(
                 child: BlocConsumer<InventoryBloc, InventoryState>(
                   listener: (context, state) {
@@ -93,6 +97,22 @@ class _InventoryView extends StatelessWidget {
       text: type == StockAdjustmentType.count ? '${product.stock}' : '',
     );
     final noteController = TextEditingController();
+    DateTime? selectedExpiryDate;
+    String? selectedLocationId;
+    final locations =
+        await GetIt.I<GetActiveStorageLocationsUseCase>().call();
+    if (!context.mounted) {
+      return;
+    }
+    if (locations.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('ยังไม่มีตำแหน่งจัดเก็บ — กรุณาเพิ่มตำแหน่งก่อน'),
+        ),
+      );
+      return;
+    }
+    selectedLocationId = _defaultLocationId(product, locations);
 
     final title = switch (type) {
       StockAdjustmentType.receive => 'รับสินค้าเข้า',
@@ -107,38 +127,94 @@ class _InventoryView extends StatelessWidget {
 
     final submitted = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('$title — ${product.name}'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('สต็อกปัจจุบัน: ${product.stock}'),
-            SizedBox(height: AppSpacing.md.h),
-            TextField(
-              controller: controller,
-              keyboardType: TextInputType.numberWithOptions(
-                signed: type == StockAdjustmentType.adjust,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text('$title — ${product.name}'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('สต็อกปัจจุบัน: ${product.stock}'),
+              if (product.tracksExpiry) ...[
+                SizedBox(height: AppSpacing.xs.h),
+                Text(
+                  'สินค้านี้ติดตามวันหมดอายุ',
+                  style: AppTypography.captionM.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              SizedBox(height: AppSpacing.md.h),
+              TextField(
+                controller: controller,
+                keyboardType: TextInputType.numberWithOptions(
+                  signed: type == StockAdjustmentType.adjust,
+                ),
+                decoration: InputDecoration(labelText: hint),
+                autofocus: true,
               ),
-              decoration: InputDecoration(labelText: hint),
-              autofocus: true,
+              SizedBox(height: AppSpacing.sm.h),
+              TextField(
+                controller: noteController,
+                decoration:
+                    const InputDecoration(labelText: 'หมายเหตุ (ไม่บังคับ)'),
+              ),
+              SizedBox(height: AppSpacing.sm.h),
+              DropdownButtonFormField<String>(
+                value: selectedLocationId,
+                decoration: const InputDecoration(labelText: 'ตำแหน่งจัดเก็บ'),
+                items: locations
+                    .map(
+                      (location) => DropdownMenuItem(
+                        value: location.id,
+                        child: Text(location.displayLabel),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) =>
+                    setDialogState(() => selectedLocationId = value),
+              ),
+              if (product.tracksExpiry) ...[
+                SizedBox(height: AppSpacing.sm.h),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () async {
+                      final picked = await showDatePicker(
+                        context: dialogContext,
+                        initialDate:
+                            DateTime.now().add(const Duration(days: 7)),
+                        firstDate: DateTime.now(),
+                        lastDate:
+                            DateTime.now().add(const Duration(days: 3650)),
+                      );
+                      if (picked != null) {
+                        setDialogState(() {
+                          selectedExpiryDate = picked;
+                        });
+                      }
+                    },
+                    icon: const Icon(Icons.event_outlined),
+                    label: Text(
+                      selectedExpiryDate == null
+                          ? 'เลือกวันหมดอายุ (เมื่อเพิ่มสต็อก)'
+                          : selectedExpiryDate!.toThaiFullDate(),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('ยกเลิก'),
             ),
-            SizedBox(height: AppSpacing.sm.h),
-            TextField(
-              controller: noteController,
-              decoration: const InputDecoration(labelText: 'หมายเหตุ (ไม่บังคับ)'),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('บันทึก'),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('ยกเลิก'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('บันทึก'),
-          ),
-        ],
       ),
     );
 
@@ -154,6 +230,17 @@ class _InventoryView extends StatelessWidget {
       return;
     }
 
+    final requiresExpiry = product.tracksExpiry &&
+        (type == StockAdjustmentType.receive ||
+            (type == StockAdjustmentType.adjust && value > 0) ||
+            (type == StockAdjustmentType.count && value > product.stock));
+    if (requiresExpiry && selectedExpiryDate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('กรุณาเลือกวันหมดอายุ')),
+      );
+      return;
+    }
+
     context.read<InventoryBloc>().add(
           InventoryStockAdjustRequested(
             productId: product.id,
@@ -162,8 +249,25 @@ class _InventoryView extends StatelessWidget {
             note: noteController.text.trim().isEmpty
                 ? null
                 : noteController.text.trim(),
+            expiryDate: selectedExpiryDate,
+            locationId: selectedLocationId,
           ),
         );
+  }
+
+  String? _defaultLocationId(
+    InventoryProductEntity product,
+    List<StorageLocationEntity> locations,
+  ) {
+    if (product.primaryLocationCode != null) {
+      final match = locations.where(
+        (location) => location.code == product.primaryLocationCode,
+      );
+      if (match.isNotEmpty) {
+        return match.first.id;
+      }
+    }
+    return locations.first.id;
   }
 }
 
@@ -198,13 +302,30 @@ class _InventoryProductCard extends StatelessWidget {
                 SizedBox(height: AppSpacing.xs.h),
                 Text(
                   'สต็อก ${product.stock} ชิ้น'
-                  '${product.isLowStock ? ' · ใกล้หมด' : ''}',
+                  '${product.isLowStock ? ' · ใกล้หมด' : ''}'
+                  '${product.hasExpiryWarning ? ' · ตรวจอายุ' : ''}',
                   style: AppTypography.bodyM.copyWith(
-                    color: product.isLowStock
+                    color: product.isLowStock || product.hasExpiryWarning
                         ? AppColors.warningDark
                         : AppColors.onSurface,
                   ),
                 ),
+                if (product.primaryLocationCode != null)
+                  Text(
+                    'ตำแหน่งหลัก: ${product.primaryLocationCode}',
+                    style: AppTypography.captionM.copyWith(
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                if (product.nearestExpiryDate != null)
+                  Text(
+                    'หมดอายุเร็วสุด: ${product.nearestExpiryDate!.toThaiFullDate()}',
+                    style: AppTypography.captionM.copyWith(
+                      color: product.hasExpiryWarning
+                          ? AppColors.warningDark
+                          : AppColors.onSurfaceVariant,
+                    ),
+                  ),
               ],
             ),
           ),

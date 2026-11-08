@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../../domain/usecases/get_active_storage_locations_usecase.dart';
 import '../../../../domain/usecases/get_categories_usecase.dart';
 import '../../../../domain/usecases/get_product_usecase.dart';
 import 'product_form_event.dart';
@@ -12,6 +13,7 @@ class ProductFormBloc extends Bloc<ProductFormEvent, ProductFormState> {
   ProductFormBloc(
     this._getProductUseCase,
     this._getCategoriesUseCase,
+    this._getActiveStorageLocationsUseCase,
   ) : super(const ProductFormLoading()) {
     on<ProductFormInitialized>(_onInitialized);
     on<ProductFormNameChanged>(_onNameChanged);
@@ -25,12 +27,18 @@ class ProductFormBloc extends Bloc<ProductFormEvent, ProductFormState> {
     on<ProductFormImagePicked>(_onImagePicked);
     on<ProductFormImageRemoved>(_onImageRemoved);
     on<ProductFormQuickKeyChanged>(_onQuickKeyChanged);
+    on<ProductFormTracksExpiryChanged>(_onTracksExpiryChanged);
+    on<ProductFormExpiryAlertDaysChanged>(_onExpiryAlertDaysChanged);
+    on<ProductFormDefaultShelfLifeDaysChanged>(_onDefaultShelfLifeDaysChanged);
+    on<ProductFormPrimaryLocationChanged>(_onPrimaryLocationChanged);
+    on<ProductFormAllowedLocationToggled>(_onAllowedLocationToggled);
     on<ProductFormValidationFailed>(_onValidationFailed);
     on<ProductFormLoadFailed>(_onLoadFailed);
   }
 
   final GetProductUseCase _getProductUseCase;
   final GetCategoriesUseCase _getCategoriesUseCase;
+  final GetActiveStorageLocationsUseCase _getActiveStorageLocationsUseCase;
   final Uuid _uuid = const Uuid();
 
   Future<void> _onInitialized(
@@ -41,9 +49,12 @@ class ProductFormBloc extends Bloc<ProductFormEvent, ProductFormState> {
 
     try {
       final categories = await _getCategoriesUseCase();
+      final storageLocations = await _getActiveStorageLocationsUseCase();
       final productId = event.productId;
 
       if (productId == null) {
+        final defaultLocationId =
+            storageLocations.isEmpty ? null : storageLocations.first.id;
         emit(
           ProductFormReady(
             productId: _uuid.v4(),
@@ -56,6 +67,10 @@ class ProductFormBloc extends Bloc<ProductFormEvent, ProductFormState> {
             cost: '',
             stock: '0',
             isEditing: false,
+            storageLocations: storageLocations,
+            selectedAllowedLocationIds:
+                defaultLocationId == null ? const [] : [defaultLocationId],
+            selectedPrimaryLocationId: defaultLocationId,
           ),
         );
         return;
@@ -66,6 +81,14 @@ class ProductFormBloc extends Bloc<ProductFormEvent, ProductFormState> {
         emit(const ProductFormFailure('ไม่พบสินค้า'));
         return;
       }
+
+      final allowed = product.allowedLocationIds.isNotEmpty
+          ? product.allowedLocationIds
+          : (product.primaryLocationId == null
+              ? const <String>[]
+              : [product.primaryLocationId!]);
+      final primary = product.primaryLocationId ??
+          (allowed.isEmpty ? null : allowed.first);
 
       emit(
         ProductFormReady(
@@ -82,6 +105,12 @@ class ProductFormBloc extends Bloc<ProductFormEvent, ProductFormState> {
           isEditing: true,
           imageLocalPath: product.imageLocalPath,
           isQuickKey: product.isQuickKey,
+          tracksExpiry: product.tracksExpiry,
+          expiryAlertDays: (product.expiryAlertDays ?? 7).toString(),
+          defaultShelfLifeDays: product.defaultShelfLifeDays?.toString() ?? '',
+          storageLocations: storageLocations,
+          selectedAllowedLocationIds: allowed,
+          selectedPrimaryLocationId: primary,
         ),
       );
     } catch (error) {
@@ -190,6 +219,106 @@ class ProductFormBloc extends Bloc<ProductFormEvent, ProductFormState> {
     _updateReady(
       emit,
       (state) => state.copyWith(isQuickKey: event.isQuickKey, clearFieldError: true),
+    );
+  }
+
+  void _onTracksExpiryChanged(
+    ProductFormTracksExpiryChanged event,
+    Emitter<ProductFormState> emit,
+  ) {
+    _updateReady(
+      emit,
+      (state) => state.copyWith(
+        tracksExpiry: event.tracksExpiry,
+        clearFieldError: true,
+      ),
+    );
+  }
+
+  void _onExpiryAlertDaysChanged(
+    ProductFormExpiryAlertDaysChanged event,
+    Emitter<ProductFormState> emit,
+  ) {
+    _updateReady(
+      emit,
+      (state) => state.copyWith(
+        expiryAlertDays: event.days,
+        clearFieldError: true,
+      ),
+    );
+  }
+
+  void _onDefaultShelfLifeDaysChanged(
+    ProductFormDefaultShelfLifeDaysChanged event,
+    Emitter<ProductFormState> emit,
+  ) {
+    _updateReady(
+      emit,
+      (state) => state.copyWith(
+        defaultShelfLifeDays: event.days,
+        clearFieldError: true,
+      ),
+    );
+  }
+
+  void _onPrimaryLocationChanged(
+    ProductFormPrimaryLocationChanged event,
+    Emitter<ProductFormState> emit,
+  ) {
+    _updateReady(
+      emit,
+      (state) {
+        final locationId = event.locationId;
+        if (locationId == null) {
+          return state.copyWith(
+            clearPrimaryLocation: true,
+            clearFieldError: true,
+          );
+        }
+
+        final allowed = [...state.selectedAllowedLocationIds];
+        if (!allowed.contains(locationId)) {
+          allowed.add(locationId);
+        }
+        return state.copyWith(
+          selectedAllowedLocationIds: allowed,
+          selectedPrimaryLocationId: locationId,
+          clearFieldError: true,
+        );
+      },
+    );
+  }
+
+  void _onAllowedLocationToggled(
+    ProductFormAllowedLocationToggled event,
+    Emitter<ProductFormState> emit,
+  ) {
+    _updateReady(
+      emit,
+      (state) {
+        final allowed = [...state.selectedAllowedLocationIds];
+        final isSelected = allowed.contains(event.locationId);
+        if (isSelected) {
+          if (state.selectedPrimaryLocationId == event.locationId) {
+            return state.copyWith(
+              fieldError: ProductFormFieldError.cannotRemovePrimaryLocation,
+            );
+          }
+          allowed.remove(event.locationId);
+          return state.copyWith(
+            selectedAllowedLocationIds: allowed,
+            clearFieldError: true,
+          );
+        }
+
+        allowed.add(event.locationId);
+        return state.copyWith(
+          selectedAllowedLocationIds: allowed,
+          selectedPrimaryLocationId:
+              state.selectedPrimaryLocationId ?? event.locationId,
+          clearFieldError: true,
+        );
+      },
     );
   }
 

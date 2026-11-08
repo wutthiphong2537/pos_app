@@ -79,7 +79,9 @@ class _CartQuantityDialogState extends State<CartQuantityDialog> {
               ),
               SizedBox(height: AppSpacing.xs.h),
               Text(
-                'คงเหลือ ${widget.item.availableStock} ${widget.item.unit}',
+                widget.item.availableStock <= 0
+                    ? 'คงเหลือ ${widget.item.availableStock} ${widget.item.unit} (ขายเกินได้)'
+                    : 'คงเหลือ ${widget.item.availableStock} ${widget.item.unit}',
                 style: AppTypography.captionM.copyWith(
                   color: AppColors.onSurfaceVariant,
                 ),

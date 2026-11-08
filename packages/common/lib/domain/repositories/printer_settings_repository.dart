@@ -5,5 +5,7 @@ abstract interface class PrinterSettingsRepository {
 
   Future<int> getPaperWidthMm();
 
+  Future<bool> hasSavedPaperWidth();
+
   Future<void> savePaperWidthMm(int paperWidthMm);
 }

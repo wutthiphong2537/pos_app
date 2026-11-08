@@ -2,62 +2,61 @@
 
 แอป sync ข้อมูลผ่าน path `stores/{storeId}/…` (default `storeId = default` จาก `AppConfig`).
 
-ถ้าเจอ error:
+ก่อนใช้แอปต้อง **login อีเมล/รหัสผ่านของผู้จัดการ** ที่หน้าเข้าแอป (`CloudAccountService`) — บัญชีเดียวกับเว็บ `pos_web` แล้วตั้ง PIN 4 หลักบนเครื่อง
 
-```
-PERMISSION_DENIED: Missing or insufficient permissions
-```
+- ต้องมีเอกสาร `users/{uid}` ที่ `role: 'manager'` และ `active: true` (สร้างใน Console)
+- Firebase จำ session ไว้ — เปิดแอปครั้งถัดไปกรอกแค่ PIN; ยังไม่ login → หน้าเข้าแอปเป็นฟอร์มอีเมล และ sync แจ้ง "ยังไม่ได้เข้าสู่ระบบบัญชีคลาวด์"
+- **ไม่ใช้ Anonymous Auth แล้ว** — session anonymous จากเวอร์ชันเก่าจะถูก sign out และ rules ไม่ให้สิทธิ์ใด ๆ
+- กด "ใช้บัญชีอื่น" หรือออกจากระบบที่หน้า `/sync` แล้วต้องใส่อีเมลใหม่
 
-แปลว่า **ยังไม่ได้ตั้ง Security Rules** ใน Firebase Console (default = ปฏิเสธทุก request)
+> PIN เป็นรหัสปลดล็อกบนเครื่องหลังมี session อีเมลแล้ว ไม่ใช่บัญชีพนักงานคนละคน
 
-## ไฟล์ rules ใน repo
+ถ้าเจอ error `PERMISSION_DENIED` แปลว่า rules ยังไม่ deploy, บัญชีไม่ใช่ manager, หรือโปรไฟล์ `active` ไม่ใช่ `true`
+
+## ไฟล์ rules
+
+ต้นฉบับอยู่ที่ repo เว็บ `dohome/webs/pos_web/firebase/` (มี emulator test `npm run test:rules`) — ไฟล์ใน repo นี้เป็นสำเนา ต้องตรงกันเสมอ
 
 | ไฟล์ | ใช้กับ |
 |------|--------|
-| [`firebase/firestore.rules`](../firebase/firestore.rules) | Firestore (`stores/{storeId}/products`, `categories`, `sales`) |
-| [`firebase/storage.rules`](../firebase/storage.rules) | Storage (`stores/{storeId}/products/{id}/image.*`) |
+| [`firebase/firestore.rules`](../firebase/firestore.rules) | แท็บเล็ตและเว็บหลังบ้าน (manager: เต็มสิทธิ์ใต้ `stores/**`), staff อ่านสินค้า, money-monthly |
+| [`firebase/storage.rules`](../firebase/storage.rules) | อ่าน: staff ที่ active, เขียน: manager |
 
-**MVP:** rules เปิด read/write ชั่วคราว (`if true`) เพราะยังไม่มี Firebase Auth ใน sync flow  
-**Phase 2:** เปลี่ยนเป็น `request.auth != null` + จำกัดตาม `storeId`
+## ใช้ project ร่วมกับ money-monthly และ pos_web
 
-## วิธีที่ 1 — Deploy ผ่าน Firebase CLI (แนะนำ)
+- money-monthly (`moneyMonthly/shop/**`) — block rules เดิม ห้ามลบ
+- pos_web (หลังบ้าน ผู้จัดการเท่านั้น) — แก้ `products`, `categories`, `storage_locations`; อ่าน `product_stock_by_location`, `product_batches`, `product_location_assignments`, `sales`; `counters/sales` ใช้กับหน้าขายเว็บที่ซ่อนอยู่
+
+## เปิด Email/Password (ทำครั้งเดียวต่อโปรเจกต์)
+
+1. [Firebase Console](https://console.firebase.google.com/) → project **pos-app-3f0c4**
+2. **Build** → **Authentication** → **Sign-in method** → เปิด **Email/Password**
+3. Authentication → Users → **Add user** แล้วสร้าง `users/{uid}` ใน Firestore (`email`, `displayName`, `role`, `active`, `createdAt`)
+
+## Deploy (หลัง review)
 
 ```bash
-cd /path/to/pos_app
-firebase use pos-app-3f0c4
-firebase deploy --only firestore:rules,storage
+cd /path/to/pos_web
+npm run test:rules
+firebase deploy --only firestore:rules,firestore:indexes,storage
 ```
 
-## วิธีที่ 2 — วางใน Firebase Console
+ครั้งแรก Firebase จะขอสิทธิ์ให้ Storage อ่าน Firestore (rules เช็ค `users/{uid}`) — กดยืนยัน
 
-### Firestore
+## ลำดับ rollout
 
-1. เปิด [Firebase Console](https://console.firebase.google.com/) → project **pos-app-3f0c4**
-2. **Build** → **Firestore Database** → แท็บ **Rules**
-3. วางเนื้อหาจาก `firebase/firestore.rules` แล้วกด **Publish**
-
-### Storage
-
-1. **Build** → **Storage** → แท็บ **Rules**
-2. วางเนื้อหาจาก `firebase/storage.rules` แล้วกด **Publish**
-
-> ถ้ายังไม่ได้เปิด Storage ให้กด **Get started** ก่อน (เลือก location เดียวกับ Firestore)
+1. [x] เปิด Email/Password + สร้างบัญชีผู้จัดการ + `users/{uid}`
+2. [x] แอปแท็บเล็ต login บัญชีผู้จัดการที่หน้าเข้าแอป แล้วตั้ง PIN (เลิก seed user จำลองใน Drift)
+3. [x] Deploy rules (แท็บเล็ตเวอร์ชันเก่าที่พึ่ง Anonymous sync ไม่ได้)
+4. [x] ลบ anonymous user + ปิด provider — 2026-11-06 ที่ `pos-app-3f0c4` (`node scripts/delete-anonymous-users.mjs --apply` ใน `pos_web`)
 
 ## ตรวจว่าใช้งานได้
 
-1. รันแอป flavor `dev` พร้อมเน็ต
+1. login บัญชีคลาวด์ที่หน้าเข้าแอป (หรือการ์ดบัญชีคลาวด์ที่หน้า `/sync` ถ้ายังไม่เข้า)
 2. สร้าง/แก้สินค้าหรือหมวดในแอป
-3. ดู sync indicator เปลี่ยนเป็น synced
-4. ใน Console → Firestore → ควรเห็น `stores/default/categories` และ `products`
+3. sync indicator / หน้า `/sync` เปลี่ยนเป็น synced
+4. Console → Firestore ควรเห็น `stores/default/categories` และ `products`
 
-## หมายเหตุด้านความปลอดภัย
+## Multi-branch (ยังไม่ทำ)
 
-Rules แบบ `if true` **ใช้ได้แค่ dev/stg** — ห้ามใช้ production  
-เมื่อทำ Login (Phase 2) ให้เปลี่ยนเป็น auth-based rules เช่น:
-
-```javascript
-match /stores/{storeId}/{document=**} {
-  allow read, write: if request.auth != null
-    && request.auth.token.storeId == storeId;
-}
-```
+ผูก `storeId` ต่อบัญชี (เช่น field `storeId` ใน `users/{uid}` แล้วเช็คใน rules) — ยังไม่อยู่ในรอบนี้

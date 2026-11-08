@@ -13,7 +13,7 @@ import 'package:injectable/injectable.dart' as _i526;
 
 const String _dev = 'dev';
 const String _stg = 'stg';
-const String _prod = 'prod';
+const String _prd = 'prd';
 
 class AppConfigPackageModule extends _i526.MicroPackageModule {
 // initializes the registration of main-scope dependencies inside of GetIt
@@ -29,7 +29,7 @@ class AppConfigPackageModule extends _i526.MicroPackageModule {
     );
     gh.singleton<_i290.AppConfig>(
       () => _i572.PrdConfig(),
-      registerFor: {_prod},
+      registerFor: {_prd},
     );
   }
 }

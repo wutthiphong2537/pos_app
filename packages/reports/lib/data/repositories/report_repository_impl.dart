@@ -13,10 +13,27 @@ class ReportRepositoryImpl implements ReportRepository {
   @override
   Future<DailySalesReportEntity> getDailySalesReport(DateTime date) async {
     final summary = await _saleDao.getDailySummary(date);
+    const labels = {
+      'cash': 'เงินสด',
+      'transfer': 'โอน',
+      'promptPay': 'QR PromptPay',
+      'card': 'บัตร',
+    };
+    final methods = summary.amountByPaymentMethod.keys.toList()
+      ..sort();
     return DailySalesReportEntity(
       date: DateTime(date.year, date.month, date.day),
       totalAmount: summary.totalAmount,
       transactionCount: summary.transactionCount,
+      byPaymentMethod: [
+        for (final method in methods)
+          PaymentMethodSalesEntity(
+            method: method,
+            label: labels[method] ?? method,
+            amount: summary.amountByPaymentMethod[method] ?? 0,
+            count: summary.countByPaymentMethod[method] ?? 0,
+          ),
+      ],
     );
   }
 

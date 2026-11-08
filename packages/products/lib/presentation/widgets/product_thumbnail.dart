@@ -7,6 +7,7 @@ class ProductThumbnail extends StatelessWidget {
   const ProductThumbnail({
     super.key,
     this.imageLocalPath,
+    this.imageUrl,
     this.placeholderLabel,
     this.fit = BoxFit.cover,
     this.borderRadius,
@@ -14,6 +15,7 @@ class ProductThumbnail extends StatelessWidget {
   });
 
   final String? imageLocalPath;
+  final String? imageUrl;
   final String? placeholderLabel;
   final BoxFit fit;
   final BorderRadius? borderRadius;
@@ -32,6 +34,35 @@ class ProductThumbnail extends StatelessWidget {
           fit: fit,
           width: double.infinity,
           height: double.infinity,
+          errorBuilder: (_, _, _) => _buildRemoteOrPlaceholder(radius),
+        ),
+      );
+    }
+
+    return _buildRemoteOrPlaceholder(radius);
+  }
+
+  Widget _buildRemoteOrPlaceholder(BorderRadius radius) {
+    final url = imageUrl?.trim();
+    if (url != null && url.isNotEmpty) {
+      return ClipRRect(
+        borderRadius: radius,
+        child: Image.network(
+          url,
+          fit: fit,
+          width: double.infinity,
+          height: double.infinity,
+          loadingBuilder: (context, child, loadingProgress) {
+            if (loadingProgress == null) {
+              return child;
+            }
+            return _Placeholder(
+              label: placeholderLabel,
+              borderRadius: radius,
+              backgroundColor: backgroundColor,
+              showSpinner: true,
+            );
+          },
           errorBuilder: (_, _, _) => _Placeholder(
             label: placeholderLabel,
             borderRadius: radius,
@@ -54,11 +85,13 @@ class _Placeholder extends StatelessWidget {
     this.label,
     required this.borderRadius,
     this.backgroundColor,
+    this.showSpinner = false,
   });
 
   final String? label;
   final BorderRadius borderRadius;
   final Color? backgroundColor;
+  final bool showSpinner;
 
   @override
   Widget build(BuildContext context) {
@@ -68,25 +101,34 @@ class _Placeholder extends StatelessWidget {
         borderRadius: borderRadius,
       ),
       child: Center(
-        child: label == null || label!.isEmpty
-            ? Icon(
-                Icons.image_outlined,
-                size: 24.sp,
-                color: AppColors.onPrimary,
-              )
-            : Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm.w),
-                child: Text(
-                  label!,
-                  style: AppTypography.bodyM.copyWith(
-                    color: AppColors.onPrimary,
-                    fontSize: 11.sp,
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
+        child: showSpinner
+            ? SizedBox(
+                width: 20.w,
+                height: 20.w,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.w,
+                  color: AppColors.onPrimary,
                 ),
-              ),
+              )
+            : label == null || label!.isEmpty
+                ? Icon(
+                    Icons.image_outlined,
+                    size: 24.sp,
+                    color: AppColors.onPrimary,
+                  )
+                : Padding(
+                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm.w),
+                    child: Text(
+                      label!,
+                      style: AppTypography.bodyM.copyWith(
+                        color: AppColors.onPrimary,
+                        fontSize: 11.sp,
+                      ),
+                      textAlign: TextAlign.center,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
       ),
     );
   }

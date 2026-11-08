@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'categories.dart';
+import 'storage_locations.dart';
 
 @TableIndex(name: 'idx_products_barcode', columns: {#barcode}, unique: true)
 @TableIndex(name: 'idx_products_sku', columns: {#sku}, unique: true)
@@ -18,6 +19,12 @@ class Products extends Table {
   IntColumn get stock => integer().withDefault(const Constant(0))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   BoolColumn get isQuickKey => boolean().withDefault(const Constant(false))();
+  BoolColumn get isVatable => boolean().withDefault(const Constant(true))();
+  BoolColumn get tracksExpiry => boolean().withDefault(const Constant(false))();
+  IntColumn get expiryAlertDays => integer().nullable()();
+  IntColumn get defaultShelfLifeDays => integer().nullable()();
+  TextColumn get primaryLocationId =>
+      text().nullable().references(StorageLocations, #id)();
   TextColumn get imageLocalPath => text().nullable()();
   TextColumn get imageStoragePath => text().nullable()();
   TextColumn get imageUrl => text().nullable()();
