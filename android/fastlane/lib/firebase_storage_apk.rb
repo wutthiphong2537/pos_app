@@ -1,9 +1,10 @@
-# Uploads an APK to Firebase Storage and returns a stable download URL.
+# Uploads an APK (or JSON) to Firebase Storage and returns a stable download URL.
 # Auth is `gcloud auth print-access-token` for a principal that can write the bucket.
 require "json"
 require "net/http"
 require "open3"
 require "securerandom"
+require "tempfile"
 require "uri"
 
 module FirebaseStorageApk
@@ -11,14 +12,22 @@ module FirebaseStorageApk
 
   module_function
 
-  def upload(file_path, object_name)
+  def upload(file_path, object_name, content_type: "application/vnd.android.package-archive")
     raise "File not found: #{file_path}" unless File.file?(file_path)
 
     token = gcloud_token
     download_token = existing_download_token(token, object_name) || SecureRandom.uuid
-    put_object(token, object_name, file_path)
+    put_object(token, object_name, file_path, content_type)
     set_download_token(token, object_name, download_token)
     download_url(object_name, download_token)
+  end
+
+  def upload_json(payload, object_name)
+    Tempfile.create(["version", ".json"]) do |file|
+      file.write(JSON.generate(payload))
+      file.flush
+      upload(file.path, object_name, content_type: "application/json")
+    end
   end
 
   def gcloud_token
@@ -38,11 +47,11 @@ module FirebaseStorageApk
     tokens.split(",").map(&:strip).find { |value| !value.empty? }
   end
 
-  def put_object(token, object_name, file_path)
+  def put_object(token, object_name, file_path, content_type)
     uri = URI("https://storage.googleapis.com/upload/storage/v1/b/#{BUCKET}/o")
     uri.query = URI.encode_www_form(uploadType: "media", name: object_name)
     File.open(file_path, "rb") do |file|
-      response = request(token, Net::HTTP::Post, uri, file, "application/vnd.android.package-archive")
+      response = request(token, Net::HTTP::Post, uri, file, content_type)
       raise_http("upload", response) unless response.is_a?(Net::HTTPSuccess)
     end
   end

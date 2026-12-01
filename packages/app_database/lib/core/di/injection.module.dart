@@ -17,6 +17,7 @@ import 'package:app_database/daos/sale_dao.dart' as _i743;
 import 'package:app_database/daos/staff_dao.dart' as _i413;
 import 'package:app_database/daos/storage_location_dao.dart' as _i43;
 import 'package:app_database/daos/sync_entity_dao.dart' as _i655;
+import 'package:app_database/daos/sync_log_dao.dart' as _i254;
 import 'package:app_database/daos/sync_outbox_dao.dart' as _i165;
 import 'package:app_database/database/app_database.dart' as _i632;
 import 'package:injectable/injectable.dart' as _i526;
@@ -48,6 +49,8 @@ class AppDatabasePackageModule extends _i526.MicroPackageModule {
         () => appDatabaseRegisterModule.staffDao(gh<_i632.AppDatabase>()));
     gh.lazySingleton<_i165.SyncOutboxDao>(
         () => appDatabaseRegisterModule.syncOutboxDao(gh<_i632.AppDatabase>()));
+    gh.lazySingleton<_i254.SyncLogDao>(
+        () => appDatabaseRegisterModule.syncLogDao(gh<_i632.AppDatabase>()));
     gh.lazySingleton<_i655.SyncEntityDao>(
         () => appDatabaseRegisterModule.syncEntityDao(gh<_i632.AppDatabase>()));
     gh.lazySingleton<_i713.LocationCountDao>(() =>

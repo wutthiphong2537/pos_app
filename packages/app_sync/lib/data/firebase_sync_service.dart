@@ -16,6 +16,7 @@ import 'package:path/path.dart' as p;
 import '../../core/firebase/firebase_auth_session.dart';
 import '../../core/firebase/firebase_initializer.dart';
 import '../../core/firebase/firestore_paths.dart';
+import '../../domain/entities/sync_log_entry.dart';
 import '../../domain/entities/sync_overview.dart';
 import '../../domain/sync_service.dart';
 import 'sync_product_image_cache.dart';
@@ -25,6 +26,7 @@ class FirebaseSyncService implements SyncService {
   FirebaseSyncService(
     this._appConfig,
     this._syncOutboxDao,
+    this._syncLogDao,
     this._syncEntityDao,
     this._categoryDao,
     this._productStockByLocationDao,
@@ -36,9 +38,14 @@ class FirebaseSyncService implements SyncService {
   );
 
   static const _maxRetries = 5;
+  static const _salesSilentInterval = Duration(minutes: 5);
+  static const _connectivityFlushDelay = Duration(seconds: 45);
+  static const _salesSilentEntityTypes = ['sale', 'sale_void'];
+  static const _salesSilentTrigger = 'sales_silent';
 
   final AppConfig _appConfig;
   final SyncOutboxDao _syncOutboxDao;
+  final SyncLogDao _syncLogDao;
   final SyncEntityDao _syncEntityDao;
   final CategoryDao _categoryDao;
   final ProductStockByLocationDao _productStockByLocationDao;
@@ -55,6 +62,9 @@ class FirebaseSyncService implements SyncService {
 
   SyncOverview _overview = SyncOverview.initial();
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
+  Timer? _salesSilentTimer;
+  Timer? _connectivityFlushTimer;
+  bool _wasOnline = false;
   bool _isFlushing = false;
 
   FirestorePaths get _paths => firestorePaths(_appConfig);
@@ -72,6 +82,13 @@ class FirebaseSyncService implements SyncService {
   Stream<SyncOverview> get overviewStream => _overviewController.stream;
 
   @override
+  Stream<List<SyncLogEntry>> watchRecentLogs({int limit = 40}) {
+    return _syncLogDao.watchRecent(limit: limit).map(
+          (rows) => rows.map(_toLogEntry).toList(growable: false),
+        );
+  }
+
+  @override
   Future<void> start() async {
     final available = FirebaseInitializer.isAvailable;
     _overview = SyncOverview.initial(isFirebaseAvailable: available);
@@ -80,10 +97,15 @@ class FirebaseSyncService implements SyncService {
       return;
     }
 
-    // Offline-first: never auto push/pull. Only refresh badge (online +
-    // pending outbox counts). User syncs from /sync when ready.
+    // Offline-first for master data: no auto pull. Silent push only for
+    // pending sales bills every 5 minutes (foreground) + after net returns.
+    _wasOnline = await _hasConnectivity();
     _connectivitySub ??= _connectivity.onConnectivityChanged.listen((_) {
-      unawaited(refreshOverview());
+      unawaited(_onConnectivityChanged());
+    });
+    _salesSilentTimer?.cancel();
+    _salesSilentTimer = Timer.periodic(_salesSilentInterval, (_) {
+      unawaited(_silentPushSalesIfNeeded());
     });
 
     await refreshOverview();
@@ -93,6 +115,10 @@ class FirebaseSyncService implements SyncService {
   Future<void> stop() async {
     await _connectivitySub?.cancel();
     _connectivitySub = null;
+    _salesSilentTimer?.cancel();
+    _salesSilentTimer = null;
+    _connectivityFlushTimer?.cancel();
+    _connectivityFlushTimer = null;
     _publish(
       _overview.copyWith(status: SyncStatus.idle, clearSyncingBucket: true),
     );
@@ -149,10 +175,50 @@ class FirebaseSyncService implements SyncService {
     );
   }
 
+  Future<void> _onConnectivityChanged() async {
+    await refreshOverview();
+    final online = await _hasConnectivity();
+    final cameOnline = online && !_wasOnline;
+    _wasOnline = online;
+    if (!cameOnline) {
+      _connectivityFlushTimer?.cancel();
+      _connectivityFlushTimer = null;
+      return;
+    }
+    _connectivityFlushTimer?.cancel();
+    _connectivityFlushTimer = Timer(_connectivityFlushDelay, () {
+      unawaited(_silentPushSalesIfNeeded());
+    });
+  }
+
+  Future<void> _silentPushSalesIfNeeded() async {
+    if (_isFlushing || !FirebaseInitializer.isAvailable) {
+      return;
+    }
+    if (!await _hasConnectivity()) {
+      return;
+    }
+    final counts = await _syncOutboxDao.countGroupedByEntityType();
+    final pendingSales = _salesSilentEntityTypes.fold<int>(
+      0,
+      (total, type) => total + (counts[type] ?? 0),
+    );
+    if (pendingSales == 0) {
+      return;
+    }
+    await _runSync(
+      entityTypes: _salesSilentEntityTypes,
+      bucketId: 'sales',
+      pull: false,
+      trigger: _salesSilentTrigger,
+    );
+  }
+
   Future<void> _runSync({
     required List<String>? entityTypes,
     required String? bucketId,
     required bool pull,
+    String? trigger,
   }) async {
     if (_isFlushing || !FirebaseInitializer.isAvailable) {
       await refreshOverview();
@@ -185,22 +251,31 @@ class FirebaseSyncService implements SyncService {
     }
 
     _isFlushing = true;
+    final startedAt = DateTime.now();
+    final logTrigger = trigger ?? bucketId ?? 'all';
     _publish(
       _overview.copyWith(
         status: SyncStatus.syncing,
         syncingBucketId: bucketId,
+        clearSyncingBucket: bucketId == null,
         clearError: true,
       ),
     );
 
+    var pushedByType = <String, int>{};
+    var failedCount = 0;
     try {
-      await _pushOutbox(entityTypes: entityTypes);
+      final pushResult = await _pushOutbox(entityTypes: entityTypes);
+      pushedByType = pushResult.pushedByType;
+      failedCount = pushResult.failedCount;
       if (pull) {
         await _pullRemote();
       }
       final counts = await _syncOutboxDao.countGroupedByEntityType();
       final buckets = _buildBuckets(counts);
       final total = buckets.fold<int>(0, (acc, b) => acc + b.pendingCount);
+      final finishedAt = DateTime.now();
+      // Publish first so the UI leaves loading even if logging fails/hangs.
       _publish(
         SyncOverview(
           status: total > 0 ? SyncStatus.pending : SyncStatus.synced,
@@ -208,13 +283,24 @@ class FirebaseSyncService implements SyncService {
           isFirebaseAvailable: true,
           totalPending: total,
           buckets: buckets,
-          lastSyncedAt: DateTime.now(),
+          lastSyncedAt: finishedAt,
         ),
+      );
+      await _recordSyncLog(
+        startedAt: startedAt,
+        finishedAt: finishedAt,
+        trigger: logTrigger,
+        didPull: pull,
+        status: 'success',
+        pushedByType: pushedByType,
+        failedCount: failedCount,
       );
     } on Object catch (error) {
       final counts = await _syncOutboxDao.countGroupedByEntityType();
       final buckets = _buildBuckets(counts);
       final total = buckets.fold<int>(0, (acc, b) => acc + b.pendingCount);
+      final message = _friendlyError(error);
+      final finishedAt = DateTime.now();
       _publish(
         SyncOverview(
           status: SyncStatus.error,
@@ -223,12 +309,93 @@ class FirebaseSyncService implements SyncService {
           totalPending: total,
           buckets: buckets,
           lastSyncedAt: _overview.lastSyncedAt,
-          lastErrorMessage: _friendlyError(error),
+          lastErrorMessage: message,
         ),
+      );
+      await _recordSyncLog(
+        startedAt: startedAt,
+        finishedAt: finishedAt,
+        trigger: logTrigger,
+        didPull: pull,
+        status: 'failure',
+        pushedByType: pushedByType,
+        failedCount: failedCount,
+        errorMessage: message,
       );
     } finally {
       _isFlushing = false;
+      // Safety net: never leave the UI stuck on "syncing".
+      if (_overview.status == SyncStatus.syncing) {
+        final counts = await _syncOutboxDao.countGroupedByEntityType();
+        final buckets = _buildBuckets(counts);
+        final total = buckets.fold<int>(0, (acc, b) => acc + b.pendingCount);
+        _publish(
+          SyncOverview(
+            status: total > 0 ? SyncStatus.pending : SyncStatus.synced,
+            isOnline: await _hasConnectivity(),
+            isFirebaseAvailable: true,
+            totalPending: total,
+            buckets: buckets,
+            lastSyncedAt: _overview.lastSyncedAt ?? DateTime.now(),
+          ),
+        );
+      }
     }
+  }
+
+  Future<void> _recordSyncLog({
+    required DateTime startedAt,
+    required DateTime finishedAt,
+    required String trigger,
+    required bool didPull,
+    required String status,
+    required Map<String, int> pushedByType,
+    required int failedCount,
+    String? errorMessage,
+  }) async {
+    try {
+      await _syncLogDao.insertLog(
+        SyncLogsCompanion.insert(
+          id: finishedAt.microsecondsSinceEpoch.toString(),
+          startedAt: startedAt,
+          finishedAt: finishedAt,
+          trigger: trigger,
+          didPull: Value(didPull),
+          status: status,
+          pushedSummaryJson: jsonEncode(pushedByType),
+          failedCount: Value(failedCount),
+          errorMessage: Value(errorMessage),
+        ),
+      );
+    } on Object {
+      // Logging must never block or revert sync UI state.
+    }
+  }
+
+  SyncLogEntry _toLogEntry(SyncLog row) {
+    Map<String, int> pushed = const {};
+    try {
+      final decoded = jsonDecode(row.pushedSummaryJson);
+      if (decoded is Map) {
+        pushed = {
+          for (final entry in decoded.entries)
+            entry.key.toString(): (entry.value as num).toInt(),
+        };
+      }
+    } on Object {
+      pushed = const {};
+    }
+    return SyncLogEntry(
+      id: row.id,
+      startedAt: row.startedAt,
+      finishedAt: row.finishedAt,
+      trigger: row.trigger,
+      didPull: row.didPull,
+      status: row.status,
+      pushedByType: pushed,
+      failedCount: row.failedCount,
+      errorMessage: row.errorMessage,
+    );
   }
 
   List<SyncEntityBucket> _buildBuckets(Map<String, int> counts) {
@@ -248,7 +415,7 @@ class FirebaseSyncService implements SyncService {
 
   String _friendlyError(Object error) {
     if (error is CloudSignInRequired) {
-      return 'ยังไม่ได้เข้าสู่ระบบบัญชีคลาวด์ — เข้าสู่ระบบด้วยอีเมลผู้จัดการที่หน้าเข้าแอป';
+      return 'ยังไม่ได้เข้าสู่ระบบบัญชีคลาวด์ — เข้าสู่ระบบด้วยอีเมลพนักงานที่หน้าเข้าแอป';
     }
     final text = error.toString();
     if (text.contains('SocketException') ||
@@ -260,7 +427,7 @@ class FirebaseSyncService implements SyncService {
       return 'เชื่อมต่ออินเทอร์เน็ตไม่ได้';
     }
     if (text.contains('PERMISSION_DENIED')) {
-      return 'ไม่มีสิทธิ์เขียน Firebase — บัญชีต้องเป็นผู้จัดการที่เปิดใช้งาน และต้อง deploy rules ล่าสุด';
+      return 'ไม่มีสิทธิ์เขียน Firebase — บัญชีต้องเป็นพนักงานที่เปิดใช้งาน และต้อง deploy rules ล่าสุด';
     }
     return 'ซิงค์ไม่สำเร็จ ลองใหม่อีกครั้ง';
   }
@@ -270,13 +437,16 @@ class FirebaseSyncService implements SyncService {
     return results.any((result) => result != ConnectivityResult.none);
   }
 
-  Future<void> _pushOutbox({List<String>? entityTypes}) async {
+  Future<_PushResult> _pushOutbox({List<String>? entityTypes}) async {
     final entries = await _syncOutboxDao.getPending(
       limit: 200,
       entityTypes: entityTypes,
     );
+    final pushedByType = <String, int>{};
+    var failedCount = 0;
     for (final entry in entries) {
       if (entry.retryCount >= _maxRetries) {
+        failedCount++;
         continue;
       }
 
@@ -306,10 +476,20 @@ class FirebaseSyncService implements SyncService {
             break;
         }
         await _syncOutboxDao.deleteById(entry.id);
+        pushedByType.update(
+          entry.entityType,
+          (value) => value + 1,
+          ifAbsent: () => 1,
+        );
       } on Object catch (error) {
+        failedCount++;
         await _syncOutboxDao.recordFailure(entry.id, error.toString());
       }
     }
+    return _PushResult(
+      pushedByType: pushedByType,
+      failedCount: failedCount,
+    );
   }
 
   Future<void> _pushSale(String saleId) async {
@@ -978,4 +1158,14 @@ class FirebaseSyncService implements SyncService {
       _overviewController.add(overview);
     }
   }
+}
+
+class _PushResult {
+  const _PushResult({
+    required this.pushedByType,
+    required this.failedCount,
+  });
+
+  final Map<String, int> pushedByType;
+  final int failedCount;
 }

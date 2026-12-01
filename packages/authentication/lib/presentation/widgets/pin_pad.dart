@@ -2,74 +2,100 @@ import 'package:app_design_system/app_design_system.dart';
 import 'package:flutter/material.dart';
 
 class PinPad extends StatelessWidget {
-  const PinPad({required this.onDigit, required this.onBackspace, super.key});
+  const PinPad({
+    required this.onDigit,
+    required this.onBackspace,
+    this.enabled = true,
+    super.key,
+  });
 
   final ValueChanged<String> onDigit;
   final VoidCallback onBackspace;
+  final bool enabled;
+
+  static const _keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'];
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final crossSpacing = AppSpacing.sm.w;
-        final mainSpacing = AppSpacing.sm.h;
-        final bounded = constraints.maxHeight.isFinite;
-        final aspect = bounded
-            ? _aspectToFit(
-                maxWidth: constraints.maxWidth,
-                maxHeight: constraints.maxHeight,
-                crossSpacing: crossSpacing,
-                mainSpacing: mainSpacing,
-              )
-            : 1.8;
+    final keySize = 72.w;
+    final gap = AppSpacing.md.w;
+    final padWidth = keySize * 3 + gap * 2;
 
-        return GridView.builder(
-          shrinkWrap: !bounded,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
-            mainAxisSpacing: mainSpacing,
-            crossAxisSpacing: crossSpacing,
-            childAspectRatio: aspect,
-          ),
-          itemCount: _keys.length,
-          itemBuilder: (context, index) {
-            final key = _keys[index];
-            if (key.isEmpty) {
-              return const SizedBox.shrink();
-            }
-
-            return OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                padding: EdgeInsets.zero,
-              ),
-              onPressed: key == '⌫' ? onBackspace : () => onDigit(key),
-              child: Text(
-                key,
-                style: AppTypography.headingH4.copyWith(fontSize: 18.sp),
-              ),
-            );
-          },
-        );
-      },
+    return SizedBox(
+      width: padWidth,
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3,
+          mainAxisSpacing: gap,
+          crossAxisSpacing: gap,
+          childAspectRatio: 1,
+        ),
+        itemCount: _keys.length,
+        itemBuilder: (context, index) {
+          final key = _keys[index];
+          if (key.isEmpty) {
+            return const SizedBox.shrink();
+          }
+          final isBackspace = key == '⌫';
+          return _PinKey(
+            size: keySize,
+            enabled: enabled,
+            onPressed: isBackspace ? onBackspace : () => onDigit(key),
+            child: isBackspace
+                ? Icon(
+                    Icons.backspace_outlined,
+                    size: 24.sp,
+                    color: AppColors.onSurface,
+                  )
+                : Text(
+                    key,
+                    style: AppTypography.headingH3.copyWith(
+                      fontSize: 24.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+          );
+        },
+      ),
     );
-  }
-
-  double _aspectToFit({
-    required double maxWidth,
-    required double maxHeight,
-    required double crossSpacing,
-    required double mainSpacing,
-  }) {
-    final cellWidth = (maxWidth - crossSpacing * 2) / 3;
-    final cellHeight = (maxHeight - mainSpacing * 3) / 4;
-    if (cellWidth <= 0 || cellHeight <= 0) {
-      return 1.8;
-    }
-    return cellWidth / cellHeight;
   }
 }
 
-const _keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'];
+class _PinKey extends StatelessWidget {
+  const _PinKey({
+    required this.size,
+    required this.onPressed,
+    required this.child,
+    required this.enabled,
+  });
+
+  final double size;
+  final VoidCallback onPressed;
+  final Widget child;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      shape: const CircleBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: enabled ? onPressed : null,
+        child: Ink(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: AppColors.surface,
+            border: Border.all(color: AppColors.outline),
+          ),
+          child: Center(child: child),
+        ),
+      ),
+    );
+  }
+}

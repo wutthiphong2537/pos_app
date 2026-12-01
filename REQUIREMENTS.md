@@ -1,7 +1,7 @@
 # POS Mini Mart — Requirements
 
 > เอกสารเก็บ requirement ก่อนเริ่มพัฒนา `pos_app`  
-> อัปเดตล่าสุด: 2026-11-06 (แท็บเล็ต: sync แบบ manual / offline-first)
+> อัปเดตล่าสุด: 2026-12-01 (silent push บิลขายทุก 5 นาที)
 
 ---
 
@@ -27,14 +27,17 @@
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│  [ค้นหา/สแกน]  [หมวดหมู่]  [สินค้าขายดี]            │
+│  [ค้นหา/สแกน]  [หมวดหมู่]  [สินค้าลัดในกริด↑]       │
 ├──────────────────────┬──────────────────────────────┤
-│                      │  ตะกร้า (รายการ)             │
-│  Grid สินค้า          │  ─────────────────           │
-│  หรือ Quick keys      │  รวม: ฿xxx                  │
-│                      │  [เงินสด] [QR] [บัตร]        │
+│  Grid สินค้า          │  รวม / ส่วนลดรวม / VAT        │
+│  (การ์ดพื้นเข้ม        │  รวมสุทธิ ฿xxx               │
+│   + แถบราคา)         │  [ชำระเงิน F12] โอน/QR/บัตร │
+│                      │  รายการ +/- ลบ แก้จำนวน      │
 └──────────────────────┴──────────────────────────────┘
 ```
+
+- UI ใกล้ POSPOS: การ์ดสินค้าพื้นเข้ม + แถบราคา; กริด **5 คอลัมน์**; แผงตะกร้าแสดงสรุปส่วนลด/VAT เป็น `0` จนกว่าจะมีฟีเจอร์จริง; โมดัลเงินสดเป็น keypad + ปุ่มทางลัด
+- สวิตช์ **แสดงรูปในตะกร้า** (ค่าเริ่มต้นเปิด) — สลับได้ที่แผงตะกร้าหรือตั้งค่าด่วน; บันทึกใน SharedPreferences
 
 ### Design guidelines
 
@@ -185,11 +188,11 @@ DesignSystemTheme.light()  // Material ThemeData + extensions
 ### 4.1 Core — ขายหน้าร้าน (MVP ต้องมี)
 
 - [x] สแกนขายสินค้า (USB HID) — เฉพาะหน้าขาย; ไม่โฟกัสช่องกรอกก็ค้นหาแล้ว **เพิ่มตะกร้าทันที**; ถ้าโฟกัสช่องกรอกใด ๆ ให้วางรหัสลงช่องนั้น; debounce ค้นหา + pin สินค้าในตะกร้าไว้ในกริดไม่ให้ถูก filter ซ่อนระหว่างสแกน; Ctrl+F โฟกัสช่องค้นหาเมื่อพิมพ์ชื่อ
-- [x] ปุ่มสินค้าขายดี (Quick keys) — `SalesQuickKeysRow` + `isQuickKey` บนสินค้า
+- [x] สินค้าลัดหน้าขาย (Quick keys) — สินค้า `isQuickKey` แสดง**รวมใน product grid** ด้านบนสุด (เรียงตามลำดับที่ตั้ง); เปิด/ปิดที่ฟอร์มสินค้า; ปุ่มบน toolbar เปิด dialog **จัดเรียง** (ลากเรียง + ลบออก; ลำดับเก็บใน SharedPreferences); แบดจ์ ⚡ บนการ์ดสินค้าลัด
 - [x] ตะกร้าสินค้า — เพิ่ม/ลดจำนวน, ลบรายการ (`CartBloc`)
 - [x] ชำระเงินเงินสด + คำนวณเงินทอน — เปิดลิ้นชัก RJ11 ของเครื่อง iMin เมื่อรับเงินสด
 - [x] ชำระหลายช่องทาง — **เงินสด / โอน / QR PromptPay / บัตร** (หน้าขาย; F12 = เงินสด)
-- [x] พิมพ์ใบเสร็จ — เครื่องพิมพ์ในตัว iMin (`printText` ภาษาไทย + ตัดกระดาษ, กระดาษ 80 mm ถ้ายังไม่ได้ตั้งค่า); ถ้าไม่มีเครื่องในตัวจึงใช้ Bluetooth ESC/POS; ไม่แจ้งว่าพิมพ์สำเร็จถ้าไม่ได้ส่งไปเครื่องพิมพ์
+- [x] พิมพ์ใบเสร็จ — เครื่องพิมพ์ในตัว iMin (`printText` ภาษาไทย + ตัดกระดาษ, กระดาษ 80 mm ถ้ายังไม่ได้ตั้งค่า); ถ้าไม่มีเครื่องในตัว / พิมพ์ในตัวล้มเหลว (เช่น SDK NPE) และมี MAC Bluetooth ที่บันทึกไว้ → fallback Bluetooth ESC/POS (reconnect ก่อนพิมพ์); ไม่แจ้งว่าพิมพ์สำเร็จถ้าไม่ได้ส่งไปเครื่องพิมพ์
 - [x] จัดการสินค้าพื้นฐาน (ชื่อ, บาร์โค้ด, ราคา, หมวดหมู่, รูปภาพ) — ดู §4.1.1, §4.1.2
 - [x] จัดการหมวดหมู่พื้นฐาน (เลือก/สร้างหมวดตอนเพิ่มสินค้า) — ดู §4.2.2
 - [x] ตัดสต็อกอัตโนมัติเมื่อขาย (local DB ก่อน — sync ไป Firebase ทีหลัง); **อนุญาตขายแม้สต็อก 0/ติดลบ** (แบดจ์ “หมด” บน UI แต่ไม่บล็อกตะกร้า)
@@ -422,8 +425,9 @@ Master ตำแหน่ง + สต็อกแยกตามตำแหน�
 ### 4.2 Phase 2
 
 - [x] ยกเลิกบิล / คืนสินค้า (ต้องมีสิทธิ์ผู้จัดการ) — `VoidSaleUseCase` + บิลล่าสุดใน Settings
-- [x] Login เข้าแอป — อีเมล/รหัสผ่านผู้จัดการ (Firebase `users/{uid}`) ครั้งแรก แล้วตั้ง PIN 4 หลักบนเครื่อง; เปิดแอปครั้งถัดไปกรอกแค่ PIN (`authentication`); session ใช้ `displayName` + `role` จากโปรไฟล์คลาวด์ — **เลิก** seed user จำลองใน Drift (`staff-manager-default` / `staff-cashier-default`) และ PIN พนักงาน `1234` / `0000`
-- [x] Role-based access (แคชเชียร์ vs ผู้จัดการ) — `StaffPermissions`; ซ่อน Inventory / Excel / หมวดหมู่ CRUD สำหรับแคชเชียร์; แท็บเล็ตตอนนี้รับเฉพาะ manager จาก Firebase (cashier ยังเข้าแอปไม่ได้)
+- [x] Login เข้าแอป — อีเมล/รหัสผ่านพนักงาน (`cashier` หรือ `manager` จาก Firebase `users/{uid}`) ครั้งแรก แล้วตั้ง PIN 4 หลักบนเครื่อง; เปิดแอปครั้งถัดไปกรอกแค่ PIN (`authentication`); session ใช้ `displayName` + `role` จากโปรไฟล์คลาวด์ — **เลิก** seed user จำลองใน Drift (`staff-manager-default` / `staff-cashier-default`) และ PIN พนักงาน `1234` / `0000`
+- [x] **Remember me (จดจำอีเมล)** — checkbox บนหน้า login; เก็บอีเมลใน SharedPreferences เมื่อล็อกอินสำเร็จ (ไม่เก็บรหัสผ่าน); เปิดหน้า login ครั้งถัดไปเติมอีเมลอัตโนมัติ
+- [x] Role-based access (แคชเชียร์ vs ผู้จัดการ) — `StaffPermissions`; ซ่อน Inventory / Excel / หมวดหมู่ CRUD สำหรับแคชเชียร์; แท็บเล็ต login ได้ทั้ง cashier และ manager (เว็บยังรับเฉพาะ manager)
 - [x] รายงานพื้นฐาน — ยอดขายรายวัน, สินค้าขายดี (`reports` package)
 - [x] รับสินค้าเข้า / นับสต็อก / ปรับยอด — `inventory` package + `SaleDao.recordStockMovement`
 - [x] **จัดการหมวดหมู่** (CRUD + sync outbox บน insert/update/delete) — ดู §4.2.2
@@ -604,6 +608,25 @@ Master ตำแหน่ง + สต็อกแยกตามตำแหน�
 - [ ] บริการเติมเงิน / จ่ายบิล
 - [ ] Supplier management
 
+### 4.5 In-app APK update (Android)
+
+อัปเดตแอปบนแท็บเล็ตโดยไม่ผ่าน Play Store — ใช้ [`ota_update`](https://pub.dev/packages/ota_update) ดาวน์โหลด APK แล้วเปิดตัวติดตั้งระบบ
+
+| รายการ | รายละเอียด |
+| ------ | ---------- |
+| Manifest | `releases/android/{flavor}/version.json` บน Firebase Storage (คู่กับ APK ตอน deploy) |
+| เทียบเวอร์ชัน | `versionCode` บนเครื่อง vs ใน manifest (`package_info_plus`) |
+| ติดตั้ง | `OtaUpdate().execute(apkUrl)` — `apkUrl` เป็น download-token HTTPS จาก deploy |
+| เข้าแอป | หลัง auth เข้า shell เช็ค **หนึ่งครั้งต่อ cold start**; มีเวอร์ชันใหม่ → ไดอะล็อก อัปเดตเลย / ภายหลัง |
+| Settings | การ์ด **อัปเดตแอป** — ตรวจสอบมือ + ติดตั้ง |
+| ออฟไลน์ / อ่าน manifest ไม่ได้ | เงียบ (silent) — ไม่รบกวนขาย |
+| ข้อจำกัด | ต้องเซ็นด้วย upload keystore ชุดเดียวกับที่ติดตั้ง; มีหน้ายืนยันติดตั้งของ Android; Android เท่านั้น |
+
+- [x] Deploy อัปโหลด `version.json` (รวม `apkUrl`) คู่ APK
+- [x] Storage rules `releases/**` — **public read** (แท็บเล็ตหลัง PIN ไม่มี Firebase Auth), client เขียนไม่ได้
+- [x] เช็คเวอร์ชันตอนเข้าแอป + ไดอะล็อกแจ้งเตือน
+- [x] Settings — ปุ่มตรวจสอบ / อัปเดต
+
 ---
 
 ## 5. Hardware
@@ -642,18 +665,20 @@ Master ตำแหน่ง + สต็อกแยกตามตำแหน�
 - บิลที่ sync แล้ว (สำรอง + รายงานส่วนกลาง)
 - สต็อก / สินค้า (master หรือ replica ตามสาขา) — metadata ใน Firestore
 - **รูปสินค้า** — ไฟล์ใน **Firebase Storage** (`stores/{storeId}/products/{productId}/…`) — ดู §4.1.2
+- **Release APK + version.json** — `releases/android/{flavor}/` สำหรับ in-app OTA (§4.5)
 - ผู้ใช้ / สิทธิ์ (ถ้าใช้ Firebase Auth)
 - รายงานรวม / multi-branch (Phase 3)
 
-### เวลาที่ sync (timing) — **manual only / offline-first**
+### เวลาที่ sync (timing) — **offline-first + silent sales**
 
 | เหตุการณ์                   | ทิศทาง                       | หมายเหตุ                                                 |
 | --------------------------- | ---------------------------- | -------------------------------------------------------- |
-| หลังชำระเงินสำเร็จ          | Local → outbox               | enqueue ทันที — **ไม่** push จนกดซิงค์                   |
-| หลังแก้สต็อก / รับของเข้า   | Local → outbox               | enqueue — push เมื่อผู้ใช้กดซิงค์                        |
+| หลังชำระเงินสำเร็จ          | Local → outbox               | enqueue ทันที — push แบบ silent ตามรอบด้านล่าง           |
+| หลังแก้สต็อก / รับของเข้า   | Local → outbox               | enqueue — push เมื่อผู้ใช้กดซิงค์ (silent **ไม่** ดัน)   |
 | หลังบันทึก/แก้ไขรูปสินค้า   | Local → outbox               | enqueue อัปโหลด/ลบ — flush ตอนกดซิงค์                    |
-| เปิดแอป / เน็ตกลับมา        | —                            | อัปเดตสถานะ online + นับค้างเท่านั้น — **ไม่** auto sync |
-| Periodic background         | —                            | **ปิดแล้ว** (เดิมทุก 5 นาที)                             |
+| เปิดแอป                     | —                            | อัปเดตสถานะ online + นับค้าง — ไม่ auto pull             |
+| เน็ตกลับมา                  | Push บิล                     | debounce ~45 วินาที แล้ว silent push `sale`/`sale_void`  |
+| Periodic (foreground)       | Push บิล                     | ทุก 5 นาที — เฉพาะบิลค้าง; **ไม่** pull / ไม่ดันสต็อก    |
 | Manual `/sync`              | สองทาง                       | ปุ่มซิงค์ทั้งหมด / ซิงค์ต่อชนิด = push outbox + pull     |
 
 ### Sync flow (สรุป) — implemented
@@ -672,14 +697,15 @@ Master ตำแหน่ง + สต็อกแยกตามตำแหน�
 - Package: `app_sync` — `FirebaseSyncService` (แทน stub)
 - Outbox types: `sale`, `sale_void`, `product` (ทั้ง doc — แก้ master), `product_stock` (เฉพาะ `stock` — หลังขาย/ปรับสต็อก), `product_image`, `category`
 - Firestore path: `stores/{storeId}/…` (`storeId` จาก `AppConfig`, default `default`)
-- Security rules: `firebase/firestore.rules` + `firebase/storage.rules` (สำเนาจาก `pos_web/firebase/`) — sync เขียน `stores/{storeId}/…` ได้เมื่อ login ด้วย **บัญชีผู้จัดการ** (`users/{uid}` `role: manager`, `active: true`) ตั้งแต่หน้าเข้าแอป (`CloudAccountService`) — ไม่ใช้ Anonymous Auth แล้ว; ยังไม่ login → sync แจ้ง error — ดู `docs/firebase-rules.md`
+- Security rules: `firebase/firestore.rules` + `firebase/storage.rules` (สำเนาจาก `pos_web/firebase/`) — sync เขียน `stores/{storeId}/…` ได้เมื่อ login ด้วย **staff ที่ active** (`users/{uid}` `role: cashier|manager`, `active: true`) ตั้งแต่หน้าเข้าแอป (`CloudAccountService`) — ไม่ใช้ Anonymous Auth แล้ว; ยังไม่ login → sync แจ้ง error — ดู `docs/firebase-rules.md`
   - Custom claims ผูก `storeId` ต่อร้านยัง TBD (multi-branch)
   - Firebase จำอีเมลไว้บนเครื่อง — เปิดแอปครั้งถัดไปกรอก PIN ที่ตั้งไว้หลังล็อกอิน; กดใช้บัญชีอื่นหรือออกจากระบบที่หน้า `/sync` แล้วต้องใส่อีเมลใหม่ (PIN เดิมของบัญชีนั้นยังใช้ได้)
-- Trigger: **เฉพาะเมื่อผู้ใช้กดซิงค์** ที่ `/sync` (หรือหลัง login บัญชีคลาวด์บนหน้านั้น) — ไม่มี periodic / ไม่ auto ตอนเปิดแอปหรือเน็ตกลับ
+- Trigger: กดซิงค์ที่ `/sync` (สองทาง) **หรือ** silent push บิล (`sales_silent`) ทุก 5 นาที / หลังเน็ตกลับ (debounce) — ไม่ auto pull; ไม่ silent ดัน `product_stock`
 - UI:
   - `SyncStatusIndicator` ที่ NavigationRail — กดเปิดหน้า `/sync` + badge จำนวนค้าง (ไม่ sync ทันที)
   - หน้า `SyncPage` (`packages/app_shell`) — การ์ดต่อชนิด (สินค้า / หมวด / **ตำแหน่งจัดเก็บ** / บิล=`sale`+`sale_void` / รูป) แสดงจำนวนค้าง + ปุ่มซิงค์ต่อชนิด; ปุ่ม **ซิงค์ทั้งหมด** = push outbox ทุกชนิด + pull; ข้อความ error/offline อ่านง่าย
-  - API: `SyncService.overviewStream` / `syncAll` / `syncEntityTypes`
+  - **ประวัติการซิงค์ (local)** — ตาราง `sync_logs` (Drift schema v12) บันทึกทุกครั้งที่กดซิงค์สำเร็จ/ล้มเหลว: เวลา, trigger (`all`/bucket), จำนวนที่ push แยกตาม `entityType`, ว่ามี pull หรือไม่, ข้อความ error; เก็บล่าสุด ~100 รายการ; แสดงบน `SyncPage`; API `SyncService.watchRecentLogs`
+  - API: `SyncService.overviewStream` / `syncAll` / `syncEntityTypes` / `watchRecentLogs`
 
 ### กฎ sync
 
@@ -703,14 +729,14 @@ Master ตำแหน่ง + สต็อกแยกตามตำแหน�
 - [x] ประวัติการขาย + สรุปวันนี้ (อ่านอย่างเดียว)
 - [x] **รายงานบนเว็บ** — `/app/reports` กรองวันนี้/7 วัน/เดือนนี้/กำหนดเอง; สรุปยอด บิล ส่วนลด ต้นทุนโดยประมาณ (จาก `cost` ปัจจุบัน) กำไรหยาบ; สินค้าขายดี Top 20; แยกช่องทางชำระ (`paymentMethod`); ส่งออก CSV สรุปรายวัน + รายบิล (ดึงสูงสุด 3,000 บิลล่าสุดต่อช่วง)
 - [x] **Excel สินค้าบนเว็บ** — หน้า Products: ส่งออก `.xlsx` ตาม filter, Template, นำเข้าพร้อม preview (โหมดเพิ่ม/อัปเดต/upsert); สร้างหมวดจากชื่ออัตโนมัติ; เขียน Firestore + `updatedAt`; **ไม่แตะ `stock`** (คอลัมน์สต็อกในไฟล์ถูกข้าม — ปรับที่แท็บเล็ต); คอลัมน์สอดคล้อง §4.2.3 + `tracks_expiry` / `expiry_alert_days` / `default_shelf_life_days`
-- [x] **พนักงานบนเว็บ** — `/app/staff` รายชื่อจาก `users/{uid}`; ผู้จัดการแก้ `displayName` / `role` / `active` ของบัญชีอื่น (rules กันแก้ตัวเอง); สร้างบัญชีใหม่ด้วย `pos_web/scripts/create-staff-user.mjs` (ไม่ใส่ Admin SDK ในเบราว์เซอร์) — **ต้อง deploy `firestore.rules` ใหม่**
+- [x] **พนักงานบนเว็บ** — `/app/staff` รายชื่อจาก `users/{uid}`; ผู้จัดการสร้างพนักงาน (อีเมล+รหัสผ่าน) และตั้งรหัสผ่านใหม่ผ่าน Cloud Functions (`createStaffUser` / `setStaffPassword`); แก้ `displayName` / `role` / `active` ของบัญชีอื่น (rules กันแก้ตัวเอง); สคริปต์ `pos_web/scripts/create-staff-user.mjs` เป็นทางสำรอง — **ต้อง deploy functions** (`docs/staff-cloud-functions.md`)
 - [x] **ค่าใช้จ่ายบนเว็บ** — `/app/expenses` CRUD (`spentAt`, `category`, `amountSatang`, `note`) ที่ `stores/default/expenses/{id}`; รายงานหักค่าใช้จ่ายเป็นกำไรสุทธิโดยประมาณ; ภาพรวมโชว์ยอดวันนี้/เดือนนี้ — ยังไม่โชว์บนแท็บเล็ต
 - [x] **ซื้อของเข้าร้าน P1** — `/app/suppliers` + `/app/purchases` (`purchase_bills`, counter `PB……`, แนบรูป/PDF, draft/posted/void); สรุปเงินซื้อบน home/reports **ไม่หักจากกำไร** (คนละประเภทกับ expenses); รับเข้าสต็อกยังที่แท็บเล็ต — ดู `pos_web/docs/purchase-accounting-design.md`
 - [x] **ซื้อของเข้าร้าน P2** — ตอนยืนยันใบซื้อ (`posted`) อัปเดต `products.cost` จากทุน/หน่วยล่าสุดต่อ `productId` ในใบ (+ `updatedAt`); ยกเลิกใบไม่ย้อนทุนอัตโนมัติ
 - [ ] **ซื้อของเข้าร้าน P3** — ผูก `tabletMovementId` / รับเข้าอ้างอิงใบซื้อจากแท็บเล็ต
 - [ ] **ขายบนเว็บ** — โค้ด `features/sell` + rules `counters/sales` ยังอยู่ แต่ซ่อน route ไว้ (ยังไม่เปิดใช้)
 - [x] แท็บเล็ตไม่เขียนทับการแก้จากเว็บ: การขาย/ปรับสต็อก enqueue outbox `product_stock` → push เฉพาะ `stock` (ถ้า doc ยังไม่มีจึง push ทั้ง doc); การเปลี่ยนสต็อกไม่ขยับ `products.updatedAt` และ `markProductSynced` ไม่ขยับ `updatedAt` แล้ว; pull สต็อกตามตำแหน่งไม่ mark สินค้าเป็น pending; push/pull `isVatable`
-- [x] Rules รวม (แท็บเล็ต + เว็บ + money-monthly) — deploy แล้วที่ `pos-app-3f0c4` (`firestore:rules`, `firestore:indexes`, `storage`). Anonymous ไม่มีสิทธิ์อะไรเลย; แท็บเล็ตต้องใช้บัญชีผู้จัดการ
+- [x] Rules รวม (แท็บเล็ต + เว็บ + money-monthly) — deploy แล้วที่ `pos-app-3f0c4` (`firestore:rules`, `firestore:indexes`, `storage`). Anonymous ไม่มีสิทธิ์อะไรเลย; แท็บเล็ตใช้บัญชี cashier หรือ manager ที่ active
 - [x] ลบ anonymous user + ปิด Anonymous provider — ทำแล้ว 2026-11-06 (`pos_web/scripts/delete-anonymous-users.mjs --apply`); เหลือบัญชี Email/Password จริง + `users/{uid}`
 
 ### Tech (draft)

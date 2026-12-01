@@ -115,28 +115,87 @@ class _CashPaymentDialogState extends State<CashPaymentDialog> {
         borderRadius: BorderRadius.circular(AppRadius.lg.r),
       ),
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 360.w),
+        constraints: BoxConstraints(maxWidth: 420.w),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(AppRadius.lg.r),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              _DialogHeader(totalAmount: widget.totalAmount),
               _AmountDisplay(
                 value: _displayText,
                 errorMessage: _errorMessage,
               ),
-              _KeypadGrid(
-                totalAmount: widget.totalAmount,
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.md.w,
+                  AppSpacing.sm.h,
+                  AppSpacing.md.w,
+                  AppSpacing.md.h,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: _NumberPad(
+                        onDigit: _appendDigit,
+                        onBackspace: _backspace,
+                      ),
+                    ),
+                    SizedBox(width: AppSpacing.sm.w),
+                    Expanded(
+                      child: _QuickAmounts(
+                        onQuickAmount: _addQuickAmount,
+                        onFullAmount: _setFullAmount,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              _FooterBar(
                 canSubmit: _canSubmit,
-                onDigit: _appendDigit,
-                onBackspace: _backspace,
-                onQuickAmount: _addQuickAmount,
-                onFullAmount: _setFullAmount,
                 onSubmit: _submit,
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _DialogHeader extends StatelessWidget {
+  const _DialogHeader({required this.totalAmount});
+
+  final double totalAmount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg.w,
+        vertical: AppSpacing.md.h,
+      ),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: AppColors.outline.withValues(alpha: 0.5)),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.payments_outlined, color: AppColors.primary, size: 22.w),
+          SizedBox(width: AppSpacing.sm.w),
+          Text('เงินสด', style: AppTypography.headingH3),
+          const Spacer(),
+          Text(
+            'ยอด ${totalAmount.toStringAsFixed(2)} ฿',
+            style: AppTypography.bodyM.copyWith(
+              color: AppColors.onSurfaceVariant,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -153,197 +212,197 @@ class _AmountDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: AppColors.neutralLightLight,
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg.w,
-          vertical: AppSpacing.lg.h,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              value,
-              style: AppTypography.displayTitle.copyWith(
-                fontSize: 40.sp,
-                fontWeight: FontWeight.w600,
-                color: AppColors.onSurface,
-              ),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg.w,
+        AppSpacing.lg.h,
+        AppSpacing.lg.w,
+        AppSpacing.sm.h,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(
+            value,
+            style: AppTypography.displayTitle.copyWith(
+              fontSize: 40.sp,
+              fontWeight: FontWeight.w600,
+              color: AppColors.onSurface,
             ),
-            if (errorMessage != null) ...[
-              SizedBox(height: AppSpacing.xs.h),
-              Text(
-                errorMessage!,
-                style: AppTypography.captionM.copyWith(color: AppColors.error),
-              ),
-            ],
+          ),
+          if (errorMessage != null) ...[
+            SizedBox(height: AppSpacing.xs.h),
+            Text(
+              errorMessage!,
+              style: AppTypography.captionM.copyWith(color: AppColors.error),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
 }
 
-class _KeypadGrid extends StatelessWidget {
-  const _KeypadGrid({
-    required this.totalAmount,
-    required this.canSubmit,
+class _NumberPad extends StatelessWidget {
+  const _NumberPad({
     required this.onDigit,
     required this.onBackspace,
-    required this.onQuickAmount,
-    required this.onFullAmount,
-    required this.onSubmit,
   });
 
-  final double totalAmount;
-  final bool canSubmit;
   final ValueChanged<String> onDigit;
   final VoidCallback onBackspace;
-  final ValueChanged<double> onQuickAmount;
-  final VoidCallback onFullAmount;
-  final VoidCallback onSubmit;
-
-  static const _borderColor = AppColors.outline;
 
   @override
   Widget build(BuildContext context) {
-    return Table(
-      border: TableBorder.all(color: _borderColor, width: 0.5),
-      defaultColumnWidth: const FlexColumnWidth(),
-      children: [
-        _row([
-          _KeyCell(label: '7', onTap: () => onDigit('7')),
-          _KeyCell(label: '8', onTap: () => onDigit('8')),
-          _KeyCell(label: '9', onTap: () => onDigit('9')),
-          _KeyCell(
-            label: '1,000',
-            accent: true,
-            onTap: () => onQuickAmount(1000),
-          ),
-        ]),
-        _row([
-          _KeyCell(label: '4', onTap: () => onDigit('4')),
-          _KeyCell(label: '5', onTap: () => onDigit('5')),
-          _KeyCell(label: '6', onTap: () => onDigit('6')),
-          _KeyCell(
-            label: '500',
-            accent: true,
-            onTap: () => onQuickAmount(500),
-          ),
-        ]),
-        _row([
-          _KeyCell(label: '1', onTap: () => onDigit('1')),
-          _KeyCell(label: '2', onTap: () => onDigit('2')),
-          _KeyCell(label: '3', onTap: () => onDigit('3')),
-          _KeyCell(
-            label: '100',
-            accent: true,
-            onTap: () => onQuickAmount(100),
-          ),
-        ]),
-        _row([
-          _KeyCell(label: '.', onTap: () => onDigit('.')),
-          _KeyCell(label: '0', onTap: () => onDigit('0')),
-          _KeyCell(
-            icon: Icons.backspace_outlined,
-            onTap: onBackspace,
-          ),
-          _KeyCell(
-            label: 'เต็ม',
-            accent: true,
-            onTap: onFullAmount,
-          ),
-        ]),
-        _row([
-          _KeyCell(
-            icon: Icons.person_add_outlined,
-            onTap: () {},
-          ),
-          _KeyCell(
-            icon: Icons.edit_note_outlined,
-            onTap: () {},
-          ),
-          _KeyCell(
-            icon: Icons.currency_exchange_outlined,
-            onTap: () {},
-          ),
-          _ConfirmCell(enabled: canSubmit, onTap: onSubmit),
-        ]),
-      ],
-    );
-  }
+    const keys = [
+      ['7', '8', '9'],
+      ['4', '5', '6'],
+      ['1', '2', '3'],
+      ['.', '0', 'back'],
+    ];
 
-  TableRow _row(List<Widget> cells) {
-    return TableRow(
-      children: cells
-          .map(
-            (cell) => SizedBox(
-              height: 56.h,
-              child: cell,
-            ),
-          )
-          .toList(),
+    return Column(
+      children: [
+        for (final row in keys) ...[
+          Row(
+            children: [
+              for (final key in row)
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.all(3.w),
+                    child: key == 'back'
+                        ? _PadButton(
+                            icon: Icons.backspace_outlined,
+                            onTap: onBackspace,
+                          )
+                        : _PadButton(
+                            label: key,
+                            onTap: () => onDigit(key),
+                          ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 }
 
-class _KeyCell extends StatelessWidget {
-  const _KeyCell({
+class _QuickAmounts extends StatelessWidget {
+  const _QuickAmounts({
+    required this.onQuickAmount,
+    required this.onFullAmount,
+  });
+
+  final ValueChanged<double> onQuickAmount;
+  final VoidCallback onFullAmount;
+
+  @override
+  Widget build(BuildContext context) {
+    const quick = <(String, double)>[
+      ('1,000', 1000),
+      ('500', 500),
+      ('100', 100),
+    ];
+    return Column(
+      children: [
+        for (final entry in quick)
+          Padding(
+            padding: EdgeInsets.only(bottom: 6.h),
+            child: _PadButton(
+              label: entry.$1,
+              accent: true,
+              onTap: () => onQuickAmount(entry.$2),
+            ),
+          ),
+        _PadButton(
+          label: 'เต็ม',
+          accent: true,
+          onTap: onFullAmount,
+        ),
+      ],
+    );
+  }
+}
+
+class _PadButton extends StatelessWidget {
+  const _PadButton({
     this.label,
     this.icon,
     this.accent = false,
-    this.onTap,
+    required this.onTap,
   }) : assert(label != null || icon != null);
 
   final String? label;
   final IconData? icon;
   final bool accent;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface,
-      child: InkWell(
-        onTap: onTap,
-        child: Center(
-          child: icon != null
-              ? Icon(
-                  icon,
-                  size: 22.sp,
-                  color: AppColors.onSurfaceVariant,
-                )
-              : Text(
-                  label!,
-                  style: AppTypography.headingH4.copyWith(
-                    fontSize: accent ? 15.sp : 18.sp,
-                    color: accent ? AppColors.primary : AppColors.onSurface,
-                    fontWeight: accent ? FontWeight.w600 : FontWeight.w500,
+    return SizedBox(
+      height: 52.h,
+      child: Material(
+        color: accent
+            ? AppColors.primary.withValues(alpha: 0.08)
+            : AppColors.neutralLightLight,
+        borderRadius: BorderRadius.circular(AppRadius.sm.r),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.sm.r),
+          child: Center(
+            child: icon != null
+                ? Icon(
+                    icon,
+                    size: 22.sp,
+                    color: AppColors.onSurfaceVariant,
+                  )
+                : Text(
+                    label!,
+                    style: AppTypography.headingH4.copyWith(
+                      fontSize: accent ? 15.sp : 18.sp,
+                      color: accent ? AppColors.primary : AppColors.onSurface,
+                      fontWeight: accent ? FontWeight.w600 : FontWeight.w500,
+                    ),
                   ),
-                ),
+          ),
         ),
       ),
     );
   }
 }
 
-class _ConfirmCell extends StatelessWidget {
-  const _ConfirmCell({
-    required this.enabled,
-    required this.onTap,
+class _FooterBar extends StatelessWidget {
+  const _FooterBar({
+    required this.canSubmit,
+    required this.onSubmit,
   });
 
-  final bool enabled;
-  final VoidCallback onTap;
+  final bool canSubmit;
+  final VoidCallback onSubmit;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: enabled ? AppColors.primary : AppColors.highlightLight,
-      child: InkWell(
-        onTap: enabled ? onTap : null,
-        child: Center(
+    return Container(
+      padding: EdgeInsets.all(AppSpacing.md.w),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: AppColors.outline.withValues(alpha: 0.5)),
+        ),
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        height: 48.h,
+        child: FilledButton(
+          onPressed: canSubmit ? onSubmit : null,
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            disabledBackgroundColor: AppColors.highlightLight,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.md.r),
+            ),
+          ),
           child: Text(
             'ตกลง',
             style: AppTypography.actionM.copyWith(

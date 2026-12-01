@@ -12,11 +12,13 @@ final class LoginFormReady extends LoginFormState {
     this.email = '',
     this.password = '',
     this.passwordVisible = false,
+    this.rememberMe = false,
   });
 
   final String email;
   final String password;
   final bool passwordVisible;
+  final bool rememberMe;
 
   bool get canSubmit => email.trim().contains('@') && password.isNotEmpty;
 
@@ -24,14 +26,16 @@ final class LoginFormReady extends LoginFormState {
     String? email,
     String? password,
     bool? passwordVisible,
+    bool? rememberMe,
   }) {
     return LoginFormReady(
       email: email ?? this.email,
       password: password ?? this.password,
       passwordVisible: passwordVisible ?? this.passwordVisible,
+      rememberMe: rememberMe ?? this.rememberMe,
     );
   }
 
   @override
-  List<Object?> get props => [email, password, passwordVisible];
+  List<Object?> get props => [email, password, passwordVisible, rememberMe];
 }

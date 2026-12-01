@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:app_design_system/app_design_system.dart';
 import 'package:app_session/app_session.dart';
 import 'package:common/common.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:settings/settings.dart';
 
 import '../widgets/sync_status_indicator.dart';
 
@@ -75,7 +79,7 @@ class _ShellPageState extends State<ShellPage> {
   @override
   void initState() {
     super.initState();
-    _loadSession();
+    unawaited(_loadSession());
   }
 
   Future<void> _loadSession() async {
@@ -111,54 +115,78 @@ class _ShellPageState extends State<ShellPage> {
     final selectedIndex =
         _selectedRailIndex(widget.navigationShell.currentIndex);
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Row(
-        children: [
-          Column(
-            children: [
-              Expanded(
-                child: NavigationRail(
-                  selectedIndex: selectedIndex,
-                  onDestinationSelected: (index) {
-                    final branchIndex = destinations[index].branchIndex;
-                    widget.navigationShell.goBranch(
-                      branchIndex,
-                      initialLocation:
-                          branchIndex == widget.navigationShell.currentIndex,
-                    );
-                  },
-                  backgroundColor: AppColors.surface,
-                  indicatorColor: AppColors.highlightLightest,
-                  labelType: NavigationRailLabelType.all,
-                  destinations: [
-                    for (final destination in destinations)
-                      NavigationRailDestination(
-                        icon: Icon(
-                          destination.icon,
-                          color: AppColors.onSurfaceVariant,
-                        ),
-                        selectedIcon: Icon(
-                          destination.selectedIcon,
-                          color: AppColors.primary,
-                        ),
-                        label: Text(
-                          destination.label,
-                          style: AppTypography.captionM,
-                        ),
+    return BlocProvider(
+      create: (_) => GetIt.I<AppUpdateBloc>()
+        ..add(const AppUpdateCheckRequested(silent: true)),
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<AppUpdateBloc, AppUpdateState>(
+            listenWhen: appUpdateAvailableListenWhen,
+            listener: (context, state) {
+              unawaited(showAppUpdateDialog(context));
+            },
+          ),
+          BlocListener<AppUpdateBloc, AppUpdateState>(
+            listenWhen: appUpdateFailureListenWhen,
+            listener: (context, state) {
+              if (state is AppUpdateFailure) {
+                unawaited(showAppUpdateFailureDialog(context, state.message));
+              }
+            },
+          ),
+        ],
+        child: AppUpdateBusyOverlay(
+          child: Scaffold(
+            backgroundColor: AppColors.background,
+            body: Row(
+              children: [
+                Column(
+                  children: [
+                    Expanded(
+                      child: NavigationRail(
+                        selectedIndex: selectedIndex,
+                        onDestinationSelected: (index) {
+                          final branchIndex = destinations[index].branchIndex;
+                          widget.navigationShell.goBranch(
+                            branchIndex,
+                            initialLocation: branchIndex ==
+                                widget.navigationShell.currentIndex,
+                          );
+                        },
+                        backgroundColor: AppColors.surface,
+                        indicatorColor: AppColors.highlightLightest,
+                        labelType: NavigationRailLabelType.all,
+                        destinations: [
+                          for (final destination in destinations)
+                            NavigationRailDestination(
+                              icon: Icon(
+                                destination.icon,
+                                color: AppColors.onSurfaceVariant,
+                              ),
+                              selectedIcon: Icon(
+                                destination.selectedIcon,
+                                color: AppColors.primary,
+                              ),
+                              label: Text(
+                                destination.label,
+                                style: AppTypography.captionM,
+                              ),
+                            ),
+                        ],
                       ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.only(bottom: AppSpacing.lg.h),
+                      child: const SyncStatusIndicator(),
+                    ),
                   ],
                 ),
-              ),
-              Padding(
-                padding: EdgeInsets.only(bottom: AppSpacing.lg.h),
-                child: const SyncStatusIndicator(),
-              ),
-            ],
+                const VerticalDivider(width: 1, thickness: 1),
+                Expanded(child: widget.navigationShell),
+              ],
+            ),
           ),
-          const VerticalDivider(width: 1, thickness: 1),
-          Expanded(child: widget.navigationShell),
-        ],
+        ),
       ),
     );
   }

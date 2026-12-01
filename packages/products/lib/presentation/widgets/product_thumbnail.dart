@@ -111,24 +111,24 @@ class _Placeholder extends StatelessWidget {
                 ),
               )
             : label == null || label!.isEmpty
-                ? Icon(
-                    Icons.image_outlined,
-                    size: 24.sp,
+            ? Icon(
+                Icons.image_outlined,
+                size: 24.sp,
+                color: AppColors.onPrimary,
+              )
+            : Padding(
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm.w),
+                child: Text(
+                  label!,
+                  style: AppTypography.bodyM.copyWith(
                     color: AppColors.onPrimary,
-                  )
-                : Padding(
-                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm.w),
-                    child: Text(
-                      label!,
-                      style: AppTypography.bodyM.copyWith(
-                        color: AppColors.onPrimary,
-                        fontSize: 11.sp,
-                      ),
-                      textAlign: TextAlign.center,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    fontSize: 11.sp,
                   ),
+                  textAlign: TextAlign.center,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
       ),
     );
   }

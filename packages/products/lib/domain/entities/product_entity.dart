@@ -67,6 +67,62 @@ class ProductEntity {
       tracksExpiry &&
       (expiryStatus == ProductExpiryStatus.nearExpiry ||
           expiryStatus == ProductExpiryStatus.expired);
+
+  ProductEntity copyWith({
+    String? id,
+    String? barcode,
+    String? sku,
+    String? name,
+    String? categoryId,
+    String? categoryName,
+    String? unit,
+    double? price,
+    double? cost,
+    int? stock,
+    bool? isActive,
+    bool? isQuickKey,
+    bool? tracksExpiry,
+    int? expiryAlertDays,
+    int? defaultShelfLifeDays,
+    String? primaryLocationId,
+    List<String>? allowedLocationIds,
+    String? imageLocalPath,
+    String? imageStoragePath,
+    String? imageUrl,
+    DateTime? imageUpdatedAt,
+    DateTime? nearestExpiryDate,
+    ProductExpiryStatus? expiryStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) {
+    return ProductEntity(
+      id: id ?? this.id,
+      barcode: barcode ?? this.barcode,
+      sku: sku ?? this.sku,
+      name: name ?? this.name,
+      categoryId: categoryId ?? this.categoryId,
+      categoryName: categoryName ?? this.categoryName,
+      unit: unit ?? this.unit,
+      price: price ?? this.price,
+      cost: cost ?? this.cost,
+      stock: stock ?? this.stock,
+      isActive: isActive ?? this.isActive,
+      isQuickKey: isQuickKey ?? this.isQuickKey,
+      tracksExpiry: tracksExpiry ?? this.tracksExpiry,
+      expiryAlertDays: expiryAlertDays ?? this.expiryAlertDays,
+      defaultShelfLifeDays: defaultShelfLifeDays ?? this.defaultShelfLifeDays,
+      primaryLocationId: primaryLocationId ?? this.primaryLocationId,
+      allowedLocationIds: allowedLocationIds ?? this.allowedLocationIds,
+      imageLocalPath: imageLocalPath ?? this.imageLocalPath,
+      imageStoragePath: imageStoragePath ?? this.imageStoragePath,
+      imageUrl: imageUrl ?? this.imageUrl,
+      imageUpdatedAt: imageUpdatedAt ?? this.imageUpdatedAt,
+      nearestExpiryDate: nearestExpiryDate ?? this.nearestExpiryDate,
+      expiryStatus: expiryStatus ?? this.expiryStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
 }
 
 ProductExpiryStatus resolveExpiryStatus({

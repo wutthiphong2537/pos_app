@@ -30,14 +30,10 @@ class AppSyncPackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i895.Connectivity>(() => firebaseModule.connectivity);
     gh.lazySingleton<_i115.SyncProductImageCache>(
         () => _i115.SyncProductImageCache());
-    gh.lazySingleton<_i660.CloudAccountService>(
-        () => _i542.FirebaseCloudAccountService(
-              gh<_i59.FirebaseAuth>(),
-              gh<_i974.FirebaseFirestore>(),
-            ));
     gh.lazySingleton<_i861.SyncService>(() => _i328.FirebaseSyncService(
           gh<_i651.AppConfig>(),
           gh<_i524.SyncOutboxDao>(),
+          gh<_i524.SyncLogDao>(),
           gh<_i524.SyncEntityDao>(),
           gh<_i524.CategoryDao>(),
           gh<_i524.ProductStockByLocationDao>(),
@@ -47,6 +43,11 @@ class AppSyncPackageModule extends _i526.MicroPackageModule {
           gh<_i895.Connectivity>(),
           gh<_i115.SyncProductImageCache>(),
         ));
+    gh.lazySingleton<_i660.CloudAccountService>(
+        () => _i542.FirebaseCloudAccountService(
+              gh<_i59.FirebaseAuth>(),
+              gh<_i974.FirebaseFirestore>(),
+            ));
   }
 }
 

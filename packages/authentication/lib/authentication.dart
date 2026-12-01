@@ -6,6 +6,7 @@ export 'data/repositories/auth_repository_impl.dart';
 export 'domain/entities/auth_gate.dart';
 export 'domain/repositories/auth_repository.dart';
 export 'domain/usecases/get_auth_gate_usecase.dart';
+export 'domain/usecases/sign_out_usecase.dart';
 export 'presentation/bloc/login/form/login_form_bloc.dart';
 export 'presentation/bloc/login/save/login_bloc.dart';
 export 'presentation/bloc/setup_pin/form/setup_pin_form_bloc.dart';

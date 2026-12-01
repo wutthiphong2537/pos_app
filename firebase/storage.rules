@@ -28,5 +28,13 @@ service firebase.storage {
       allow read: if isStaff();
       allow write: if isManager();
     }
+
+    // Release APK + version.json for in-app OTA (upload via gcloud/admin).
+    // Public read: tablet PIN session has no Firebase Auth; apkUrl already
+    // uses a download token. Client write stays denied.
+    match /releases/{allPaths=**} {
+      allow read: if true;
+      allow write: if false;
+    }
   }
 }

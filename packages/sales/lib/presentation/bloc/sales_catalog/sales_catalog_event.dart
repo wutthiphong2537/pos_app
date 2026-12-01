@@ -39,6 +39,15 @@ final class SalesCatalogCategoryChanged extends SalesCatalogEvent {
   List<Object?> get props => [categoryId];
 }
 
+final class SalesCatalogQuickKeyOrderUpdated extends SalesCatalogEvent {
+  const SalesCatalogQuickKeyOrderUpdated(this.quickKeyOrder);
+
+  final List<String> quickKeyOrder;
+
+  @override
+  List<Object?> get props => [quickKeyOrder];
+}
+
 final class SalesCatalogStreamFailed extends SalesCatalogEvent {
   const SalesCatalogStreamFailed(this.message);
 

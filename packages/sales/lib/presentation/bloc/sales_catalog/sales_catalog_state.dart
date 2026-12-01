@@ -18,6 +18,7 @@ final class SalesCatalogReady extends SalesCatalogState {
     required this.categories,
     this.searchQuery = '',
     this.selectedCategoryId,
+    this.quickKeyOrder = const [],
   });
 
   static const lowStockThreshold = 5;
@@ -27,10 +28,24 @@ final class SalesCatalogReady extends SalesCatalogState {
   final String searchQuery;
   final String? selectedCategoryId;
 
-  List<ProductEntity> get quickKeyProducts => products
-      .where((product) => product.isQuickKey)
-      .take(12)
-      .toList();
+  /// Preferred display order of quick-key product ids (device-local).
+  final List<String> quickKeyOrder;
+
+  List<ProductEntity> get quickKeyProducts {
+    final byId = {
+      for (final product in products)
+        if (product.isQuickKey) product.id: product,
+    };
+    final ordered = <ProductEntity>[];
+    for (final id in quickKeyOrder) {
+      final product = byId.remove(id);
+      if (product != null) {
+        ordered.add(product);
+      }
+    }
+    ordered.addAll(byId.values);
+    return ordered;
+  }
 
   List<ProductEntity> get lowStockProducts {
     return products
@@ -43,9 +58,10 @@ final class SalesCatalogReady extends SalesCatalogState {
 
   /// [pinnedIds] stay visible even when the search query would filter them out
   /// (e.g. products already in the cart while a barcode is being typed).
+  /// Quick-key products that match the filter are listed first (by [quickKeyOrder]).
   List<ProductEntity> filteredProducts({Set<String> pinnedIds = const {}}) {
     final query = searchQuery.trim().toLowerCase();
-    return products.where((product) {
+    final filtered = products.where((product) {
       if (pinnedIds.contains(product.id)) {
         return true;
       }
@@ -62,6 +78,29 @@ final class SalesCatalogReady extends SalesCatalogState {
           (product.barcode?.toLowerCase().contains(query) ?? false) ||
           (product.sku?.toLowerCase().contains(query) ?? false);
     }).toList();
+
+    final orderIndex = <String, int>{
+      for (var i = 0; i < quickKeyOrder.length; i++) quickKeyOrder[i]: i,
+    };
+    final quickKeys = <ProductEntity>[];
+    final rest = <ProductEntity>[];
+    for (final product in filtered) {
+      if (product.isQuickKey) {
+        quickKeys.add(product);
+      } else {
+        rest.add(product);
+      }
+    }
+    quickKeys.sort((a, b) {
+      final ai = orderIndex[a.id] ?? 1 << 20;
+      final bi = orderIndex[b.id] ?? 1 << 20;
+      final byOrder = ai.compareTo(bi);
+      if (byOrder != 0) {
+        return byOrder;
+      }
+      return a.name.compareTo(b.name);
+    });
+    return [...quickKeys, ...rest];
   }
 
   SalesCatalogReady copyWith({
@@ -69,12 +108,14 @@ final class SalesCatalogReady extends SalesCatalogState {
     List<CategoryEntity>? categories,
     String? searchQuery,
     String? selectedCategoryId,
+    List<String>? quickKeyOrder,
   }) {
     return SalesCatalogReady(
       products: products ?? this.products,
       categories: categories ?? this.categories,
       searchQuery: searchQuery ?? this.searchQuery,
       selectedCategoryId: selectedCategoryId ?? this.selectedCategoryId,
+      quickKeyOrder: quickKeyOrder ?? this.quickKeyOrder,
     );
   }
 
@@ -84,6 +125,7 @@ final class SalesCatalogReady extends SalesCatalogState {
         categories,
         searchQuery,
         selectedCategoryId,
+        quickKeyOrder,
       ];
 }
 

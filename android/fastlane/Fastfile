@@ -1,6 +1,7 @@
 default_platform(:android)
 
 require_relative "lib/firebase_storage_apk"
+require "json"
 
 FLAVORS = {
   "dev" => "lib/main_dev.dart",
@@ -9,25 +10,56 @@ FLAVORS = {
 }.freeze
 
 platform :android do
-  desc "Build a release APK and upload it to Firebase Storage. Prints a stable download URL. Options: flavor:dev|stg|prd (default prd)"
+  desc "Build a release APK and upload it to Firebase Storage. Prints a stable download URL. Options: flavor:dev|stg|prd (default prd), build_number:N"
   lane :deploy do |options|
     flavor = (options[:flavor] || "prd").to_s
     UI.user_error!("flavor must be one of: #{FLAVORS.keys.join(', ')}") unless FLAVORS.key?(flavor)
 
     repo_root = File.expand_path("../..", __dir__)
+    # Same path as local `./scripts/build-apk.sh` (upload keystore + launch.json dart-defines).
+    build_args = [File.join(repo_root, "scripts/build-apk.sh"), flavor, "release"]
+    build_number = options[:build_number]&.to_s
+    if build_number && !build_number.empty?
+      build_args << build_number
+    end
+
     Dir.chdir(repo_root) do
-      sh("fvm", "flutter", "build", "apk", "--flavor", flavor, "-t", FLAVORS[flavor], "--release")
+      sh(*build_args)
     end
 
     apk = File.join(repo_root, "build/app/outputs/flutter-apk/app-#{flavor}-release.apk")
     UI.user_error!("APK not found at #{apk}") unless File.file?(apk)
 
     object_name = "releases/android/#{flavor}/pos-#{flavor}.apk"
-    url = FirebaseStorageApk.upload(apk, object_name)
-    url_file = File.join(repo_root, "build/app/outputs/flutter-apk/download-url.txt")
-    File.write(url_file, "#{url}\n")
+    apk_url = FirebaseStorageApk.upload(apk, object_name)
 
-    UI.success("Download link: #{url}")
-    url
+    version_name, version_code = read_pubspec_version(repo_root)
+    version_code = build_number if build_number && !build_number.empty?
+    manifest_object = "releases/android/#{flavor}/version.json"
+    FirebaseStorageApk.upload_json(
+      {
+        versionName: version_name,
+        versionCode: version_code.to_i,
+        flavor: flavor,
+        objectPath: object_name,
+        apkUrl: apk_url,
+        uploadedAt: Time.now.utc.iso8601,
+      },
+      manifest_object
+    )
+    UI.success("Uploaded version.json (#{version_name}+#{version_code})")
+
+    url_file = File.join(repo_root, "build/app/outputs/flutter-apk/download-url.txt")
+    File.write(url_file, "#{apk_url}\n")
+
+    UI.success("Download link: #{apk_url}")
+    apk_url
   end
+end
+
+def read_pubspec_version(repo_root)
+  pubspec = File.read(File.join(repo_root, "pubspec.yaml"))
+  match = pubspec.match(/^version:\s*([0-9]+\.[0-9]+\.[0-9]+)\+(\d+)/)
+  UI.user_error!("Could not parse version from pubspec.yaml") unless match
+  [match[1], match[2]]
 end

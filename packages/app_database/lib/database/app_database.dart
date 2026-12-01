@@ -13,6 +13,7 @@ import '../daos/sale_dao.dart';
 import '../daos/staff_dao.dart';
 import '../daos/storage_location_dao.dart';
 import '../daos/sync_entity_dao.dart';
+import '../daos/sync_log_dao.dart';
 import '../daos/sync_outbox_dao.dart';
 import '../tables/categories.dart';
 import '../tables/product_batches.dart';
@@ -24,6 +25,7 @@ import '../tables/sales.dart';
 import '../tables/staff.dart';
 import '../tables/stock_movements.dart';
 import '../tables/storage_locations.dart';
+import '../tables/sync_logs.dart';
 import '../tables/sync_outbox.dart';
 
 part 'app_database.g.dart';
@@ -40,6 +42,7 @@ part 'app_database.g.dart';
     SaleItems,
     StockMovements,
     SyncOutbox,
+    SyncLogs,
     Staff,
   ],
   daos: [
@@ -53,6 +56,7 @@ part 'app_database.g.dart';
     SaleDao,
     StaffDao,
     SyncOutboxDao,
+    SyncLogDao,
     SyncEntityDao,
   ],
 )
@@ -60,7 +64,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -118,6 +122,9 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(sales, sales.exemptAmount);
             await m.addColumn(sales, sales.receiptNo);
             await m.addColumn(sales, sales.receiptSeq);
+          }
+          if (from < 12) {
+            await m.createTable(syncLogs);
           }
         },
       );

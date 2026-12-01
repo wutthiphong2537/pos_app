@@ -74,7 +74,7 @@ class FirebaseCloudAccountService implements CloudAccountService {
     }
 
     try {
-      return await _requireManagerAccount(user, fallbackEmail: trimmed);
+      return await _requireStaffAccount(user, fallbackEmail: trimmed);
     } on CloudAccountException {
       await _auth.signOut();
       _cached = null;
@@ -95,7 +95,7 @@ class FirebaseCloudAccountService implements CloudAccountService {
     }
     if (_cached?.uid == user.uid) return _cached;
     try {
-      return await _requireManagerAccount(
+      return await _requireStaffAccount(
         user,
         fallbackEmail: user.email ?? '',
       );
@@ -106,26 +106,21 @@ class FirebaseCloudAccountService implements CloudAccountService {
     }
   }
 
-  Future<CloudAccount> _requireManagerAccount(
+  Future<CloudAccount> _requireStaffAccount(
     User user, {
     required String fallbackEmail,
   }) async {
-    final Map<String, dynamic>? profile;
-    try {
-      profile = (await _firestore.doc('users/${user.uid}').get()).data();
-    } on FirebaseException catch (error) {
-      throw CloudAccountException(
-        error.code == 'permission-denied'
-            ? 'อ่านโปรไฟล์ไม่ได้ — ตรวจว่า deploy Firestore rules ล่าสุดแล้ว'
-            : 'อ่านโปรไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง',
-      );
-    }
+    // Ensure Firestore sees the signed-in token (race after sign-in/out).
+    await user.getIdToken();
+
+    final profile = await _readUserProfile(user.uid);
+    final roleRaw = profile?['role'];
+    final roleOk = roleRaw == 'manager' || roleRaw == 'cashier';
 
     final reason = switch (profile) {
       null => 'ไม่พบโปรไฟล์ users/{uid} ของบัญชีนี้',
       _ when profile['active'] != true => 'บัญชีนี้ถูกปิดใช้งาน',
-      _ when profile['role'] != 'manager' =>
-        'แท็บเล็ตต้องเข้าสู่ระบบด้วยบัญชีผู้จัดการ',
+      _ when !roleOk => 'บัญชีนี้ไม่มีสิทธิ์เข้าใช้แท็บเล็ต',
       _ => null,
     };
     if (reason != null) {
@@ -142,11 +137,50 @@ class FirebaseCloudAccountService implements CloudAccountService {
       displayName: (displayName != null && displayName.isNotEmpty)
           ? displayName
           : (user.email ?? fallbackEmail),
-      role: StaffRole.manager,
+      role: StaffRole.fromString(roleRaw as String),
     );
     _cached = account;
     return account;
   }
+
+  Future<Map<String, dynamic>?> _readUserProfile(String uid) async {
+    FirebaseException? lastError;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        return (await _firestore.doc('users/$uid').get()).data();
+      } on FirebaseException catch (error) {
+        lastError = error;
+        final code = _normalizeFirestoreCode(error.code);
+        final retryable =
+            code == 'unavailable' ||
+            code == 'deadline-exceeded' ||
+            code == 'aborted' ||
+            code == 'permission-denied';
+        if (!retryable || attempt == 1) {
+          throw CloudAccountException(_profileReadMessage(code));
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        await _auth.currentUser?.getIdToken(true);
+      }
+    }
+    throw CloudAccountException(
+      _profileReadMessage(_normalizeFirestoreCode(lastError?.code ?? '')),
+    );
+  }
+
+  String _normalizeFirestoreCode(String code) {
+    const prefix = 'cloud-firestore/';
+    return code.startsWith(prefix) ? code.substring(prefix.length) : code;
+  }
+
+  String _profileReadMessage(String code) => switch (code) {
+    'permission-denied' =>
+      'อ่านโปรไฟล์ไม่ได้ — ตรวจว่า deploy Firestore rules ล่าสุดแล้ว',
+    'unavailable' || 'deadline-exceeded' =>
+      'เชื่อมต่อ Firestore ไม่ได้ ตรวจเน็ตแล้วลองใหม่',
+    'unauthenticated' => 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง',
+    _ => 'อ่านโปรไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง ($code)',
+  };
 
   String _authMessage(String code) => switch (code) {
     'invalid-credential' ||

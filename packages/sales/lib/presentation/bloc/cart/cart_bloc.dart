@@ -21,29 +21,33 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     final current = state as CartReady;
     final product = event.product;
 
-    final items = List<CartItemEntity>.from(current.items);
-    final index = items.indexWhere((item) => item.productId == product.id);
-
+    final index = current.items.indexWhere(
+      (item) => item.productId == product.id,
+    );
+    final CartItemEntity updated;
     if (index >= 0) {
-      final existing = items[index];
-      items[index] = existing.copyWith(quantity: existing.quantity + 1);
+      final existing = current.items[index];
+      updated = existing.copyWith(quantity: existing.quantity + 1);
     } else {
-      items.add(
-        CartItemEntity(
-          productId: product.id,
-          productName: product.name,
-          barcode: product.barcode,
-          unit: product.unit,
-          unitPrice: product.price,
-          quantity: 1,
-          availableStock: product.stock,
-          imageLocalPath: product.imageLocalPath,
-          imageUrl: product.imageUrl,
-        ),
+      updated = CartItemEntity(
+        productId: product.id,
+        productName: product.name,
+        barcode: product.barcode,
+        unit: product.unit,
+        unitPrice: product.price,
+        quantity: 1,
+        availableStock: product.stock,
+        imageLocalPath: product.imageLocalPath,
+        imageUrl: product.imageUrl,
       );
     }
 
-    emit(current.copyWith(items: items, clearFeedback: true));
+    emit(
+      current.copyWith(
+        items: _withItemMovedToTop(current.items, updated),
+        clearFeedback: true,
+      ),
+    );
   }
 
   void _onQuantityIncreased(
@@ -58,10 +62,15 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       return;
     }
 
-    final item = current.items[index];
-    final items = List<CartItemEntity>.from(current.items);
-    items[index] = item.copyWith(quantity: item.quantity + 1);
-    emit(current.copyWith(items: items, clearFeedback: true));
+    final updated = current.items[index].copyWith(
+      quantity: current.items[index].quantity + 1,
+    );
+    emit(
+      current.copyWith(
+        items: _withItemMovedToTop(current.items, updated),
+        clearFeedback: true,
+      ),
+    );
   }
 
   void _onQuantityDecreased(
@@ -69,20 +78,33 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     Emitter<CartState> emit,
   ) {
     final current = state as CartReady;
-    final items = <CartItemEntity>[];
-
-    for (final item in current.items) {
-      if (item.productId != event.productId) {
-        items.add(item);
-        continue;
-      }
-      if (item.quantity <= 1) {
-        continue;
-      }
-      items.add(item.copyWith(quantity: item.quantity - 1));
+    final index = current.items.indexWhere(
+      (item) => item.productId == event.productId,
+    );
+    if (index < 0) {
+      return;
     }
 
-    emit(current.copyWith(items: items, clearFeedback: true));
+    final item = current.items[index];
+    if (item.quantity <= 1) {
+      emit(
+        current.copyWith(
+          items: current.items
+              .where((entry) => entry.productId != event.productId)
+              .toList(),
+          clearFeedback: true,
+        ),
+      );
+      return;
+    }
+
+    final updated = item.copyWith(quantity: item.quantity - 1);
+    emit(
+      current.copyWith(
+        items: _withItemMovedToTop(current.items, updated),
+        clearFeedback: true,
+      ),
+    );
   }
 
   void _onQuantitySet(CartQuantitySet event, Emitter<CartState> emit) {
@@ -106,10 +128,24 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       return;
     }
 
-    final item = current.items[index];
-    final items = List<CartItemEntity>.from(current.items);
-    items[index] = item.copyWith(quantity: event.quantity);
-    emit(current.copyWith(items: items, clearFeedback: true));
+    final updated = current.items[index].copyWith(quantity: event.quantity);
+    emit(
+      current.copyWith(
+        items: _withItemMovedToTop(current.items, updated),
+        clearFeedback: true,
+      ),
+    );
+  }
+
+  /// Newest / last-touched line stays at the top of the cart list.
+  List<CartItemEntity> _withItemMovedToTop(
+    List<CartItemEntity> current,
+    CartItemEntity updated,
+  ) {
+    return [
+      updated,
+      ...current.where((item) => item.productId != updated.productId),
+    ];
   }
 
   void _onItemRemoved(CartItemRemoved event, Emitter<CartState> emit) {

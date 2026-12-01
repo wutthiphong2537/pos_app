@@ -1,4 +1,5 @@
 import 'package:common/common.dart';
+import 'package:flutter/services.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/built_in_printer_status.dart';
@@ -28,15 +29,26 @@ class DeviceReceiptPrinter implements ReceiptPrinter {
 
   @override
   Future<void> print(CompletedSaleEntity sale) async {
+    final macAddress = await _printerSettings.getPrinterMacAddress();
+    final hasBluetooth = macAddress != null && macAddress.isNotEmpty;
+
     final status = await _builtIn.status();
     if (status.ready) {
-      final width = await _paperWidthMm();
-      await _builtIn.printReceipt(sale: sale, paperWidthMm: width);
-      return;
-    }
-    if (status.present) {
+      try {
+        final width = await _paperWidthMm();
+        await _builtIn.printReceipt(sale: sale, paperWidthMm: width);
+        return;
+      } on Object catch (error) {
+        if (!hasBluetooth) {
+          throw _asPrintException(error);
+        }
+        // Built-in reported ready but failed (common on non-iMin / SDK NPE) —
+        // fall back to the saved Bluetooth printer.
+      }
+    } else if (status.present && !hasBluetooth) {
       throw ReceiptPrintException(status.message);
     }
+
     await _bluetooth.print(sale);
   }
 
@@ -45,5 +57,17 @@ class DeviceReceiptPrinter implements ReceiptPrinter {
       return _printerSettings.getPaperWidthMm();
     }
     return 80;
+  }
+
+  static ReceiptPrintException _asPrintException(Object error) {
+    if (error is ReceiptPrintException) {
+      return error;
+    }
+    if (error is PlatformException) {
+      return ReceiptPrintException(
+        'พิมพ์ด้วยเครื่องในตัวไม่สำเร็จ: ${error.message ?? error.code}',
+      );
+    }
+    return ReceiptPrintException(error.toString());
   }
 }

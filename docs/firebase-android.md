@@ -41,21 +41,59 @@ fvm flutter run   --flavor prd -t lib/main_prd.dart
 fvm flutter build apk --flavor prd -t lib/main_prd.dart --release
 ```
 
+## Build release APK (local)
+
+Prefer this over `flutter run --release` when you need a fresh installable APK:
+
+```bash
+./scripts/build-apk.sh prd release           # upload-keystore.jks + keystore-key.text
+./scripts/build-apk.sh prd release 42        # optional versionCode override
+```
+
+Writes `android/key.properties` then runs `fvm flutter build apk` with the
+matching `.vscode/launch.json` target / `--dart-define`s. Output:
+`build/app/outputs/flutter-apk/app-<flavor>-release.apk`.
+
 ## Release APK to Firebase Storage
 
-Fastlane builds the release APK and uploads it to
-`releases/android/<flavor>/pos-<flavor>.apk` in bucket
-`pos-app-3f0c4.firebasestorage.app`. The printed URL keeps the same download
-token when that object is replaced, so a shared link stays valid.
+`./scripts/deploy_android_apk.sh` always:
 
-Requires `gcloud auth login` with access to project `pos-app-3f0c4`, and
+1. Bumps root `pubspec.yaml` build number (`version: x.y.z+N` → `N+1` = Android `versionCode`)
+2. Commits **only** that `pubspec.yaml` change
+3. Builds via **`./scripts/build-apk.sh`** (same as local) and uploads to
+   `releases/android/<flavor>/pos-<flavor>.apk` in bucket
+   `pos-app-3f0c4.firebasestorage.app` (stable download token when replaced)
+4. Writes `releases/android/<flavor>/version.json` with `versionName`,
+   `versionCode`, `flavor`, `objectPath`, `apkUrl` (download-token HTTPS URL),
+   and `uploadedAt` — used by in-app OTA (`ota_update`)
+
+Storage rules: **public read** on `releases/**` (tablet PIN session has no
+Firebase Auth); client write is denied (upload is admin/gcloud only). See
+`firebase/storage.rules`.
+
+Requires `gcloud auth login` with access to project `pos-app-3f0c4`,
+`upload-keystore.jks` + `keystore-key.text` for release signing, and
 `bundle install` once inside `android/`.
 
 ```bash
 (cd android && bundle install)
-./scripts/deploy_android_apk.sh              # flavor prd
+./scripts/deploy_android_apk.sh              # flavor prd (bump + commit + upload)
 ./scripts/deploy_android_apk.sh flavor:stg   # or flavor:dev
+SKIP_VERSION_COMMIT=1 ./scripts/deploy_android_apk.sh   # bump without git commit
 ```
+
+### In-app APK update
+
+After auth (shell / Settings), the tablet reads
+`releases/android/<flavor>/version.json` via Firebase Storage (staff session).
+If remote `versionCode` is greater than the installed build:
+
+- **Cold start into shell** — one silent check; dialog อัปเดตเลย / ภายหลัง
+- **Settings → อัปเดตแอป** — manual check + same install flow
+
+Install uses [`ota_update`](https://pub.dev/packages/ota_update) with `apkUrl`
+(public download-token URL). APK must be signed with the same upload keystore
+as the installed build. Android only.
 
 ## Secrets note
 

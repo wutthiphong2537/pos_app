@@ -11,6 +11,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../domain/entities/cart_item_entity.dart';
 import '../../domain/entities/payment_method.dart';
+import '../../domain/repositories/sales_display_preferences.dart';
 import '../../domain/usecases/print_receipt_usecase.dart';
 import '../bloc/cart/cart_bloc.dart';
 import '../bloc/cart/cart_event.dart';
@@ -28,11 +29,11 @@ import '../widgets/cart_quantity_dialog.dart';
 import '../widgets/cash_payment_dialog.dart';
 import '../widgets/confirm_payment_dialog.dart';
 import '../widgets/low_stock_notifications_dialog.dart';
+import '../widgets/manage_quick_keys_dialog.dart';
 import '../widgets/payment_change_dialog.dart';
 import '../widgets/product_grid_tile.dart';
 import '../widgets/prompt_pay_qr_dialog.dart';
 import '../widgets/quick_settings_dialog.dart';
-import '../widgets/sales_quick_keys_row.dart';
 import '../widgets/sales_toolbar.dart';
 
 class _FocusSearchIntent extends Intent {
@@ -91,9 +92,49 @@ class _SalesView extends StatefulWidget {
 
 class _SalesViewState extends State<_SalesView> {
   Timer? _searchDebounce;
+  var _showCartImages = true;
 
   TextEditingController get searchController => widget.searchController;
   FocusNode get searchFocusNode => widget.searchFocusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadDisplayPreferences());
+  }
+
+  Future<void> _loadDisplayPreferences() async {
+    final showImages = await GetIt.I<SalesDisplayPreferences>()
+        .getShowCartImages();
+    if (!mounted) {
+      return;
+    }
+    setState(() => _showCartImages = showImages);
+  }
+
+  Future<void> _setShowCartImages(bool value) async {
+    setState(() => _showCartImages = value);
+    await GetIt.I<SalesDisplayPreferences>().setShowCartImages(value);
+  }
+
+  Future<void> _openManageQuickKeys(BuildContext context) async {
+    final catalogState = context.read<SalesCatalogBloc>().state;
+    if (catalogState is! SalesCatalogReady) {
+      return;
+    }
+
+    final nextOrder = await ManageQuickKeysDialog.show(
+      context: context,
+      products: catalogState.products,
+      quickKeyOrder: catalogState.quickKeyOrder,
+    );
+    if (!context.mounted || nextOrder == null) {
+      return;
+    }
+    context.read<SalesCatalogBloc>().add(
+      SalesCatalogQuickKeyOrderUpdated(nextOrder),
+    );
+  }
 
   @override
   void dispose() {
@@ -362,10 +403,17 @@ class _SalesViewState extends State<_SalesView> {
                                             categoryId,
                                           ),
                                         ),
-                                    onTunePressed: () =>
-                                        QuickSettingsDialog.show(
-                                          context: context,
-                                        ),
+                                    onTunePressed: () async {
+                                      await QuickSettingsDialog.show(
+                                        context: context,
+                                        showCartImages: _showCartImages,
+                                        onShowCartImagesChanged:
+                                            _setShowCartImages,
+                                      );
+                                    },
+                                    onQuickKeysPressed: () => unawaited(
+                                      _openManageQuickKeys(context),
+                                    ),
                                     onNotificationsPressed: () =>
                                         LowStockNotificationsDialog.show(
                                           context: context,
@@ -376,28 +424,6 @@ class _SalesViewState extends State<_SalesView> {
                                   );
                                 },
                               ),
-                        ),
-                        BlocBuilder<SalesCatalogBloc, SalesCatalogState>(
-                          builder: (context, catalogState) {
-                            if (catalogState is! SalesCatalogReady) {
-                              return const SizedBox.shrink();
-                            }
-
-                            final quickKeys = catalogState.quickKeyProducts;
-                            if (quickKeys.isEmpty) {
-                              return const SizedBox.shrink();
-                            }
-
-                            return Padding(
-                              padding: EdgeInsets.only(bottom: AppSpacing.sm.h),
-                              child: SalesQuickKeysRow(
-                                products: quickKeys,
-                                onProductTap: (product) => context
-                                    .read<CartBloc>()
-                                    .add(CartProductAdded(product)),
-                              ),
-                            );
-                          },
                         ),
                         Expanded(
                           child: Padding(
@@ -423,6 +449,8 @@ class _SalesViewState extends State<_SalesView> {
                           items: cart.items,
                           totalAmount: cart.totalAmount,
                           isCheckoutLoading: isLoading,
+                          showImages: _showCartImages,
+                          onShowImagesChanged: _setShowCartImages,
                           onRemove: (productId) => context.read<CartBloc>().add(
                             CartItemRemoved(productId),
                           ),
@@ -483,10 +511,10 @@ class _ProductGrid extends StatelessWidget {
                 child: GridView.builder(
                   padding: EdgeInsets.only(bottom: AppSpacing.md.h),
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 6,
+                    crossAxisCount: 5,
                     crossAxisSpacing: AppSpacing.sm.w,
                     mainAxisSpacing: AppSpacing.sm.h,
-                    childAspectRatio: 0.82,
+                    childAspectRatio: 0.78,
                   ),
                   itemCount: 14,
                   itemBuilder: (context, index) => ProductGridTile(
@@ -514,10 +542,10 @@ class _ProductGrid extends StatelessWidget {
             return GridView.builder(
               padding: EdgeInsets.only(bottom: AppSpacing.md.h),
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 6,
+                crossAxisCount: 5,
                 crossAxisSpacing: AppSpacing.sm.w,
                 mainAxisSpacing: AppSpacing.sm.h,
-                childAspectRatio: 0.82,
+                childAspectRatio: 0.78,
               ),
               itemCount: products.length,
               itemBuilder: (context, index) {

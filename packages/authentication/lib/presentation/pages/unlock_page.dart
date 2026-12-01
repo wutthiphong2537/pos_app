@@ -44,6 +44,15 @@ bool unlockListenWhen(UnlockState previous, UnlockState current) =>
     current is UnlockFailure ||
     current is UnlockSignedOut;
 
+bool unlockFormAutoSubmitWhen(
+  UnlockFormState previous,
+  UnlockFormState current,
+) {
+  final wasComplete = previous is UnlockFormReady && previous.isComplete;
+  final isComplete = current is UnlockFormReady && current.isComplete;
+  return !wasComplete && isComplete;
+}
+
 class _UnlockView extends StatelessWidget {
   const _UnlockView();
 
@@ -64,63 +73,91 @@ class _UnlockView extends StatelessWidget {
     }
   }
 
+  void _onFormReady(BuildContext context, UnlockFormState state) {
+    if (context.read<UnlockBloc>().state is UnlockLoading) {
+      return;
+    }
+    final ready = state as UnlockFormReady;
+    context.read<UnlockBloc>().add(UnlockSubmitted(ready.pin));
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BlocListener<UnlockBloc, UnlockState>(
-      listenWhen: unlockListenWhen,
-      listener: _onState,
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<UnlockBloc, UnlockState>(
+          listenWhen: unlockListenWhen,
+          listener: _onState,
+        ),
+        BlocListener<UnlockFormBloc, UnlockFormState>(
+          listenWhen: unlockFormAutoSubmitWhen,
+          listener: _onFormReady,
+        ),
+      ],
       child: AuthFrame(
         fitChild: true,
         subtitle: 'กรอก PIN เพื่อเข้าใช้งาน',
         child: BlocBuilder<UnlockFormBloc, UnlockFormState>(
           builder: (context, formState) {
             final ready = formState is UnlockFormReady ? formState : null;
-            return Column(
-              children: [
-                PinDots(
-                  filled: ready?.maskedPin ?? '',
-                  length: ready?.maxLength ?? 4,
-                ),
-                SizedBox(height: AppSpacing.sm.h),
-                Expanded(
-                  child: PinPad(
-                    onDigit: (digit) => context.read<UnlockFormBloc>().add(
-                      UnlockFormDigitPressed(digit),
-                    ),
-                    onBackspace: () => context.read<UnlockFormBloc>().add(
-                      const UnlockFormBackspacePressed(),
-                    ),
+            return BlocBuilder<UnlockBloc, UnlockState>(
+              builder: (context, saveState) {
+                final isLoading = saveState is UnlockLoading;
+                return CommonCard(
+                  width: 360.w,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xl.w,
+                    vertical: AppSpacing.xl.h,
                   ),
-                ),
-                SizedBox(height: AppSpacing.sm.h),
-                BlocBuilder<UnlockBloc, UnlockState>(
-                  builder: (context, saveState) {
-                    final isLoading = saveState is UnlockLoading;
-                    return Column(
-                      children: [
-                        CommonButton(
-                          label: 'เข้าสู่ระบบ',
-                          isLoading: isLoading,
-                          onPressed:
-                              ready == null || !ready.isComplete || isLoading
-                              ? null
-                              : () => context.read<UnlockBloc>().add(
-                                  UnlockSubmitted(ready.pin),
-                                ),
+                  backgroundColor: AppColors.surface,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.lock_outline_rounded,
+                        size: 36.w,
+                        color: AppColors.primary,
+                      ),
+                      SizedBox(height: AppSpacing.lg.h),
+                      PinDots(
+                        filled: ready?.maskedPin ?? '',
+                        length: ready?.maxLength ?? 4,
+                      ),
+                      SizedBox(height: AppSpacing.xl.h),
+                      PinPad(
+                        enabled: !isLoading,
+                        onDigit: (digit) => context.read<UnlockFormBloc>().add(
+                          UnlockFormDigitPressed(digit),
                         ),
+                        onBackspace: () => context.read<UnlockFormBloc>().add(
+                          const UnlockFormBackspacePressed(),
+                        ),
+                      ),
+                      SizedBox(height: AppSpacing.lg.h),
+                      if (isLoading)
+                        SizedBox(
+                          width: 28.w,
+                          height: 28.w,
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2,
+                          ),
+                        )
+                      else
                         TextButton(
-                          onPressed: isLoading
-                              ? null
-                              : () => context.read<UnlockBloc>().add(
-                                  const UnlockSignOutRequested(),
-                                ),
-                          child: const Text('ใช้บัญชีอื่น'),
+                          onPressed: () => context.read<UnlockBloc>().add(
+                            const UnlockSignOutRequested(),
+                          ),
+                          child: Text(
+                            'ใช้บัญชีอื่น',
+                            style: AppTypography.bodyM.copyWith(
+                              color: AppColors.onSurfaceVariant,
+                            ),
+                          ),
                         ),
-                      ],
-                    );
-                  },
-                ),
-              ],
+                    ],
+                  ),
+                );
+              },
             );
           },
         ),

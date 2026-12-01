@@ -40,6 +40,16 @@ class LoginPage extends StatelessWidget {
 bool loginListenWhen(LoginState previous, LoginState current) =>
     current is LoginSuccess || current is LoginFailure;
 
+bool loginFormHydrateWhen(LoginFormState previous, LoginFormState current) {
+  if (current is! LoginFormReady || current.email.isEmpty) {
+    return false;
+  }
+  if (previous is! LoginFormReady) {
+    return true;
+  }
+  return previous.email != current.email && previous.email.isEmpty;
+}
+
 class _LoginView extends StatefulWidget {
   const _LoginView();
 
@@ -70,6 +80,9 @@ class _LoginViewState extends State<_LoginView> {
     if (state is! LoginSuccess) {
       return;
     }
+    context.read<LoginFormBloc>().add(
+      const LoginFormPersistRememberMeRequested(),
+    );
     switch (state.gate) {
       case AuthGate.needsPinSetup:
         context.go(AuthenticationRoutes.setupPin);
@@ -82,6 +95,13 @@ class _LoginViewState extends State<_LoginView> {
     }
   }
 
+  void _onFormHydrated(BuildContext context, LoginFormState state) {
+    final ready = state as LoginFormReady;
+    if (_emailController.text != ready.email) {
+      _emailController.text = ready.email;
+    }
+  }
+
   void _submit(LoginFormReady ready) {
     context.read<LoginBloc>().add(
       LoginSubmitted(email: ready.email, password: ready.password),
@@ -90,11 +110,19 @@ class _LoginViewState extends State<_LoginView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<LoginBloc, LoginState>(
-      listenWhen: loginListenWhen,
-      listener: _onLoginState,
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<LoginBloc, LoginState>(
+          listenWhen: loginListenWhen,
+          listener: _onLoginState,
+        ),
+        BlocListener<LoginFormBloc, LoginFormState>(
+          listenWhen: loginFormHydrateWhen,
+          listener: _onFormHydrated,
+        ),
+      ],
       child: AuthFrame(
-        subtitle: 'เข้าสู่ระบบด้วยบัญชี Firebase ผู้จัดการ (อีเมล/รหัสผ่านจริง)',
+        subtitle: 'เข้าสู่ระบบด้วยบัญชีพนักงาน (อีเมล/รหัสผ่าน)',
         child: BlocBuilder<LoginFormBloc, LoginFormState>(
           builder: (context, formState) {
             final ready = formState is LoginFormReady ? formState : null;
@@ -107,7 +135,7 @@ class _LoginViewState extends State<_LoginView> {
                     CommonTextField(
                       controller: _emailController,
                       label: 'อีเมล',
-                      hintText: 'manager@shop.com',
+                      hintText: 'staff@shop.com',
                       enabled: !isLoading,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
@@ -143,6 +171,14 @@ class _LoginViewState extends State<_LoginView> {
                         ),
                       ),
                     ),
+                    SizedBox(height: AppSpacing.md.h),
+                    _RememberMeRow(
+                      value: ready?.rememberMe ?? false,
+                      enabled: !isLoading,
+                      onToggle: () => context.read<LoginFormBloc>().add(
+                        const LoginFormRememberMeToggled(),
+                      ),
+                    ),
                     SizedBox(height: AppSpacing.lg.h),
                     CommonButton(
                       label: 'เข้าสู่ระบบ',
@@ -157,6 +193,49 @@ class _LoginViewState extends State<_LoginView> {
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+class _RememberMeRow extends StatelessWidget {
+  const _RememberMeRow({
+    required this.value,
+    required this.enabled,
+    required this.onToggle,
+  });
+
+  final bool value;
+  final bool enabled;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: enabled ? onToggle : null,
+      borderRadius: BorderRadius.circular(AppRadius.sm.r),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 24.w,
+            height: 24.w,
+            child: Checkbox(
+              value: value,
+              onChanged: enabled ? (_) => onToggle() : null,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              visualDensity: VisualDensity.compact,
+            ),
+          ),
+          SizedBox(width: AppSpacing.sm.w),
+          Text(
+            'จดจำอีเมล',
+            style: AppTypography.bodyM.copyWith(
+              color: enabled
+                  ? AppColors.onSurface
+                  : AppColors.onSurfaceVariant,
+            ),
+          ),
+        ],
       ),
     );
   }

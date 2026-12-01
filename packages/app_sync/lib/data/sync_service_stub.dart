@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:common/common.dart';
 
+import '../domain/entities/sync_log_entry.dart';
 import '../domain/entities/sync_overview.dart';
 import '../domain/sync_service.dart';
 
@@ -24,6 +25,10 @@ class SyncServiceStub implements SyncService {
 
   @override
   Stream<SyncOverview> get overviewStream => _overviewController.stream;
+
+  @override
+  Stream<List<SyncLogEntry>> watchRecentLogs({int limit = 40}) =>
+      Stream.value(const []);
 
   @override
   Future<void> start() async {

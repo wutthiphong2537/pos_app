@@ -1,4 +1,5 @@
 import 'package:common/common.dart';
+import 'package:flutter/services.dart';
 import 'package:injectable/injectable.dart';
 import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
 
@@ -26,21 +27,49 @@ class BluetoothReceiptPrinter {
       );
     }
 
-    final isConnected = await PrintBluetoothThermal.connectionStatus;
-    if (!isConnected) {
+    final permissionGranted =
+        await PrintBluetoothThermal.isPermissionBluetoothGranted;
+    if (!permissionGranted) {
+      throw const ReceiptPrintException(
+        'แอปยังไม่มีสิทธิ์ Bluetooth — เปิดสิทธิ์ Nearby devices / Bluetooth '
+        'ในการตั้งค่าเครื่อง แล้วลองใหม่',
+      );
+    }
+
+    final bluetoothOn = await PrintBluetoothThermal.bluetoothEnabled;
+    if (!bluetoothOn) {
+      throw const ReceiptPrintException(
+        'Bluetooth ปิดอยู่ กรุณาเปิด Bluetooth แล้วลองใหม่',
+      );
+    }
+
+    try {
+      // Plugin keeps a stale OutputStream; reconnect cleanly each print.
+      await PrintBluetoothThermal.disconnect;
       final connected = await PrintBluetoothThermal.connect(
         macPrinterAddress: macAddress,
       );
       if (!connected) {
         throw const ReceiptPrintException(
-          'ไม่สามารถเชื่อมต่อเครื่องพิมพ์ Bluetooth ได้',
+          'ไม่สามารถเชื่อมต่อเครื่องพิมพ์ Bluetooth ได้ '
+          'ตรวจว่าเครื่องพิมพ์เปิดอยู่และจับคู่แล้ว',
         );
       }
-    }
 
-    final success = await PrintBluetoothThermal.writeBytes(bytes);
-    if (!success) {
-      throw const ReceiptPrintException('ส่งข้อมูลไปเครื่องพิมพ์ไม่สำเร็จ');
+      final success = await PrintBluetoothThermal.writeBytes(bytes);
+      if (!success) {
+        throw const ReceiptPrintException(
+          'ส่งข้อมูลไปเครื่องพิมพ์ Bluetooth ไม่สำเร็จ',
+        );
+      }
+    } on ReceiptPrintException {
+      rethrow;
+    } on PlatformException catch (error) {
+      throw ReceiptPrintException(
+        'พิมพ์ Bluetooth ไม่สำเร็จ: ${error.message ?? error.code}',
+      );
+    } on Object catch (error) {
+      throw ReceiptPrintException('พิมพ์ Bluetooth ไม่สำเร็จ: $error');
     }
   }
 }

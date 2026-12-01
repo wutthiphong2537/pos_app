@@ -13,6 +13,8 @@ dependencies:
   flutter:
     sdk: flutter
 
+  app_config:
+    path: ../app_config
   app_design_system:
     path: ../app_design_system
   app_session:
@@ -25,9 +27,12 @@ dependencies:
     path: ../sales
 
   equatable: ^2.0.7
+  firebase_storage: ^13.4.3
   flutter_bloc: ^9.1.1
   get_it: 9.2.1
   injectable: 3.0.0
+  ota_update: ^7.1.0
+  package_info_plus: ^9.0.0
   print_bluetooth_thermal: ^1.1.6
 
 dev_dependencies:

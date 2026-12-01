@@ -6121,6 +6121,587 @@ class SyncOutboxCompanion extends UpdateCompanion<SyncOutboxData> {
   }
 }
 
+class $SyncLogsTable extends SyncLogs with TableInfo<$SyncLogsTable, SyncLog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _finishedAtMeta = const VerificationMeta(
+    'finishedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> finishedAt = GeneratedColumn<DateTime>(
+    'finished_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _triggerMeta = const VerificationMeta(
+    'trigger',
+  );
+  @override
+  late final GeneratedColumn<String> trigger = GeneratedColumn<String>(
+    'trigger',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _didPullMeta = const VerificationMeta(
+    'didPull',
+  );
+  @override
+  late final GeneratedColumn<bool> didPull = GeneratedColumn<bool>(
+    'did_pull',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("did_pull" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pushedSummaryJsonMeta = const VerificationMeta(
+    'pushedSummaryJson',
+  );
+  @override
+  late final GeneratedColumn<String> pushedSummaryJson =
+      GeneratedColumn<String>(
+        'pushed_summary_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _failedCountMeta = const VerificationMeta(
+    'failedCount',
+  );
+  @override
+  late final GeneratedColumn<int> failedCount = GeneratedColumn<int>(
+    'failed_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _errorMessageMeta = const VerificationMeta(
+    'errorMessage',
+  );
+  @override
+  late final GeneratedColumn<String> errorMessage = GeneratedColumn<String>(
+    'error_message',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    startedAt,
+    finishedAt,
+    trigger,
+    didPull,
+    status,
+    pushedSummaryJson,
+    failedCount,
+    errorMessage,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncLog> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startedAtMeta);
+    }
+    if (data.containsKey('finished_at')) {
+      context.handle(
+        _finishedAtMeta,
+        finishedAt.isAcceptableOrUnknown(data['finished_at']!, _finishedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_finishedAtMeta);
+    }
+    if (data.containsKey('trigger')) {
+      context.handle(
+        _triggerMeta,
+        trigger.isAcceptableOrUnknown(data['trigger']!, _triggerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_triggerMeta);
+    }
+    if (data.containsKey('did_pull')) {
+      context.handle(
+        _didPullMeta,
+        didPull.isAcceptableOrUnknown(data['did_pull']!, _didPullMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('pushed_summary_json')) {
+      context.handle(
+        _pushedSummaryJsonMeta,
+        pushedSummaryJson.isAcceptableOrUnknown(
+          data['pushed_summary_json']!,
+          _pushedSummaryJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_pushedSummaryJsonMeta);
+    }
+    if (data.containsKey('failed_count')) {
+      context.handle(
+        _failedCountMeta,
+        failedCount.isAcceptableOrUnknown(
+          data['failed_count']!,
+          _failedCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('error_message')) {
+      context.handle(
+        _errorMessageMeta,
+        errorMessage.isAcceptableOrUnknown(
+          data['error_message']!,
+          _errorMessageMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SyncLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncLog(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}started_at'],
+      )!,
+      finishedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}finished_at'],
+      )!,
+      trigger: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}trigger'],
+      )!,
+      didPull: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}did_pull'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      pushedSummaryJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pushed_summary_json'],
+      )!,
+      failedCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}failed_count'],
+      )!,
+      errorMessage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}error_message'],
+      ),
+    );
+  }
+
+  @override
+  $SyncLogsTable createAlias(String alias) {
+    return $SyncLogsTable(attachedDatabase, alias);
+  }
+}
+
+class SyncLog extends DataClass implements Insertable<SyncLog> {
+  final String id;
+  final DateTime startedAt;
+  final DateTime finishedAt;
+
+  /// `all` หรือ bucket id เช่น `products`, `sales`
+  final String trigger;
+  final bool didPull;
+
+  /// `success` | `failure`
+  final String status;
+
+  /// JSON map: entityType → count ที่ push สำเร็จ เช่น `{"sale":2,"product":1}`
+  final String pushedSummaryJson;
+  final int failedCount;
+  final String? errorMessage;
+  const SyncLog({
+    required this.id,
+    required this.startedAt,
+    required this.finishedAt,
+    required this.trigger,
+    required this.didPull,
+    required this.status,
+    required this.pushedSummaryJson,
+    required this.failedCount,
+    this.errorMessage,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['started_at'] = Variable<DateTime>(startedAt);
+    map['finished_at'] = Variable<DateTime>(finishedAt);
+    map['trigger'] = Variable<String>(trigger);
+    map['did_pull'] = Variable<bool>(didPull);
+    map['status'] = Variable<String>(status);
+    map['pushed_summary_json'] = Variable<String>(pushedSummaryJson);
+    map['failed_count'] = Variable<int>(failedCount);
+    if (!nullToAbsent || errorMessage != null) {
+      map['error_message'] = Variable<String>(errorMessage);
+    }
+    return map;
+  }
+
+  SyncLogsCompanion toCompanion(bool nullToAbsent) {
+    return SyncLogsCompanion(
+      id: Value(id),
+      startedAt: Value(startedAt),
+      finishedAt: Value(finishedAt),
+      trigger: Value(trigger),
+      didPull: Value(didPull),
+      status: Value(status),
+      pushedSummaryJson: Value(pushedSummaryJson),
+      failedCount: Value(failedCount),
+      errorMessage: errorMessage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(errorMessage),
+    );
+  }
+
+  factory SyncLog.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncLog(
+      id: serializer.fromJson<String>(json['id']),
+      startedAt: serializer.fromJson<DateTime>(json['startedAt']),
+      finishedAt: serializer.fromJson<DateTime>(json['finishedAt']),
+      trigger: serializer.fromJson<String>(json['trigger']),
+      didPull: serializer.fromJson<bool>(json['didPull']),
+      status: serializer.fromJson<String>(json['status']),
+      pushedSummaryJson: serializer.fromJson<String>(json['pushedSummaryJson']),
+      failedCount: serializer.fromJson<int>(json['failedCount']),
+      errorMessage: serializer.fromJson<String?>(json['errorMessage']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'startedAt': serializer.toJson<DateTime>(startedAt),
+      'finishedAt': serializer.toJson<DateTime>(finishedAt),
+      'trigger': serializer.toJson<String>(trigger),
+      'didPull': serializer.toJson<bool>(didPull),
+      'status': serializer.toJson<String>(status),
+      'pushedSummaryJson': serializer.toJson<String>(pushedSummaryJson),
+      'failedCount': serializer.toJson<int>(failedCount),
+      'errorMessage': serializer.toJson<String?>(errorMessage),
+    };
+  }
+
+  SyncLog copyWith({
+    String? id,
+    DateTime? startedAt,
+    DateTime? finishedAt,
+    String? trigger,
+    bool? didPull,
+    String? status,
+    String? pushedSummaryJson,
+    int? failedCount,
+    Value<String?> errorMessage = const Value.absent(),
+  }) => SyncLog(
+    id: id ?? this.id,
+    startedAt: startedAt ?? this.startedAt,
+    finishedAt: finishedAt ?? this.finishedAt,
+    trigger: trigger ?? this.trigger,
+    didPull: didPull ?? this.didPull,
+    status: status ?? this.status,
+    pushedSummaryJson: pushedSummaryJson ?? this.pushedSummaryJson,
+    failedCount: failedCount ?? this.failedCount,
+    errorMessage: errorMessage.present ? errorMessage.value : this.errorMessage,
+  );
+  SyncLog copyWithCompanion(SyncLogsCompanion data) {
+    return SyncLog(
+      id: data.id.present ? data.id.value : this.id,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      finishedAt: data.finishedAt.present
+          ? data.finishedAt.value
+          : this.finishedAt,
+      trigger: data.trigger.present ? data.trigger.value : this.trigger,
+      didPull: data.didPull.present ? data.didPull.value : this.didPull,
+      status: data.status.present ? data.status.value : this.status,
+      pushedSummaryJson: data.pushedSummaryJson.present
+          ? data.pushedSummaryJson.value
+          : this.pushedSummaryJson,
+      failedCount: data.failedCount.present
+          ? data.failedCount.value
+          : this.failedCount,
+      errorMessage: data.errorMessage.present
+          ? data.errorMessage.value
+          : this.errorMessage,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncLog(')
+          ..write('id: $id, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('finishedAt: $finishedAt, ')
+          ..write('trigger: $trigger, ')
+          ..write('didPull: $didPull, ')
+          ..write('status: $status, ')
+          ..write('pushedSummaryJson: $pushedSummaryJson, ')
+          ..write('failedCount: $failedCount, ')
+          ..write('errorMessage: $errorMessage')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    startedAt,
+    finishedAt,
+    trigger,
+    didPull,
+    status,
+    pushedSummaryJson,
+    failedCount,
+    errorMessage,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncLog &&
+          other.id == this.id &&
+          other.startedAt == this.startedAt &&
+          other.finishedAt == this.finishedAt &&
+          other.trigger == this.trigger &&
+          other.didPull == this.didPull &&
+          other.status == this.status &&
+          other.pushedSummaryJson == this.pushedSummaryJson &&
+          other.failedCount == this.failedCount &&
+          other.errorMessage == this.errorMessage);
+}
+
+class SyncLogsCompanion extends UpdateCompanion<SyncLog> {
+  final Value<String> id;
+  final Value<DateTime> startedAt;
+  final Value<DateTime> finishedAt;
+  final Value<String> trigger;
+  final Value<bool> didPull;
+  final Value<String> status;
+  final Value<String> pushedSummaryJson;
+  final Value<int> failedCount;
+  final Value<String?> errorMessage;
+  final Value<int> rowid;
+  const SyncLogsCompanion({
+    this.id = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.finishedAt = const Value.absent(),
+    this.trigger = const Value.absent(),
+    this.didPull = const Value.absent(),
+    this.status = const Value.absent(),
+    this.pushedSummaryJson = const Value.absent(),
+    this.failedCount = const Value.absent(),
+    this.errorMessage = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncLogsCompanion.insert({
+    required String id,
+    required DateTime startedAt,
+    required DateTime finishedAt,
+    required String trigger,
+    this.didPull = const Value.absent(),
+    required String status,
+    required String pushedSummaryJson,
+    this.failedCount = const Value.absent(),
+    this.errorMessage = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       startedAt = Value(startedAt),
+       finishedAt = Value(finishedAt),
+       trigger = Value(trigger),
+       status = Value(status),
+       pushedSummaryJson = Value(pushedSummaryJson);
+  static Insertable<SyncLog> custom({
+    Expression<String>? id,
+    Expression<DateTime>? startedAt,
+    Expression<DateTime>? finishedAt,
+    Expression<String>? trigger,
+    Expression<bool>? didPull,
+    Expression<String>? status,
+    Expression<String>? pushedSummaryJson,
+    Expression<int>? failedCount,
+    Expression<String>? errorMessage,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (startedAt != null) 'started_at': startedAt,
+      if (finishedAt != null) 'finished_at': finishedAt,
+      if (trigger != null) 'trigger': trigger,
+      if (didPull != null) 'did_pull': didPull,
+      if (status != null) 'status': status,
+      if (pushedSummaryJson != null) 'pushed_summary_json': pushedSummaryJson,
+      if (failedCount != null) 'failed_count': failedCount,
+      if (errorMessage != null) 'error_message': errorMessage,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncLogsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? startedAt,
+    Value<DateTime>? finishedAt,
+    Value<String>? trigger,
+    Value<bool>? didPull,
+    Value<String>? status,
+    Value<String>? pushedSummaryJson,
+    Value<int>? failedCount,
+    Value<String?>? errorMessage,
+    Value<int>? rowid,
+  }) {
+    return SyncLogsCompanion(
+      id: id ?? this.id,
+      startedAt: startedAt ?? this.startedAt,
+      finishedAt: finishedAt ?? this.finishedAt,
+      trigger: trigger ?? this.trigger,
+      didPull: didPull ?? this.didPull,
+      status: status ?? this.status,
+      pushedSummaryJson: pushedSummaryJson ?? this.pushedSummaryJson,
+      failedCount: failedCount ?? this.failedCount,
+      errorMessage: errorMessage ?? this.errorMessage,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (finishedAt.present) {
+      map['finished_at'] = Variable<DateTime>(finishedAt.value);
+    }
+    if (trigger.present) {
+      map['trigger'] = Variable<String>(trigger.value);
+    }
+    if (didPull.present) {
+      map['did_pull'] = Variable<bool>(didPull.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (pushedSummaryJson.present) {
+      map['pushed_summary_json'] = Variable<String>(pushedSummaryJson.value);
+    }
+    if (failedCount.present) {
+      map['failed_count'] = Variable<int>(failedCount.value);
+    }
+    if (errorMessage.present) {
+      map['error_message'] = Variable<String>(errorMessage.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('finishedAt: $finishedAt, ')
+          ..write('trigger: $trigger, ')
+          ..write('didPull: $didPull, ')
+          ..write('status: $status, ')
+          ..write('pushedSummaryJson: $pushedSummaryJson, ')
+          ..write('failedCount: $failedCount, ')
+          ..write('errorMessage: $errorMessage, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $StaffTable extends Staff with TableInfo<$StaffTable, StaffData> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -6543,6 +7124,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SaleItemsTable saleItems = $SaleItemsTable(this);
   late final $StockMovementsTable stockMovements = $StockMovementsTable(this);
   late final $SyncOutboxTable syncOutbox = $SyncOutboxTable(this);
+  late final $SyncLogsTable syncLogs = $SyncLogsTable(this);
   late final $StaffTable staff = $StaffTable(this);
   late final Index idxStorageLocationsCode = Index(
     'idx_storage_locations_code',
@@ -6600,6 +7182,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_sync_outbox_entity',
     'CREATE INDEX idx_sync_outbox_entity ON sync_outbox (entity_type, entity_id)',
   );
+  late final Index idxSyncLogsFinishedAt = Index(
+    'idx_sync_logs_finished_at',
+    'CREATE INDEX idx_sync_logs_finished_at ON sync_logs (finished_at)',
+  );
   late final CategoryDao categoryDao = CategoryDao(this as AppDatabase);
   late final StorageLocationDao storageLocationDao = StorageLocationDao(
     this as AppDatabase,
@@ -6618,6 +7204,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final SaleDao saleDao = SaleDao(this as AppDatabase);
   late final StaffDao staffDao = StaffDao(this as AppDatabase);
   late final SyncOutboxDao syncOutboxDao = SyncOutboxDao(this as AppDatabase);
+  late final SyncLogDao syncLogDao = SyncLogDao(this as AppDatabase);
   late final SyncEntityDao syncEntityDao = SyncEntityDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -6634,6 +7221,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     saleItems,
     stockMovements,
     syncOutbox,
+    syncLogs,
     staff,
     idxStorageLocationsCode,
     idxProductsBarcode,
@@ -6649,6 +7237,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxStockMovementsProductId,
     idxStockMovementsReference,
     idxSyncOutboxEntity,
+    idxSyncLogsFinishedAt,
   ];
 }
 
@@ -12323,6 +12912,284 @@ typedef $$SyncOutboxTableProcessedTableManager =
       SyncOutboxData,
       PrefetchHooks Function()
     >;
+typedef $$SyncLogsTableCreateCompanionBuilder =
+    SyncLogsCompanion Function({
+      required String id,
+      required DateTime startedAt,
+      required DateTime finishedAt,
+      required String trigger,
+      Value<bool> didPull,
+      required String status,
+      required String pushedSummaryJson,
+      Value<int> failedCount,
+      Value<String?> errorMessage,
+      Value<int> rowid,
+    });
+typedef $$SyncLogsTableUpdateCompanionBuilder =
+    SyncLogsCompanion Function({
+      Value<String> id,
+      Value<DateTime> startedAt,
+      Value<DateTime> finishedAt,
+      Value<String> trigger,
+      Value<bool> didPull,
+      Value<String> status,
+      Value<String> pushedSummaryJson,
+      Value<int> failedCount,
+      Value<String?> errorMessage,
+      Value<int> rowid,
+    });
+
+class $$SyncLogsTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncLogsTable> {
+  $$SyncLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get finishedAt => $composableBuilder(
+    column: $table.finishedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trigger => $composableBuilder(
+    column: $table.trigger,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get didPull => $composableBuilder(
+    column: $table.didPull,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pushedSummaryJson => $composableBuilder(
+    column: $table.pushedSummaryJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get failedCount => $composableBuilder(
+    column: $table.failedCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get errorMessage => $composableBuilder(
+    column: $table.errorMessage,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncLogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncLogsTable> {
+  $$SyncLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get finishedAt => $composableBuilder(
+    column: $table.finishedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get trigger => $composableBuilder(
+    column: $table.trigger,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get didPull => $composableBuilder(
+    column: $table.didPull,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pushedSummaryJson => $composableBuilder(
+    column: $table.pushedSummaryJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get failedCount => $composableBuilder(
+    column: $table.failedCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get errorMessage => $composableBuilder(
+    column: $table.errorMessage,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncLogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncLogsTable> {
+  $$SyncLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get finishedAt => $composableBuilder(
+    column: $table.finishedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get trigger =>
+      $composableBuilder(column: $table.trigger, builder: (column) => column);
+
+  GeneratedColumn<bool> get didPull =>
+      $composableBuilder(column: $table.didPull, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get pushedSummaryJson => $composableBuilder(
+    column: $table.pushedSummaryJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get failedCount => $composableBuilder(
+    column: $table.failedCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get errorMessage => $composableBuilder(
+    column: $table.errorMessage,
+    builder: (column) => column,
+  );
+}
+
+class $$SyncLogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncLogsTable,
+          SyncLog,
+          $$SyncLogsTableFilterComposer,
+          $$SyncLogsTableOrderingComposer,
+          $$SyncLogsTableAnnotationComposer,
+          $$SyncLogsTableCreateCompanionBuilder,
+          $$SyncLogsTableUpdateCompanionBuilder,
+          (SyncLog, BaseReferences<_$AppDatabase, $SyncLogsTable, SyncLog>),
+          SyncLog,
+          PrefetchHooks Function()
+        > {
+  $$SyncLogsTableTableManager(_$AppDatabase db, $SyncLogsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> startedAt = const Value.absent(),
+                Value<DateTime> finishedAt = const Value.absent(),
+                Value<String> trigger = const Value.absent(),
+                Value<bool> didPull = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String> pushedSummaryJson = const Value.absent(),
+                Value<int> failedCount = const Value.absent(),
+                Value<String?> errorMessage = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncLogsCompanion(
+                id: id,
+                startedAt: startedAt,
+                finishedAt: finishedAt,
+                trigger: trigger,
+                didPull: didPull,
+                status: status,
+                pushedSummaryJson: pushedSummaryJson,
+                failedCount: failedCount,
+                errorMessage: errorMessage,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime startedAt,
+                required DateTime finishedAt,
+                required String trigger,
+                Value<bool> didPull = const Value.absent(),
+                required String status,
+                required String pushedSummaryJson,
+                Value<int> failedCount = const Value.absent(),
+                Value<String?> errorMessage = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncLogsCompanion.insert(
+                id: id,
+                startedAt: startedAt,
+                finishedAt: finishedAt,
+                trigger: trigger,
+                didPull: didPull,
+                status: status,
+                pushedSummaryJson: pushedSummaryJson,
+                failedCount: failedCount,
+                errorMessage: errorMessage,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncLogsTable,
+      SyncLog,
+      $$SyncLogsTableFilterComposer,
+      $$SyncLogsTableOrderingComposer,
+      $$SyncLogsTableAnnotationComposer,
+      $$SyncLogsTableCreateCompanionBuilder,
+      $$SyncLogsTableUpdateCompanionBuilder,
+      (SyncLog, BaseReferences<_$AppDatabase, $SyncLogsTable, SyncLog>),
+      SyncLog,
+      PrefetchHooks Function()
+    >;
 typedef $$StaffTableCreateCompanionBuilder =
     StaffCompanion Function({
       required String id,
@@ -12566,6 +13433,8 @@ class $AppDatabaseManager {
       $$StockMovementsTableTableManager(_db, _db.stockMovements);
   $$SyncOutboxTableTableManager get syncOutbox =>
       $$SyncOutboxTableTableManager(_db, _db.syncOutbox);
+  $$SyncLogsTableTableManager get syncLogs =>
+      $$SyncLogsTableTableManager(_db, _db.syncLogs);
   $$StaffTableTableManager get staff =>
       $$StaffTableTableManager(_db, _db.staff);
 }

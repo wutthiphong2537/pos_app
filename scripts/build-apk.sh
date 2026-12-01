@@ -4,6 +4,13 @@
 #
 # Usage:
 #   ./scripts/build-apk.sh [flavor] [build-mode] [build-number]
+#   bash scripts/build-apk.sh …   # do not use `sh` — needs bash
+
+# `sh scripts/build-apk.sh` ignores the shebang. On macOS /bin/sh is often
+# bash in POSIX mode (BASH_VERSION set, but no process substitution / arrays).
+if [ "${_BUILD_APK_BASH_REEXEC:-}" != 1 ]; then
+  _BUILD_APK_BASH_REEXEC=1 exec /usr/bin/env bash "$0" "$@"
+fi
 #
 # Examples:
 #   ./scripts/build-apk.sh              # flavor=dev, mode=release (upload keystore)
@@ -147,10 +154,12 @@ while IFS= read -r arg; do
     echo "warning: empty dart-define value: ${expanded}" >&2
   fi
   ARGS+=("${expanded}")
-done < <(python3 -c 'import json,sys
+done < <(
+  python3 -c 'import json,sys
 for a in json.loads(sys.argv[1])["args"]:
     print(a)
-' "${CONFIG_JSON}")
+' "${CONFIG_JSON}"
+)
 
 cd "${ROOT_DIR}"
 

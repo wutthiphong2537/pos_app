@@ -2,13 +2,27 @@ import 'package:app_design_system/app_design_system.dart';
 import 'package:flutter/material.dart';
 
 class QuickSettingsDialog extends StatefulWidget {
-  const QuickSettingsDialog({super.key});
+  const QuickSettingsDialog({
+    super.key,
+    required this.showCartImages,
+    required this.onShowCartImagesChanged,
+  });
 
-  static Future<void> show({required BuildContext context}) {
+  final bool showCartImages;
+  final ValueChanged<bool> onShowCartImagesChanged;
+
+  static Future<void> show({
+    required BuildContext context,
+    required bool showCartImages,
+    required ValueChanged<bool> onShowCartImagesChanged,
+  }) {
     return showDialog<void>(
       context: context,
       barrierDismissible: true,
-      builder: (context) => const QuickSettingsDialog(),
+      builder: (context) => QuickSettingsDialog(
+        showCartImages: showCartImages,
+        onShowCartImagesChanged: onShowCartImagesChanged,
+      ),
     );
   }
 
@@ -17,6 +31,7 @@ class QuickSettingsDialog extends StatefulWidget {
 }
 
 class _QuickSettingsDialogState extends State<QuickSettingsDialog> {
+  late bool _showCartImages = widget.showCartImages;
   bool _soundEnabled = true;
   bool _scanBeepEnabled = true;
 
@@ -61,6 +76,16 @@ class _QuickSettingsDialogState extends State<QuickSettingsDialog> {
                 ],
               ),
               SizedBox(height: AppSpacing.sm.h),
+              _SettingToggle(
+                icon: Icons.image_outlined,
+                label: 'แสดงรูปในตะกร้า',
+                value: _showCartImages,
+                onChanged: (value) {
+                  setState(() => _showCartImages = value);
+                  widget.onShowCartImagesChanged(value);
+                },
+              ),
+              SizedBox(height: AppSpacing.xs.h),
               _SettingToggle(
                 icon: Icons.volume_up_outlined,
                 label: 'เสียงตอบสนอง',
@@ -130,11 +155,10 @@ class _SettingToggle extends StatelessWidget {
         Expanded(
           child: Text(label, style: AppTypography.bodyM),
         ),
-        Switch(
+        CommonSwitch(
           value: value,
           onChanged: onChanged,
-          activeThumbColor: AppColors.onPrimary,
-          activeTrackColor: AppColors.primary,
+          size: CommonSwitchSize.m,
         ),
       ],
     );

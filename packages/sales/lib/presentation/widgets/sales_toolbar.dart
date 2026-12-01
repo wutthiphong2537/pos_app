@@ -15,6 +15,7 @@ class SalesToolbar extends StatelessWidget {
     this.onSearchSubmitted,
     this.onCategorySelected,
     this.onTunePressed,
+    this.onQuickKeysPressed,
     this.onNotificationsPressed,
     this.onCalculatorPressed,
   });
@@ -29,6 +30,7 @@ class SalesToolbar extends StatelessWidget {
   final ValueChanged<String>? onSearchSubmitted;
   final ValueChanged<String?>? onCategorySelected;
   final VoidCallback? onTunePressed;
+  final VoidCallback? onQuickKeysPressed;
   final VoidCallback? onNotificationsPressed;
   final VoidCallback? onCalculatorPressed;
 
@@ -38,11 +40,25 @@ class SalesToolbar extends StatelessWidget {
       children: [
         _ToolbarIconButton(icon: Icons.tune_rounded, onPressed: onTunePressed),
         SizedBox(width: AppSpacing.sm.w),
-        _CategoryDropdown(
+        CommonPopupDropdown<String?>(
           label: selectedCategoryLabel,
-          categories: categories,
-          selectedCategoryId: selectedCategoryId,
+          value: selectedCategoryId,
+          leadingIcon: Icons.filter_list_rounded,
+          size: CommonDropdownSize.l,
           onSelected: onCategorySelected,
+          items: [
+            const CommonDropdownOption<String?>(value: null, label: 'ทั้งหมด'),
+            for (final category in categories)
+              CommonDropdownOption<String?>(
+                value: category.id,
+                label: category.name,
+              ),
+          ],
+        ),
+        SizedBox(width: AppSpacing.sm.w),
+        _ToolbarIconButton(
+          icon: Icons.bolt_outlined,
+          onPressed: onQuickKeysPressed,
         ),
         SizedBox(width: AppSpacing.sm.w),
         _ToolbarIconButton(
@@ -131,62 +147,6 @@ class _ToolbarIconButton extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _CategoryDropdown extends StatelessWidget {
-  const _CategoryDropdown({
-    required this.label,
-    required this.categories,
-    required this.selectedCategoryId,
-    this.onSelected,
-  });
-
-  final String label;
-  final List<CategoryEntity> categories;
-  final String? selectedCategoryId;
-  final ValueChanged<String?>? onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<String?>(
-      onSelected: onSelected,
-      offset: Offset(0, 44.h),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.sm.r),
-      ),
-      itemBuilder: (context) => [
-        const PopupMenuItem<String?>(value: null, child: Text('ทั้งหมด')),
-        for (final category in categories)
-          PopupMenuItem<String?>(
-            value: category.id,
-            child: Text(category.name),
-          ),
-      ],
-      child: Container(
-        height: 40.h,
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.md.w),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.sm.r),
-          border: Border.all(color: AppColors.outline),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.filter_list_rounded,
-              size: 16.sp,
-              color: AppColors.onSurface,
-            ),
-            SizedBox(width: AppSpacing.sm.w),
-            Text(label, style: AppTypography.bodyM),
-            SizedBox(width: AppSpacing.sm.w),
-            Icon(Icons.keyboard_arrow_down_rounded, size: 18.sp),
-          ],
-        ),
-      ),
     );
   }
 }

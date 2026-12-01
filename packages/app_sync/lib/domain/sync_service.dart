@@ -1,5 +1,6 @@
 import 'package:common/common.dart';
 
+import 'entities/sync_log_entry.dart';
 import 'entities/sync_overview.dart';
 
 /// Background sync contract — Firebase implementation in data layer.
@@ -24,6 +25,9 @@ abstract interface class SyncService {
   Stream<SyncOverview> get overviewStream;
 
   SyncOverview get currentOverview;
+
+  /// ประวัติการซิงค์ล่าสุด (local) — ใหม่สุดก่อน
+  Stream<List<SyncLogEntry>> watchRecentLogs({int limit = 40});
 
   Future<void> refreshOverview();
 }

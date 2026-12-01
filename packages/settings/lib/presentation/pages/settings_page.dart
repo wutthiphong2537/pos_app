@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_design_system/app_design_system.dart';
 import 'package:app_session/app_session.dart';
 import 'package:authentication/authentication.dart';
@@ -7,12 +9,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:sales/sales.dart';
 
+import '../bloc/app_update/app_update_bloc.dart';
+import '../bloc/app_update/app_update_event.dart';
+import '../bloc/app_update/app_update_state.dart';
 import '../bloc/payment_settings/payment_settings_bloc.dart';
 import '../bloc/payment_settings/payment_settings_event.dart';
 import '../bloc/payment_settings/payment_settings_state.dart';
 import '../bloc/printer_settings/printer_settings_bloc.dart';
 import '../bloc/printer_settings/printer_settings_event.dart';
 import '../bloc/printer_settings/printer_settings_state.dart';
+import '../widgets/app_update_busy_overlay.dart';
+import '../widgets/app_update_dialog.dart';
+import '../widgets/app_update_settings_card.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -31,8 +39,21 @@ class SettingsPage extends StatelessWidget {
               GetIt.I<PaymentSettingsBloc>()
                 ..add(const PaymentSettingsStarted()),
         ),
+        BlocProvider(
+          create: (_) =>
+              GetIt.I<AppUpdateBloc>()
+                ..add(const AppUpdateCheckRequested(silent: true)),
+        ),
       ],
-      child: const _SettingsView(),
+      child: BlocListener<AppUpdateBloc, AppUpdateState>(
+        listenWhen: appUpdateFailureListenWhen,
+        listener: (context, state) {
+          if (state is AppUpdateFailure) {
+            unawaited(showAppUpdateFailureDialog(context, state.message));
+          }
+        },
+        child: const AppUpdateBusyOverlay(child: _SettingsView()),
+      ),
     );
   }
 }
@@ -50,7 +71,7 @@ class _SettingsViewState extends State<_SettingsView> {
   @override
   void initState() {
     super.initState();
-    _loadSession();
+    unawaited(_loadSession());
   }
 
   Future<void> _loadSession() async {
@@ -62,7 +83,7 @@ class _SettingsViewState extends State<_SettingsView> {
   }
 
   Future<void> _logout(BuildContext context) async {
-    await GetIt.I<ClearSessionUseCase>().call();
+    await GetIt.I<SignOutUseCase>().execute(const NoParams());
     if (!context.mounted) {
       return;
     }
@@ -78,219 +99,154 @@ class _SettingsViewState extends State<_SettingsView> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Padding(
+        child: ListView(
           padding: EdgeInsets.all(AppSpacing.xl.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('ตั้งค่า', style: AppTypography.displayTitle),
-              SizedBox(height: AppSpacing.xl.h),
-              if (session != null) ...[
-                CommonCard(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(session.name, style: AppTypography.headingH3),
-                            SizedBox(height: AppSpacing.xs.h),
-                            Text(
-                              isManager ? 'ผู้จัดการ' : 'แคชเชียร์',
-                              style: AppTypography.bodyM.copyWith(
-                                color: AppColors.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      CommonButton(
-                        label: 'ออกจากระบบ',
-                        expand: false,
-                        variant: CommonButtonVariant.secondary,
-                        onPressed: () => _logout(context),
-                      ),
-                    ],
-                  ),
+          children: [
+            Text('ตั้งค่า', style: AppTypography.displayTitle),
+            SizedBox(height: AppSpacing.xl.h),
+            if (session != null) ...[
+              _SettingsCard(
+                icon: Icons.person_outline,
+                title: 'บัญชี',
+                description: 'ข้อมูลผู้ใช้งานปัจจุบัน',
+                trailing: CommonButton(
+                  label: 'ออกจากระบบ',
+                  expand: false,
+                  variant: CommonButtonVariant.secondary,
+                  onPressed: () => unawaited(_logout(context)),
                 ),
-                SizedBox(height: AppSpacing.lg.h),
-              ],
-              if (isManager) ...[
-                CommonCard(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('จัดการบิล', style: AppTypography.headingH3),
-                            SizedBox(height: AppSpacing.xs.h),
-                            Text(
-                              'ดูบิลล่าสุดและยกเลิกบิล (คืนสต็อก)',
-                              style: AppTypography.bodyM.copyWith(
-                                color: AppColors.onSurfaceVariant,
-                              ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(session.name, style: AppTypography.headingH3),
+                          SizedBox(height: AppSpacing.xs.h),
+                          Text(
+                            isManager ? 'ผู้จัดการ' : 'แคชเชียร์',
+                            style: AppTypography.bodyM.copyWith(
+                              color: AppColors.onSurfaceVariant,
                             ),
-                          ],
-                        ),
-                      ),
-                      CommonButton(
-                        label: 'บิลล่าสุด',
-                        expand: false,
-                        onPressed: () => RecentSalesDialog.show(context),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: AppSpacing.lg.h),
-              ],
-              const _PromptPaySettingsCard(),
-              SizedBox(height: AppSpacing.lg.h),
-              Expanded(
-                child: BlocBuilder<PrinterSettingsBloc, PrinterSettingsState>(
-                  builder: (context, state) => switch (state) {
-                    PrinterSettingsInitial() => const Center(
-                      child: CircularProgressIndicator(),
-                    ),
-                    PrinterSettingsFailure(:final message) => Center(
-                      child: Text(
-                        message,
-                        style: AppTypography.bodyM.copyWith(
-                          color: AppColors.error,
-                        ),
+                          ),
+                        ],
                       ),
                     ),
-                    PrinterSettingsReady() => _PrinterSettingsCard(
-                      state: state,
-                    ),
-                  },
+                  ],
                 ),
               ),
+              SizedBox(height: AppSpacing.lg.h),
             ],
-          ),
+            if (isManager) ...[
+              _SettingsCard(
+                icon: Icons.receipt_long_outlined,
+                title: 'การขาย',
+                description: 'ดูและยกเลิกบิล (คืนสต็อก)',
+                trailing: CommonButton(
+                  label: 'บิลล่าสุด',
+                  expand: false,
+                  onPressed: () => RecentSalesDialog.show(context),
+                ),
+              ),
+              SizedBox(height: AppSpacing.lg.h),
+            ],
+            const _SettingsCard(
+              icon: Icons.qr_code_2_outlined,
+              title: 'การชำระเงิน',
+              description: 'ตั้งค่าช่องทางรับเงิน PromptPay',
+              child: _PromptPaySettingsBody(),
+            ),
+            SizedBox(height: AppSpacing.lg.h),
+            _SettingsCard(
+              icon: Icons.print_outlined,
+              title: 'เครื่องพิมพ์',
+              description: 'ใบเสร็จและขนาดกระดาษ',
+              child: BlocBuilder<PrinterSettingsBloc, PrinterSettingsState>(
+                builder: (context, state) => switch (state) {
+                  PrinterSettingsInitial() => const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                  PrinterSettingsFailure(:final message) => Text(
+                    message,
+                    style: AppTypography.bodyM.copyWith(
+                      color: AppColors.error,
+                    ),
+                  ),
+                  PrinterSettingsReady() => _PrinterSettingsBody(state: state),
+                },
+              ),
+            ),
+            SizedBox(height: AppSpacing.lg.h),
+            const AppUpdateSettingsCard(),
+          ],
         ),
       ),
     );
   }
 }
 
-class _PrinterSettingsCard extends StatelessWidget {
-  const _PrinterSettingsCard({required this.state});
+class _SettingsCard extends StatelessWidget {
+  const _SettingsCard({
+    required this.icon,
+    required this.title,
+    this.description,
+    this.trailing,
+    this.child,
+  });
 
-  final PrinterSettingsReady state;
+  final IconData icon;
+  final String title;
+  final String? description;
+  final Widget? trailing;
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) {
     return CommonCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text('เครื่องพิมพ์ใบเสร็จ', style: AppTypography.headingH3),
-          SizedBox(height: AppSpacing.sm.h),
-          Text(
-            state.builtInPrinterReady
-                ? 'ใช้เครื่องพิมพ์ในตัวของ iMin พิมพ์ใบเสร็จภาษาไทย ตัดกระดาษ และเปิดลิ้นชักเมื่อรับเงินสด เครื่องพิมพ์ Bluetooth ด้านล่างเป็นตัวสำรอง'
-                : (state.builtInPrinterMessage ??
-                      'ไม่พบเครื่องพิมพ์ในตัว จับคู่เครื่องพิมพ์ Thermal ผ่าน Bluetooth แล้วเลือกจากรายการ'),
-            style: AppTypography.bodyM.copyWith(
-              color: AppColors.onSurfaceVariant,
-            ),
-          ),
-          SizedBox(height: AppSpacing.lg.h),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: CommonDropdown<String?>(
-                  label: 'เครื่องพิมพ์ Bluetooth (สำรอง)',
-                  hintText: state.devices.isEmpty
-                      ? 'ไม่พบเครื่องพิมพ์'
-                      : 'เลือกเครื่องพิมพ์',
-                  value: state.selectedMacAddress,
-                  enabled: state.devices.isNotEmpty,
-                  items: [
-                    const CommonDropdownOption<String?>(
-                      value: null,
-                      label: 'ไม่ใช้เครื่องพิมพ์',
-                    ),
-                    ...state.devices.map(
-                      (device) => CommonDropdownOption<String?>(
-                        value: device.macAddress,
-                        label: device.name,
-                      ),
-                    ),
-                  ],
-                  onChanged: state.devices.isEmpty
-                      ? null
-                      : (value) {
-                          if (value == null) {
-                            context.read<PrinterSettingsBloc>().add(
-                              const PrinterSettingsDeviceSelected(
-                                macAddress: '',
-                                deviceName: '',
-                              ),
-                            );
-                            return;
-                          }
-
-                          final device = state.devices.firstWhere(
-                            (item) => item.macAddress == value,
-                          );
-                          context.read<PrinterSettingsBloc>().add(
-                            PrinterSettingsDeviceSelected(
-                              macAddress: device.macAddress,
-                              deviceName: device.name,
-                            ),
-                          );
-                        },
+              Container(
+                width: 44.w,
+                height: 44.w,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppRadius.md.r),
                 ),
+                child: Icon(icon, color: AppColors.primary, size: 22.w),
               ),
               SizedBox(width: AppSpacing.md.w),
-              CommonButton(
-                label: 'รีเฟรช',
-                expand: false,
-                variant: CommonButtonVariant.secondary,
-                isLoading: state.isRefreshingDevices,
-                onPressed: () => context.read<PrinterSettingsBloc>().add(
-                  const PrinterSettingsDevicesRefreshRequested(),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: AppTypography.headingH3),
+                    if (description != null) ...[
+                      SizedBox(height: AppSpacing.xs.h),
+                      Text(
+                        description!,
+                        style: AppTypography.bodyM.copyWith(
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
+              if (trailing != null) ...[
+                SizedBox(width: AppSpacing.md.w),
+                trailing!,
+              ],
             ],
           ),
-          SizedBox(height: AppSpacing.lg.h),
-          CommonDropdown<int>(
-            label: 'ขนาดกระดาษ',
-            value: state.paperWidthMm,
-            items: const [
-              CommonDropdownOption(value: 58, label: '58 mm'),
-              CommonDropdownOption(value: 80, label: '80 mm'),
-            ],
-            onChanged: (value) {
-              if (value == null) {
-                return;
-              }
-
-              context.read<PrinterSettingsBloc>().add(
-                PrinterSettingsPaperWidthChanged(value),
-              );
-            },
-          ),
-          SizedBox(height: AppSpacing.lg.h),
-          CommonButton(
-            label: 'พิมพ์ทดสอบ',
-            expand: false,
-            isLoading: state.isPrintingTest,
-            onPressed: () => context.read<PrinterSettingsBloc>().add(
-              const PrinterSettingsTestPrintRequested(),
-            ),
-          ),
-          if (state.message != null) ...[
-            SizedBox(height: AppSpacing.md.h),
-            Text(
-              state.message!,
-              style: AppTypography.bodyM.copyWith(
-                color: AppColors.onSurfaceVariant,
-              ),
-            ),
+          if (child != null) ...[
+            SizedBox(height: AppSpacing.lg.h),
+            child!,
           ],
         ],
       ),
@@ -298,14 +254,136 @@ class _PrinterSettingsCard extends StatelessWidget {
   }
 }
 
-class _PromptPaySettingsCard extends StatefulWidget {
-  const _PromptPaySettingsCard();
+class _PrinterSettingsBody extends StatelessWidget {
+  const _PrinterSettingsBody({required this.state});
+
+  final PrinterSettingsReady state;
 
   @override
-  State<_PromptPaySettingsCard> createState() => _PromptPaySettingsCardState();
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          state.builtInPrinterReady
+              ? 'ใช้เครื่องพิมพ์ในตัวของ iMin พิมพ์ใบเสร็จภาษาไทย ตัดกระดาษ และเปิดลิ้นชักเมื่อรับเงินสด เครื่องพิมพ์ Bluetooth ด้านล่างเป็นตัวสำรอง'
+              : (state.builtInPrinterMessage ??
+                    'ไม่พบเครื่องพิมพ์ในตัว จับคู่เครื่องพิมพ์ Thermal ผ่าน Bluetooth แล้วเลือกจากรายการ'),
+          style: AppTypography.bodyM.copyWith(
+            color: AppColors.onSurfaceVariant,
+          ),
+        ),
+        SizedBox(height: AppSpacing.lg.h),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: CommonDropdown<String?>(
+                label: 'เครื่องพิมพ์ Bluetooth (สำรอง)',
+                hintText: state.devices.isEmpty
+                    ? 'ไม่พบเครื่องพิมพ์'
+                    : 'เลือกเครื่องพิมพ์',
+                value: state.selectedMacAddress,
+                enabled: state.devices.isNotEmpty,
+                items: [
+                  const CommonDropdownOption<String?>(
+                    value: null,
+                    label: 'ไม่ใช้เครื่องพิมพ์',
+                  ),
+                  ...state.devices.map(
+                    (device) => CommonDropdownOption<String?>(
+                      value: device.macAddress,
+                      label: device.name,
+                    ),
+                  ),
+                ],
+                onChanged: state.devices.isEmpty
+                    ? null
+                    : (value) {
+                        if (value == null) {
+                          context.read<PrinterSettingsBloc>().add(
+                            const PrinterSettingsDeviceSelected(
+                              macAddress: '',
+                              deviceName: '',
+                            ),
+                          );
+                          return;
+                        }
+
+                        final device = state.devices.firstWhere(
+                          (item) => item.macAddress == value,
+                        );
+                        context.read<PrinterSettingsBloc>().add(
+                          PrinterSettingsDeviceSelected(
+                            macAddress: device.macAddress,
+                            deviceName: device.name,
+                          ),
+                        );
+                      },
+              ),
+            ),
+            SizedBox(width: AppSpacing.md.w),
+            CommonButton(
+              label: 'รีเฟรช',
+              expand: false,
+              variant: CommonButtonVariant.secondary,
+              isLoading: state.isRefreshingDevices,
+              onPressed: () => context.read<PrinterSettingsBloc>().add(
+                const PrinterSettingsDevicesRefreshRequested(),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: AppSpacing.lg.h),
+        CommonDropdown<int>(
+          label: 'ขนาดกระดาษ',
+          value: state.paperWidthMm,
+          items: const [
+            CommonDropdownOption(value: 58, label: '58 mm'),
+            CommonDropdownOption(value: 80, label: '80 mm'),
+          ],
+          onChanged: (value) {
+            if (value == null) {
+              return;
+            }
+
+            context.read<PrinterSettingsBloc>().add(
+              PrinterSettingsPaperWidthChanged(value),
+            );
+          },
+        ),
+        SizedBox(height: AppSpacing.lg.h),
+        CommonButton(
+          label: 'พิมพ์ทดสอบ',
+          expand: false,
+          isLoading: state.isPrintingTest,
+          onPressed: () => context.read<PrinterSettingsBloc>().add(
+            const PrinterSettingsTestPrintRequested(),
+          ),
+        ),
+        if (state.message != null) ...[
+          SizedBox(height: AppSpacing.md.h),
+          Text(
+            state.message!,
+            style: AppTypography.bodyM.copyWith(
+              color: AppColors.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
 }
 
-class _PromptPaySettingsCardState extends State<_PromptPaySettingsCard> {
+class _PromptPaySettingsBody extends StatefulWidget {
+  const _PromptPaySettingsBody();
+
+  @override
+  State<_PromptPaySettingsBody> createState() => _PromptPaySettingsBodyState();
+}
+
+class _PromptPaySettingsBodyState extends State<_PromptPaySettingsBody> {
   final _controller = TextEditingController();
   var _seeded = false;
 
@@ -331,41 +409,38 @@ class _PromptPaySettingsCardState extends State<_PromptPaySettingsCard> {
       },
       builder: (context, state) {
         final ready = state is PaymentSettingsReady ? state : null;
-        return CommonCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('PromptPay', style: AppTypography.headingH3),
-              SizedBox(height: AppSpacing.xs.h),
-              Text(
-                'เบอร์โทร 10 หลัก หรือเลขบัตรประชาชน 13 หลัก สำหรับ QR ชำระเงิน',
-                style: AppTypography.bodyM.copyWith(
-                  color: AppColors.onSurfaceVariant,
-                ),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'เบอร์โทร 10 หลัก หรือเลขบัตรประชาชน 13 หลัก สำหรับ QR PromptPay',
+              style: AppTypography.bodyM.copyWith(
+                color: AppColors.onSurfaceVariant,
               ),
-              SizedBox(height: AppSpacing.lg.h),
-              CommonTextField(
-                controller: _controller,
-                label: 'หมายเลข PromptPay',
-                hintText: '0812345678',
-                enabled: ready != null && !ready.isSaving,
-                onChanged: (value) => context.read<PaymentSettingsBloc>().add(
-                  PaymentSettingsPromptPayChanged(value),
-                ),
+            ),
+            SizedBox(height: AppSpacing.lg.h),
+            CommonTextField(
+              controller: _controller,
+              label: 'หมายเลข PromptPay',
+              hintText: '0812345678',
+              enabled: ready != null && !ready.isSaving,
+              onChanged: (value) => context.read<PaymentSettingsBloc>().add(
+                PaymentSettingsPromptPayChanged(value),
               ),
-              SizedBox(height: AppSpacing.md.h),
-              CommonButton(
-                label: 'บันทึก',
-                expand: false,
-                isLoading: ready?.isSaving ?? false,
-                onPressed: ready == null
-                    ? null
-                    : () => context.read<PaymentSettingsBloc>().add(
-                        const PaymentSettingsSaved(),
-                      ),
-              ),
-            ],
-          ),
+            ),
+            SizedBox(height: AppSpacing.md.h),
+            CommonButton(
+              label: 'บันทึก',
+              expand: false,
+              isLoading: ready?.isSaving ?? false,
+              onPressed: ready == null
+                  ? null
+                  : () => context.read<PaymentSettingsBloc>().add(
+                      const PaymentSettingsSaved(),
+                    ),
+            ),
+          ],
         );
       },
     );

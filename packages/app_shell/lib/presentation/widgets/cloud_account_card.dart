@@ -126,7 +126,7 @@ class _CloudAccountCardState extends State<CloudAccountCard> {
         Text('เข้าสู่ระบบบัญชีคลาวด์', style: AppTypography.headingH4),
         SizedBox(height: AppSpacing.xs.h),
         Text(
-          'ใช้บัญชีผู้จัดการ (อีเมลเดียวกับเว็บ) — เข้าสู่ระบบครั้งเดียวต่อเครื่อง',
+          'ใช้บัญชีพนักงาน (อีเมลเดียวกับเว็บ) — เข้าสู่ระบบครั้งเดียวต่อเครื่อง',
           style: AppTypography.bodyM.copyWith(
             color: AppColors.onSurfaceVariant,
           ),

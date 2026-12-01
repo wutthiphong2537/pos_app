@@ -44,6 +44,15 @@ bool setupPinListenWhen(SetupPinState previous, SetupPinState current) =>
     current is SetupPinFailure ||
     current is SetupPinSignedOut;
 
+bool setupPinFormAutoSubmitWhen(
+  SetupPinFormState previous,
+  SetupPinFormState current,
+) {
+  final wasComplete = previous is SetupPinFormReady && previous.isComplete;
+  final isComplete = current is SetupPinFormReady && current.isComplete;
+  return !wasComplete && isComplete;
+}
+
 class _SetupPinView extends StatelessWidget {
   const _SetupPinView();
 
@@ -64,11 +73,27 @@ class _SetupPinView extends StatelessWidget {
     }
   }
 
+  void _onFormReady(BuildContext context, SetupPinFormState state) {
+    if (context.read<SetupPinBloc>().state is SetupPinLoading) {
+      return;
+    }
+    final ready = state as SetupPinFormReady;
+    context.read<SetupPinBloc>().add(SetupPinSubmitted(ready.pin));
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BlocListener<SetupPinBloc, SetupPinState>(
-      listenWhen: setupPinListenWhen,
-      listener: _onState,
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<SetupPinBloc, SetupPinState>(
+          listenWhen: setupPinListenWhen,
+          listener: _onState,
+        ),
+        BlocListener<SetupPinFormBloc, SetupPinFormState>(
+          listenWhen: setupPinFormAutoSubmitWhen,
+          listener: _onFormReady,
+        ),
+      ],
       child: BlocBuilder<SetupPinFormBloc, SetupPinFormState>(
         builder: (context, formState) {
           final ready = formState is SetupPinFormReady ? formState : null;
@@ -77,59 +102,75 @@ class _SetupPinView extends StatelessWidget {
             subtitle: ready?.confirming ?? false
                 ? 'กรอก PIN อีกครั้งเพื่อยืนยัน'
                 : 'ตั้ง PIN 4 หลักสำหรับเปิดแอปครั้งถัดไป',
-            child: Column(
-              children: [
-                PinDots(
-                  filled: ready?.masked(ready.activePin) ?? '',
-                  length: ready?.maxLength ?? 4,
-                ),
-                if (ready?.error == SetupPinFormError.mismatch) ...[
-                  SizedBox(height: AppSpacing.sm.h),
-                  Text(
-                    'PIN ไม่ตรงกัน ลองใหม่อีกครั้ง',
-                    style: AppTypography.bodyM.copyWith(color: AppColors.error),
+            child: BlocBuilder<SetupPinBloc, SetupPinState>(
+              builder: (context, saveState) {
+                final isLoading = saveState is SetupPinLoading;
+                return CommonCard(
+                  width: 360.w,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xl.w,
+                    vertical: AppSpacing.xl.h,
                   ),
-                ],
-                SizedBox(height: AppSpacing.sm.h),
-                Expanded(
-                  child: PinPad(
-                    onDigit: (digit) => context.read<SetupPinFormBloc>().add(
-                      SetupPinFormDigitPressed(digit),
-                    ),
-                    onBackspace: () => context.read<SetupPinFormBloc>().add(
-                      const SetupPinFormBackspacePressed(),
-                    ),
-                  ),
-                ),
-                SizedBox(height: AppSpacing.sm.h),
-                BlocBuilder<SetupPinBloc, SetupPinState>(
-                  builder: (context, saveState) {
-                    final isLoading = saveState is SetupPinLoading;
-                    return Column(
-                      children: [
-                        CommonButton(
-                          label: 'บันทึก PIN',
-                          isLoading: isLoading,
-                          onPressed:
-                              ready == null || !ready.isComplete || isLoading
-                              ? null
-                              : () => context.read<SetupPinBloc>().add(
-                                  SetupPinSubmitted(ready.pin),
-                                ),
-                        ),
-                        TextButton(
-                          onPressed: isLoading
-                              ? null
-                              : () => context.read<SetupPinBloc>().add(
-                                  const SetupPinSignOutRequested(),
-                                ),
-                          child: const Text('ใช้บัญชีอื่น'),
+                  backgroundColor: AppColors.surface,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.pin_outlined,
+                        size: 36.w,
+                        color: AppColors.primary,
+                      ),
+                      SizedBox(height: AppSpacing.lg.h),
+                      PinDots(
+                        filled: ready?.masked(ready.activePin) ?? '',
+                        length: ready?.maxLength ?? 4,
+                      ),
+                      if (ready?.error == SetupPinFormError.mismatch) ...[
+                        SizedBox(height: AppSpacing.sm.h),
+                        Text(
+                          'PIN ไม่ตรงกัน ลองใหม่อีกครั้ง',
+                          style: AppTypography.bodyM.copyWith(
+                            color: AppColors.error,
+                          ),
                         ),
                       ],
-                    );
-                  },
-                ),
-              ],
+                      SizedBox(height: AppSpacing.xl.h),
+                      PinPad(
+                        enabled: !isLoading,
+                        onDigit: (digit) =>
+                            context.read<SetupPinFormBloc>().add(
+                              SetupPinFormDigitPressed(digit),
+                            ),
+                        onBackspace: () =>
+                            context.read<SetupPinFormBloc>().add(
+                              const SetupPinFormBackspacePressed(),
+                            ),
+                      ),
+                      SizedBox(height: AppSpacing.lg.h),
+                      if (isLoading)
+                        SizedBox(
+                          width: 28.w,
+                          height: 28.w,
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2,
+                          ),
+                        )
+                      else
+                        TextButton(
+                          onPressed: () => context.read<SetupPinBloc>().add(
+                            const SetupPinSignOutRequested(),
+                          ),
+                          child: Text(
+                            'ใช้บัญชีอื่น',
+                            style: AppTypography.bodyM.copyWith(
+                              color: AppColors.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
             ),
           );
         },

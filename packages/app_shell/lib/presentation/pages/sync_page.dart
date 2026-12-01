@@ -81,6 +81,34 @@ class _SyncPageState extends State<SyncPage> {
                     ),
                   ),
                 ),
+                SizedBox(height: AppSpacing.lg.h),
+                Text('ประวัติการซิงค์', style: AppTypography.headingH4),
+                SizedBox(height: AppSpacing.md.h),
+                StreamBuilder<List<SyncLogEntry>>(
+                  stream: _syncService.watchRecentLogs(),
+                  builder: (context, logSnapshot) {
+                    final logs = logSnapshot.data ?? const <SyncLogEntry>[];
+                    if (logs.isEmpty) {
+                      return CommonCard(
+                        child: Text(
+                          'ยังไม่มีประวัติ — กดซิงค์แล้วจะบันทึกที่นี่',
+                          style: AppTypography.bodyM.copyWith(
+                            color: AppColors.onSurfaceVariant,
+                          ),
+                        ),
+                      );
+                    }
+                    return Column(
+                      children: [
+                        for (final log in logs)
+                          Padding(
+                            padding: EdgeInsets.only(bottom: AppSpacing.sm.h),
+                            child: _SyncLogCard(log: log),
+                          ),
+                      ],
+                    );
+                  },
+                ),
               ],
             ),
           );
@@ -291,4 +319,67 @@ class _SyncBucketCard extends StatelessWidget {
         'productImages' => Icons.image_outlined,
         _ => Icons.cloud_outlined,
       };
+}
+
+class _SyncLogCard extends StatelessWidget {
+  const _SyncLogCard({required this.log});
+
+  final SyncLogEntry log;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = log.isSuccess ? AppColors.successDark : AppColors.error;
+    return CommonCard(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            log.isSuccess ? Icons.check_circle_outline : Icons.error_outline,
+            color: color,
+            size: 22.w,
+          ),
+          SizedBox(width: AppSpacing.md.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        log.triggerLabel,
+                        style: AppTypography.headingH4,
+                      ),
+                    ),
+                    Text(
+                      log.finishedAt.toThaiDateTimeRow(),
+                      style: AppTypography.captionM.copyWith(
+                        color: AppColors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: AppSpacing.xs.h),
+                Text(
+                  log.summaryText,
+                  style: AppTypography.bodyM.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                  ),
+                ),
+                if (log.errorMessage != null) ...[
+                  SizedBox(height: AppSpacing.xs.h),
+                  Text(
+                    log.errorMessage!,
+                    style: AppTypography.captionM.copyWith(
+                      color: AppColors.error,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

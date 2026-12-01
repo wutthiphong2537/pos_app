@@ -15,8 +15,12 @@ import 'package:sales/data/printers/bluetooth_receipt_printer.dart' as _i475;
 import 'package:sales/data/printers/device_receipt_printer.dart' as _i445;
 import 'package:sales/data/printers/imin_built_in_printer.dart' as _i267;
 import 'package:sales/data/repositories/sale_repository_impl.dart' as _i999;
+import 'package:sales/data/repositories/sales_display_preferences_impl.dart'
+    as _i178;
 import 'package:sales/domain/repositories/receipt_printer.dart' as _i798;
 import 'package:sales/domain/repositories/sale_repository.dart' as _i44;
+import 'package:sales/domain/repositories/sales_display_preferences.dart'
+    as _i521;
 import 'package:sales/domain/usecases/complete_sale_usecase.dart' as _i310;
 import 'package:sales/domain/usecases/open_cash_drawer_usecase.dart' as _i331;
 import 'package:sales/domain/usecases/print_receipt_usecase.dart' as _i478;
@@ -27,6 +31,7 @@ import 'package:sales/presentation/bloc/recent_sales/recent_sales_bloc.dart'
     as _i726;
 import 'package:sales/presentation/bloc/sales_catalog/sales_catalog_bloc.dart'
     as _i769;
+import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
 class SalesPackageModule extends _i526.MicroPackageModule {
 // initializes the registration of main-scope dependencies inside of GetIt
@@ -37,9 +42,12 @@ class SalesPackageModule extends _i526.MicroPackageModule {
         () => _i267.IminBuiltInPrinter());
     gh.lazySingleton<_i475.BluetoothReceiptPrinter>(() =>
         _i475.BluetoothReceiptPrinter(gh<_i107.PrinterSettingsRepository>()));
+    gh.lazySingleton<_i521.SalesDisplayPreferences>(
+        () => _i178.SalesDisplayPreferencesImpl(gh<_i460.SharedPreferences>()));
     gh.factory<_i769.SalesCatalogBloc>(() => _i769.SalesCatalogBloc(
           gh<_i561.WatchActiveProductsUseCase>(),
           gh<_i561.GetCategoriesUseCase>(),
+          gh<_i521.SalesDisplayPreferences>(),
         ));
     gh.lazySingleton<_i751.SaleLocalDataSource>(
         () => _i751.SaleLocalDataSourceImpl(

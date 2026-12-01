@@ -10,6 +10,7 @@ import '../../daos/product_dao.dart';
 import '../../daos/sale_dao.dart';
 import '../../daos/staff_dao.dart';
 import '../../daos/sync_entity_dao.dart';
+import '../../daos/sync_log_dao.dart';
 import '../../daos/sync_outbox_dao.dart';
 import '../../database/app_database.dart';
 
@@ -53,6 +54,9 @@ abstract class AppDatabaseRegisterModule {
 
   @lazySingleton
   SyncOutboxDao syncOutboxDao(AppDatabase database) => database.syncOutboxDao;
+
+  @lazySingleton
+  SyncLogDao syncLogDao(AppDatabase database) => database.syncLogDao;
 
   @lazySingleton
   SyncEntityDao syncEntityDao(AppDatabase database) => database.syncEntityDao;

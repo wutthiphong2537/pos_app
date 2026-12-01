@@ -2,6 +2,7 @@ import 'package:common/common.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
+import 'package:sales/domain/entities/built_in_printer_status.dart';
 import 'package:sales/domain/entities/cart_item_entity.dart';
 import 'package:sales/domain/usecases/print_receipt_usecase.dart';
 
@@ -29,8 +30,20 @@ class PrinterSettingsBloc
   ) async {
     try {
       final macAddress = await _printerSettings.getPrinterMacAddress();
-      final builtIn = await _printReceiptUseCase.builtInPrinterStatus();
       var paperWidthMm = await _printerSettings.getPaperWidthMm();
+
+      // Show the card immediately — native printer/BT probes can hang.
+      emit(
+        PrinterSettingsReady(
+          devices: const [],
+          selectedMacAddress: macAddress,
+          selectedDeviceName: macAddress,
+          paperWidthMm: paperWidthMm,
+          isRefreshingDevices: true,
+        ),
+      );
+
+      final builtIn = await _safeBuiltInStatus();
       if (builtIn.present && !await _printerSettings.hasSavedPaperWidth()) {
         paperWidthMm = 80;
         await _printerSettings.savePaperWidthMm(80);
@@ -153,24 +166,45 @@ class PrinterSettingsBloc
       emit(
         current.copyWith(
           isPrintingTest: false,
-          message: current.builtInPrinterReady
+          message: current.builtInPrinterReady &&
+                  (current.selectedMacAddress == null ||
+                      current.selectedMacAddress!.isEmpty)
               ? 'ส่งใบเสร็จทดสอบไปเครื่องพิมพ์ในตัวแล้ว'
               : 'ส่งใบเสร็จทดสอบแล้ว',
         ),
       );
     } on Object catch (error) {
-      emit(current.copyWith(isPrintingTest: false, message: error.toString()));
+      emit(
+        current.copyWith(
+          isPrintingTest: false,
+          message: _shortError(error),
+        ),
+      );
+    }
+  }
+
+  static const _probeTimeout = Duration(seconds: 4);
+
+  Future<BuiltInPrinterStatus> _safeBuiltInStatus() async {
+    try {
+      return await _printReceiptUseCase
+          .builtInPrinterStatus()
+          .timeout(_probeTimeout);
+    } on Object {
+      return const BuiltInPrinterStatus.absent();
     }
   }
 
   Future<List<PrinterDeviceOption>> _loadDevices() async {
     try {
-      final bluetoothEnabled = await PrintBluetoothThermal.bluetoothEnabled;
+      final bluetoothEnabled = await PrintBluetoothThermal.bluetoothEnabled
+          .timeout(_probeTimeout);
       if (!bluetoothEnabled) {
         return const [];
       }
 
-      final devices = await PrintBluetoothThermal.pairedBluetooths;
+      final devices = await PrintBluetoothThermal.pairedBluetooths
+          .timeout(_probeTimeout);
       return devices
           .map(
             (device) => PrinterDeviceOption(
@@ -199,5 +233,15 @@ class PrinterSettingsBloc
     }
 
     return macAddress;
+  }
+
+  static String _shortError(Object error) {
+    final text = error.toString();
+    // Avoid dumping full Android stack traces into the settings card.
+    final firstLine = text.split('\n').first.trim();
+    if (firstLine.length <= 240) {
+      return firstLine;
+    }
+    return '${firstLine.substring(0, 240)}…';
   }
 }

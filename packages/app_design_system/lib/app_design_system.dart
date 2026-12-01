@@ -9,6 +9,8 @@ export 'core/theme/app_typography.dart';
 export 'core/theme/common_theme.dart';
 export 'core/theme/design_system_theme.dart';
 export 'presentation/widgets/badges/common_badge.dart';
+export 'presentation/widgets/badges/common_status_badge.dart';
+
 export 'presentation/widgets/buttons/common_button.dart';
 export 'presentation/widgets/cards/common_card.dart';
 export 'presentation/widgets/cards/common_horizontal_card.dart';
@@ -17,6 +19,7 @@ export 'presentation/widgets/design_system_material_app.dart';
 export 'presentation/widgets/dialogs/common_dialog.dart';
 export 'presentation/widgets/inputs/common_dropdown.dart';
 export 'presentation/widgets/inputs/common_search_bar.dart';
+export 'presentation/widgets/inputs/common_switch.dart';
 export 'presentation/widgets/inputs/common_text_field.dart';
 export 'presentation/widgets/navigation/common_nav_bar.dart';
 export 'presentation/widgets/progress/common_loader.dart';

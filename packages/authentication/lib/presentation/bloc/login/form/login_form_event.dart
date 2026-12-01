@@ -36,3 +36,12 @@ final class LoginFormPasswordVisibilityToggled extends LoginFormEvent {
 final class LoginFormPasswordCleared extends LoginFormEvent {
   const LoginFormPasswordCleared();
 }
+
+final class LoginFormRememberMeToggled extends LoginFormEvent {
+  const LoginFormRememberMeToggled();
+}
+
+/// Persist or clear remembered email after a successful login.
+final class LoginFormPersistRememberMeRequested extends LoginFormEvent {
+  const LoginFormPersistRememberMeRequested();
+}

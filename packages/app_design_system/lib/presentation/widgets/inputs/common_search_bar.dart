@@ -28,6 +28,7 @@ class CommonSearchBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final commonTheme = context.commonTheme;
+    final radius = BorderRadius.circular(AppRadius.pill.r);
 
     return TextField(
       controller: controller,
@@ -35,37 +36,48 @@ class CommonSearchBar extends StatelessWidget {
       onSubmitted: onSubmitted,
       enabled: enabled,
       autofocus: autofocus,
-      style: AppTypography.bodyM,
+      style: AppTypography.bodyM.copyWith(color: AppColors.onSurface),
+      cursorColor: commonTheme.primary,
       decoration: InputDecoration(
         hintText: hintText,
         hintStyle: AppTypography.bodyM.copyWith(
-          color: commonTheme.onSurfaceVariant,
+          color: AppColors.neutralDarkLightest,
         ),
-        prefixIcon: Icon(
-          Icons.search,
-          size: 16.sp,
-          color: AppColors.neutralDarkDark,
+        prefixIcon: Padding(
+          padding: EdgeInsets.only(left: AppSpacing.md.w, right: AppSpacing.sm.w),
+          child: Icon(
+            Icons.search_rounded,
+            size: 20.sp,
+            color: AppColors.neutralDarkLight,
+          ),
         ),
         prefixIconConstraints: BoxConstraints(
-          minWidth: 16.w,
-          minHeight: 16.w,
+          minWidth: 44.w,
+          minHeight: 44.h,
         ),
         filled: true,
-        fillColor: AppColors.neutralLightLight,
+        fillColor: AppColors.surface,
+        isDense: true,
         contentPadding: EdgeInsets.symmetric(
           horizontal: AppSpacing.md.w,
-          vertical: 12.h,
+          vertical: 14.h,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.pill.r),
-          borderSide: BorderSide.none,
+          borderRadius: radius,
+          borderSide: const BorderSide(color: AppColors.outline),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.pill.r),
-          borderSide: BorderSide.none,
+          borderRadius: radius,
+          borderSide: const BorderSide(color: AppColors.outline),
+        ),
+        disabledBorder: OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: BorderSide(
+            color: AppColors.outline.withValues(alpha: 0.5),
+          ),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.pill.r),
+          borderRadius: radius,
           borderSide: BorderSide(color: commonTheme.primary, width: 1.5.w),
         ),
       ),

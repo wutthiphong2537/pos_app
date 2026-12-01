@@ -69,10 +69,7 @@ class _ProductsPageState extends State<ProductsPage> {
 }
 
 class _ProductsView extends StatelessWidget {
-  const _ProductsView({
-    required this.searchController,
-    required this.session,
-  });
+  const _ProductsView({required this.searchController, required this.session});
 
   final TextEditingController searchController;
   final StaffSession? session;
@@ -95,10 +92,7 @@ class _ProductsView extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        'สินค้า',
-                        style: AppTypography.displayTitle,
-                      ),
+                      child: Text('สินค้า', style: AppTypography.displayTitle),
                     ),
                     if (_isManager) ...[
                       CommonButton(
@@ -139,88 +133,94 @@ class _ProductsView extends StatelessWidget {
                     ],
                   ],
                 ),
-              SizedBox(height: AppSpacing.lg.h),
-              CommonSearchBar(
-                controller: searchController,
-                hintText: 'ค้นหาชื่อ, บาร์โค้ด, SKU',
-                onChanged: (value) => context
-                    .read<ProductListBloc>()
-                    .add(ProductListSearchChanged(value)),
-              ),
-              SizedBox(height: AppSpacing.md.h),
-              BlocBuilder<ProductListBloc, ProductListState>(
-                buildWhen: (previous, current) =>
-                    previous is ProductListReady || current is ProductListReady,
-                builder: (context, state) {
-                  if (state is! ProductListReady) {
-                    return const SizedBox.shrink();
-                  }
+                SizedBox(height: AppSpacing.lg.h),
+                CommonSearchBar(
+                  controller: searchController,
+                  hintText: 'ค้นหาชื่อ, บาร์โค้ด, SKU',
+                  onChanged: (value) => context.read<ProductListBloc>().add(
+                    ProductListSearchChanged(value),
+                  ),
+                ),
+                SizedBox(height: AppSpacing.md.h),
+                BlocBuilder<ProductListBloc, ProductListState>(
+                  buildWhen: (previous, current) =>
+                      previous is ProductListReady ||
+                      current is ProductListReady,
+                  builder: (context, state) {
+                    if (state is! ProductListReady) {
+                      return const SizedBox.shrink();
+                    }
 
-                  return Row(
-                    children: [
-                      Expanded(
-                        flex: 2,
-                        child: CommonDropdown<String?>(
-                          hintText: state.categories.isEmpty
-                              ? 'ยังไม่มีหมวดหมู่'
-                              : 'ทุกหมวดหมู่',
-                          value: state.selectedCategoryId,
-                          enabled: state.categories.isNotEmpty,
-                          items: [
-                            const CommonDropdownOption<String?>(
-                              value: null,
-                              label: 'ทุกหมวดหมู่',
-                            ),
-                            ...state.categories.map(
-                              (category) => CommonDropdownOption<String?>(
-                                value: category.id,
-                                label: category.name,
+                    return Row(
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: CommonDropdown<String?>(
+                            hintText: state.categories.isEmpty
+                                ? 'ยังไม่มีหมวดหมู่'
+                                : 'ทุกหมวดหมู่',
+                            value: state.selectedCategoryId,
+                            enabled: state.categories.isNotEmpty,
+                            items: [
+                              const CommonDropdownOption<String?>(
+                                value: null,
+                                label: 'ทุกหมวดหมู่',
+                              ),
+                              ...state.categories.map(
+                                (category) => CommonDropdownOption<String?>(
+                                  value: category.id,
+                                  label: category.name,
+                                ),
+                              ),
+                            ],
+                            onChanged: state.categories.isEmpty
+                                ? null
+                                : (value) => context
+                                      .read<ProductListBloc>()
+                                      .add(ProductListCategoryChanged(value)),
+                          ),
+                        ),
+                        SizedBox(width: AppSpacing.lg.w),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'แสดงปิดใช้งาน',
+                              style: AppTypography.bodyM.copyWith(
+                                color: AppColors.onSurfaceVariant,
                               ),
                             ),
-                          ],
-                          onChanged: state.categories.isEmpty
-                              ? null
-                              : (value) => context.read<ProductListBloc>().add(
-                                    ProductListCategoryChanged(value),
-                                  ),
-                        ),
-                      ),
-                      SizedBox(width: AppSpacing.lg.w),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'แสดงปิดใช้งาน',
-                            style: AppTypography.bodyM.copyWith(
-                              color: AppColors.onSurfaceVariant,
+                            SizedBox(width: AppSpacing.sm.w),
+                            Switch(
+                              value: state.showInactive,
+                              onChanged: (value) => context
+                                  .read<ProductListBloc>()
+                                  .add(ProductListShowInactiveToggled(value)),
                             ),
-                          ),
-                          SizedBox(width: AppSpacing.sm.w),
-                          Switch(
-                            value: state.showInactive,
-                            onChanged: (value) => context
-                                .read<ProductListBloc>()
-                                .add(ProductListShowInactiveToggled(value)),
-                          ),
-                        ],
-                      ),
-                    ],
-                  );
-                },
-              ),
-              SizedBox(height: AppSpacing.lg.h),
-              Expanded(
-                child: BlocBuilder<ProductListBloc, ProductListState>(
-                  builder: (context, state) => switch (state) {
-                    ProductListInitial() => _buildLoadingList(),
-                    ProductListReady(:final visibleProducts, :final searchQuery, :final selectedCategoryId) =>
-                      visibleProducts.isEmpty
-                          ? _buildEmptyState(
-                              hasFilters: searchQuery.isNotEmpty ||
-                                  selectedCategoryId != null,
-                            )
-                          : _buildList(context, visibleProducts),
-                    ProductListFailure(:final message) => Center(
+                          ],
+                        ),
+                      ],
+                    );
+                  },
+                ),
+                SizedBox(height: AppSpacing.lg.h),
+                Expanded(
+                  child: BlocBuilder<ProductListBloc, ProductListState>(
+                    builder: (context, state) => switch (state) {
+                      ProductListInitial() => _buildLoadingList(),
+                      ProductListReady(
+                        :final visibleProducts,
+                        :final searchQuery,
+                        :final selectedCategoryId,
+                      ) =>
+                        visibleProducts.isEmpty
+                            ? _buildEmptyState(
+                                hasFilters:
+                                    searchQuery.isNotEmpty ||
+                                    selectedCategoryId != null,
+                              )
+                            : _buildList(context, visibleProducts),
+                      ProductListFailure(:final message) => Center(
                         child: Text(
                           message,
                           style: AppTypography.bodyM.copyWith(
@@ -228,13 +228,13 @@ class _ProductsView extends StatelessWidget {
                           ),
                         ),
                       ),
-                  },
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -251,12 +251,12 @@ class _ProductsView extends StatelessWidget {
     }
 
     context.read<ProductImportExportBloc>().add(
-          ProductExportRequested(
-            categoryId: listState.selectedCategoryId,
-            includeInactive: listState.showInactive,
-            columns: columns,
-          ),
-        );
+      ProductExportRequested(
+        categoryId: listState.selectedCategoryId,
+        includeInactive: listState.showInactive,
+        columns: columns,
+      ),
+    );
   }
 
   Future<void> _onPickImportFile(BuildContext context) async {
@@ -275,8 +275,8 @@ class _ProductsView extends StatelessWidget {
     }
 
     context.read<ProductImportExportBloc>().add(
-          ProductImportPreviewRequested(filePath: path),
-        );
+      ProductImportPreviewRequested(filePath: path),
+    );
   }
 
   Future<void> _onImportExportState(
@@ -293,9 +293,9 @@ class _ProductsView extends StatelessWidget {
       if (!context.mounted) {
         return;
       }
-      context
-          .read<ProductImportExportBloc>()
-          .add(const ProductImportExportReset());
+      context.read<ProductImportExportBloc>().add(
+        const ProductImportExportReset(),
+      );
       return;
     }
 
@@ -310,15 +310,15 @@ class _ProductsView extends StatelessWidget {
 
       if (confirmed == true) {
         context.read<ProductImportExportBloc>().add(
-              ProductImportConfirmed(
-                filePath: state.filePath,
-                mode: state.preview.mode,
-              ),
-            );
+          ProductImportConfirmed(
+            filePath: state.filePath,
+            mode: state.preview.mode,
+          ),
+        );
       } else {
-        context
-            .read<ProductImportExportBloc>()
-            .add(const ProductImportExportReset());
+        context.read<ProductImportExportBloc>().add(
+          const ProductImportExportReset(),
+        );
       }
       return;
     }
@@ -353,19 +353,19 @@ class _ProductsView extends StatelessWidget {
       if (!context.mounted) {
         return;
       }
-      context
-          .read<ProductImportExportBloc>()
-          .add(const ProductImportExportReset());
+      context.read<ProductImportExportBloc>().add(
+        const ProductImportExportReset(),
+      );
       return;
     }
 
     if (state is ProductImportExportFailure) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(state.message)),
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(state.message)));
+      context.read<ProductImportExportBloc>().add(
+        const ProductImportExportReset(),
       );
-      context
-          .read<ProductImportExportBloc>()
-          .add(const ProductImportExportReset());
     }
   }
 
@@ -386,9 +386,7 @@ class _ProductsView extends StatelessWidget {
         hasFilters
             ? 'ไม่พบสินค้าตามเงื่อนไขที่เลือก'
             : 'ยังไม่มีสินค้า — กด "เพิ่มสินค้า" เพื่อเริ่มต้น',
-        style: AppTypography.bodyM.copyWith(
-          color: AppColors.onSurfaceVariant,
-        ),
+        style: AppTypography.bodyM.copyWith(color: AppColors.onSurfaceVariant),
       ),
     );
   }
