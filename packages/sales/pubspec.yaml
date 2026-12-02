@@ -17,6 +17,8 @@ dependencies:
     path: ../app_database
   app_design_system:
     path: ../app_design_system
+  app_sync:
+    path: ../app_sync
   common:
     path: ../common
   products:

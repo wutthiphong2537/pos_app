@@ -6,6 +6,7 @@
 import 'dart:async' as _i687;
 
 import 'package:app_database/app_database.dart' as _i524;
+import 'package:app_sync/app_sync.dart' as _i453;
 import 'package:common/common.dart' as _i107;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:products/products.dart' as _i561;
@@ -14,9 +15,11 @@ import 'package:sales/data/datasources/sale/sale_local_datasource.dart'
 import 'package:sales/data/printers/bluetooth_receipt_printer.dart' as _i475;
 import 'package:sales/data/printers/device_receipt_printer.dart' as _i445;
 import 'package:sales/data/printers/imin_built_in_printer.dart' as _i267;
+import 'package:sales/data/repositories/customer_repository_impl.dart' as _i40;
 import 'package:sales/data/repositories/sale_repository_impl.dart' as _i999;
 import 'package:sales/data/repositories/sales_display_preferences_impl.dart'
     as _i178;
+import 'package:sales/domain/repositories/customer_repository.dart' as _i639;
 import 'package:sales/domain/repositories/receipt_printer.dart' as _i798;
 import 'package:sales/domain/repositories/sale_repository.dart' as _i44;
 import 'package:sales/domain/repositories/sales_display_preferences.dart'
@@ -49,6 +52,11 @@ class SalesPackageModule extends _i526.MicroPackageModule {
           gh<_i561.GetCategoriesUseCase>(),
           gh<_i521.SalesDisplayPreferences>(),
         ));
+    gh.lazySingleton<_i798.ReceiptPrinter>(() => _i445.DeviceReceiptPrinter(
+          gh<_i267.IminBuiltInPrinter>(),
+          gh<_i475.BluetoothReceiptPrinter>(),
+          gh<_i107.PrinterSettingsRepository>(),
+        ));
     gh.lazySingleton<_i751.SaleLocalDataSource>(
         () => _i751.SaleLocalDataSourceImpl(
               gh<_i524.SaleDao>(),
@@ -56,16 +64,18 @@ class SalesPackageModule extends _i526.MicroPackageModule {
               gh<_i524.SyncOutboxDao>(),
               gh<_i524.ProductBatchDao>(),
               gh<_i524.ProductStockByLocationDao>(),
+              gh<_i524.CustomerDao>(),
             ));
-    gh.lazySingleton<_i798.ReceiptPrinter>(() => _i445.DeviceReceiptPrinter(
-          gh<_i267.IminBuiltInPrinter>(),
-          gh<_i475.BluetoothReceiptPrinter>(),
-          gh<_i107.PrinterSettingsRepository>(),
-        ));
     gh.factory<_i331.OpenCashDrawerUseCase>(
         () => _i331.OpenCashDrawerUseCase(gh<_i798.ReceiptPrinter>()));
     gh.factory<_i478.PrintReceiptUseCase>(
         () => _i478.PrintReceiptUseCase(gh<_i798.ReceiptPrinter>()));
+    gh.lazySingleton<_i639.CustomerRepository>(
+        () => _i40.CustomerRepositoryImpl(
+              gh<_i524.CustomerDao>(),
+              gh<_i524.SyncOutboxDao>(),
+              gh<_i453.SyncService>(),
+            ));
     gh.lazySingleton<_i44.SaleRepository>(
         () => _i999.SaleRepositoryImpl(gh<_i751.SaleLocalDataSource>()));
     gh.factory<_i310.CompleteSaleUseCase>(

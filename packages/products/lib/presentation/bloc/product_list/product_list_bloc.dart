@@ -18,7 +18,7 @@ class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
     on<ProductListStarted>(_onStarted);
     on<ProductListSearchChanged>(_onSearchChanged);
     on<ProductListCategoryChanged>(_onCategoryChanged);
-    on<ProductListShowInactiveToggled>(_onShowInactiveToggled);
+    on<ProductListStatusFilterChanged>(_onStatusFilterChanged);
     on<ProductListCategoriesReceived>(_onCategoriesReceived);
     on<ProductListDataReceived>(_onDataReceived);
     on<ProductListStreamFailed>(_onStreamFailed);
@@ -71,13 +71,13 @@ class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
     }
   }
 
-  void _onShowInactiveToggled(
-    ProductListShowInactiveToggled event,
+  void _onStatusFilterChanged(
+    ProductListStatusFilterChanged event,
     Emitter<ProductListState> emit,
   ) {
     final current = state;
     if (current is ProductListReady) {
-      emit(current.copyWith(showInactive: event.showInactive));
+      emit(current.copyWith(statusFilter: event.statusFilter));
     }
   }
 

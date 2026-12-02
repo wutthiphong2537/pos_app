@@ -65,13 +65,16 @@ service cloud.firestore {
 
     // ---------------------------------------------------------------------
     // POS web — master data (products, categories, storage_locations,
-    // expenses, suppliers, purchase_bills) is edited by managers only,
-    // through the stores/** match above. Cashiers may read products for the
-    // (currently hidden) web sell page.
+    // expenses, suppliers, purchase_bills, customers, settings/loyalty)
+    // is edited via stores/** (active staff). Web UI still gates managers.
+    // Cashiers may read products for the (currently hidden) web sell page.
     // Expenses: stores/{storeId}/expenses/{id}
     // Purchases: stores/{storeId}/suppliers/{id},
     //            stores/{storeId}/purchase_bills/{id},
     //            stores/{storeId}/counters/purchase_bills
+    // Customers: stores/{storeId}/customers/{id},
+    //            stores/{storeId}/counters/customers,
+    //            stores/{storeId}/settings/loyalty
     // ---------------------------------------------------------------------
     match /stores/{storeId}/products/{productId} {
       allow read: if isStaff();

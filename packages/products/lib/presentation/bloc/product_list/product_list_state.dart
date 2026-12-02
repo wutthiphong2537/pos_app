@@ -3,6 +3,8 @@ import 'package:equatable/equatable.dart';
 import '../../../domain/entities/category_entity.dart';
 import '../../../domain/entities/product_entity.dart';
 
+enum ProductStatusFilter { all, active, inactive }
+
 sealed class ProductListState extends Equatable {
   const ProductListState();
 
@@ -20,25 +22,38 @@ final class ProductListReady extends ProductListState {
     this.categories = const [],
     this.searchQuery = '',
     this.selectedCategoryId,
-    this.showInactive = false,
+    this.statusFilter = ProductStatusFilter.all,
   });
+
+  /// Sentinel for filtering products without a category (matches web `NO_CATEGORY`).
+  static const noCategoryId = '__none__';
 
   final List<ProductEntity> products;
   final List<CategoryEntity> categories;
   final String searchQuery;
   final String? selectedCategoryId;
-  final bool showInactive;
+  final ProductStatusFilter statusFilter;
 
   List<ProductEntity> get visibleProducts {
     final query = searchQuery.trim().toLowerCase();
 
     return products
-        .where((product) => showInactive || product.isActive)
-        .where(
-          (product) =>
-              selectedCategoryId == null ||
-              product.categoryId == selectedCategoryId,
-        )
+        .where((product) {
+          return switch (statusFilter) {
+            ProductStatusFilter.all => true,
+            ProductStatusFilter.active => product.isActive,
+            ProductStatusFilter.inactive => !product.isActive,
+          };
+        })
+        .where((product) {
+          if (selectedCategoryId == null) {
+            return true;
+          }
+          if (selectedCategoryId == noCategoryId) {
+            return product.categoryId == null || product.categoryId!.isEmpty;
+          }
+          return product.categoryId == selectedCategoryId;
+        })
         .where(
           (product) =>
               query.isEmpty ||
@@ -55,7 +70,7 @@ final class ProductListReady extends ProductListState {
     String? searchQuery,
     String? selectedCategoryId,
     bool clearCategoryFilter = false,
-    bool? showInactive,
+    ProductStatusFilter? statusFilter,
   }) {
     return ProductListReady(
       products: products ?? this.products,
@@ -64,7 +79,7 @@ final class ProductListReady extends ProductListState {
       selectedCategoryId: clearCategoryFilter
           ? null
           : selectedCategoryId ?? this.selectedCategoryId,
-      showInactive: showInactive ?? this.showInactive,
+      statusFilter: statusFilter ?? this.statusFilter,
     );
   }
 
@@ -74,7 +89,7 @@ final class ProductListReady extends ProductListState {
         categories,
         searchQuery,
         selectedCategoryId,
-        showInactive,
+        statusFilter,
       ];
 }
 

@@ -1,16 +1,12 @@
-import 'dart:async';
-
 import 'package:app_design_system/app_design_system.dart';
 import 'package:app_sync/app_sync.dart';
-import 'package:authentication/authentication.dart';
+import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
-/// Email/password sign-in that sync uses for Firestore / Storage rules.
+/// Read-only card for the staff account on Firebase [PosFirebase.projectId].
 class CloudAccountCard extends StatefulWidget {
-  const CloudAccountCard({super.key, required this.onSignedIn});
-
-  final VoidCallback onSignedIn;
+  const CloudAccountCard({super.key});
 
   @override
   State<CloudAccountCard> createState() => _CloudAccountCardState();
@@ -18,67 +14,52 @@ class CloudAccountCard extends StatefulWidget {
 
 class _CloudAccountCardState extends State<CloudAccountCard> {
   late final CloudAccountService _accountService;
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  bool _isBusy = false;
-  String? _errorMessage;
+  late final Future<CloudAccount?> _restoreFuture;
 
   @override
   void initState() {
     super.initState();
     _accountService = GetIt.I<CloudAccountService>();
-  }
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _signIn() async {
-    setState(() {
-      _isBusy = true;
-      _errorMessage = null;
-    });
-    try {
-      await _accountService.signIn(
-        email: _emailController.text,
-        password: _passwordController.text,
-      );
-      if (!mounted) return;
-      _passwordController.clear();
-      widget.onSignedIn();
-    } on CloudAccountException catch (error) {
-      if (!mounted) return;
-      setState(() => _errorMessage = error.message);
-    } finally {
-      if (mounted) setState(() => _isBusy = false);
-    }
-  }
-
-  Future<void> _signOut() async {
-    setState(() => _isBusy = true);
-    await GetIt.I<AuthRepository>().signOut();
-    if (mounted) setState(() => _isBusy = false);
+    _restoreFuture = _accountService.restoreSession();
   }
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<CloudAccount?>(
-      stream: _accountService.accountStream,
-      initialData: _accountService.currentAccount,
-      builder: (context, snapshot) {
-        final account = snapshot.data;
-        return CommonCard(
-          child: account == null ? _buildForm() : _buildSignedIn(account),
+    final projectId = PosFirebase.currentProjectId;
+    if (projectId != null && projectId != PosFirebase.projectId) {
+      return CommonCard(child: _buildWrongProject(projectId));
+    }
+
+    if (!FirebaseInitializer.isAvailable) {
+      return CommonCard(child: _buildDisconnected(firebaseReady: false));
+    }
+
+    return FutureBuilder<CloudAccount?>(
+      future: _restoreFuture,
+      builder: (context, restoreSnapshot) {
+        return StreamBuilder<CloudAccount?>(
+          stream: _accountService.accountStream,
+          initialData: restoreSnapshot.data ?? _accountService.currentAccount,
+          builder: (context, snapshot) {
+            final account = snapshot.data;
+            return CommonCard(
+              child: account == null
+                  ? _buildDisconnected()
+                  : _buildConnected(account),
+            );
+          },
         );
       },
     );
   }
 
-  Widget _buildSignedIn(CloudAccount account) {
+  Widget _buildConnected(CloudAccount account) {
+    final roleLabel = StaffPermissions.isManager(account.role)
+        ? 'ผู้จัดการ'
+        : 'แคชเชียร์';
+
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(
           Icons.verified_user_outlined,
@@ -93,72 +74,90 @@ class _CloudAccountCardState extends State<CloudAccountCard> {
               Text('บัญชีคลาวด์', style: AppTypography.headingH4),
               SizedBox(height: AppSpacing.xs.h),
               Text(
-                account.displayName,
-                style: AppTypography.bodyM.copyWith(
-                  color: AppColors.onSurfaceVariant,
+                'เชื่อมต่อ · ${PosFirebase.projectId}',
+                style: AppTypography.captionM.copyWith(
+                  color: AppColors.successDark,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
+              SizedBox(height: AppSpacing.sm.h),
+              Text(account.displayName, style: AppTypography.headingH3),
+              SizedBox(height: AppSpacing.xs.h),
               Text(
                 account.email,
                 style: AppTypography.bodyM.copyWith(
                   color: AppColors.onSurfaceVariant,
-                  fontSize: 12.sp,
+                ),
+              ),
+              SizedBox(height: 2.h),
+              Text(
+                roleLabel,
+                style: AppTypography.bodyS.copyWith(
+                  color: AppColors.onSurfaceVariant,
                 ),
               ),
             ],
           ),
         ),
-        CommonButton(
-          label: 'ออกจากระบบ',
-          expand: false,
-          variant: CommonButtonVariant.secondary,
-          isLoading: _isBusy,
-          onPressed: _isBusy ? null : () => unawaited(_signOut()),
+      ],
+    );
+  }
+
+  Widget _buildDisconnected({bool firebaseReady = true}) {
+    return Row(
+      children: [
+        Icon(
+          Icons.cloud_off_outlined,
+          color: AppColors.onSurfaceVariant,
+          size: 28.w,
+        ),
+        SizedBox(width: AppSpacing.md.w),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('บัญชีคลาวด์', style: AppTypography.headingH4),
+              SizedBox(height: AppSpacing.xs.h),
+              Text(
+                'โปรเจกต์ ${PosFirebase.projectId}',
+                style: AppTypography.captionM.copyWith(
+                  color: AppColors.onSurfaceVariant,
+                ),
+              ),
+              SizedBox(height: AppSpacing.xs.h),
+              Text(
+                firebaseReady
+                    ? 'ยังไม่ได้เชื่อมต่อ — เข้าสู่ระบบที่หน้า login'
+                    : 'ยังเชื่อมต่อ Firebase ไม่ได้ — ตรวจ google-services / config',
+                style: AppTypography.bodyM.copyWith(
+                  color: AppColors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildForm() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildWrongProject(String actualProjectId) {
+    return Row(
       children: [
-        Text('เข้าสู่ระบบบัญชีคลาวด์', style: AppTypography.headingH4),
-        SizedBox(height: AppSpacing.xs.h),
-        Text(
-          'ใช้บัญชีพนักงาน (อีเมลเดียวกับเว็บ) — เข้าสู่ระบบครั้งเดียวต่อเครื่อง',
-          style: AppTypography.bodyM.copyWith(
-            color: AppColors.onSurfaceVariant,
+        Icon(Icons.error_outline, color: AppColors.error, size: 28.w),
+        SizedBox(width: AppSpacing.md.w),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('บัญชีคลาวด์', style: AppTypography.headingH4),
+              SizedBox(height: AppSpacing.xs.h),
+              Text(
+                'ต้องใช้โปรเจกต์ ${PosFirebase.projectId} เท่านั้น '
+                '(ตอนนี้: $actualProjectId)',
+                style: AppTypography.bodyM.copyWith(color: AppColors.error),
+              ),
+            ],
           ),
-        ),
-        SizedBox(height: AppSpacing.md.h),
-        CommonTextField(
-          controller: _emailController,
-          label: 'อีเมล',
-          hintText: 'manager@shop.com',
-          enabled: !_isBusy,
-          onChanged: (_) => setState(() => _errorMessage = null),
-        ),
-        SizedBox(height: AppSpacing.sm.h),
-        CommonTextField(
-          controller: _passwordController,
-          label: 'รหัสผ่าน',
-          obscureText: true,
-          enabled: !_isBusy,
-          onChanged: (_) => setState(() => _errorMessage = null),
-        ),
-        if (_errorMessage != null) ...[
-          SizedBox(height: AppSpacing.sm.h),
-          Text(
-            _errorMessage!,
-            style: AppTypography.bodyM.copyWith(color: AppColors.error),
-          ),
-        ],
-        SizedBox(height: AppSpacing.md.h),
-        CommonButton(
-          label: 'เข้าสู่ระบบ',
-          isLoading: _isBusy,
-          onPressed: _isBusy ? null : () => unawaited(_signIn()),
         ),
       ],
     );

@@ -7,6 +7,7 @@ import 'dart:async' as _i687;
 
 import 'package:app_database/core/di/injection.dart' as _i137;
 import 'package:app_database/daos/category_dao.dart' as _i890;
+import 'package:app_database/daos/customer_dao.dart' as _i534;
 import 'package:app_database/daos/location_count_dao.dart' as _i713;
 import 'package:app_database/daos/product_batch_dao.dart' as _i172;
 import 'package:app_database/daos/product_dao.dart' as _i302;
@@ -47,6 +48,8 @@ class AppDatabasePackageModule extends _i526.MicroPackageModule {
         () => appDatabaseRegisterModule.saleDao(gh<_i632.AppDatabase>()));
     gh.lazySingleton<_i413.StaffDao>(
         () => appDatabaseRegisterModule.staffDao(gh<_i632.AppDatabase>()));
+    gh.lazySingleton<_i534.CustomerDao>(
+        () => appDatabaseRegisterModule.customerDao(gh<_i632.AppDatabase>()));
     gh.lazySingleton<_i165.SyncOutboxDao>(
         () => appDatabaseRegisterModule.syncOutboxDao(gh<_i632.AppDatabase>()));
     gh.lazySingleton<_i254.SyncLogDao>(

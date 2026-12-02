@@ -43,6 +43,7 @@ final class ProductFormReady extends ProductFormState {
     this.selectedCategoryId,
     this.fieldError,
     this.imageLocalPath,
+    this.imageUrl,
     this.pendingImagePath,
     this.removeImage = false,
     this.isQuickKey = false,
@@ -67,6 +68,7 @@ final class ProductFormReady extends ProductFormState {
   final bool isEditing;
   final ProductFormFieldError? fieldError;
   final String? imageLocalPath;
+  final String? imageUrl;
   final String? pendingImagePath;
   final bool removeImage;
   final bool isQuickKey;
@@ -84,6 +86,20 @@ final class ProductFormReady extends ProductFormState {
     return pendingImagePath ?? imageLocalPath;
   }
 
+  String? get displayImageUrl {
+    if (removeImage || pendingImagePath != null) {
+      return null;
+    }
+    final url = imageUrl?.trim();
+    if (url == null || url.isEmpty) {
+      return null;
+    }
+    return url;
+  }
+
+  bool get hasDisplayImage =>
+      displayImagePath != null || displayImageUrl != null;
+
   bool get canSubmit => name.trim().isNotEmpty;
 
   ProductFormReady copyWith({
@@ -100,6 +116,7 @@ final class ProductFormReady extends ProductFormState {
     ProductFormFieldError? fieldError,
     bool clearFieldError = false,
     String? imageLocalPath,
+    String? imageUrl,
     String? pendingImagePath,
     bool clearPendingImage = false,
     bool? removeImage,
@@ -128,6 +145,7 @@ final class ProductFormReady extends ProductFormState {
       isEditing: isEditing,
       fieldError: clearFieldError ? null : fieldError ?? this.fieldError,
       imageLocalPath: imageLocalPath ?? this.imageLocalPath,
+      imageUrl: imageUrl ?? this.imageUrl,
       pendingImagePath:
           clearPendingImage ? null : pendingImagePath ?? this.pendingImagePath,
       removeImage: removeImage ?? this.removeImage,
@@ -213,6 +231,7 @@ final class ProductFormReady extends ProductFormState {
         isEditing,
         fieldError,
         imageLocalPath,
+        imageUrl,
         pendingImagePath,
         removeImage,
         isQuickKey,

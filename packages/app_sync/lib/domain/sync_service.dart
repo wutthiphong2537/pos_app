@@ -12,7 +12,7 @@ abstract interface class SyncService {
   /// Push all outbox entries then pull remote master data.
   Future<void> syncAll();
 
-  /// Push outbox entries for the given entity types only (no pull).
+  /// Push outbox for [entityTypes], then pull remote data for those types.
   Future<void> syncEntityTypes(List<String> entityTypes, {String? bucketId});
 
   /// Legacy alias for [syncAll].

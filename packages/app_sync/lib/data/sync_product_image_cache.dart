@@ -6,6 +6,14 @@ import 'package:path_provider/path_provider.dart';
 
 @lazySingleton
 class SyncProductImageCache {
+  HttpClient? _client;
+
+  HttpClient get _http {
+    return _client ??= HttpClient()
+      ..connectionTimeout = const Duration(seconds: 15)
+      ..idleTimeout = const Duration(seconds: 30);
+  }
+
   Future<String?> persistFromUrl({
     required String productId,
     required String imageUrl,
@@ -19,10 +27,11 @@ class SyncProductImageCache {
       return null;
     }
 
-    final client = HttpClient();
     try {
-      final request = await client.getUrl(uri);
-      final response = await request.close();
+      final request = await _http.getUrl(uri);
+      final response = await request.close().timeout(
+        const Duration(seconds: 45),
+      );
       if (response.statusCode != HttpStatus.ok) {
         return null;
       }
@@ -44,8 +53,6 @@ class SyncProductImageCache {
       return destination.path;
     } on Object {
       return null;
-    } finally {
-      client.close(force: true);
     }
   }
 

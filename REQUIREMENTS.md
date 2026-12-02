@@ -1,7 +1,7 @@
 # POS Mini Mart — Requirements
 
 > เอกสารเก็บ requirement ก่อนเริ่มพัฒนา `pos_app`  
-> อัปเดตล่าสุด: 2026-12-01 (sidebar tablet collapse/expanded ตาม DreamsPOS Figma)
+> อัปเดตล่าสุด: 2026-12-02 (ซิงค์รูปสินค้า = push only ไม่ pull/download)
 
 ---
 
@@ -45,6 +45,7 @@
 - Touch target ขั้นต่ำ ~48–56dp
 - ตัวเลขยอดเงิน/ราคาอ่านง่ายจากระยะยืนหน้าเคาน์เตอร์
 - Navigation: sidebar ซ้ายแบบ DreamsPOS (collapse ≈72 / expanded ≈252) — ไอคอน+ป้ายเมื่อขยาย, ไอคอนอย่างเดียวเมื่อย่อ; ไม่ใช้ bottom nav แบบมือถือ
+- **ชั่วคราว:** ซ่อนเมนู **คลังสินค้า (Inventory)** และ **รายงาน (Reports)** จาก sidebar แท็บเล็ต (route/branch ยังอยู่ — เปิดเมนูกลับได้ภายหลัง)
 
 ---
 
@@ -210,8 +211,10 @@ DesignSystemTheme.light()  // Material ThemeData + extensions
 - [x] **ติดตามวันหมดอายุ** (optional ต่อ SKU) — ดู §4.1.3
 - [x] ปิดการขายสินค้า (soft delete — `is_active = false`)
 - [x] แสดง thumbnail รูปในรายการสินค้า + grid หน้าขาย (fallback placeholder ถ้าไม่มีรูป)
-- [x] กรองตามหมวดหมู่บนหน้ารายการ
-- [x] แสดงสินค้าที่ปิดการขาย (toggle แสดง inactive)
+- [x] กรองตามหมวดหมู่บนหน้ารายการ (รวมตัวเลือก **ไม่มีหมวดหมู่**)
+- [x] กรองสถานะ **สถานะทั้งหมด / เปิดขาย / ปิดขาย** (dropdown — สอดคล้องเว็บ)
+- [x] **UI รายการแบบตาราง** ใกล้เคียงหน้า Products บนเว็บ — คอลัมน์ SKU, ชื่อ+รูป+บาร์โค้ด, หมวด, ราคา, หน่วย, สต็อก, ไอคอนสถานะอ่านอย่างเดียว (เปิดขาย / ปุ่มลัด / VAT / วันหมดอายุ), ปุ่มดู/แก้ไข
+- [x] แถบเครื่องมือ: ส่งออก / Template / หมวดหมู่ (ไอคอน) + **เพิ่มสินค้า** (ส้ม) + **นำเข้า Excel** (navy)
 - [x] **Export สินค้า** — ดู §4.2.1
 - [x] **Import สินค้า** — ดู §4.2.1
 - [x] **ดาวน์โหลด Template Excel** — ดู §4.2.3
@@ -262,8 +265,9 @@ stores/{storeId}/products/{productId}/image.{ext}
 2. บันทึกสินค้าลง **local DB** ก่อน (มี `image_storage_path` แต่ `image_url` อาจยัง null)
 3. **Enqueue** งานอัปโหลดรูปใน outbox (`app_sync`) — ไม่ block UI — **ทำแล้ว** (`entityType: product_image`)
 4. เมื่อมีเน็ต → อัปโหลดไป Firebase Storage → อัปเดต `image_url` ใน local DB + metadata บน Firestore — **ทำแล้ว** (`FirebaseSyncService`)
-5. **Pull ลงเครื่อง** — หลัง sync ดึง metadata จาก Firestore (paginate 300/หน้า) แล้ว download รูปจาก `imageUrl` → `image_local_path` (`SyncProductImageCache`) — **ทำแล้ว**
-5. ลบรูป → ลบ cache local ทันที + enqueue ลบไฟล์บน Storage
+5. **ซิงค์「รูปสินค้า」** — **push only** (อัปโหลด/ลบจาก outbox) ไม่ pull และไม่ download รูปลงเครื่อง
+6. ตอนซิงค์สินค้า (product pull) ยังโหลดเฉพาะรูปที่ metadata เปลี่ยนในรอบนั้นได้ (ขนาน ≤4) — แยกจากปุ่มซิงค์รูป
+7. ลบรูป → ลบ cache local ทันที + enqueue ลบไฟล์บน Storage
 
 #### กฎและข้อจำกัด
 
@@ -599,7 +603,7 @@ Master ตำแหน่ง + สต็อกแยกตามตำแหน�
 
 - [x] ชำระเงินหลายช่องทาง — โอน, QR PromptPay, บัตร (บิลเก็บ `payment_method`; QR ใช้ PromptPay ID จากหน้าตั้งค่า; โอน/บัตร/QR = ยืนยันรับเงินแล้ว ไม่คิดทอน)
 - [ ] โปรโมชัน & ส่วนลด (รายการ/ทั้งบิล, ซื้อ X แถม Y)
-- [ ] สมาชิก / สะสมแต้ม
+- [x] สมาชิก / สะสมแต้ม — เว็บ `/app/customers` (CRUD + รหัส `CU######`) + ตั้งค่า `stores/default/settings/loyalty`; แท็บเล็ตเลือก/สร้างเร็วตอนขาย, redeem ก่อนชำระ, earn ตาม settings; sync pull/push `customer` / `customer_points` / `loyalty_settings` (**บันทึกตั้งค่าแต้มบนแท็บเล็ต → push Firebase ทันที**); **void ยังไม่ย้อนแต้ม** (TBD)
 - [ ] Pull ข้อมูลจาก Firebase (สินค้า/ราคา/โปรโมชันจากส่วนกลาง)
 - [x] แจ้งเตือนสินค้าใกล้หมด / หมดอายุ — หน้า `/inventory/alerts` (แท็บใกล้หมด + หมดอายุ); หน้าขายยังมี dialog/SnackBar เดิม
 - [ ] Multi-branch (หลายสาขา)
@@ -701,11 +705,11 @@ Master ตำแหน่ง + สต็อกแยกตามตำแหน�
 - Firestore path: `stores/{storeId}/…` (`storeId` จาก `AppConfig`, default `default`)
 - Security rules: `firebase/firestore.rules` + `firebase/storage.rules` (สำเนาจาก `pos_web/firebase/`) — sync เขียน `stores/{storeId}/…` ได้เมื่อ login ด้วย **staff ที่ active** (`users/{uid}` `role: cashier|manager`, `active: true`) ตั้งแต่หน้าเข้าแอป (`CloudAccountService`) — ไม่ใช้ Anonymous Auth แล้ว; ยังไม่ login → sync แจ้ง error — ดู `docs/firebase-rules.md`
   - Custom claims ผูก `storeId` ต่อร้านยัง TBD (multi-branch)
-  - Firebase จำอีเมลไว้บนเครื่อง — เปิดแอปครั้งถัดไปกรอก PIN ที่ตั้งไว้หลังล็อกอิน; กดใช้บัญชีอื่นหรือออกจากระบบที่หน้า `/sync` แล้วต้องใส่อีเมลใหม่ (PIN เดิมของบัญชีนั้นยังใช้ได้)
+  - Firebase จำอีเมลไว้บนเครื่อง — เปิดแอปครั้งถัดไปกรอก PIN ที่ตั้งไว้หลังล็อกอิน; กดใช้บัญชีอื่น (หน้า unlock/setup PIN) หรือออกจากระบบที่ **ตั้งค่า → บัญชี** แล้วต้องใส่อีเมลใหม่ (PIN เดิมของบัญชีนั้นยังใช้ได้)
 - Trigger: กดซิงค์ที่ `/sync` (สองทาง) **หรือ** silent push บิล (`sales_silent`) ทุก 5 นาที / หลังเน็ตกลับ (debounce) — ไม่ auto pull; ไม่ silent ดัน `product_stock`
 - UI:
   - `SyncStatusIndicator` ที่ท้าย `AppSidebar` — กดเปิดหน้า `/sync` + badge จำนวนค้าง (ไม่ sync ทันที)
-  - หน้า `SyncPage` (`packages/app_shell`) — การ์ดต่อชนิด (สินค้า / หมวด / **ตำแหน่งจัดเก็บ** / บิล=`sale`+`sale_void` / รูป) แสดงจำนวนค้าง + ปุ่มซิงค์ต่อชนิด; ปุ่ม **ซิงค์ทั้งหมด** = push outbox ทุกชนิด + pull; ข้อความ error/offline อ่านง่าย
+  - หน้า `SyncPage` (`packages/app_shell`) — **Dashboard ภาพรวมซิงค์ร้าน** (สไตล์ DreamsPOS KPI): การ์ดสีค้างทั้งหมด / เครือข่าย / สถานะซิงค์ / ซิงค์ล่าสุด + การ์ดขาวคิวต่อชนิดพร้อมปุ่มซิงค์; ข้อมูลจาก `SyncOverview` local **ไม่ดึง Firebase Console Usage**; ปุ่ม **ซิงค์ทั้งหมด**; ประวัติ `sync_logs`; **ไม่แสดงการ์ดบัญชี** (ดูที่ตั้งค่า); Firebase โปรเจกต์ `pos-app-3f0c4`
   - **ประวัติการซิงค์ (local)** — ตาราง `sync_logs` (Drift schema v12) บันทึกทุกครั้งที่กดซิงค์สำเร็จ/ล้มเหลว: เวลา, trigger (`all`/bucket), จำนวนที่ push แยกตาม `entityType`, ว่ามี pull หรือไม่, ข้อความ error; เก็บล่าสุด ~100 รายการ; แสดงบน `SyncPage`; API `SyncService.watchRecentLogs`
   - API: `SyncService.overviewStream` / `syncAll` / `syncEntityTypes` / `watchRecentLogs`
 
@@ -736,6 +740,7 @@ Master ตำแหน่ง + สต็อกแยกตามตำแหน�
 - [x] **ซื้อของเข้าร้าน P1** — `/app/suppliers` + `/app/purchases` (`purchase_bills`, counter `PB……`, แนบรูป/PDF, draft/posted/void); สรุปเงินซื้อบน home/reports **ไม่หักจากกำไร** (คนละประเภทกับ expenses); รับเข้าสต็อกยังที่แท็บเล็ต — ดู `pos_web/docs/purchase-accounting-design.md`
 - [x] **ซื้อของเข้าร้าน P2** — ตอนยืนยันใบซื้อ (`posted`) อัปเดต `products.cost` จากทุน/หน่วยล่าสุดต่อ `productId` ในใบ (+ `updatedAt`); ยกเลิกใบไม่ย้อนทุนอัตโนมัติ
 - [ ] **ซื้อของเข้าร้าน P3** — ผูก `tabletMovementId` / รับเข้าอ้างอิงใบซื้อจากแท็บเล็ต
+- [x] **สมาชิกบนเว็บ** — `/app/customers` CRUD + counter `CU######` + ตั้งค่า `settings/loyalty` (earn/redeem); แท็บเล็ตเลือกสมาชิก/ใช้แต้มตอนขาย
 - [ ] **ขายบนเว็บ** — โค้ด `features/sell` + rules `counters/sales` ยังอยู่ แต่ซ่อน route ไว้ (ยังไม่เปิดใช้)
 - [x] แท็บเล็ตไม่เขียนทับการแก้จากเว็บ: การขาย/ปรับสต็อก enqueue outbox `product_stock` → push เฉพาะ `stock` (ถ้า doc ยังไม่มีจึง push ทั้ง doc); การเปลี่ยนสต็อกไม่ขยับ `products.updatedAt` และ `markProductSynced` ไม่ขยับ `updatedAt` แล้ว; pull สต็อกตามตำแหน่งไม่ mark สินค้าเป็น pending; push/pull `isVatable`
 - [x] Rules รวม (แท็บเล็ต + เว็บ + money-monthly) — deploy แล้วที่ `pos-app-3f0c4` (`firestore:rules`, `firestore:indexes`, `storage`). Anonymous ไม่มีสิทธิ์อะไรเลย; แท็บเล็ตใช้บัญชี cashier หรือ manager ที่ active

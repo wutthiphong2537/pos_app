@@ -104,6 +104,7 @@ class ProductFormBloc extends Bloc<ProductFormEvent, ProductFormState> {
           stock: product.stock.toString(),
           isEditing: true,
           imageLocalPath: product.imageLocalPath,
+          imageUrl: product.imageUrl,
           isQuickKey: product.isQuickKey,
           tracksExpiry: product.tracksExpiry,
           expiryAlertDays: (product.expiryAlertDays ?? 7).toString(),

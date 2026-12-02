@@ -37,6 +37,7 @@ class ProductImagePicker extends StatelessWidget {
                   height: 96.w,
                   child: ProductThumbnail(
                     imageLocalPath: state.displayImagePath,
+                    imageUrl: state.displayImageUrl,
                     placeholderLabel: state.name.trim().isEmpty
                         ? null
                         : state.name.trim(),
@@ -58,7 +59,7 @@ class ProductImagePicker extends StatelessWidget {
                         variant: CommonButtonVariant.secondary,
                         onPressed: () => _pickImage(context, ImageSource.gallery),
                       ),
-                      if (state.displayImagePath != null) ...[
+                      if (state.hasDisplayImage) ...[
                         SizedBox(height: AppSpacing.sm.h),
                         CommonButton(
                           label: 'ลบรูป',

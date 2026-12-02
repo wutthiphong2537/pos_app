@@ -4,6 +4,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../daos/category_dao.dart';
+import '../daos/customer_dao.dart';
 import '../daos/location_count_dao.dart';
 import '../daos/product_batch_dao.dart';
 import '../daos/product_dao.dart';
@@ -16,6 +17,8 @@ import '../daos/sync_entity_dao.dart';
 import '../daos/sync_log_dao.dart';
 import '../daos/sync_outbox_dao.dart';
 import '../tables/categories.dart';
+import '../tables/customers.dart';
+import '../tables/loyalty_settings.dart';
 import '../tables/product_batches.dart';
 import '../tables/product_location_assignments.dart';
 import '../tables/product_stock_by_location.dart';
@@ -44,6 +47,8 @@ part 'app_database.g.dart';
     SyncOutbox,
     SyncLogs,
     Staff,
+    Customers,
+    LoyaltySettings,
   ],
   daos: [
     CategoryDao,
@@ -55,6 +60,7 @@ part 'app_database.g.dart';
     ProductLocationAssignmentDao,
     SaleDao,
     StaffDao,
+    CustomerDao,
     SyncOutboxDao,
     SyncLogDao,
     SyncEntityDao,
@@ -64,7 +70,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -125,6 +131,23 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 12) {
             await m.createTable(syncLogs);
+          }
+          if (from < 13) {
+            await m.createTable(customers);
+            await m.createTable(loyaltySettings);
+            await m.addColumn(sales, sales.customerId);
+            await m.addColumn(sales, sales.customerCode);
+            await m.addColumn(sales, sales.customerName);
+            await m.addColumn(sales, sales.pointsRedeemed);
+            await m.addColumn(sales, sales.pointsEarned);
+            await m.addColumn(sales, sales.pointsDiscount);
+            await m.addColumn(sales, sales.earnBahtPerPoint);
+            await m.addColumn(sales, sales.redeemBahtPerPoint);
+            await into(loyaltySettings).insert(
+              LoyaltySettingsCompanion.insert(
+                id: CustomerDao.loyaltySettingsRowId,
+              ),
+            );
           }
         },
       );

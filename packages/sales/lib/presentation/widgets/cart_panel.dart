@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:products/products.dart';
 
+import '../../domain/entities/cart_customer_entity.dart';
 import '../../domain/entities/cart_item_entity.dart';
 import '../../domain/entities/payment_method.dart';
 
@@ -16,6 +17,9 @@ class CartPanel extends StatefulWidget {
     required this.onDecrease,
     required this.onEdit,
     required this.onPay,
+    this.customer,
+    this.onSelectCustomer,
+    this.onClearCustomer,
     this.showImages = true,
     this.onShowImagesChanged,
     this.isCheckoutLoading = false,
@@ -28,6 +32,9 @@ class CartPanel extends StatefulWidget {
   final ValueChanged<String> onDecrease;
   final ValueChanged<CartItemEntity> onEdit;
   final ValueChanged<PaymentMethod> onPay;
+  final CartCustomerEntity? customer;
+  final VoidCallback? onSelectCustomer;
+  final VoidCallback? onClearCustomer;
   final bool showImages;
   final ValueChanged<bool>? onShowImagesChanged;
   final bool isCheckoutLoading;
@@ -56,6 +63,19 @@ class _CartPanelState extends State<CartPanel> {
             totalAmount: widget.totalAmount,
             isExpanded: _isExpanded,
             onToggle: () => setState(() => _isExpanded = !_isExpanded),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.md.w,
+              0,
+              AppSpacing.md.w,
+              AppSpacing.sm.h,
+            ),
+            child: _CustomerRow(
+              customer: widget.customer,
+              onSelect: widget.onSelectCustomer,
+              onClear: widget.onClearCustomer,
+            ),
           ),
           Padding(
             padding: EdgeInsets.fromLTRB(
@@ -528,6 +548,51 @@ class _SmallActionButton extends StatelessWidget {
           color: color ?? AppColors.onSurfaceVariant,
         ),
       ),
+    );
+  }
+}
+
+class _CustomerRow extends StatelessWidget {
+  const _CustomerRow({
+    required this.customer,
+    this.onSelect,
+    this.onClear,
+  });
+
+  final CartCustomerEntity? customer;
+  final VoidCallback? onSelect;
+  final VoidCallback? onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: customer == null
+              ? Text(
+                  'ยังไม่ได้เลือกสมาชิก',
+                  style: AppTypography.bodyS,
+                )
+              : Text(
+                  '${customer!.code} · ${customer!.name} · แต้ม ${customer!.pointsBalance}',
+                  style: AppTypography.bodyS.copyWith(
+                    color: AppColors.selectedOnSurface,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+        ),
+        TextButton(
+          onPressed: onSelect,
+          child: Text(customer == null ? 'เลือกสมาชิก' : 'เปลี่ยน'),
+        ),
+        if (customer != null)
+          IconButton(
+            tooltip: 'ล้างสมาชิก',
+            onPressed: onClear,
+            icon: const Icon(Icons.close, size: 18),
+          ),
+      ],
     );
   }
 }

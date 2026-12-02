@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../domain/entities/category_entity.dart';
 import '../../../domain/entities/product_entity.dart';
+import 'product_list_state.dart';
 
 sealed class ProductListEvent extends Equatable {
   const ProductListEvent();
@@ -32,13 +33,13 @@ final class ProductListCategoryChanged extends ProductListEvent {
   List<Object?> get props => [categoryId];
 }
 
-final class ProductListShowInactiveToggled extends ProductListEvent {
-  const ProductListShowInactiveToggled(this.showInactive);
+final class ProductListStatusFilterChanged extends ProductListEvent {
+  const ProductListStatusFilterChanged(this.statusFilter);
 
-  final bool showInactive;
+  final ProductStatusFilter statusFilter;
 
   @override
-  List<Object?> get props => [showInactive];
+  List<Object?> get props => [statusFilter];
 }
 
 final class ProductListCategoriesReceived extends ProductListEvent {

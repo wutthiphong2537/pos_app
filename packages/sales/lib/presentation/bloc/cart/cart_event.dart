@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:products/products.dart';
 
+import '../../../domain/entities/cart_customer_entity.dart';
+
 sealed class CartEvent extends Equatable {
   const CartEvent();
 
@@ -63,4 +65,13 @@ final class CartItemRemoved extends CartEvent {
 
 final class CartCleared extends CartEvent {
   const CartCleared();
+}
+
+final class CartCustomerSet extends CartEvent {
+  const CartCustomerSet(this.customer);
+
+  final CartCustomerEntity? customer;
+
+  @override
+  List<Object?> get props => [customer];
 }

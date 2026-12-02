@@ -30,6 +30,7 @@ class _NavDestination {
     required this.label,
     required this.branchIndex,
     this.managerOnly = false,
+    this.hidden = false,
   });
 
   final IconData icon;
@@ -37,6 +38,8 @@ class _NavDestination {
   final String label;
   final int branchIndex;
   final bool managerOnly;
+  /// Temporarily hide from sidebar while keeping the shell branch/route.
+  final bool hidden;
 }
 
 class _ShellPageState extends State<ShellPage> {
@@ -62,12 +65,14 @@ class _ShellPageState extends State<ShellPage> {
       label: 'Inventory',
       branchIndex: 2,
       managerOnly: true,
+      hidden: true,
     ),
     _NavDestination(
       icon: Icons.bar_chart_outlined,
       selectedIcon: Icons.bar_chart,
       label: 'Reports',
       branchIndex: 3,
+      hidden: true,
     ),
     _NavDestination(
       icon: Icons.settings_outlined,
@@ -96,6 +101,7 @@ class _ShellPageState extends State<ShellPage> {
         _session != null && StaffPermissions.isManager(_session!.role);
 
     return _allDestinations
+        .where((destination) => !destination.hidden)
         .where((destination) => !destination.managerOnly || isManager)
         .toList();
   }

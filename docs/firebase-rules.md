@@ -53,7 +53,7 @@ firebase deploy --only firestore:rules,firestore:indexes,storage
 
 ## ตรวจว่าใช้งานได้
 
-1. login บัญชีคลาวด์ที่หน้าเข้าแอป (หรือการ์ดบัญชีคลาวด์ที่หน้า `/sync` ถ้ายังไม่เข้า)
+1. login บัญชีคลาวด์ที่หน้าเข้าแอป (ดูบัญชีที่ตั้งค่า → บัญชี)
 2. สร้าง/แก้สินค้าหรือหมวดในแอป
 3. sync indicator / หน้า `/sync` เปลี่ยนเป็น synced
 4. Console → Firestore ควรเห็น `stores/default/categories` และ `products`

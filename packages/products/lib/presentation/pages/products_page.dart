@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_design_system/app_design_system.dart';
 import 'package:app_session/app_session.dart';
 import 'package:common/common.dart';
@@ -18,6 +20,7 @@ import '../bloc/product_list/product_list_state.dart';
 import '../widgets/product_export_columns_dialog.dart';
 import '../widgets/product_import_preview_dialog.dart';
 import '../widgets/product_list_item.dart';
+import '../widgets/product_table_columns.dart';
 
 class ProductsPage extends StatefulWidget {
   const ProductsPage({super.key});
@@ -33,7 +36,7 @@ class _ProductsPageState extends State<ProductsPage> {
   @override
   void initState() {
     super.initState();
-    _loadSession();
+    unawaited(_loadSession());
   }
 
   Future<void> _loadSession() async {
@@ -77,6 +80,9 @@ class _ProductsView extends StatelessWidget {
   bool get _isManager =>
       session != null && StaffPermissions.isManager(session!.role);
 
+  static const _navy = Color(0xFF092C4C);
+  static const _orange = Color(0xFFFF9025);
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<ProductImportExportBloc, ProductImportExportState>(
@@ -89,153 +95,254 @@ class _ProductsView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text('สินค้า', style: AppTypography.displayTitle),
-                    ),
-                    if (_isManager) ...[
-                      CommonButton(
-                        label: 'Template',
-                        expand: false,
-                        variant: CommonButtonVariant.secondary,
-                        onPressed: () => context
-                            .read<ProductImportExportBloc>()
-                            .add(const ProductTemplateExportRequested()),
-                      ),
-                      SizedBox(width: AppSpacing.sm.w),
-                      CommonButton(
-                        label: 'ส่งออก Excel',
-                        expand: false,
-                        variant: CommonButtonVariant.secondary,
-                        onPressed: () => _onExport(context),
-                      ),
-                      SizedBox(width: AppSpacing.sm.w),
-                      CommonButton(
-                        label: 'นำเข้า Excel',
-                        expand: false,
-                        variant: CommonButtonVariant.secondary,
-                        onPressed: () => _onPickImportFile(context),
-                      ),
-                      SizedBox(width: AppSpacing.sm.w),
-                      CommonButton(
-                        label: 'หมวดหมู่',
-                        expand: false,
-                        variant: CommonButtonVariant.secondary,
-                        onPressed: () => context.pushCategories(),
-                      ),
-                      SizedBox(width: AppSpacing.sm.w),
-                      CommonButton(
-                        label: 'เพิ่มสินค้า',
-                        expand: false,
-                        onPressed: () => context.pushCreateProduct(),
-                      ),
-                    ],
-                  ],
-                ),
+                _buildHeader(context),
                 SizedBox(height: AppSpacing.lg.h),
-                CommonSearchBar(
-                  controller: searchController,
-                  hintText: 'ค้นหาชื่อ, บาร์โค้ด, SKU',
-                  onChanged: (value) => context.read<ProductListBloc>().add(
-                    ProductListSearchChanged(value),
-                  ),
-                ),
-                SizedBox(height: AppSpacing.md.h),
-                BlocBuilder<ProductListBloc, ProductListState>(
-                  buildWhen: (previous, current) =>
-                      previous is ProductListReady ||
-                      current is ProductListReady,
-                  builder: (context, state) {
-                    if (state is! ProductListReady) {
-                      return const SizedBox.shrink();
-                    }
-
-                    return Row(
-                      children: [
-                        Expanded(
-                          flex: 2,
-                          child: CommonDropdown<String?>(
-                            hintText: state.categories.isEmpty
-                                ? 'ยังไม่มีหมวดหมู่'
-                                : 'ทุกหมวดหมู่',
-                            value: state.selectedCategoryId,
-                            enabled: state.categories.isNotEmpty,
-                            items: [
-                              const CommonDropdownOption<String?>(
-                                value: null,
-                                label: 'ทุกหมวดหมู่',
-                              ),
-                              ...state.categories.map(
-                                (category) => CommonDropdownOption<String?>(
-                                  value: category.id,
-                                  label: category.name,
-                                ),
-                              ),
-                            ],
-                            onChanged: state.categories.isEmpty
-                                ? null
-                                : (value) => context
-                                      .read<ProductListBloc>()
-                                      .add(ProductListCategoryChanged(value)),
-                          ),
-                        ),
-                        SizedBox(width: AppSpacing.lg.w),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'แสดงปิดใช้งาน',
-                              style: AppTypography.bodyM.copyWith(
-                                color: AppColors.onSurfaceVariant,
-                              ),
-                            ),
-                            SizedBox(width: AppSpacing.sm.w),
-                            Switch(
-                              value: state.showInactive,
-                              onChanged: (value) => context
-                                  .read<ProductListBloc>()
-                                  .add(ProductListShowInactiveToggled(value)),
-                            ),
-                          ],
-                        ),
-                      ],
-                    );
-                  },
-                ),
-                SizedBox(height: AppSpacing.lg.h),
-                Expanded(
-                  child: BlocBuilder<ProductListBloc, ProductListState>(
-                    builder: (context, state) => switch (state) {
-                      ProductListInitial() => _buildLoadingList(),
-                      ProductListReady(
-                        :final visibleProducts,
-                        :final searchQuery,
-                        :final selectedCategoryId,
-                      ) =>
-                        visibleProducts.isEmpty
-                            ? _buildEmptyState(
-                                hasFilters:
-                                    searchQuery.isNotEmpty ||
-                                    selectedCategoryId != null,
-                              )
-                            : _buildList(context, visibleProducts),
-                      ProductListFailure(:final message) => Center(
-                        child: Text(
-                          message,
-                          style: AppTypography.bodyM.copyWith(
-                            color: AppColors.error,
-                          ),
-                        ),
-                      ),
-                    },
-                  ),
-                ),
+                Expanded(child: _buildTableCard(context)),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return BlocBuilder<ProductListBloc, ProductListState>(
+      buildWhen: (previous, current) =>
+          previous is ProductListReady || current is ProductListReady,
+      builder: (context, state) {
+        final ready = state is ProductListReady ? state : null;
+        final visibleCount = ready?.visibleProducts.length ?? 0;
+        final totalCount = ready?.products.length ?? 0;
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('สินค้า', style: AppTypography.displayTitle),
+                  SizedBox(height: 4.h),
+                  Text(
+                    '$visibleCount รายการจากทั้งหมด $totalCount',
+                    style: AppTypography.bodyS.copyWith(
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (_isManager) ...[
+              _ToolbarIconButton(
+                tooltip: 'ส่งออก Excel',
+                icon: Icons.download,
+                iconColor: const Color(0xFF21A366),
+                onPressed: visibleCount == 0 ? null : () => _onExport(context),
+              ),
+              SizedBox(width: AppSpacing.sm.w),
+              _ToolbarIconButton(
+                tooltip: 'ดาวน์โหลด Template',
+                icon: Icons.file_download_outlined,
+                onPressed: () => context
+                    .read<ProductImportExportBloc>()
+                    .add(const ProductTemplateExportRequested()),
+              ),
+              SizedBox(width: AppSpacing.sm.w),
+              _ToolbarIconButton(
+                tooltip: 'จัดการหมวดหมู่',
+                icon: Icons.category_outlined,
+                onPressed: () => context.pushCategories(),
+              ),
+              SizedBox(width: AppSpacing.sm.w),
+              _HeaderButton(
+                label: 'เพิ่มสินค้า',
+                icon: Icons.add,
+                backgroundColor: _orange,
+                onPressed: () => context.pushCreateProduct(),
+              ),
+              SizedBox(width: AppSpacing.sm.w),
+              _HeaderButton(
+                label: 'นำเข้า Excel',
+                icon: Icons.upload_file_outlined,
+                backgroundColor: _navy,
+                onPressed: () => _onPickImportFile(context),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildTableCard(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(5.r),
+        border: Border.all(color: AppColors.outline),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33C6C6C6),
+            blurRadius: 0.5,
+            offset: Offset(0, 1),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          _buildFilterBar(context),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final tableWidth = constraints.maxWidth < ProductTableColumns.minWidth
+                    ? ProductTableColumns.minWidth
+                    : constraints.maxWidth;
+
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: SizedBox(
+                    width: tableWidth,
+                    child: Column(
+                      children: [
+                        const ProductListHeader(),
+                        Expanded(
+                          child: BlocBuilder<ProductListBloc, ProductListState>(
+                            builder: (context, state) => switch (state) {
+                              ProductListInitial() => _buildLoadingList(),
+                              ProductListReady(
+                                :final visibleProducts,
+                                :final searchQuery,
+                                :final selectedCategoryId,
+                                :final statusFilter,
+                              ) =>
+                                visibleProducts.isEmpty
+                                    ? _buildEmptyState(
+                                        hasFilters: searchQuery.isNotEmpty ||
+                                            selectedCategoryId != null ||
+                                            statusFilter !=
+                                                ProductStatusFilter.all,
+                                      )
+                                    : _buildList(context, visibleProducts),
+                              ProductListFailure(:final message) => Center(
+                                  child: Text(
+                                    message,
+                                    style: AppTypography.bodyM.copyWith(
+                                      color: AppColors.error,
+                                    ),
+                                  ),
+                                ),
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterBar(BuildContext context) {
+    return BlocBuilder<ProductListBloc, ProductListState>(
+      buildWhen: (previous, current) =>
+          previous is ProductListReady || current is ProductListReady,
+      builder: (context, state) {
+        if (state is! ProductListReady) {
+          return SizedBox(height: 64.h);
+        }
+
+        return Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg.w,
+            vertical: AppSpacing.md.h,
+          ),
+          decoration: const BoxDecoration(
+            border: Border(
+              bottom: BorderSide(color: AppColors.outline),
+            ),
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 240.w,
+                child: CommonSearchBar(
+                  controller: searchController,
+                  hintText: 'ค้นหา',
+                  onChanged: (value) => context.read<ProductListBloc>().add(
+                        ProductListSearchChanged(value),
+                      ),
+                ),
+              ),
+              const Spacer(),
+              SizedBox(
+                width: 160.w,
+                child: CommonDropdown<ProductStatusFilter>(
+                  hintText: 'สถานะทั้งหมด',
+                  value: state.statusFilter,
+                  items: const [
+                    CommonDropdownOption(
+                      value: ProductStatusFilter.all,
+                      label: 'สถานะทั้งหมด',
+                    ),
+                    CommonDropdownOption(
+                      value: ProductStatusFilter.active,
+                      label: 'เปิดขาย',
+                    ),
+                    CommonDropdownOption(
+                      value: ProductStatusFilter.inactive,
+                      label: 'ปิดขาย',
+                    ),
+                  ],
+                  onChanged: (value) {
+                    if (value == null) {
+                      return;
+                    }
+                    context.read<ProductListBloc>().add(
+                          ProductListStatusFilterChanged(value),
+                        );
+                  },
+                ),
+              ),
+              SizedBox(width: AppSpacing.md.w),
+              SizedBox(
+                width: 180.w,
+                child: CommonDropdown<String?>(
+                  hintText: state.categories.isEmpty
+                      ? 'ยังไม่มีหมวดหมู่'
+                      : 'ทุกหมวดหมู่',
+                  value: state.selectedCategoryId,
+                  enabled: true,
+                  items: [
+                    const CommonDropdownOption<String?>(
+                      value: null,
+                      label: 'ทุกหมวดหมู่',
+                    ),
+                    const CommonDropdownOption<String?>(
+                      value: ProductListReady.noCategoryId,
+                      label: 'ไม่มีหมวดหมู่',
+                    ),
+                    ...state.categories.map(
+                      (category) => CommonDropdownOption<String?>(
+                        value: category.id,
+                        label: category.name,
+                      ),
+                    ),
+                  ],
+                  onChanged: (value) => context
+                      .read<ProductListBloc>()
+                      .add(ProductListCategoryChanged(value)),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -252,8 +359,12 @@ class _ProductsView extends StatelessWidget {
 
     context.read<ProductImportExportBloc>().add(
       ProductExportRequested(
-        categoryId: listState.selectedCategoryId,
-        includeInactive: listState.showInactive,
+        categoryId: listState.selectedCategoryId ==
+                ProductListReady.noCategoryId
+            ? null
+            : listState.selectedCategoryId,
+        includeInactive:
+            listState.statusFilter != ProductStatusFilter.active,
         columns: columns,
       ),
     );
@@ -370,9 +481,8 @@ class _ProductsView extends StatelessWidget {
   }
 
   Widget _buildLoadingList() {
-    return ListView.separated(
-      itemCount: 6,
-      separatorBuilder: (_, _) => SizedBox(height: AppSpacing.md.h),
+    return ListView.builder(
+      itemCount: 8,
       itemBuilder: (_, _) => ProductListItem(
         product: ProductListItem.skeletonPlaceholder,
         isLoading: true,
@@ -392,16 +502,103 @@ class _ProductsView extends StatelessWidget {
   }
 
   Widget _buildList(BuildContext context, List<ProductEntity> products) {
-    return ListView.separated(
+    return ListView.builder(
       itemCount: products.length,
-      separatorBuilder: (_, _) => SizedBox(height: AppSpacing.md.h),
       itemBuilder: (context, index) {
         final product = products[index];
         return ProductListItem(
           product: product,
           onTap: () => context.pushEditProduct(product.id),
+          onEdit: () => context.pushEditProduct(product.id),
         );
       },
+    );
+  }
+}
+
+class _ToolbarIconButton extends StatelessWidget {
+  const _ToolbarIconButton({
+    required this.tooltip,
+    required this.icon,
+    this.iconColor,
+    this.onPressed,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final Color? iconColor;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(5.r),
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(5.r),
+          child: Container(
+            width: 34.w,
+            height: 34.w,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(5.r),
+              border: Border.all(color: AppColors.outline),
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              icon,
+              size: 18.sp,
+              color: enabled
+                  ? (iconColor ?? AppColors.onSurfaceVariant)
+                  : AppColors.neutralLightDarkest,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HeaderButton extends StatelessWidget {
+  const _HeaderButton({
+    required this.label,
+    required this.icon,
+    required this.backgroundColor,
+    required this.onPressed,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color backgroundColor;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 36.h,
+      child: FilledButton.icon(
+        onPressed: onPressed,
+        icon: Icon(icon, size: 16.sp),
+        label: Text(
+          label,
+          style: AppTypography.bodyS.copyWith(
+            color: AppColors.onPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        style: FilledButton.styleFrom(
+          backgroundColor: backgroundColor,
+          foregroundColor: AppColors.onPrimary,
+          elevation: 0,
+          padding: EdgeInsets.symmetric(horizontal: 14.w),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(5.r),
+          ),
+        ),
+      ),
     );
   }
 }

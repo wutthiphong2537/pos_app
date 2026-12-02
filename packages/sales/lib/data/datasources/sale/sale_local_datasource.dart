@@ -6,15 +6,19 @@ import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../domain/entities/cart_customer_entity.dart';
 import '../../../domain/entities/cart_item_entity.dart';
 import '../../../domain/entities/payment_method.dart';
 import '../../../domain/entities/sale_summary_entity.dart';
+import '../../../domain/loyalty/loyalty_points.dart';
 
 abstract interface class SaleLocalDataSource {
   Future<CompletedSaleEntity> completeSale({
     required List<CartItemEntity> items,
     required double amountReceived,
     required PaymentMethod paymentMethod,
+    CartCustomerEntity? customer,
+    int pointsToRedeem = 0,
   });
 
   Future<List<SaleSummaryEntity>> getRecentSales({int limit = 50});
@@ -30,6 +34,7 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
     this._syncOutboxDao,
     this._batchDao,
     this._stockByLocationDao,
+    this._customerDao,
   );
 
   final db.SaleDao _saleDao;
@@ -37,6 +42,7 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
   final db.SyncOutboxDao _syncOutboxDao;
   final db.ProductBatchDao _batchDao;
   final db.ProductStockByLocationDao _stockByLocationDao;
+  final db.CustomerDao _customerDao;
   final Uuid _uuid = const Uuid();
 
   @override
@@ -44,15 +50,59 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
     required List<CartItemEntity> items,
     required double amountReceived,
     required PaymentMethod paymentMethod,
+    CartCustomerEntity? customer,
+    int pointsToRedeem = 0,
   }) async {
     if (items.isEmpty) {
       throw const UnknownException(message: 'ตะกร้าว่าง ไม่สามารถชำระเงินได้');
     }
 
-    final totalAmount = items.fold<double>(
+    final subtotal = items.fold<double>(
       0,
       (sum, item) => sum + item.subtotal,
     );
+
+    final settingsRow = await _customerDao.getLoyaltySettings();
+    final rules = settingsRow == null
+        ? LoyaltyRules.defaults
+        : LoyaltyRules(
+            earnEnabled: settingsRow.earnEnabled,
+            earnBahtPerPoint: settingsRow.earnBahtPerPoint,
+            redeemEnabled: settingsRow.redeemEnabled,
+            redeemBahtPerPoint: settingsRow.redeemBahtPerPoint,
+          );
+
+    var pointsRedeemed = 0;
+    var pointsDiscount = 0.0;
+    var pointsEarned = 0;
+    CartCustomerEntity? attached = customer;
+
+    if (attached != null) {
+      final fresh = await _customerDao.findById(attached.id);
+      final balance = fresh?.pointsBalance ?? attached.pointsBalance;
+      final redeem = calculateRedeemDiscount(
+        pointsRedeemed: pointsToRedeem,
+        pointsBalance: balance,
+        subtotalBaht: subtotal,
+        rules: rules,
+      );
+      pointsRedeemed = redeem.points;
+      pointsDiscount = redeem.discountBaht;
+      final payable = subtotal - pointsDiscount;
+      pointsEarned = calculateEarnedPoints(
+        netBahtAfterDiscount: payable,
+        rules: rules,
+      );
+      attached = CartCustomerEntity(
+        id: attached.id,
+        code: fresh?.code ?? attached.code,
+        name: fresh?.name ?? attached.name,
+        phone: fresh?.phone ?? attached.phone,
+        pointsBalance: balance,
+      );
+    }
+
+    final totalAmount = subtotal - pointsDiscount;
     if (amountReceived < totalAmount) {
       throw const UnknownException(message: 'ยอดที่รับน้อยกว่ายอดชำระ');
     }
@@ -76,6 +126,14 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
       cashReceived: Value(amountReceived),
       changeAmount: Value(changeAmount),
       paymentMethod: Value(paymentMethod.name),
+      customerId: Value(attached?.id),
+      customerCode: Value(attached?.code),
+      customerName: Value(attached?.name),
+      pointsRedeemed: Value(pointsRedeemed),
+      pointsEarned: Value(pointsEarned),
+      pointsDiscount: Value(pointsDiscount),
+      earnBahtPerPoint: Value(rules.earnBahtPerPoint),
+      redeemBahtPerPoint: Value(rules.redeemBahtPerPoint),
       createdAt: now,
     );
 
@@ -136,6 +194,7 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
         'changeAmount': changeAmount,
         'paymentMethod': paymentMethod.name,
         'itemCount': items.length,
+        'customerId': attached?.id,
         'createdAt': now.toIso8601String(),
       }),
       createdAt: now,
@@ -147,6 +206,25 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
       stockMovementEntries: stockMovements,
       outboxEntry: outboxEntry,
     );
+
+    if (attached != null) {
+      final delta = pointsEarned - pointsRedeemed;
+      final nextBalance =
+          (attached.pointsBalance + delta).clamp(0, 1 << 30);
+      await _customerDao.updatePointsBalance(attached.id, nextBalance);
+      if (delta != 0) {
+        await _syncOutboxDao.enqueueUpsert(
+          id: _uuid.v4(),
+          entityType: 'customer_points',
+          entityId: attached.id,
+          payload: jsonEncode({
+            'customerId': attached.id,
+            'delta': delta,
+            'saleId': saleId,
+          }),
+        );
+      }
+    }
 
     for (final item in items) {
       await _syncOutboxDao.enqueueUpsert(

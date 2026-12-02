@@ -43,6 +43,15 @@ class FirestorePaths {
 
   String productImageStoragePath(String productId, String extension) =>
       'stores/$_storeId/products/$productId/image$extension';
+
+  String customersCollection() => '$storeDoc/customers';
+
+  String customerDoc(String customerId) =>
+      '${customersCollection()}/$customerId';
+
+  String customersCounterDoc() => '$storeDoc/counters/customers';
+
+  String loyaltySettingsDoc() => '$storeDoc/settings/loyalty';
 }
 
 FirestorePaths firestorePaths(AppConfig config) =>

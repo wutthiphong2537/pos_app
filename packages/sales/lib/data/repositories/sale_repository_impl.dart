@@ -1,5 +1,6 @@
 import 'package:injectable/injectable.dart';
 
+import '../../domain/entities/cart_customer_entity.dart';
 import '../../domain/entities/cart_item_entity.dart';
 import '../../domain/entities/payment_method.dart';
 import '../../domain/entities/sale_summary_entity.dart';
@@ -17,11 +18,15 @@ class SaleRepositoryImpl implements SaleRepository {
     required List<CartItemEntity> items,
     required double amountReceived,
     required PaymentMethod paymentMethod,
+    CartCustomerEntity? customer,
+    int pointsToRedeem = 0,
   }) {
     return _localDataSource.completeSale(
       items: items,
       amountReceived: amountReceived,
       paymentMethod: paymentMethod,
+      customer: customer,
+      pointsToRedeem: pointsToRedeem,
     );
   }
 

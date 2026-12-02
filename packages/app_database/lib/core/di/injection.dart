@@ -1,6 +1,7 @@
 import 'package:injectable/injectable.dart';
 
 import '../../daos/category_dao.dart';
+import '../../daos/customer_dao.dart';
 import '../../daos/location_count_dao.dart';
 import '../../daos/product_batch_dao.dart';
 import '../../daos/product_location_assignment_dao.dart';
@@ -51,6 +52,9 @@ abstract class AppDatabaseRegisterModule {
 
   @lazySingleton
   StaffDao staffDao(AppDatabase database) => database.staffDao;
+
+  @lazySingleton
+  CustomerDao customerDao(AppDatabase database) => database.customerDao;
 
   @lazySingleton
   SyncOutboxDao syncOutboxDao(AppDatabase database) => database.syncOutboxDao;

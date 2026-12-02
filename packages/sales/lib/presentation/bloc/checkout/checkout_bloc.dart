@@ -29,6 +29,8 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
         items: event.items,
         amountReceived: event.amountReceived,
         paymentMethod: event.paymentMethod,
+        customer: event.customer,
+        pointsToRedeem: event.pointsToRedeem,
       ),
     );
 

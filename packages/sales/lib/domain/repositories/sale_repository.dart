@@ -1,3 +1,4 @@
+import '../entities/cart_customer_entity.dart';
 import '../entities/cart_item_entity.dart';
 import '../entities/payment_method.dart';
 import '../entities/sale_summary_entity.dart';
@@ -7,6 +8,8 @@ abstract interface class SaleRepository {
     required List<CartItemEntity> items,
     required double amountReceived,
     required PaymentMethod paymentMethod,
+    CartCustomerEntity? customer,
+    int pointsToRedeem = 0,
   });
 
   Future<List<SaleSummaryEntity>> getRecentSales({int limit = 50});

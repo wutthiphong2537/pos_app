@@ -15,6 +15,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     on<CartItemRemoved>(_onItemRemoved);
     on<CartCleared>(_onCleared);
     on<CartFeedbackCleared>(_onFeedbackCleared);
+    on<CartCustomerSet>(_onCustomerSet);
   }
 
   void _onProductAdded(CartProductAdded event, Emitter<CartState> emit) {
@@ -165,5 +166,14 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     if (current.feedbackMessage != null) {
       emit(current.copyWith(clearFeedback: true));
     }
+  }
+
+  void _onCustomerSet(CartCustomerSet event, Emitter<CartState> emit) {
+    final current = state as CartReady;
+    if (event.customer == null) {
+      emit(current.copyWith(clearCustomer: true, clearFeedback: true));
+      return;
+    }
+    emit(current.copyWith(customer: event.customer, clearFeedback: true));
   }
 }

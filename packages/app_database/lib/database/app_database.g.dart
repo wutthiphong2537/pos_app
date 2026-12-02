@@ -3752,6 +3752,96 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _customerIdMeta = const VerificationMeta(
+    'customerId',
+  );
+  @override
+  late final GeneratedColumn<String> customerId = GeneratedColumn<String>(
+    'customer_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _customerCodeMeta = const VerificationMeta(
+    'customerCode',
+  );
+  @override
+  late final GeneratedColumn<String> customerCode = GeneratedColumn<String>(
+    'customer_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _customerNameMeta = const VerificationMeta(
+    'customerName',
+  );
+  @override
+  late final GeneratedColumn<String> customerName = GeneratedColumn<String>(
+    'customer_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pointsRedeemedMeta = const VerificationMeta(
+    'pointsRedeemed',
+  );
+  @override
+  late final GeneratedColumn<int> pointsRedeemed = GeneratedColumn<int>(
+    'points_redeemed',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _pointsEarnedMeta = const VerificationMeta(
+    'pointsEarned',
+  );
+  @override
+  late final GeneratedColumn<int> pointsEarned = GeneratedColumn<int>(
+    'points_earned',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _pointsDiscountMeta = const VerificationMeta(
+    'pointsDiscount',
+  );
+  @override
+  late final GeneratedColumn<double> pointsDiscount = GeneratedColumn<double>(
+    'points_discount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _earnBahtPerPointMeta = const VerificationMeta(
+    'earnBahtPerPoint',
+  );
+  @override
+  late final GeneratedColumn<int> earnBahtPerPoint = GeneratedColumn<int>(
+    'earn_baht_per_point',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _redeemBahtPerPointMeta =
+      const VerificationMeta('redeemBahtPerPoint');
+  @override
+  late final GeneratedColumn<int> redeemBahtPerPoint = GeneratedColumn<int>(
+    'redeem_baht_per_point',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
   late final GeneratedColumn<String> status = GeneratedColumn<String>(
@@ -3809,6 +3899,14 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
     exemptAmount,
     receiptNo,
     receiptSeq,
+    customerId,
+    customerCode,
+    customerName,
+    pointsRedeemed,
+    pointsEarned,
+    pointsDiscount,
+    earnBahtPerPoint,
+    redeemBahtPerPoint,
     status,
     createdAt,
     syncStatus,
@@ -3911,6 +4009,75 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
         receiptSeq.isAcceptableOrUnknown(data['receipt_seq']!, _receiptSeqMeta),
       );
     }
+    if (data.containsKey('customer_id')) {
+      context.handle(
+        _customerIdMeta,
+        customerId.isAcceptableOrUnknown(data['customer_id']!, _customerIdMeta),
+      );
+    }
+    if (data.containsKey('customer_code')) {
+      context.handle(
+        _customerCodeMeta,
+        customerCode.isAcceptableOrUnknown(
+          data['customer_code']!,
+          _customerCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('customer_name')) {
+      context.handle(
+        _customerNameMeta,
+        customerName.isAcceptableOrUnknown(
+          data['customer_name']!,
+          _customerNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('points_redeemed')) {
+      context.handle(
+        _pointsRedeemedMeta,
+        pointsRedeemed.isAcceptableOrUnknown(
+          data['points_redeemed']!,
+          _pointsRedeemedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('points_earned')) {
+      context.handle(
+        _pointsEarnedMeta,
+        pointsEarned.isAcceptableOrUnknown(
+          data['points_earned']!,
+          _pointsEarnedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('points_discount')) {
+      context.handle(
+        _pointsDiscountMeta,
+        pointsDiscount.isAcceptableOrUnknown(
+          data['points_discount']!,
+          _pointsDiscountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('earn_baht_per_point')) {
+      context.handle(
+        _earnBahtPerPointMeta,
+        earnBahtPerPoint.isAcceptableOrUnknown(
+          data['earn_baht_per_point']!,
+          _earnBahtPerPointMeta,
+        ),
+      );
+    }
+    if (data.containsKey('redeem_baht_per_point')) {
+      context.handle(
+        _redeemBahtPerPointMeta,
+        redeemBahtPerPoint.isAcceptableOrUnknown(
+          data['redeem_baht_per_point']!,
+          _redeemBahtPerPointMeta,
+        ),
+      );
+    }
     if (data.containsKey('status')) {
       context.handle(
         _statusMeta,
@@ -3990,6 +4157,38 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
         DriftSqlType.int,
         data['${effectivePrefix}receipt_seq'],
       ),
+      customerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_id'],
+      ),
+      customerCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_code'],
+      ),
+      customerName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_name'],
+      ),
+      pointsRedeemed: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}points_redeemed'],
+      )!,
+      pointsEarned: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}points_earned'],
+      )!,
+      pointsDiscount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}points_discount'],
+      )!,
+      earnBahtPerPoint: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}earn_baht_per_point'],
+      ),
+      redeemBahtPerPoint: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}redeem_baht_per_point'],
+      ),
       status: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}status'],
@@ -4027,6 +4226,14 @@ class Sale extends DataClass implements Insertable<Sale> {
   final double exemptAmount;
   final String? receiptNo;
   final int? receiptSeq;
+  final String? customerId;
+  final String? customerCode;
+  final String? customerName;
+  final int pointsRedeemed;
+  final int pointsEarned;
+  final double pointsDiscount;
+  final int? earnBahtPerPoint;
+  final int? redeemBahtPerPoint;
   final String status;
   final DateTime createdAt;
   final String syncStatus;
@@ -4043,6 +4250,14 @@ class Sale extends DataClass implements Insertable<Sale> {
     required this.exemptAmount,
     this.receiptNo,
     this.receiptSeq,
+    this.customerId,
+    this.customerCode,
+    this.customerName,
+    required this.pointsRedeemed,
+    required this.pointsEarned,
+    required this.pointsDiscount,
+    this.earnBahtPerPoint,
+    this.redeemBahtPerPoint,
     required this.status,
     required this.createdAt,
     required this.syncStatus,
@@ -4071,6 +4286,24 @@ class Sale extends DataClass implements Insertable<Sale> {
     }
     if (!nullToAbsent || receiptSeq != null) {
       map['receipt_seq'] = Variable<int>(receiptSeq);
+    }
+    if (!nullToAbsent || customerId != null) {
+      map['customer_id'] = Variable<String>(customerId);
+    }
+    if (!nullToAbsent || customerCode != null) {
+      map['customer_code'] = Variable<String>(customerCode);
+    }
+    if (!nullToAbsent || customerName != null) {
+      map['customer_name'] = Variable<String>(customerName);
+    }
+    map['points_redeemed'] = Variable<int>(pointsRedeemed);
+    map['points_earned'] = Variable<int>(pointsEarned);
+    map['points_discount'] = Variable<double>(pointsDiscount);
+    if (!nullToAbsent || earnBahtPerPoint != null) {
+      map['earn_baht_per_point'] = Variable<int>(earnBahtPerPoint);
+    }
+    if (!nullToAbsent || redeemBahtPerPoint != null) {
+      map['redeem_baht_per_point'] = Variable<int>(redeemBahtPerPoint);
     }
     map['status'] = Variable<String>(status);
     map['created_at'] = Variable<DateTime>(createdAt);
@@ -4104,6 +4337,24 @@ class Sale extends DataClass implements Insertable<Sale> {
       receiptSeq: receiptSeq == null && nullToAbsent
           ? const Value.absent()
           : Value(receiptSeq),
+      customerId: customerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customerId),
+      customerCode: customerCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customerCode),
+      customerName: customerName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customerName),
+      pointsRedeemed: Value(pointsRedeemed),
+      pointsEarned: Value(pointsEarned),
+      pointsDiscount: Value(pointsDiscount),
+      earnBahtPerPoint: earnBahtPerPoint == null && nullToAbsent
+          ? const Value.absent()
+          : Value(earnBahtPerPoint),
+      redeemBahtPerPoint: redeemBahtPerPoint == null && nullToAbsent
+          ? const Value.absent()
+          : Value(redeemBahtPerPoint),
       status: Value(status),
       createdAt: Value(createdAt),
       syncStatus: Value(syncStatus),
@@ -4130,6 +4381,14 @@ class Sale extends DataClass implements Insertable<Sale> {
       exemptAmount: serializer.fromJson<double>(json['exemptAmount']),
       receiptNo: serializer.fromJson<String?>(json['receiptNo']),
       receiptSeq: serializer.fromJson<int?>(json['receiptSeq']),
+      customerId: serializer.fromJson<String?>(json['customerId']),
+      customerCode: serializer.fromJson<String?>(json['customerCode']),
+      customerName: serializer.fromJson<String?>(json['customerName']),
+      pointsRedeemed: serializer.fromJson<int>(json['pointsRedeemed']),
+      pointsEarned: serializer.fromJson<int>(json['pointsEarned']),
+      pointsDiscount: serializer.fromJson<double>(json['pointsDiscount']),
+      earnBahtPerPoint: serializer.fromJson<int?>(json['earnBahtPerPoint']),
+      redeemBahtPerPoint: serializer.fromJson<int?>(json['redeemBahtPerPoint']),
       status: serializer.fromJson<String>(json['status']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
@@ -4151,6 +4410,14 @@ class Sale extends DataClass implements Insertable<Sale> {
       'exemptAmount': serializer.toJson<double>(exemptAmount),
       'receiptNo': serializer.toJson<String?>(receiptNo),
       'receiptSeq': serializer.toJson<int?>(receiptSeq),
+      'customerId': serializer.toJson<String?>(customerId),
+      'customerCode': serializer.toJson<String?>(customerCode),
+      'customerName': serializer.toJson<String?>(customerName),
+      'pointsRedeemed': serializer.toJson<int>(pointsRedeemed),
+      'pointsEarned': serializer.toJson<int>(pointsEarned),
+      'pointsDiscount': serializer.toJson<double>(pointsDiscount),
+      'earnBahtPerPoint': serializer.toJson<int?>(earnBahtPerPoint),
+      'redeemBahtPerPoint': serializer.toJson<int?>(redeemBahtPerPoint),
       'status': serializer.toJson<String>(status),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'syncStatus': serializer.toJson<String>(syncStatus),
@@ -4170,6 +4437,14 @@ class Sale extends DataClass implements Insertable<Sale> {
     double? exemptAmount,
     Value<String?> receiptNo = const Value.absent(),
     Value<int?> receiptSeq = const Value.absent(),
+    Value<String?> customerId = const Value.absent(),
+    Value<String?> customerCode = const Value.absent(),
+    Value<String?> customerName = const Value.absent(),
+    int? pointsRedeemed,
+    int? pointsEarned,
+    double? pointsDiscount,
+    Value<int?> earnBahtPerPoint = const Value.absent(),
+    Value<int?> redeemBahtPerPoint = const Value.absent(),
     String? status,
     DateTime? createdAt,
     String? syncStatus,
@@ -4186,6 +4461,18 @@ class Sale extends DataClass implements Insertable<Sale> {
     exemptAmount: exemptAmount ?? this.exemptAmount,
     receiptNo: receiptNo.present ? receiptNo.value : this.receiptNo,
     receiptSeq: receiptSeq.present ? receiptSeq.value : this.receiptSeq,
+    customerId: customerId.present ? customerId.value : this.customerId,
+    customerCode: customerCode.present ? customerCode.value : this.customerCode,
+    customerName: customerName.present ? customerName.value : this.customerName,
+    pointsRedeemed: pointsRedeemed ?? this.pointsRedeemed,
+    pointsEarned: pointsEarned ?? this.pointsEarned,
+    pointsDiscount: pointsDiscount ?? this.pointsDiscount,
+    earnBahtPerPoint: earnBahtPerPoint.present
+        ? earnBahtPerPoint.value
+        : this.earnBahtPerPoint,
+    redeemBahtPerPoint: redeemBahtPerPoint.present
+        ? redeemBahtPerPoint.value
+        : this.redeemBahtPerPoint,
     status: status ?? this.status,
     createdAt: createdAt ?? this.createdAt,
     syncStatus: syncStatus ?? this.syncStatus,
@@ -4218,6 +4505,30 @@ class Sale extends DataClass implements Insertable<Sale> {
       receiptSeq: data.receiptSeq.present
           ? data.receiptSeq.value
           : this.receiptSeq,
+      customerId: data.customerId.present
+          ? data.customerId.value
+          : this.customerId,
+      customerCode: data.customerCode.present
+          ? data.customerCode.value
+          : this.customerCode,
+      customerName: data.customerName.present
+          ? data.customerName.value
+          : this.customerName,
+      pointsRedeemed: data.pointsRedeemed.present
+          ? data.pointsRedeemed.value
+          : this.pointsRedeemed,
+      pointsEarned: data.pointsEarned.present
+          ? data.pointsEarned.value
+          : this.pointsEarned,
+      pointsDiscount: data.pointsDiscount.present
+          ? data.pointsDiscount.value
+          : this.pointsDiscount,
+      earnBahtPerPoint: data.earnBahtPerPoint.present
+          ? data.earnBahtPerPoint.value
+          : this.earnBahtPerPoint,
+      redeemBahtPerPoint: data.redeemBahtPerPoint.present
+          ? data.redeemBahtPerPoint.value
+          : this.redeemBahtPerPoint,
       status: data.status.present ? data.status.value : this.status,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       syncStatus: data.syncStatus.present
@@ -4241,6 +4552,14 @@ class Sale extends DataClass implements Insertable<Sale> {
           ..write('exemptAmount: $exemptAmount, ')
           ..write('receiptNo: $receiptNo, ')
           ..write('receiptSeq: $receiptSeq, ')
+          ..write('customerId: $customerId, ')
+          ..write('customerCode: $customerCode, ')
+          ..write('customerName: $customerName, ')
+          ..write('pointsRedeemed: $pointsRedeemed, ')
+          ..write('pointsEarned: $pointsEarned, ')
+          ..write('pointsDiscount: $pointsDiscount, ')
+          ..write('earnBahtPerPoint: $earnBahtPerPoint, ')
+          ..write('redeemBahtPerPoint: $redeemBahtPerPoint, ')
           ..write('status: $status, ')
           ..write('createdAt: $createdAt, ')
           ..write('syncStatus: $syncStatus, ')
@@ -4250,7 +4569,7 @@ class Sale extends DataClass implements Insertable<Sale> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     totalAmount,
     cashReceived,
@@ -4262,11 +4581,19 @@ class Sale extends DataClass implements Insertable<Sale> {
     exemptAmount,
     receiptNo,
     receiptSeq,
+    customerId,
+    customerCode,
+    customerName,
+    pointsRedeemed,
+    pointsEarned,
+    pointsDiscount,
+    earnBahtPerPoint,
+    redeemBahtPerPoint,
     status,
     createdAt,
     syncStatus,
     syncedAt,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4282,6 +4609,14 @@ class Sale extends DataClass implements Insertable<Sale> {
           other.exemptAmount == this.exemptAmount &&
           other.receiptNo == this.receiptNo &&
           other.receiptSeq == this.receiptSeq &&
+          other.customerId == this.customerId &&
+          other.customerCode == this.customerCode &&
+          other.customerName == this.customerName &&
+          other.pointsRedeemed == this.pointsRedeemed &&
+          other.pointsEarned == this.pointsEarned &&
+          other.pointsDiscount == this.pointsDiscount &&
+          other.earnBahtPerPoint == this.earnBahtPerPoint &&
+          other.redeemBahtPerPoint == this.redeemBahtPerPoint &&
           other.status == this.status &&
           other.createdAt == this.createdAt &&
           other.syncStatus == this.syncStatus &&
@@ -4300,6 +4635,14 @@ class SalesCompanion extends UpdateCompanion<Sale> {
   final Value<double> exemptAmount;
   final Value<String?> receiptNo;
   final Value<int?> receiptSeq;
+  final Value<String?> customerId;
+  final Value<String?> customerCode;
+  final Value<String?> customerName;
+  final Value<int> pointsRedeemed;
+  final Value<int> pointsEarned;
+  final Value<double> pointsDiscount;
+  final Value<int?> earnBahtPerPoint;
+  final Value<int?> redeemBahtPerPoint;
   final Value<String> status;
   final Value<DateTime> createdAt;
   final Value<String> syncStatus;
@@ -4317,6 +4660,14 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     this.exemptAmount = const Value.absent(),
     this.receiptNo = const Value.absent(),
     this.receiptSeq = const Value.absent(),
+    this.customerId = const Value.absent(),
+    this.customerCode = const Value.absent(),
+    this.customerName = const Value.absent(),
+    this.pointsRedeemed = const Value.absent(),
+    this.pointsEarned = const Value.absent(),
+    this.pointsDiscount = const Value.absent(),
+    this.earnBahtPerPoint = const Value.absent(),
+    this.redeemBahtPerPoint = const Value.absent(),
     this.status = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.syncStatus = const Value.absent(),
@@ -4335,6 +4686,14 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     this.exemptAmount = const Value.absent(),
     this.receiptNo = const Value.absent(),
     this.receiptSeq = const Value.absent(),
+    this.customerId = const Value.absent(),
+    this.customerCode = const Value.absent(),
+    this.customerName = const Value.absent(),
+    this.pointsRedeemed = const Value.absent(),
+    this.pointsEarned = const Value.absent(),
+    this.pointsDiscount = const Value.absent(),
+    this.earnBahtPerPoint = const Value.absent(),
+    this.redeemBahtPerPoint = const Value.absent(),
     this.status = const Value.absent(),
     required DateTime createdAt,
     this.syncStatus = const Value.absent(),
@@ -4355,6 +4714,14 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     Expression<double>? exemptAmount,
     Expression<String>? receiptNo,
     Expression<int>? receiptSeq,
+    Expression<String>? customerId,
+    Expression<String>? customerCode,
+    Expression<String>? customerName,
+    Expression<int>? pointsRedeemed,
+    Expression<int>? pointsEarned,
+    Expression<double>? pointsDiscount,
+    Expression<int>? earnBahtPerPoint,
+    Expression<int>? redeemBahtPerPoint,
     Expression<String>? status,
     Expression<DateTime>? createdAt,
     Expression<String>? syncStatus,
@@ -4373,6 +4740,15 @@ class SalesCompanion extends UpdateCompanion<Sale> {
       if (exemptAmount != null) 'exempt_amount': exemptAmount,
       if (receiptNo != null) 'receipt_no': receiptNo,
       if (receiptSeq != null) 'receipt_seq': receiptSeq,
+      if (customerId != null) 'customer_id': customerId,
+      if (customerCode != null) 'customer_code': customerCode,
+      if (customerName != null) 'customer_name': customerName,
+      if (pointsRedeemed != null) 'points_redeemed': pointsRedeemed,
+      if (pointsEarned != null) 'points_earned': pointsEarned,
+      if (pointsDiscount != null) 'points_discount': pointsDiscount,
+      if (earnBahtPerPoint != null) 'earn_baht_per_point': earnBahtPerPoint,
+      if (redeemBahtPerPoint != null)
+        'redeem_baht_per_point': redeemBahtPerPoint,
       if (status != null) 'status': status,
       if (createdAt != null) 'created_at': createdAt,
       if (syncStatus != null) 'sync_status': syncStatus,
@@ -4393,6 +4769,14 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     Value<double>? exemptAmount,
     Value<String?>? receiptNo,
     Value<int?>? receiptSeq,
+    Value<String?>? customerId,
+    Value<String?>? customerCode,
+    Value<String?>? customerName,
+    Value<int>? pointsRedeemed,
+    Value<int>? pointsEarned,
+    Value<double>? pointsDiscount,
+    Value<int?>? earnBahtPerPoint,
+    Value<int?>? redeemBahtPerPoint,
     Value<String>? status,
     Value<DateTime>? createdAt,
     Value<String>? syncStatus,
@@ -4411,6 +4795,14 @@ class SalesCompanion extends UpdateCompanion<Sale> {
       exemptAmount: exemptAmount ?? this.exemptAmount,
       receiptNo: receiptNo ?? this.receiptNo,
       receiptSeq: receiptSeq ?? this.receiptSeq,
+      customerId: customerId ?? this.customerId,
+      customerCode: customerCode ?? this.customerCode,
+      customerName: customerName ?? this.customerName,
+      pointsRedeemed: pointsRedeemed ?? this.pointsRedeemed,
+      pointsEarned: pointsEarned ?? this.pointsEarned,
+      pointsDiscount: pointsDiscount ?? this.pointsDiscount,
+      earnBahtPerPoint: earnBahtPerPoint ?? this.earnBahtPerPoint,
+      redeemBahtPerPoint: redeemBahtPerPoint ?? this.redeemBahtPerPoint,
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
       syncStatus: syncStatus ?? this.syncStatus,
@@ -4455,6 +4847,30 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     if (receiptSeq.present) {
       map['receipt_seq'] = Variable<int>(receiptSeq.value);
     }
+    if (customerId.present) {
+      map['customer_id'] = Variable<String>(customerId.value);
+    }
+    if (customerCode.present) {
+      map['customer_code'] = Variable<String>(customerCode.value);
+    }
+    if (customerName.present) {
+      map['customer_name'] = Variable<String>(customerName.value);
+    }
+    if (pointsRedeemed.present) {
+      map['points_redeemed'] = Variable<int>(pointsRedeemed.value);
+    }
+    if (pointsEarned.present) {
+      map['points_earned'] = Variable<int>(pointsEarned.value);
+    }
+    if (pointsDiscount.present) {
+      map['points_discount'] = Variable<double>(pointsDiscount.value);
+    }
+    if (earnBahtPerPoint.present) {
+      map['earn_baht_per_point'] = Variable<int>(earnBahtPerPoint.value);
+    }
+    if (redeemBahtPerPoint.present) {
+      map['redeem_baht_per_point'] = Variable<int>(redeemBahtPerPoint.value);
+    }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
@@ -4487,6 +4903,14 @@ class SalesCompanion extends UpdateCompanion<Sale> {
           ..write('exemptAmount: $exemptAmount, ')
           ..write('receiptNo: $receiptNo, ')
           ..write('receiptSeq: $receiptSeq, ')
+          ..write('customerId: $customerId, ')
+          ..write('customerCode: $customerCode, ')
+          ..write('customerName: $customerName, ')
+          ..write('pointsRedeemed: $pointsRedeemed, ')
+          ..write('pointsEarned: $pointsEarned, ')
+          ..write('pointsDiscount: $pointsDiscount, ')
+          ..write('earnBahtPerPoint: $earnBahtPerPoint, ')
+          ..write('redeemBahtPerPoint: $redeemBahtPerPoint, ')
           ..write('status: $status, ')
           ..write('createdAt: $createdAt, ')
           ..write('syncStatus: $syncStatus, ')
@@ -7107,6 +7531,1138 @@ class StaffCompanion extends UpdateCompanion<StaffData> {
   }
 }
 
+class $CustomersTable extends Customers
+    with TableInfo<$CustomersTable, Customer> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CustomersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  @override
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+    'code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
+  @override
+  late final GeneratedColumn<String> email = GeneratedColumn<String>(
+    'email',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _pointsBalanceMeta = const VerificationMeta(
+    'pointsBalance',
+  );
+  @override
+  late final GeneratedColumn<int> pointsBalance = GeneratedColumn<int>(
+    'points_balance',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    code,
+    name,
+    phone,
+    email,
+    note,
+    isActive,
+    pointsBalance,
+    createdAt,
+    updatedAt,
+    syncStatus,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'customers';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Customer> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('code')) {
+      context.handle(
+        _codeMeta,
+        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_codeMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('phone')) {
+      context.handle(
+        _phoneMeta,
+        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_phoneMeta);
+    }
+    if (data.containsKey('email')) {
+      context.handle(
+        _emailMeta,
+        email.isAcceptableOrUnknown(data['email']!, _emailMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    if (data.containsKey('points_balance')) {
+      context.handle(
+        _pointsBalanceMeta,
+        pointsBalance.isAcceptableOrUnknown(
+          data['points_balance']!,
+          _pointsBalanceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Customer map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Customer(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      code: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone'],
+      )!,
+      email: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}email'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+      pointsBalance: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}points_balance'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+    );
+  }
+
+  @override
+  $CustomersTable createAlias(String alias) {
+    return $CustomersTable(attachedDatabase, alias);
+  }
+}
+
+class Customer extends DataClass implements Insertable<Customer> {
+  final String id;
+  final String code;
+  final String name;
+  final String phone;
+  final String? email;
+  final String note;
+  final bool isActive;
+  final int pointsBalance;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final String syncStatus;
+  const Customer({
+    required this.id,
+    required this.code,
+    required this.name,
+    required this.phone,
+    this.email,
+    required this.note,
+    required this.isActive,
+    required this.pointsBalance,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.syncStatus,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['code'] = Variable<String>(code);
+    map['name'] = Variable<String>(name);
+    map['phone'] = Variable<String>(phone);
+    if (!nullToAbsent || email != null) {
+      map['email'] = Variable<String>(email);
+    }
+    map['note'] = Variable<String>(note);
+    map['is_active'] = Variable<bool>(isActive);
+    map['points_balance'] = Variable<int>(pointsBalance);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['sync_status'] = Variable<String>(syncStatus);
+    return map;
+  }
+
+  CustomersCompanion toCompanion(bool nullToAbsent) {
+    return CustomersCompanion(
+      id: Value(id),
+      code: Value(code),
+      name: Value(name),
+      phone: Value(phone),
+      email: email == null && nullToAbsent
+          ? const Value.absent()
+          : Value(email),
+      note: Value(note),
+      isActive: Value(isActive),
+      pointsBalance: Value(pointsBalance),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      syncStatus: Value(syncStatus),
+    );
+  }
+
+  factory Customer.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Customer(
+      id: serializer.fromJson<String>(json['id']),
+      code: serializer.fromJson<String>(json['code']),
+      name: serializer.fromJson<String>(json['name']),
+      phone: serializer.fromJson<String>(json['phone']),
+      email: serializer.fromJson<String?>(json['email']),
+      note: serializer.fromJson<String>(json['note']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      pointsBalance: serializer.fromJson<int>(json['pointsBalance']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'code': serializer.toJson<String>(code),
+      'name': serializer.toJson<String>(name),
+      'phone': serializer.toJson<String>(phone),
+      'email': serializer.toJson<String?>(email),
+      'note': serializer.toJson<String>(note),
+      'isActive': serializer.toJson<bool>(isActive),
+      'pointsBalance': serializer.toJson<int>(pointsBalance),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+    };
+  }
+
+  Customer copyWith({
+    String? id,
+    String? code,
+    String? name,
+    String? phone,
+    Value<String?> email = const Value.absent(),
+    String? note,
+    bool? isActive,
+    int? pointsBalance,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    String? syncStatus,
+  }) => Customer(
+    id: id ?? this.id,
+    code: code ?? this.code,
+    name: name ?? this.name,
+    phone: phone ?? this.phone,
+    email: email.present ? email.value : this.email,
+    note: note ?? this.note,
+    isActive: isActive ?? this.isActive,
+    pointsBalance: pointsBalance ?? this.pointsBalance,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    syncStatus: syncStatus ?? this.syncStatus,
+  );
+  Customer copyWithCompanion(CustomersCompanion data) {
+    return Customer(
+      id: data.id.present ? data.id.value : this.id,
+      code: data.code.present ? data.code.value : this.code,
+      name: data.name.present ? data.name.value : this.name,
+      phone: data.phone.present ? data.phone.value : this.phone,
+      email: data.email.present ? data.email.value : this.email,
+      note: data.note.present ? data.note.value : this.note,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      pointsBalance: data.pointsBalance.present
+          ? data.pointsBalance.value
+          : this.pointsBalance,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Customer(')
+          ..write('id: $id, ')
+          ..write('code: $code, ')
+          ..write('name: $name, ')
+          ..write('phone: $phone, ')
+          ..write('email: $email, ')
+          ..write('note: $note, ')
+          ..write('isActive: $isActive, ')
+          ..write('pointsBalance: $pointsBalance, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncStatus: $syncStatus')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    code,
+    name,
+    phone,
+    email,
+    note,
+    isActive,
+    pointsBalance,
+    createdAt,
+    updatedAt,
+    syncStatus,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Customer &&
+          other.id == this.id &&
+          other.code == this.code &&
+          other.name == this.name &&
+          other.phone == this.phone &&
+          other.email == this.email &&
+          other.note == this.note &&
+          other.isActive == this.isActive &&
+          other.pointsBalance == this.pointsBalance &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.syncStatus == this.syncStatus);
+}
+
+class CustomersCompanion extends UpdateCompanion<Customer> {
+  final Value<String> id;
+  final Value<String> code;
+  final Value<String> name;
+  final Value<String> phone;
+  final Value<String?> email;
+  final Value<String> note;
+  final Value<bool> isActive;
+  final Value<int> pointsBalance;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<String> syncStatus;
+  final Value<int> rowid;
+  const CustomersCompanion({
+    this.id = const Value.absent(),
+    this.code = const Value.absent(),
+    this.name = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.email = const Value.absent(),
+    this.note = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.pointsBalance = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CustomersCompanion.insert({
+    required String id,
+    required String code,
+    required String name,
+    required String phone,
+    this.email = const Value.absent(),
+    this.note = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.pointsBalance = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       code = Value(code),
+       name = Value(name),
+       phone = Value(phone),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<Customer> custom({
+    Expression<String>? id,
+    Expression<String>? code,
+    Expression<String>? name,
+    Expression<String>? phone,
+    Expression<String>? email,
+    Expression<String>? note,
+    Expression<bool>? isActive,
+    Expression<int>? pointsBalance,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? syncStatus,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (code != null) 'code': code,
+      if (name != null) 'name': name,
+      if (phone != null) 'phone': phone,
+      if (email != null) 'email': email,
+      if (note != null) 'note': note,
+      if (isActive != null) 'is_active': isActive,
+      if (pointsBalance != null) 'points_balance': pointsBalance,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CustomersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? code,
+    Value<String>? name,
+    Value<String>? phone,
+    Value<String?>? email,
+    Value<String>? note,
+    Value<bool>? isActive,
+    Value<int>? pointsBalance,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<String>? syncStatus,
+    Value<int>? rowid,
+  }) {
+    return CustomersCompanion(
+      id: id ?? this.id,
+      code: code ?? this.code,
+      name: name ?? this.name,
+      phone: phone ?? this.phone,
+      email: email ?? this.email,
+      note: note ?? this.note,
+      isActive: isActive ?? this.isActive,
+      pointsBalance: pointsBalance ?? this.pointsBalance,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
+    }
+    if (email.present) {
+      map['email'] = Variable<String>(email.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (pointsBalance.present) {
+      map['points_balance'] = Variable<int>(pointsBalance.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CustomersCompanion(')
+          ..write('id: $id, ')
+          ..write('code: $code, ')
+          ..write('name: $name, ')
+          ..write('phone: $phone, ')
+          ..write('email: $email, ')
+          ..write('note: $note, ')
+          ..write('isActive: $isActive, ')
+          ..write('pointsBalance: $pointsBalance, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LoyaltySettingsTable extends LoyaltySettings
+    with TableInfo<$LoyaltySettingsTable, LoyaltySetting> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LoyaltySettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _earnEnabledMeta = const VerificationMeta(
+    'earnEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> earnEnabled = GeneratedColumn<bool>(
+    'earn_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("earn_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _earnBahtPerPointMeta = const VerificationMeta(
+    'earnBahtPerPoint',
+  );
+  @override
+  late final GeneratedColumn<int> earnBahtPerPoint = GeneratedColumn<int>(
+    'earn_baht_per_point',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(25),
+  );
+  static const VerificationMeta _redeemEnabledMeta = const VerificationMeta(
+    'redeemEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> redeemEnabled = GeneratedColumn<bool>(
+    'redeem_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("redeem_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _redeemBahtPerPointMeta =
+      const VerificationMeta('redeemBahtPerPoint');
+  @override
+  late final GeneratedColumn<int> redeemBahtPerPoint = GeneratedColumn<int>(
+    'redeem_baht_per_point',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('synced'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    earnEnabled,
+    earnBahtPerPoint,
+    redeemEnabled,
+    redeemBahtPerPoint,
+    updatedAt,
+    syncStatus,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'loyalty_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LoyaltySetting> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('earn_enabled')) {
+      context.handle(
+        _earnEnabledMeta,
+        earnEnabled.isAcceptableOrUnknown(
+          data['earn_enabled']!,
+          _earnEnabledMeta,
+        ),
+      );
+    }
+    if (data.containsKey('earn_baht_per_point')) {
+      context.handle(
+        _earnBahtPerPointMeta,
+        earnBahtPerPoint.isAcceptableOrUnknown(
+          data['earn_baht_per_point']!,
+          _earnBahtPerPointMeta,
+        ),
+      );
+    }
+    if (data.containsKey('redeem_enabled')) {
+      context.handle(
+        _redeemEnabledMeta,
+        redeemEnabled.isAcceptableOrUnknown(
+          data['redeem_enabled']!,
+          _redeemEnabledMeta,
+        ),
+      );
+    }
+    if (data.containsKey('redeem_baht_per_point')) {
+      context.handle(
+        _redeemBahtPerPointMeta,
+        redeemBahtPerPoint.isAcceptableOrUnknown(
+          data['redeem_baht_per_point']!,
+          _redeemBahtPerPointMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LoyaltySetting map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LoyaltySetting(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      earnEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}earn_enabled'],
+      )!,
+      earnBahtPerPoint: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}earn_baht_per_point'],
+      )!,
+      redeemEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}redeem_enabled'],
+      )!,
+      redeemBahtPerPoint: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}redeem_baht_per_point'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+    );
+  }
+
+  @override
+  $LoyaltySettingsTable createAlias(String alias) {
+    return $LoyaltySettingsTable(attachedDatabase, alias);
+  }
+}
+
+class LoyaltySetting extends DataClass implements Insertable<LoyaltySetting> {
+  final String id;
+  final bool earnEnabled;
+  final int earnBahtPerPoint;
+  final bool redeemEnabled;
+  final int redeemBahtPerPoint;
+  final DateTime? updatedAt;
+  final String syncStatus;
+  const LoyaltySetting({
+    required this.id,
+    required this.earnEnabled,
+    required this.earnBahtPerPoint,
+    required this.redeemEnabled,
+    required this.redeemBahtPerPoint,
+    this.updatedAt,
+    required this.syncStatus,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['earn_enabled'] = Variable<bool>(earnEnabled);
+    map['earn_baht_per_point'] = Variable<int>(earnBahtPerPoint);
+    map['redeem_enabled'] = Variable<bool>(redeemEnabled);
+    map['redeem_baht_per_point'] = Variable<int>(redeemBahtPerPoint);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    return map;
+  }
+
+  LoyaltySettingsCompanion toCompanion(bool nullToAbsent) {
+    return LoyaltySettingsCompanion(
+      id: Value(id),
+      earnEnabled: Value(earnEnabled),
+      earnBahtPerPoint: Value(earnBahtPerPoint),
+      redeemEnabled: Value(redeemEnabled),
+      redeemBahtPerPoint: Value(redeemBahtPerPoint),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      syncStatus: Value(syncStatus),
+    );
+  }
+
+  factory LoyaltySetting.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LoyaltySetting(
+      id: serializer.fromJson<String>(json['id']),
+      earnEnabled: serializer.fromJson<bool>(json['earnEnabled']),
+      earnBahtPerPoint: serializer.fromJson<int>(json['earnBahtPerPoint']),
+      redeemEnabled: serializer.fromJson<bool>(json['redeemEnabled']),
+      redeemBahtPerPoint: serializer.fromJson<int>(json['redeemBahtPerPoint']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'earnEnabled': serializer.toJson<bool>(earnEnabled),
+      'earnBahtPerPoint': serializer.toJson<int>(earnBahtPerPoint),
+      'redeemEnabled': serializer.toJson<bool>(redeemEnabled),
+      'redeemBahtPerPoint': serializer.toJson<int>(redeemBahtPerPoint),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+    };
+  }
+
+  LoyaltySetting copyWith({
+    String? id,
+    bool? earnEnabled,
+    int? earnBahtPerPoint,
+    bool? redeemEnabled,
+    int? redeemBahtPerPoint,
+    Value<DateTime?> updatedAt = const Value.absent(),
+    String? syncStatus,
+  }) => LoyaltySetting(
+    id: id ?? this.id,
+    earnEnabled: earnEnabled ?? this.earnEnabled,
+    earnBahtPerPoint: earnBahtPerPoint ?? this.earnBahtPerPoint,
+    redeemEnabled: redeemEnabled ?? this.redeemEnabled,
+    redeemBahtPerPoint: redeemBahtPerPoint ?? this.redeemBahtPerPoint,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    syncStatus: syncStatus ?? this.syncStatus,
+  );
+  LoyaltySetting copyWithCompanion(LoyaltySettingsCompanion data) {
+    return LoyaltySetting(
+      id: data.id.present ? data.id.value : this.id,
+      earnEnabled: data.earnEnabled.present
+          ? data.earnEnabled.value
+          : this.earnEnabled,
+      earnBahtPerPoint: data.earnBahtPerPoint.present
+          ? data.earnBahtPerPoint.value
+          : this.earnBahtPerPoint,
+      redeemEnabled: data.redeemEnabled.present
+          ? data.redeemEnabled.value
+          : this.redeemEnabled,
+      redeemBahtPerPoint: data.redeemBahtPerPoint.present
+          ? data.redeemBahtPerPoint.value
+          : this.redeemBahtPerPoint,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LoyaltySetting(')
+          ..write('id: $id, ')
+          ..write('earnEnabled: $earnEnabled, ')
+          ..write('earnBahtPerPoint: $earnBahtPerPoint, ')
+          ..write('redeemEnabled: $redeemEnabled, ')
+          ..write('redeemBahtPerPoint: $redeemBahtPerPoint, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncStatus: $syncStatus')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    earnEnabled,
+    earnBahtPerPoint,
+    redeemEnabled,
+    redeemBahtPerPoint,
+    updatedAt,
+    syncStatus,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LoyaltySetting &&
+          other.id == this.id &&
+          other.earnEnabled == this.earnEnabled &&
+          other.earnBahtPerPoint == this.earnBahtPerPoint &&
+          other.redeemEnabled == this.redeemEnabled &&
+          other.redeemBahtPerPoint == this.redeemBahtPerPoint &&
+          other.updatedAt == this.updatedAt &&
+          other.syncStatus == this.syncStatus);
+}
+
+class LoyaltySettingsCompanion extends UpdateCompanion<LoyaltySetting> {
+  final Value<String> id;
+  final Value<bool> earnEnabled;
+  final Value<int> earnBahtPerPoint;
+  final Value<bool> redeemEnabled;
+  final Value<int> redeemBahtPerPoint;
+  final Value<DateTime?> updatedAt;
+  final Value<String> syncStatus;
+  final Value<int> rowid;
+  const LoyaltySettingsCompanion({
+    this.id = const Value.absent(),
+    this.earnEnabled = const Value.absent(),
+    this.earnBahtPerPoint = const Value.absent(),
+    this.redeemEnabled = const Value.absent(),
+    this.redeemBahtPerPoint = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LoyaltySettingsCompanion.insert({
+    required String id,
+    this.earnEnabled = const Value.absent(),
+    this.earnBahtPerPoint = const Value.absent(),
+    this.redeemEnabled = const Value.absent(),
+    this.redeemBahtPerPoint = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id);
+  static Insertable<LoyaltySetting> custom({
+    Expression<String>? id,
+    Expression<bool>? earnEnabled,
+    Expression<int>? earnBahtPerPoint,
+    Expression<bool>? redeemEnabled,
+    Expression<int>? redeemBahtPerPoint,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? syncStatus,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (earnEnabled != null) 'earn_enabled': earnEnabled,
+      if (earnBahtPerPoint != null) 'earn_baht_per_point': earnBahtPerPoint,
+      if (redeemEnabled != null) 'redeem_enabled': redeemEnabled,
+      if (redeemBahtPerPoint != null)
+        'redeem_baht_per_point': redeemBahtPerPoint,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LoyaltySettingsCompanion copyWith({
+    Value<String>? id,
+    Value<bool>? earnEnabled,
+    Value<int>? earnBahtPerPoint,
+    Value<bool>? redeemEnabled,
+    Value<int>? redeemBahtPerPoint,
+    Value<DateTime?>? updatedAt,
+    Value<String>? syncStatus,
+    Value<int>? rowid,
+  }) {
+    return LoyaltySettingsCompanion(
+      id: id ?? this.id,
+      earnEnabled: earnEnabled ?? this.earnEnabled,
+      earnBahtPerPoint: earnBahtPerPoint ?? this.earnBahtPerPoint,
+      redeemEnabled: redeemEnabled ?? this.redeemEnabled,
+      redeemBahtPerPoint: redeemBahtPerPoint ?? this.redeemBahtPerPoint,
+      updatedAt: updatedAt ?? this.updatedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (earnEnabled.present) {
+      map['earn_enabled'] = Variable<bool>(earnEnabled.value);
+    }
+    if (earnBahtPerPoint.present) {
+      map['earn_baht_per_point'] = Variable<int>(earnBahtPerPoint.value);
+    }
+    if (redeemEnabled.present) {
+      map['redeem_enabled'] = Variable<bool>(redeemEnabled.value);
+    }
+    if (redeemBahtPerPoint.present) {
+      map['redeem_baht_per_point'] = Variable<int>(redeemBahtPerPoint.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LoyaltySettingsCompanion(')
+          ..write('id: $id, ')
+          ..write('earnEnabled: $earnEnabled, ')
+          ..write('earnBahtPerPoint: $earnBahtPerPoint, ')
+          ..write('redeemEnabled: $redeemEnabled, ')
+          ..write('redeemBahtPerPoint: $redeemBahtPerPoint, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7126,6 +8682,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SyncOutboxTable syncOutbox = $SyncOutboxTable(this);
   late final $SyncLogsTable syncLogs = $SyncLogsTable(this);
   late final $StaffTable staff = $StaffTable(this);
+  late final $CustomersTable customers = $CustomersTable(this);
+  late final $LoyaltySettingsTable loyaltySettings = $LoyaltySettingsTable(
+    this,
+  );
   late final Index idxStorageLocationsCode = Index(
     'idx_storage_locations_code',
     'CREATE UNIQUE INDEX idx_storage_locations_code ON storage_locations (code)',
@@ -7203,6 +8763,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       ProductLocationAssignmentDao(this as AppDatabase);
   late final SaleDao saleDao = SaleDao(this as AppDatabase);
   late final StaffDao staffDao = StaffDao(this as AppDatabase);
+  late final CustomerDao customerDao = CustomerDao(this as AppDatabase);
   late final SyncOutboxDao syncOutboxDao = SyncOutboxDao(this as AppDatabase);
   late final SyncLogDao syncLogDao = SyncLogDao(this as AppDatabase);
   late final SyncEntityDao syncEntityDao = SyncEntityDao(this as AppDatabase);
@@ -7223,6 +8784,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     syncOutbox,
     syncLogs,
     staff,
+    customers,
+    loyaltySettings,
     idxStorageLocationsCode,
     idxProductsBarcode,
     idxProductsSku,
@@ -11116,6 +12679,14 @@ typedef $$SalesTableCreateCompanionBuilder =
       Value<double> exemptAmount,
       Value<String?> receiptNo,
       Value<int?> receiptSeq,
+      Value<String?> customerId,
+      Value<String?> customerCode,
+      Value<String?> customerName,
+      Value<int> pointsRedeemed,
+      Value<int> pointsEarned,
+      Value<double> pointsDiscount,
+      Value<int?> earnBahtPerPoint,
+      Value<int?> redeemBahtPerPoint,
       Value<String> status,
       required DateTime createdAt,
       Value<String> syncStatus,
@@ -11135,6 +12706,14 @@ typedef $$SalesTableUpdateCompanionBuilder =
       Value<double> exemptAmount,
       Value<String?> receiptNo,
       Value<int?> receiptSeq,
+      Value<String?> customerId,
+      Value<String?> customerCode,
+      Value<String?> customerName,
+      Value<int> pointsRedeemed,
+      Value<int> pointsEarned,
+      Value<double> pointsDiscount,
+      Value<int?> earnBahtPerPoint,
+      Value<int?> redeemBahtPerPoint,
       Value<String> status,
       Value<DateTime> createdAt,
       Value<String> syncStatus,
@@ -11225,6 +12804,46 @@ class $$SalesTableFilterComposer extends Composer<_$AppDatabase, $SalesTable> {
 
   ColumnFilters<int> get receiptSeq => $composableBuilder(
     column: $table.receiptSeq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customerId => $composableBuilder(
+    column: $table.customerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customerCode => $composableBuilder(
+    column: $table.customerCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customerName => $composableBuilder(
+    column: $table.customerName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pointsRedeemed => $composableBuilder(
+    column: $table.pointsRedeemed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pointsEarned => $composableBuilder(
+    column: $table.pointsEarned,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get pointsDiscount => $composableBuilder(
+    column: $table.pointsDiscount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get earnBahtPerPoint => $composableBuilder(
+    column: $table.earnBahtPerPoint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get redeemBahtPerPoint => $composableBuilder(
+    column: $table.redeemBahtPerPoint,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11338,6 +12957,46 @@ class $$SalesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get customerId => $composableBuilder(
+    column: $table.customerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get customerCode => $composableBuilder(
+    column: $table.customerCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get customerName => $composableBuilder(
+    column: $table.customerName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pointsRedeemed => $composableBuilder(
+    column: $table.pointsRedeemed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pointsEarned => $composableBuilder(
+    column: $table.pointsEarned,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get pointsDiscount => $composableBuilder(
+    column: $table.pointsDiscount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get earnBahtPerPoint => $composableBuilder(
+    column: $table.earnBahtPerPoint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get redeemBahtPerPoint => $composableBuilder(
+    column: $table.redeemBahtPerPoint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
@@ -11412,6 +13071,46 @@ class $$SalesTableAnnotationComposer
 
   GeneratedColumn<int> get receiptSeq => $composableBuilder(
     column: $table.receiptSeq,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get customerId => $composableBuilder(
+    column: $table.customerId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get customerCode => $composableBuilder(
+    column: $table.customerCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get customerName => $composableBuilder(
+    column: $table.customerName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pointsRedeemed => $composableBuilder(
+    column: $table.pointsRedeemed,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pointsEarned => $composableBuilder(
+    column: $table.pointsEarned,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get pointsDiscount => $composableBuilder(
+    column: $table.pointsDiscount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get earnBahtPerPoint => $composableBuilder(
+    column: $table.earnBahtPerPoint,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get redeemBahtPerPoint => $composableBuilder(
+    column: $table.redeemBahtPerPoint,
     builder: (column) => column,
   );
 
@@ -11494,6 +13193,14 @@ class $$SalesTableTableManager
                 Value<double> exemptAmount = const Value.absent(),
                 Value<String?> receiptNo = const Value.absent(),
                 Value<int?> receiptSeq = const Value.absent(),
+                Value<String?> customerId = const Value.absent(),
+                Value<String?> customerCode = const Value.absent(),
+                Value<String?> customerName = const Value.absent(),
+                Value<int> pointsRedeemed = const Value.absent(),
+                Value<int> pointsEarned = const Value.absent(),
+                Value<double> pointsDiscount = const Value.absent(),
+                Value<int?> earnBahtPerPoint = const Value.absent(),
+                Value<int?> redeemBahtPerPoint = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
@@ -11511,6 +13218,14 @@ class $$SalesTableTableManager
                 exemptAmount: exemptAmount,
                 receiptNo: receiptNo,
                 receiptSeq: receiptSeq,
+                customerId: customerId,
+                customerCode: customerCode,
+                customerName: customerName,
+                pointsRedeemed: pointsRedeemed,
+                pointsEarned: pointsEarned,
+                pointsDiscount: pointsDiscount,
+                earnBahtPerPoint: earnBahtPerPoint,
+                redeemBahtPerPoint: redeemBahtPerPoint,
                 status: status,
                 createdAt: createdAt,
                 syncStatus: syncStatus,
@@ -11530,6 +13245,14 @@ class $$SalesTableTableManager
                 Value<double> exemptAmount = const Value.absent(),
                 Value<String?> receiptNo = const Value.absent(),
                 Value<int?> receiptSeq = const Value.absent(),
+                Value<String?> customerId = const Value.absent(),
+                Value<String?> customerCode = const Value.absent(),
+                Value<String?> customerName = const Value.absent(),
+                Value<int> pointsRedeemed = const Value.absent(),
+                Value<int> pointsEarned = const Value.absent(),
+                Value<double> pointsDiscount = const Value.absent(),
+                Value<int?> earnBahtPerPoint = const Value.absent(),
+                Value<int?> redeemBahtPerPoint = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 required DateTime createdAt,
                 Value<String> syncStatus = const Value.absent(),
@@ -11547,6 +13270,14 @@ class $$SalesTableTableManager
                 exemptAmount: exemptAmount,
                 receiptNo: receiptNo,
                 receiptSeq: receiptSeq,
+                customerId: customerId,
+                customerCode: customerCode,
+                customerName: customerName,
+                pointsRedeemed: pointsRedeemed,
+                pointsEarned: pointsEarned,
+                pointsDiscount: pointsDiscount,
+                earnBahtPerPoint: earnBahtPerPoint,
+                redeemBahtPerPoint: redeemBahtPerPoint,
                 status: status,
                 createdAt: createdAt,
                 syncStatus: syncStatus,
@@ -13402,6 +15133,572 @@ typedef $$StaffTableProcessedTableManager =
       StaffData,
       PrefetchHooks Function()
     >;
+typedef $$CustomersTableCreateCompanionBuilder =
+    CustomersCompanion Function({
+      required String id,
+      required String code,
+      required String name,
+      required String phone,
+      Value<String?> email,
+      Value<String> note,
+      Value<bool> isActive,
+      Value<int> pointsBalance,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<String> syncStatus,
+      Value<int> rowid,
+    });
+typedef $$CustomersTableUpdateCompanionBuilder =
+    CustomersCompanion Function({
+      Value<String> id,
+      Value<String> code,
+      Value<String> name,
+      Value<String> phone,
+      Value<String?> email,
+      Value<String> note,
+      Value<bool> isActive,
+      Value<int> pointsBalance,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<String> syncStatus,
+      Value<int> rowid,
+    });
+
+class $$CustomersTableFilterComposer
+    extends Composer<_$AppDatabase, $CustomersTable> {
+  $$CustomersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pointsBalance => $composableBuilder(
+    column: $table.pointsBalance,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CustomersTableOrderingComposer
+    extends Composer<_$AppDatabase, $CustomersTable> {
+  $$CustomersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pointsBalance => $composableBuilder(
+    column: $table.pointsBalance,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CustomersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CustomersTable> {
+  $$CustomersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => column);
+
+  GeneratedColumn<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<int> get pointsBalance => $composableBuilder(
+    column: $table.pointsBalance,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+}
+
+class $$CustomersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CustomersTable,
+          Customer,
+          $$CustomersTableFilterComposer,
+          $$CustomersTableOrderingComposer,
+          $$CustomersTableAnnotationComposer,
+          $$CustomersTableCreateCompanionBuilder,
+          $$CustomersTableUpdateCompanionBuilder,
+          (Customer, BaseReferences<_$AppDatabase, $CustomersTable, Customer>),
+          Customer,
+          PrefetchHooks Function()
+        > {
+  $$CustomersTableTableManager(_$AppDatabase db, $CustomersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CustomersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CustomersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CustomersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> code = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> phone = const Value.absent(),
+                Value<String?> email = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<int> pointsBalance = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CustomersCompanion(
+                id: id,
+                code: code,
+                name: name,
+                phone: phone,
+                email: email,
+                note: note,
+                isActive: isActive,
+                pointsBalance: pointsBalance,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                syncStatus: syncStatus,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String code,
+                required String name,
+                required String phone,
+                Value<String?> email = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<int> pointsBalance = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CustomersCompanion.insert(
+                id: id,
+                code: code,
+                name: name,
+                phone: phone,
+                email: email,
+                note: note,
+                isActive: isActive,
+                pointsBalance: pointsBalance,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                syncStatus: syncStatus,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CustomersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CustomersTable,
+      Customer,
+      $$CustomersTableFilterComposer,
+      $$CustomersTableOrderingComposer,
+      $$CustomersTableAnnotationComposer,
+      $$CustomersTableCreateCompanionBuilder,
+      $$CustomersTableUpdateCompanionBuilder,
+      (Customer, BaseReferences<_$AppDatabase, $CustomersTable, Customer>),
+      Customer,
+      PrefetchHooks Function()
+    >;
+typedef $$LoyaltySettingsTableCreateCompanionBuilder =
+    LoyaltySettingsCompanion Function({
+      required String id,
+      Value<bool> earnEnabled,
+      Value<int> earnBahtPerPoint,
+      Value<bool> redeemEnabled,
+      Value<int> redeemBahtPerPoint,
+      Value<DateTime?> updatedAt,
+      Value<String> syncStatus,
+      Value<int> rowid,
+    });
+typedef $$LoyaltySettingsTableUpdateCompanionBuilder =
+    LoyaltySettingsCompanion Function({
+      Value<String> id,
+      Value<bool> earnEnabled,
+      Value<int> earnBahtPerPoint,
+      Value<bool> redeemEnabled,
+      Value<int> redeemBahtPerPoint,
+      Value<DateTime?> updatedAt,
+      Value<String> syncStatus,
+      Value<int> rowid,
+    });
+
+class $$LoyaltySettingsTableFilterComposer
+    extends Composer<_$AppDatabase, $LoyaltySettingsTable> {
+  $$LoyaltySettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get earnEnabled => $composableBuilder(
+    column: $table.earnEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get earnBahtPerPoint => $composableBuilder(
+    column: $table.earnBahtPerPoint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get redeemEnabled => $composableBuilder(
+    column: $table.redeemEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get redeemBahtPerPoint => $composableBuilder(
+    column: $table.redeemBahtPerPoint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LoyaltySettingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LoyaltySettingsTable> {
+  $$LoyaltySettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get earnEnabled => $composableBuilder(
+    column: $table.earnEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get earnBahtPerPoint => $composableBuilder(
+    column: $table.earnBahtPerPoint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get redeemEnabled => $composableBuilder(
+    column: $table.redeemEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get redeemBahtPerPoint => $composableBuilder(
+    column: $table.redeemBahtPerPoint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LoyaltySettingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LoyaltySettingsTable> {
+  $$LoyaltySettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<bool> get earnEnabled => $composableBuilder(
+    column: $table.earnEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get earnBahtPerPoint => $composableBuilder(
+    column: $table.earnBahtPerPoint,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get redeemEnabled => $composableBuilder(
+    column: $table.redeemEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get redeemBahtPerPoint => $composableBuilder(
+    column: $table.redeemBahtPerPoint,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+}
+
+class $$LoyaltySettingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LoyaltySettingsTable,
+          LoyaltySetting,
+          $$LoyaltySettingsTableFilterComposer,
+          $$LoyaltySettingsTableOrderingComposer,
+          $$LoyaltySettingsTableAnnotationComposer,
+          $$LoyaltySettingsTableCreateCompanionBuilder,
+          $$LoyaltySettingsTableUpdateCompanionBuilder,
+          (
+            LoyaltySetting,
+            BaseReferences<
+              _$AppDatabase,
+              $LoyaltySettingsTable,
+              LoyaltySetting
+            >,
+          ),
+          LoyaltySetting,
+          PrefetchHooks Function()
+        > {
+  $$LoyaltySettingsTableTableManager(
+    _$AppDatabase db,
+    $LoyaltySettingsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LoyaltySettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LoyaltySettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LoyaltySettingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<bool> earnEnabled = const Value.absent(),
+                Value<int> earnBahtPerPoint = const Value.absent(),
+                Value<bool> redeemEnabled = const Value.absent(),
+                Value<int> redeemBahtPerPoint = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LoyaltySettingsCompanion(
+                id: id,
+                earnEnabled: earnEnabled,
+                earnBahtPerPoint: earnBahtPerPoint,
+                redeemEnabled: redeemEnabled,
+                redeemBahtPerPoint: redeemBahtPerPoint,
+                updatedAt: updatedAt,
+                syncStatus: syncStatus,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<bool> earnEnabled = const Value.absent(),
+                Value<int> earnBahtPerPoint = const Value.absent(),
+                Value<bool> redeemEnabled = const Value.absent(),
+                Value<int> redeemBahtPerPoint = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LoyaltySettingsCompanion.insert(
+                id: id,
+                earnEnabled: earnEnabled,
+                earnBahtPerPoint: earnBahtPerPoint,
+                redeemEnabled: redeemEnabled,
+                redeemBahtPerPoint: redeemBahtPerPoint,
+                updatedAt: updatedAt,
+                syncStatus: syncStatus,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LoyaltySettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LoyaltySettingsTable,
+      LoyaltySetting,
+      $$LoyaltySettingsTableFilterComposer,
+      $$LoyaltySettingsTableOrderingComposer,
+      $$LoyaltySettingsTableAnnotationComposer,
+      $$LoyaltySettingsTableCreateCompanionBuilder,
+      $$LoyaltySettingsTableUpdateCompanionBuilder,
+      (
+        LoyaltySetting,
+        BaseReferences<_$AppDatabase, $LoyaltySettingsTable, LoyaltySetting>,
+      ),
+      LoyaltySetting,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -13437,4 +15734,8 @@ class $AppDatabaseManager {
       $$SyncLogsTableTableManager(_db, _db.syncLogs);
   $$StaffTableTableManager get staff =>
       $$StaffTableTableManager(_db, _db.staff);
+  $$CustomersTableTableManager get customers =>
+      $$CustomersTableTableManager(_db, _db.customers);
+  $$LoyaltySettingsTableTableManager get loyaltySettings =>
+      $$LoyaltySettingsTableTableManager(_db, _db.loyaltySettings);
 }

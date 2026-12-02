@@ -146,6 +146,7 @@ class ProductRepositoryImpl implements ProductRepository {
           : product.stock,
       isActive: product.isActive,
       isQuickKey: product.isQuickKey,
+      isVatable: existing?.isVatable ?? product.isVatable,
       tracksExpiry: product.tracksExpiry,
       expiryAlertDays: product.tracksExpiry ? (product.expiryAlertDays ?? 7) : null,
       defaultShelfLifeDays: product.defaultShelfLifeDays,

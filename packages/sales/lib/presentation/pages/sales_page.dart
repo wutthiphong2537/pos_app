@@ -11,6 +11,8 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../domain/entities/cart_item_entity.dart';
 import '../../domain/entities/payment_method.dart';
+import '../../domain/loyalty/loyalty_points.dart';
+import '../../domain/repositories/customer_repository.dart';
 import '../../domain/repositories/sales_display_preferences.dart';
 import '../../domain/usecases/print_receipt_usecase.dart';
 import '../bloc/cart/cart_bloc.dart';
@@ -28,12 +30,14 @@ import '../widgets/cart_panel.dart';
 import '../widgets/cart_quantity_dialog.dart';
 import '../widgets/cash_payment_dialog.dart';
 import '../widgets/confirm_payment_dialog.dart';
+import '../widgets/customer_picker_dialog.dart';
 import '../widgets/low_stock_notifications_dialog.dart';
 import '../widgets/manage_quick_keys_dialog.dart';
 import '../widgets/payment_change_dialog.dart';
 import '../widgets/product_grid_tile.dart';
 import '../widgets/prompt_pay_qr_dialog.dart';
 import '../widgets/quick_settings_dialog.dart';
+import '../widgets/redeem_points_dialog.dart';
 import '../widgets/sales_toolbar.dart';
 
 class _FocusSearchIntent extends Intent {
@@ -197,24 +201,48 @@ class _SalesViewState extends State<_SalesView> {
 
   Future<void> _onCheckout(BuildContext context, PaymentMethod method) async {
     final cartState = context.read<CartBloc>().state as CartReady;
-    final totalAmount = cartState.totalAmount;
+    final subtotal = cartState.totalAmount;
+    final customer = cartState.customer;
+    var pointsToRedeem = 0;
+    var payable = subtotal;
+
+    if (customer != null) {
+      final rules = await GetIt.I<CustomerRepository>().getLoyaltyRules();
+      if (!context.mounted) return;
+      final redeemed = await RedeemPointsDialog.show(
+        context: context,
+        customer: customer,
+        subtotalBaht: subtotal,
+        rules: rules,
+      );
+      if (!context.mounted || redeemed == null) return;
+      pointsToRedeem = redeemed;
+      final preview = calculateRedeemDiscount(
+        pointsRedeemed: pointsToRedeem,
+        pointsBalance: customer.pointsBalance,
+        subtotalBaht: subtotal,
+        rules: rules,
+      );
+      payable = subtotal - preview.discountBaht;
+    }
+
     double? amountReceived;
 
     switch (method) {
       case PaymentMethod.cash:
         amountReceived = await CashPaymentDialog.show(
           context: context,
-          totalAmount: totalAmount,
+          totalAmount: payable,
         );
       case PaymentMethod.transfer:
       case PaymentMethod.card:
         final confirmed = await ConfirmPaymentDialog.show(
           context: context,
           title: method.label,
-          totalAmount: totalAmount,
+          totalAmount: payable,
         );
         if (confirmed) {
-          amountReceived = totalAmount;
+          amountReceived = payable;
         }
       case PaymentMethod.promptPay:
         final promptPayId = await GetIt.I<GetPromptPayIdUseCase>()();
@@ -231,11 +259,11 @@ class _SalesViewState extends State<_SalesView> {
         }
         final confirmed = await PromptPayQrDialog.show(
           context: context,
-          totalAmount: totalAmount,
+          totalAmount: payable,
           promptPayId: promptPayId,
         );
         if (confirmed) {
-          amountReceived = totalAmount;
+          amountReceived = payable;
         }
     }
 
@@ -248,6 +276,8 @@ class _SalesViewState extends State<_SalesView> {
         items: cartState.items,
         amountReceived: amountReceived,
         paymentMethod: method,
+        customer: customer,
+        pointsToRedeem: pointsToRedeem,
       ),
     );
   }
@@ -448,6 +478,7 @@ class _SalesViewState extends State<_SalesView> {
                         return CartPanel(
                           items: cart.items,
                           totalAmount: cart.totalAmount,
+                          customer: cart.customer,
                           isCheckoutLoading: isLoading,
                           showImages: _showCartImages,
                           onShowImagesChanged: _setShowCartImages,
@@ -462,6 +493,19 @@ class _SalesViewState extends State<_SalesView> {
                               .add(CartQuantityDecreased(productId)),
                           onEdit: (item) => _onEditCartItem(context, item),
                           onPay: (method) => _onCheckout(context, method),
+                          onSelectCustomer: () async {
+                            final selected =
+                                await CustomerPickerDialog.show(context);
+                            if (!context.mounted || selected == null) {
+                              return;
+                            }
+                            context
+                                .read<CartBloc>()
+                                .add(CartCustomerSet(selected));
+                          },
+                          onClearCustomer: () => context
+                              .read<CartBloc>()
+                              .add(const CartCustomerSet(null)),
                         );
                       },
                     ),

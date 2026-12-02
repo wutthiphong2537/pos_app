@@ -156,6 +156,15 @@ class _SettingsViewState extends State<_SettingsView> {
               description: 'ตั้งค่าช่องทางรับเงิน PromptPay',
               child: _PromptPaySettingsBody(),
             ),
+            if (isManager) ...[
+              SizedBox(height: AppSpacing.lg.h),
+              const _SettingsCard(
+                icon: Icons.loyalty_outlined,
+                title: 'แต้มสมาชิก',
+                description: 'กติกาสะสมและใช้แต้ม (บันทึกแล้วส่งขึ้น Firebase ทันที)',
+                child: _LoyaltySettingsBody(),
+              ),
+            ],
             SizedBox(height: AppSpacing.lg.h),
             _SettingsCard(
               icon: Icons.print_outlined,
@@ -443,6 +452,120 @@ class _PromptPaySettingsBodyState extends State<_PromptPaySettingsBody> {
           ],
         );
       },
+    );
+  }
+}
+
+class _LoyaltySettingsBody extends StatefulWidget {
+  const _LoyaltySettingsBody();
+
+  @override
+  State<_LoyaltySettingsBody> createState() => _LoyaltySettingsBodyState();
+}
+
+class _LoyaltySettingsBodyState extends State<_LoyaltySettingsBody> {
+  var _earnEnabled = true;
+  var _redeemEnabled = true;
+  final _earnController = TextEditingController(text: '25');
+  final _redeemController = TextEditingController(text: '1');
+  var _loading = true;
+  var _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  @override
+  void dispose() {
+    _earnController.dispose();
+    _redeemController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final rules = await GetIt.I<CustomerRepository>().getLoyaltyRules();
+    if (!mounted) return;
+    setState(() {
+      _earnEnabled = rules.earnEnabled;
+      _redeemEnabled = rules.redeemEnabled;
+      _earnController.text = '${rules.earnBahtPerPoint}';
+      _redeemController.text = '${rules.redeemBahtPerPoint}';
+      _loading = false;
+    });
+  }
+
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    try {
+      await GetIt.I<CustomerRepository>().saveLoyaltyRules(
+        LoyaltyRules(
+          earnEnabled: _earnEnabled,
+          earnBahtPerPoint: int.tryParse(_earnController.text) ?? 0,
+          redeemEnabled: _redeemEnabled,
+          redeemBahtPerPoint: int.tryParse(_redeemController.text) ?? 0,
+        ),
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('บันทึกตั้งค่าแต้มแล้ว และกำลังส่งขึ้น Firebase'),
+        ),
+      );
+    } on Object catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 16),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('เปิดสะสมแต้ม'),
+          value: _earnEnabled,
+          onChanged: (value) => setState(() => _earnEnabled = value),
+        ),
+        CommonTextField(
+          controller: _earnController,
+          label: 'บาทต่อ 1 แต้ม (สะสม)',
+          enabled: _earnEnabled && !_saving,
+          keyboardType: TextInputType.number,
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('เปิดใช้แต้ม'),
+          value: _redeemEnabled,
+          onChanged: (value) => setState(() => _redeemEnabled = value),
+        ),
+        CommonTextField(
+          controller: _redeemController,
+          label: 'มูลค่า 1 แต้มเป็นบาท',
+          enabled: _redeemEnabled && !_saving,
+          keyboardType: TextInputType.number,
+        ),
+        SizedBox(height: AppSpacing.md.h),
+        CommonButton(
+          label: 'บันทึก',
+          expand: false,
+          isLoading: _saving,
+          onPressed: _saving ? null : _save,
+        ),
+      ],
     );
   }
 }

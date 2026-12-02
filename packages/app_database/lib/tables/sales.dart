@@ -13,6 +13,14 @@ class Sales extends Table {
   RealColumn get exemptAmount => real().withDefault(const Constant(0))();
   TextColumn get receiptNo => text().nullable()();
   IntColumn get receiptSeq => integer().nullable()();
+  TextColumn get customerId => text().nullable()();
+  TextColumn get customerCode => text().nullable()();
+  TextColumn get customerName => text().nullable()();
+  IntColumn get pointsRedeemed => integer().withDefault(const Constant(0))();
+  IntColumn get pointsEarned => integer().withDefault(const Constant(0))();
+  RealColumn get pointsDiscount => real().withDefault(const Constant(0))();
+  IntColumn get earnBahtPerPoint => integer().nullable()();
+  IntColumn get redeemBahtPerPoint => integer().nullable()();
   TextColumn get status => text().withDefault(const Constant('completed'))();
   DateTimeColumn get createdAt => dateTime()();
   TextColumn get syncStatus => text().withDefault(const Constant('pending'))();

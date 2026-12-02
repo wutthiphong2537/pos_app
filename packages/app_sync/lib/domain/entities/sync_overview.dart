@@ -68,6 +68,12 @@ class SyncOverview {
       pendingCount: 0,
     ),
     SyncEntityBucket(
+      id: 'customers',
+      label: 'สมาชิก/แต้ม',
+      entityTypes: ['customer', 'customer_points', 'loyalty_settings'],
+      pendingCount: 0,
+    ),
+    SyncEntityBucket(
       id: 'productImages',
       label: 'รูปสินค้า',
       entityTypes: ['product_image'],

@@ -1,0 +1,63 @@
+import 'package:drift/drift.dart';
+
+import '../database/app_database.dart';
+import '../tables/customers.dart';
+import '../tables/loyalty_settings.dart';
+
+part 'customer_dao.g.dart';
+
+@DriftAccessor(tables: [Customers, LoyaltySettings])
+class CustomerDao extends DatabaseAccessor<AppDatabase>
+    with _$CustomerDaoMixin {
+  CustomerDao(super.db);
+
+  static const loyaltySettingsRowId = 'loyalty';
+
+  Future<List<Customer>> searchActive({required String query, int limit = 30}) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) {
+      return (select(customers)
+            ..where((row) => row.isActive.equals(true))
+            ..orderBy([(row) => OrderingTerm.desc(row.updatedAt)])
+            ..limit(limit))
+          .get();
+    }
+    return (select(customers)
+          ..where(
+            (row) =>
+                row.isActive.equals(true) &
+                (row.phone.lower().contains(q) |
+                    row.name.lower().contains(q) |
+                    row.code.lower().contains(q)),
+          )
+          ..orderBy([(row) => OrderingTerm.desc(row.updatedAt)])
+          ..limit(limit))
+        .get();
+  }
+
+  Future<Customer?> findById(String id) =>
+      (select(customers)..where((row) => row.id.equals(id))).getSingleOrNull();
+
+  Future<void> upsert(CustomersCompanion row) =>
+      into(customers).insertOnConflictUpdate(row);
+
+  Future<void> updatePointsBalance(String id, int pointsBalance) =>
+      (update(customers)..where((row) => row.id.equals(id))).write(
+        CustomersCompanion(
+          pointsBalance: Value(pointsBalance),
+          updatedAt: Value(DateTime.now()),
+          syncStatus: const Value('pending'),
+        ),
+      );
+
+  Future<LoyaltySetting?> getLoyaltySettings() => (select(
+    loyaltySettings,
+  )..where((row) => row.id.equals(loyaltySettingsRowId))).getSingleOrNull();
+
+  Future<void> upsertLoyaltySettings(LoyaltySettingsCompanion row) =>
+      into(loyaltySettings).insertOnConflictUpdate(row);
+
+  Stream<LoyaltySetting?> watchLoyaltySettings() => (select(
+    loyaltySettings,
+  )..where((row) => row.id.equals(loyaltySettingsRowId))).watchSingleOrNull();
+}

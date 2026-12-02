@@ -29,6 +29,7 @@ class FirebaseSyncService implements SyncService {
     this._syncLogDao,
     this._syncEntityDao,
     this._categoryDao,
+    this._customerDao,
     this._productStockByLocationDao,
     this._firestore,
     this._storage,
@@ -40,7 +41,13 @@ class FirebaseSyncService implements SyncService {
   static const _maxRetries = 5;
   static const _salesSilentInterval = Duration(minutes: 5);
   static const _connectivityFlushDelay = Duration(seconds: 45);
-  static const _salesSilentEntityTypes = ['sale', 'sale_void'];
+  static const _salesSilentEntityTypes = [
+    'sale',
+    'sale_void',
+    'customer',
+    'customer_points',
+    'loyalty_settings',
+  ];
   static const _salesSilentTrigger = 'sales_silent';
 
   final AppConfig _appConfig;
@@ -48,6 +55,7 @@ class FirebaseSyncService implements SyncService {
   final SyncLogDao _syncLogDao;
   final SyncEntityDao _syncEntityDao;
   final CategoryDao _categoryDao;
+  final CustomerDao _customerDao;
   final ProductStockByLocationDao _productStockByLocationDao;
   final FirebaseFirestore _firestore;
   final FirebaseStorage _storage;
@@ -137,7 +145,14 @@ class FirebaseSyncService implements SyncService {
     List<String> entityTypes, {
     String? bucketId,
   }) async {
-    await _runSync(entityTypes: entityTypes, bucketId: bucketId, pull: false);
+    // Product images: push outbox uploads/deletes only — never pull/download.
+    final imagePushOnly = entityTypes.length == 1 &&
+        entityTypes.single == 'product_image';
+    await _runSync(
+      entityTypes: entityTypes,
+      bucketId: bucketId,
+      pull: !imagePushOnly,
+    );
   }
 
   @override
@@ -269,7 +284,7 @@ class FirebaseSyncService implements SyncService {
       pushedByType = pushResult.pushedByType;
       failedCount = pushResult.failedCount;
       if (pull) {
-        await _pullRemote();
+        await _pullRemote(entityTypes: entityTypes);
       }
       final counts = await _syncOutboxDao.countGroupedByEntityType();
       final buckets = _buildBuckets(counts);
@@ -471,6 +486,12 @@ class FirebaseSyncService implements SyncService {
             await _pushProductStockByLocation(entry.entityId);
           case 'product_location_assignment':
             await _pushProductLocationAssignment(entry);
+          case 'customer':
+            await _pushCustomer(entry.entityId);
+          case 'customer_points':
+            await _pushCustomerPoints(entry);
+          case 'loyalty_settings':
+            await _pushLoyaltySettings();
           default:
             // Unknown type — drop to avoid blocking the queue forever.
             break;
@@ -506,6 +527,14 @@ class FirebaseSyncService implements SyncService {
       'changeAmount': sale.changeAmount,
       'paymentMethod': sale.paymentMethod,
       'status': sale.status,
+      'customerId': sale.customerId,
+      'customerCode': sale.customerCode,
+      'customerName': sale.customerName,
+      'pointsRedeemed': sale.pointsRedeemed,
+      'pointsEarned': sale.pointsEarned,
+      'pointsDiscount': sale.pointsDiscount,
+      'earnBahtPerPoint': sale.earnBahtPerPoint,
+      'redeemBahtPerPoint': sale.redeemBahtPerPoint,
       'createdAt': Timestamp.fromDate(sale.createdAt),
       'syncedAt': FieldValue.serverTimestamp(),
       'items': items
@@ -891,13 +920,222 @@ class FirebaseSyncService implements SyncService {
     }
   }
 
-  Future<void> _pullRemote() async {
-    await _pullCategories();
-    await _pullStorageLocations();
-    await _pullProducts();
-    await _pullProductBatches();
-    await _pullProductStockByLocation();
-    await _pullProductLocationAssignments();
+  /// When [entityTypes] is null, pull every master collection (sync all).
+  /// Otherwise pull only collections related to the requested outbox types.
+  Future<void> _pullRemote({List<String>? entityTypes}) async {
+    final types = entityTypes?.toSet();
+    bool include(Iterable<String> keys) =>
+        types == null || keys.any(types.contains);
+
+    if (include(const ['category'])) {
+      await _pullCategories();
+    }
+    if (include(const ['storage_location'])) {
+      await _pullStorageLocations();
+    }
+    // Product docs: only when syncing products/stock (image bucket is push-only).
+    final wantsProductDocs = types == null ||
+        types.contains('product') ||
+        types.contains('product_stock');
+    if (wantsProductDocs) {
+      await _pullProducts();
+    }
+    if (include(const ['product', 'product_stock', 'product_batch'])) {
+      await _pullProductBatches();
+    }
+    if (include(const [
+      'product',
+      'product_stock',
+      'product_stock_by_location',
+    ])) {
+      await _pullProductStockByLocation();
+    }
+    if (include(const ['product', 'product_location_assignment'])) {
+      await _pullProductLocationAssignments();
+    }
+    if (include(const ['customer', 'customer_points'])) {
+      await _pullCustomers();
+    }
+    if (include(const [
+      'customer',
+      'customer_points',
+      'loyalty_settings',
+    ])) {
+      await _pullLoyaltySettings();
+    }
+  }
+
+  Future<void> _pushCustomer(String customerId) async {
+    final local = await _customerDao.findById(customerId);
+    if (local == null) return;
+
+    final ref = _firestore.doc(_paths.customerDoc(customerId));
+    final counterRef = _firestore.doc(_paths.customersCounterDoc());
+    final needsCode =
+        local.code.isEmpty || local.code.startsWith('TMP-');
+
+    await _firestore.runTransaction((tx) async {
+      var code = local.code;
+      if (needsCode) {
+        final counter = await tx.get(counterRef);
+        final lastNumber =
+            (counter.data()?['lastNumber'] as num?)?.toInt() ?? 0;
+        final next = lastNumber + 1;
+        code = 'CU${next.toString().padLeft(6, '0')}';
+        tx.set(counterRef, {
+          'lastNumber': next,
+          'lastCustomerId': customerId,
+        });
+      }
+      tx.set(ref, {
+        'code': code,
+        'name': local.name,
+        'phone': local.phone,
+        'email': local.email,
+        'note': local.note,
+        'isActive': local.isActive,
+        'pointsBalance': local.pointsBalance,
+        'createdAt': Timestamp.fromDate(local.createdAt),
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    });
+
+    final remote = await ref.get();
+    final code = remote.data()?['code'] as String? ?? local.code;
+    await _customerDao.upsert(
+      CustomersCompanion(
+        id: Value(local.id),
+        code: Value(code),
+        name: Value(local.name),
+        phone: Value(local.phone),
+        email: Value(local.email),
+        note: Value(local.note),
+        isActive: Value(local.isActive),
+        pointsBalance: Value(local.pointsBalance),
+        createdAt: Value(local.createdAt),
+        updatedAt: Value(DateTime.now()),
+        syncStatus: const Value('synced'),
+      ),
+    );
+  }
+
+  Future<void> _pushCustomerPoints(SyncOutboxData entry) async {
+    final payload = jsonDecode(entry.payload) as Map<String, dynamic>;
+    final delta = (payload['delta'] as num?)?.toInt() ?? 0;
+    if (delta == 0) return;
+
+    final ref = _firestore.doc(_paths.customerDoc(entry.entityId));
+    await _firestore.runTransaction((tx) async {
+      final snap = await tx.get(ref);
+      if (!snap.exists) return;
+      final current =
+          (snap.data()?['pointsBalance'] as num?)?.toInt() ?? 0;
+      final next = (current + delta).clamp(0, 1 << 30);
+      tx.update(ref, {
+        'pointsBalance': next,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    });
+
+    final local = await _customerDao.findById(entry.entityId);
+    if (local != null) {
+      await _customerDao.upsert(
+        CustomersCompanion(
+          id: Value(local.id),
+          code: Value(local.code),
+          name: Value(local.name),
+          phone: Value(local.phone),
+          email: Value(local.email),
+          note: Value(local.note),
+          isActive: Value(local.isActive),
+          pointsBalance: Value(local.pointsBalance),
+          createdAt: Value(local.createdAt),
+          updatedAt: Value(local.updatedAt),
+          syncStatus: const Value('synced'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _pushLoyaltySettings() async {
+    final local = await _customerDao.getLoyaltySettings();
+    if (local == null) return;
+    await _firestore.doc(_paths.loyaltySettingsDoc()).set({
+      'earnEnabled': local.earnEnabled,
+      'earnBahtPerPoint': local.earnBahtPerPoint,
+      'redeemEnabled': local.redeemEnabled,
+      'redeemBahtPerPoint': local.redeemBahtPerPoint,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+    await _customerDao.upsertLoyaltySettings(
+      LoyaltySettingsCompanion(
+        id: const Value(CustomerDao.loyaltySettingsRowId),
+        earnEnabled: Value(local.earnEnabled),
+        earnBahtPerPoint: Value(local.earnBahtPerPoint),
+        redeemEnabled: Value(local.redeemEnabled),
+        redeemBahtPerPoint: Value(local.redeemBahtPerPoint),
+        updatedAt: Value(DateTime.now()),
+        syncStatus: const Value('synced'),
+      ),
+    );
+  }
+
+  Future<void> _pullCustomers() async {
+    final snapshot =
+        await _firestore.collection(_paths.customersCollection()).get();
+    for (final doc in snapshot.docs) {
+      final data = doc.data();
+      final remoteUpdatedAt = _readDateTime(data['updatedAt']);
+      final local = await _customerDao.findById(doc.id);
+      if (local != null && local.syncStatus == 'pending') continue;
+      if (local != null && !local.updatedAt.isBefore(remoteUpdatedAt)) {
+        continue;
+      }
+      await _customerDao.upsert(
+        CustomersCompanion.insert(
+          id: doc.id,
+          code: data['code'] as String? ?? doc.id,
+          name: data['name'] as String? ?? 'ไม่ระบุ',
+          phone: data['phone'] as String? ?? '',
+          email: Value(data['email'] as String?),
+          note: Value(data['note'] as String? ?? ''),
+          isActive: Value(data['isActive'] as bool? ?? true),
+          pointsBalance: Value((data['pointsBalance'] as num?)?.toInt() ?? 0),
+          createdAt: _readDateTime(data['createdAt']),
+          updatedAt: remoteUpdatedAt,
+          syncStatus: const Value('synced'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _pullLoyaltySettings() async {
+    final snap = await _firestore.doc(_paths.loyaltySettingsDoc()).get();
+    if (!snap.exists) return;
+    final data = snap.data()!;
+    final local = await _customerDao.getLoyaltySettings();
+    if (local != null && local.syncStatus == 'pending') return;
+    final remoteUpdatedAt = _readNullableDateTime(data['updatedAt']);
+    if (local?.updatedAt != null &&
+        remoteUpdatedAt != null &&
+        !local!.updatedAt!.isBefore(remoteUpdatedAt)) {
+      return;
+    }
+    await _customerDao.upsertLoyaltySettings(
+      LoyaltySettingsCompanion.insert(
+        id: CustomerDao.loyaltySettingsRowId,
+        earnEnabled: Value(data['earnEnabled'] as bool? ?? true),
+        earnBahtPerPoint: Value(
+          (data['earnBahtPerPoint'] as num?)?.toInt() ?? 25,
+        ),
+        redeemEnabled: Value(data['redeemEnabled'] as bool? ?? true),
+        redeemBahtPerPoint: Value(
+          (data['redeemBahtPerPoint'] as num?)?.toInt() ?? 1,
+        ),
+        updatedAt: Value(remoteUpdatedAt),
+        syncStatus: const Value('synced'),
+      ),
+    );
   }
 
   Future<void> _pullCategories() async {
@@ -1028,23 +1266,46 @@ class FirebaseSyncService implements SyncService {
     }
 
     await _downloadProductImages(imageDownloadIds);
-    await _downloadMissingProductImages();
   }
 
-  Future<void> _downloadProductImages(Set<String> productIds) async {
-    for (final productId in productIds) {
-      await _downloadProductImage(productId);
+  static const _imageDownloadConcurrency = 4;
+
+  Future<void> _downloadProductImages(Iterable<String> productIds) async {
+    final ids = productIds.toList(growable: false);
+    if (ids.isEmpty) {
+      return;
     }
+    await _runWithConcurrency(
+      ids,
+      _imageDownloadConcurrency,
+      _downloadProductImage,
+    );
   }
 
-  Future<void> _downloadMissingProductImages() async {
-    final pending = await _syncEntityDao.getProductsNeedingImageDownload();
-    for (final product in pending) {
-      if (product.imageUrl == null || product.imageUrl!.isEmpty) {
-        continue;
+  Future<void> _runWithConcurrency<T>(
+    List<T> items,
+    int concurrency,
+    Future<void> Function(T item) work,
+  ) async {
+    if (items.isEmpty) {
+      return;
+    }
+    final queue = List<T>.from(items);
+    var next = 0;
+    Future<void> worker() async {
+      while (true) {
+        late final T item;
+        if (next >= queue.length) {
+          return;
+        }
+        item = queue[next];
+        next += 1;
+        await work(item);
       }
-      await _downloadProductImage(product.id);
     }
+
+    final workers = concurrency < items.length ? concurrency : items.length;
+    await Future.wait(List.generate(workers, (_) => worker()));
   }
 
   Future<void> _downloadProductImage(String productId) async {

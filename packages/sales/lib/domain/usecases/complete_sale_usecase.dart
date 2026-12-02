@@ -1,6 +1,7 @@
 import 'package:common/common.dart';
 import 'package:injectable/injectable.dart';
 
+import '../entities/cart_customer_entity.dart';
 import '../entities/cart_item_entity.dart';
 import '../entities/payment_method.dart';
 import '../repositories/sale_repository.dart';
@@ -10,15 +11,20 @@ class CompleteSaleParams {
     required this.items,
     required this.amountReceived,
     required this.paymentMethod,
+    this.customer,
+    this.pointsToRedeem = 0,
   });
 
   final List<CartItemEntity> items;
   final double amountReceived;
   final PaymentMethod paymentMethod;
+  final CartCustomerEntity? customer;
+  final int pointsToRedeem;
 }
 
 @injectable
-class CompleteSaleUseCase extends BaseUseCase<CompleteSaleParams, CompletedSaleEntity> {
+class CompleteSaleUseCase
+    extends BaseUseCase<CompleteSaleParams, CompletedSaleEntity> {
   CompleteSaleUseCase(this._repository);
 
   final SaleRepository _repository;
@@ -29,6 +35,8 @@ class CompleteSaleUseCase extends BaseUseCase<CompleteSaleParams, CompletedSaleE
       items: params.items,
       amountReceived: params.amountReceived,
       paymentMethod: params.paymentMethod,
+      customer: params.customer,
+      pointsToRedeem: params.pointsToRedeem,
     );
   }
 }

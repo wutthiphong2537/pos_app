@@ -34,6 +34,7 @@ extension ProductRowMapper on db.Product {
         stock: stock,
         isActive: isActive,
         isQuickKey: isQuickKey,
+        isVatable: isVatable,
         tracksExpiry: tracksExpiry,
         expiryAlertDays: expiryAlertDays,
         defaultShelfLifeDays: defaultShelfLifeDays,
