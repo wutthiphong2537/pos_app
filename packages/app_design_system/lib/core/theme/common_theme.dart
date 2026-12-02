@@ -14,7 +14,7 @@ class CommonTheme extends ThemeExtension<CommonTheme> {
   final Color outline;
 
   static const light = CommonTheme(
-    primary: AppColors.primary,
+    primary: AppColors.brand,
     onSurfaceVariant: AppColors.onSurfaceVariant,
     outline: AppColors.outline,
   );

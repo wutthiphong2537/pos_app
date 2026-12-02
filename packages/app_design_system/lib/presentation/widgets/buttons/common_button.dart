@@ -67,15 +67,17 @@ class CommonButton extends StatelessWidget {
         CommonButtonVariant.primary => FilledButton(
             onPressed: enabled ? onPressed : null,
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
+              backgroundColor: AppColors.primaryButton,
               foregroundColor: AppColors.onPrimary,
               disabledBackgroundColor: AppColors.highlightLight,
+              elevation: 0,
+              shadowColor: Colors.transparent,
               padding: EdgeInsets.symmetric(
                 horizontal: AppSpacing.md.w,
                 vertical: 12.h,
               ),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.md.r),
+                borderRadius: BorderRadius.circular(AppRadius.lg.r),
               ),
             ),
             child: child,
@@ -83,14 +85,15 @@ class CommonButton extends StatelessWidget {
         CommonButtonVariant.secondary => OutlinedButton(
             onPressed: enabled ? onPressed : null,
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.primary,
-              side: BorderSide(color: AppColors.primary, width: 1.5.w),
+              foregroundColor: AppColors.brand,
+              backgroundColor: AppColors.selectedSurface,
+              side: BorderSide(color: AppColors.brand, width: 1.5.w),
               padding: EdgeInsets.symmetric(
                 horizontal: AppSpacing.md.w,
                 vertical: 12.h,
               ),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.md.r),
+                borderRadius: BorderRadius.circular(AppRadius.lg.r),
               ),
             ),
             child: child,
@@ -98,13 +101,13 @@ class CommonButton extends StatelessWidget {
         CommonButtonVariant.tertiary => TextButton(
             onPressed: enabled ? onPressed : null,
             style: TextButton.styleFrom(
-              foregroundColor: AppColors.primary,
+              foregroundColor: AppColors.brand,
               padding: EdgeInsets.symmetric(
                 horizontal: AppSpacing.md.w,
                 vertical: 12.h,
               ),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.sm.r),
+                borderRadius: BorderRadius.circular(AppRadius.md.r),
               ),
             ),
             child: child,
@@ -116,7 +119,7 @@ class CommonButton extends StatelessWidget {
   Color get _foregroundColor => switch (variant) {
         CommonButtonVariant.primary => AppColors.onPrimary,
         CommonButtonVariant.secondary || CommonButtonVariant.tertiary =>
-          AppColors.primary,
+          AppColors.brand,
       };
 
   TextStyle get _textStyle => AppTypography.actionM.copyWith(

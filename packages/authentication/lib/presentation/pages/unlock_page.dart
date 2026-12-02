@@ -104,10 +104,10 @@ class _UnlockView extends StatelessWidget {
               builder: (context, saveState) {
                 final isLoading = saveState is UnlockLoading;
                 return CommonCard(
-                  width: 360.w,
+                  width: 340.w,
                   padding: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xl.w,
-                    vertical: AppSpacing.xl.h,
+                    horizontal: AppSpacing.lg.w,
+                    vertical: AppSpacing.md.h,
                   ),
                   backgroundColor: AppColors.surface,
                   child: Column(
@@ -115,15 +115,15 @@ class _UnlockView extends StatelessWidget {
                     children: [
                       Icon(
                         Icons.lock_outline_rounded,
-                        size: 36.w,
-                        color: AppColors.primary,
+                        size: 28.w,
+                        color: AppColors.brand,
                       ),
-                      SizedBox(height: AppSpacing.lg.h),
+                      SizedBox(height: AppSpacing.md.h),
                       PinDots(
                         filled: ready?.maskedPin ?? '',
                         length: ready?.maxLength ?? 4,
                       ),
-                      SizedBox(height: AppSpacing.xl.h),
+                      SizedBox(height: AppSpacing.md.h),
                       PinPad(
                         enabled: !isLoading,
                         onDigit: (digit) => context.read<UnlockFormBloc>().add(
@@ -133,7 +133,7 @@ class _UnlockView extends StatelessWidget {
                           const UnlockFormBackspacePressed(),
                         ),
                       ),
-                      SizedBox(height: AppSpacing.lg.h),
+                      SizedBox(height: AppSpacing.sm.h),
                       if (isLoading)
                         SizedBox(
                           width: 28.w,

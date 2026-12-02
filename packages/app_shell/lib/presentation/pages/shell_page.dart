@@ -9,7 +9,7 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:settings/settings.dart';
 
-import '../widgets/sync_status_indicator.dart';
+import '../widgets/app_sidebar.dart';
 
 class ShellPage extends StatefulWidget {
   const ShellPage({
@@ -41,6 +41,7 @@ class _NavDestination {
 
 class _ShellPageState extends State<ShellPage> {
   StaffSession? _session;
+  bool _sidebarExtended = false;
 
   static const _allDestinations = <_NavDestination>[
     _NavDestination(
@@ -140,48 +141,29 @@ class _ShellPageState extends State<ShellPage> {
             backgroundColor: AppColors.background,
             body: Row(
               children: [
-                Column(
-                  children: [
-                    Expanded(
-                      child: NavigationRail(
-                        selectedIndex: selectedIndex,
-                        onDestinationSelected: (index) {
-                          final branchIndex = destinations[index].branchIndex;
-                          widget.navigationShell.goBranch(
-                            branchIndex,
-                            initialLocation: branchIndex ==
-                                widget.navigationShell.currentIndex,
-                          );
-                        },
-                        backgroundColor: AppColors.surface,
-                        indicatorColor: AppColors.highlightLightest,
-                        labelType: NavigationRailLabelType.all,
-                        destinations: [
-                          for (final destination in destinations)
-                            NavigationRailDestination(
-                              icon: Icon(
-                                destination.icon,
-                                color: AppColors.onSurfaceVariant,
-                              ),
-                              selectedIcon: Icon(
-                                destination.selectedIcon,
-                                color: AppColors.primary,
-                              ),
-                              label: Text(
-                                destination.label,
-                                style: AppTypography.captionM,
-                              ),
-                            ),
-                        ],
+                AppSidebar(
+                  destinations: [
+                    for (final destination in destinations)
+                      AppSidebarDestination(
+                        icon: destination.icon,
+                        selectedIcon: destination.selectedIcon,
+                        label: destination.label,
                       ),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.only(bottom: AppSpacing.lg.h),
-                      child: const SyncStatusIndicator(),
-                    ),
                   ],
+                  selectedIndex: selectedIndex,
+                  extended: _sidebarExtended,
+                  onExtendedChanged: (extended) {
+                    setState(() => _sidebarExtended = extended);
+                  },
+                  onDestinationSelected: (index) {
+                    final branchIndex = destinations[index].branchIndex;
+                    widget.navigationShell.goBranch(
+                      branchIndex,
+                      initialLocation:
+                          branchIndex == widget.navigationShell.currentIndex,
+                    );
+                  },
                 ),
-                const VerticalDivider(width: 1, thickness: 1),
                 Expanded(child: widget.navigationShell),
               ],
             ),

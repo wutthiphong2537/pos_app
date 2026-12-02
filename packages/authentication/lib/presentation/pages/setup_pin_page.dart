@@ -106,10 +106,10 @@ class _SetupPinView extends StatelessWidget {
               builder: (context, saveState) {
                 final isLoading = saveState is SetupPinLoading;
                 return CommonCard(
-                  width: 360.w,
+                  width: 340.w,
                   padding: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xl.w,
-                    vertical: AppSpacing.xl.h,
+                    horizontal: AppSpacing.lg.w,
+                    vertical: AppSpacing.md.h,
                   ),
                   backgroundColor: AppColors.surface,
                   child: Column(
@@ -117,10 +117,10 @@ class _SetupPinView extends StatelessWidget {
                     children: [
                       Icon(
                         Icons.pin_outlined,
-                        size: 36.w,
-                        color: AppColors.primary,
+                        size: 28.w,
+                        color: AppColors.brand,
                       ),
-                      SizedBox(height: AppSpacing.lg.h),
+                      SizedBox(height: AppSpacing.md.h),
                       PinDots(
                         filled: ready?.masked(ready.activePin) ?? '',
                         length: ready?.maxLength ?? 4,
@@ -134,7 +134,7 @@ class _SetupPinView extends StatelessWidget {
                           ),
                         ),
                       ],
-                      SizedBox(height: AppSpacing.xl.h),
+                      SizedBox(height: AppSpacing.md.h),
                       PinPad(
                         enabled: !isLoading,
                         onDigit: (digit) =>
@@ -146,7 +146,7 @@ class _SetupPinView extends StatelessWidget {
                               const SetupPinFormBackspacePressed(),
                             ),
                       ),
-                      SizedBox(height: AppSpacing.lg.h),
+                      SizedBox(height: AppSpacing.sm.h),
                       if (isLoading)
                         SizedBox(
                           width: 28.w,

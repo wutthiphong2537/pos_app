@@ -65,7 +65,7 @@ class CommonTextField extends StatelessWidget {
               color: commonTheme.onSurfaceVariant,
             ),
             filled: true,
-            fillColor: AppColors.neutralLightLight,
+            fillColor: AppColors.surface,
             contentPadding: EdgeInsets.symmetric(
               horizontal: AppSpacing.md.w,
               vertical: AppSpacing.md.h,

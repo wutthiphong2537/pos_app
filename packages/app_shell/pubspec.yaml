@@ -1,5 +1,5 @@
 name: app_shell
-description: POS shell with NavigationRail sidebar.
+description: POS shell with collapsible DreamsPOS-style sidebar.
 version: 0.0.1
 publish_to: "none"
 

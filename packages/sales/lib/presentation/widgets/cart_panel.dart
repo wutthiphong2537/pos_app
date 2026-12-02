@@ -45,15 +45,9 @@ class _CartPanelState extends State<CartPanel> {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: AppColors.surface,
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.neutralDarkDarkest.withValues(alpha: 0.08),
-            blurRadius: 12,
-            offset: const Offset(-2, 0),
-          ),
-        ],
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

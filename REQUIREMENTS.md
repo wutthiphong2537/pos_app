@@ -1,7 +1,7 @@
 # POS Mini Mart — Requirements
 
 > เอกสารเก็บ requirement ก่อนเริ่มพัฒนา `pos_app`  
-> อัปเดตล่าสุด: 2026-12-01 (silent push บิลขายทุก 5 นาที)
+> อัปเดตล่าสุด: 2026-12-01 (sidebar tablet collapse/expanded ตาม DreamsPOS Figma)
 
 ---
 
@@ -44,7 +44,7 @@
 - Design size อ้างอิง: `1024×768` (iPad landscape) หรือ `834×1194` (portrait)
 - Touch target ขั้นต่ำ ~48–56dp
 - ตัวเลขยอดเงิน/ราคาอ่านง่ายจากระยะยืนหน้าเคาน์เตอร์
-- Navigation: sidebar หรือ top bar (ไม่ใช้ bottom nav แบบมือถือ)
+- Navigation: sidebar ซ้ายแบบ DreamsPOS (collapse ≈72 / expanded ≈252) — ไอคอน+ป้ายเมื่อขยาย, ไอคอนอย่างเดียวเมื่อย่อ; ไม่ใช้ bottom nav แบบมือถือ
 
 ---
 
@@ -56,43 +56,45 @@
 
 ### 3.1 สี (Color)
 
-#### Highlight — Primary brand (น้ำเงิน)
+อ้างอิงสไตล์ [DreamsPOS Figma](https://www.figma.com/design/yrJ1In3HGiRdAkG0nAY4AW) — ปรับ token/มุมโค้ง/เงาเท่านั้น **ไม่ย้ายตำแหน่ง UI**
 
-| Token               | Hex       | ใช้เมื่อ                          |
-| ------------------- | --------- | --------------------------------- |
-| `highlightDarkest`  | `#006FFD` | Primary button, link, accent หลัก |
-| `highlightDark`     | `#2897FF` | Hover / pressed                   |
-| `highlightMedium`   | `#6FBAFF` | —                                 |
-| `highlightLight`    | `#B4DBFF` | —                                 |
-| `highlightLightest` | `#EAF2FF` | Background tint โทน primary       |
+#### Highlight — Brand (ส้ม / เขียวน้ำทะเล)
+
+| Token               | Hex       | ใช้เมื่อ                                      |
+| ------------------- | --------- | --------------------------------------------- |
+| `highlightDarkest` / `brand` | `#FE9F43` | Accent, ขอบรายการที่เลือก, secondary CTA      |
+| `highlightDark` / `primaryButton` | `#0E9384` | ปุ่มชำระเงิน / ยืนยัน (Grand Total โทน teal) |
+| `highlightMedium`   | `#FFB874` | Hover / accent อ่อน                           |
+| `highlightLight`    | `#FFD7B0` | Disabled fill                                 |
+| `highlightLightest` / `selectedSurface` | `#FFF6EE` | พื้นเมนู/แถวที่เลือก                          |
 
 #### Neutral — Light (พื้นหลัง / เส้น / border)
 
 | Token                  | Hex       | ใช้เมื่อ                   |
 | ---------------------- | --------- | -------------------------- |
-| `neutralLightDarkest`  | `#C5C6CC` | Border, divider            |
-| `neutralLightDark`     | `#D4D6DD` | —                          |
-| `neutralLightMedium`   | `#E8E9F1` | Surface secondary, icon bg |
-| `neutralLightLight`    | `#F8F9FE` | Page background            |
-| `neutralLightLightest` | `#FFFFFF` | Card, modal                |
+| `neutralLightDarkest`  | `#A6AAAF` | Placeholder อ่อน           |
+| `neutralLightDark`     | `#D0D4D9` | —                          |
+| `neutralLightMedium` / `outline` | `#E6EAED` | Border, divider            |
+| `neutralLightLight` / `background` | `#F9FAFB` | Page background            |
+| `neutralLightLightest` / `surface` | `#FFFFFF` | Card, modal, input         |
 
 #### Neutral — Dark (ข้อความ)
 
 | Token                 | Hex       | ใช้เมื่อ              |
 | --------------------- | --------- | --------------------- |
-| `neutralDarkDarkest`  | `#1F2024` | Heading, ข้อความหลัก  |
-| `neutralDarkDark`     | `#2F3036` | —                     |
-| `neutralDarkMedium`   | `#494A50` | —                     |
-| `neutralDarkLight`    | `#71727A` | Body secondary, label |
-| `neutralDarkLightest` | `#8F9098` | Caption, placeholder  |
+| `neutralDarkDarkest` / `onSurface` | `#212B36` | Heading, ข้อความหลัก  |
+| `neutralDarkDark`     | `#092C4C` | Brand secondary navy  |
+| `neutralDarkMedium`   | `#646B72` | Grey 600              |
+| `neutralDarkLight` / `onSurfaceVariant` | `#5B6670` | Body secondary        |
+| `neutralDarkLightest` | `#A6AAAF` | Caption, placeholder  |
 
-#### Support — Semantic
+#### Support — Semantic (สถานะ — ใช้คู่กับข้อความกำกับ)
 
-| กลุ่ม       | Dark      | Medium    | Light (background) |
-| ----------- | --------- | --------- | ------------------ |
-| **Success** | `#298267` | `#3AC0A0` | `#E7F4E8`          |
-| **Warning** | `#E86339` | `#FFB37C` | `#FFF4E4`          |
-| **Error**   | `#ED3241` | `#FF616D` | `#FFE2E5`          |
+| กลุ่ม       | Dark      | Medium    | Light (background) | ความหมาย        |
+| ----------- | --------- | --------- | ------------------ | --------------- |
+| **Success** | `#3EB780` | `#5CC994` | `#E9F5F4`          | ชำระสำเร็จ      |
+| **Warning** | `#E04F16` | `#FE9F43` | `#FFF6EE`          | รอดำเนินการ     |
+| **Error**   | `#FF0000` | `#FF616D` | `#FFE2E5`          | ข้อผิดพลาด      |
 
 ### 3.2 Typography
 
@@ -130,25 +132,25 @@
 
 #### Button Primary (`node 6:786`)
 
-- Background: `#006FFD`
+- Background: `#0E9384` (`primaryButton` / teal)
 - Text: white, `actionM` (12sp)
 - Height: 40 (kit) → **48–56 บน tablet POS**
 - Padding: horizontal 16, vertical 12
-- Border radius: 12
+- Border radius: 16 (`AppRadius.lg`)
 - Gap icon–text: 8
 
 #### Button Secondary (`node 6:883`)
 
-- Border: 1.5px `#006FFD`
-- Text: `#006FFD`
-- พื้นหลัง: transparent / white
+- Border: 1.5px `#FE9F43` (`brand`)
+- Text: `#FE9F43`
+- พื้นหลัง: `#FFF6EE` (`selectedSurface`)
 - ขนาด/radius เหมือน Primary
 
 #### Button Tertiary (`node 6:968`)
 
 - ไม่มี border / background
-- Text: `#006FFD`
-- Border radius: 8
+- Text: `#FE9F43` (`brand`)
+- Border radius: 12
 
 #### Components อื่นใน kit (implement ทีหลัง)
 
@@ -702,7 +704,7 @@ Master ตำแหน่ง + สต็อกแยกตามตำแหน�
   - Firebase จำอีเมลไว้บนเครื่อง — เปิดแอปครั้งถัดไปกรอก PIN ที่ตั้งไว้หลังล็อกอิน; กดใช้บัญชีอื่นหรือออกจากระบบที่หน้า `/sync` แล้วต้องใส่อีเมลใหม่ (PIN เดิมของบัญชีนั้นยังใช้ได้)
 - Trigger: กดซิงค์ที่ `/sync` (สองทาง) **หรือ** silent push บิล (`sales_silent`) ทุก 5 นาที / หลังเน็ตกลับ (debounce) — ไม่ auto pull; ไม่ silent ดัน `product_stock`
 - UI:
-  - `SyncStatusIndicator` ที่ NavigationRail — กดเปิดหน้า `/sync` + badge จำนวนค้าง (ไม่ sync ทันที)
+  - `SyncStatusIndicator` ที่ท้าย `AppSidebar` — กดเปิดหน้า `/sync` + badge จำนวนค้าง (ไม่ sync ทันที)
   - หน้า `SyncPage` (`packages/app_shell`) — การ์ดต่อชนิด (สินค้า / หมวด / **ตำแหน่งจัดเก็บ** / บิล=`sale`+`sale_void` / รูป) แสดงจำนวนค้าง + ปุ่มซิงค์ต่อชนิด; ปุ่ม **ซิงค์ทั้งหมด** = push outbox ทุกชนิด + pull; ข้อความ error/offline อ่านง่าย
   - **ประวัติการซิงค์ (local)** — ตาราง `sync_logs` (Drift schema v12) บันทึกทุกครั้งที่กดซิงค์สำเร็จ/ล้มเหลว: เวลา, trigger (`all`/bucket), จำนวนที่ push แยกตาม `entityType`, ว่ามี pull หรือไม่, ข้อความ error; เก็บล่าสุด ~100 รายการ; แสดงบน `SyncPage`; API `SyncService.watchRecentLogs`
   - API: `SyncService.overviewStream` / `syncAll` / `syncEntityTypes` / `watchRecentLogs`

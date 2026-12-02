@@ -35,7 +35,7 @@ class ProductGridTile extends StatelessWidget {
     final isOutOfStock = !isLoading && product.stock <= 0;
     final inCart = cartQuantity > 0;
     final borderWidth = inCart ? 2.0 : 1.0;
-    final radius = BorderRadius.circular(AppRadius.sm.r);
+    final radius = BorderRadius.circular(AppRadius.lg.r);
 
     return Skeletonizer(
       enabled: isLoading,
@@ -48,11 +48,15 @@ class ProductGridTile extends StatelessWidget {
           borderRadius: radius,
           child: Container(
             clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(borderRadius: radius),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: radius,
+              boxShadow: AppShadows.card,
+            ),
             // Draw border above children so image/price don't cover it.
             foregroundDecoration: BoxDecoration(
               border: Border.all(
-                color: inCart ? AppColors.primary : AppColors.neutralLightDark,
+                color: inCart ? AppColors.brand : AppColors.outline,
                 width: borderWidth,
               ),
               borderRadius: radius,

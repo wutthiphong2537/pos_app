@@ -52,9 +52,22 @@ class AuthFrame extends StatelessWidget {
                         SizedBox(height: AppSpacing.md.h),
                         Expanded(
                           child: fitChild
-                              ? Align(
-                                  alignment: Alignment.center,
-                                  child: child,
+                              ? LayoutBuilder(
+                                  builder: (context, constraints) {
+                                    return Align(
+                                      alignment: Alignment.center,
+                                      child: ConstrainedBox(
+                                        constraints: BoxConstraints(
+                                          maxWidth: constraints.maxWidth,
+                                          maxHeight: constraints.maxHeight,
+                                        ),
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: child,
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 )
                               : _CenteredScroll(child: child),
                         ),
