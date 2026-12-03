@@ -11,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/router/products_navigator.dart';
 import '../../domain/entities/product_entity.dart';
+import '../../domain/usecases/print_product_labels_usecase.dart';
 import '../bloc/product_import_export/save/product_import_export_bloc.dart';
 import '../bloc/product_import_export/save/product_import_export_event.dart';
 import '../bloc/product_import_export/save/product_import_export_state.dart';
@@ -153,6 +154,30 @@ class _ProductsView extends StatelessWidget {
                 tooltip: 'จัดการหมวดหมู่',
                 icon: Icons.category_outlined,
                 onPressed: () => context.pushCategories(),
+              ),
+              SizedBox(width: AppSpacing.sm.w),
+              _ToolbarIconButton(
+                tooltip: 'พิมพ์ป้ายราคา (รายการที่แสดง)',
+                icon: Icons.local_offer_outlined,
+                onPressed: visibleCount == 0
+                    ? null
+                    : () => _onPrintLabels(
+                          context,
+                          products: ready?.visibleProducts ?? const [],
+                          kind: ProductLabelKind.priceTag,
+                        ),
+              ),
+              SizedBox(width: AppSpacing.sm.w),
+              _ToolbarIconButton(
+                tooltip: 'พิมพ์ป้ายชั้นวาง (รายการที่แสดง)',
+                icon: Icons.view_agenda_outlined,
+                onPressed: visibleCount == 0
+                    ? null
+                    : () => _onPrintLabels(
+                          context,
+                          products: ready?.visibleProducts ?? const [],
+                          kind: ProductLabelKind.shelfTag,
+                        ),
               ),
               SizedBox(width: AppSpacing.sm.w),
               _HeaderButton(
@@ -344,6 +369,24 @@ class _ProductsView extends StatelessWidget {
         );
       },
     );
+  }
+
+  Future<void> _onPrintLabels(
+    BuildContext context, {
+    required List<ProductEntity> products,
+    required ProductLabelKind kind,
+  }) async {
+    try {
+      await GetIt.I<PrintProductLabelsUseCase>()(
+        products: products,
+        kind: kind,
+      );
+    } on Object catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('พิมพ์ป้ายไม่สำเร็จ: $error')),
+      );
+    }
   }
 
   Future<void> _onExport(BuildContext context) async {

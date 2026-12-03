@@ -1,10 +1,14 @@
+import 'package:common/common.dart';
 import 'package:esc_pos_utils_plus/esc_pos_utils_plus.dart';
 
 import '../../domain/entities/cart_item_entity.dart';
+import 'cp874_encoder.dart';
 
 class EscPosReceiptBuilder {
   static Future<List<int>> build({
     required CompletedSaleEntity sale,
+    required StoreSettings store,
+    required ReceiptLayout layout,
     int paperWidthMm = 58,
   }) async {
     final profile = await CapabilityProfile.load();
@@ -22,70 +26,106 @@ class EscPosReceiptBuilder {
     const centerStyle = PosStyles(codeTable: 'CP874', align: PosAlign.center);
     final bytes = <int>[];
 
-    bytes
-      ..addAll(generator.text('POS MINI MART', styles: titleStyle))
-      ..addAll(generator.hr())
-      ..addAll(
-        generator.text(
-          'เลขที่: ${sale.saleId.substring(0, 8).toUpperCase()}',
-          styles: thaiStyle,
-        ),
-      )
-      ..addAll(
-        generator.text(
-          'วันที่: ${_formatDateTime(sale.createdAt)}',
-          styles: thaiStyle,
-        ),
-      )
-      ..addAll(generator.hr());
+    void line(String text, {PosStyles styles = thaiStyle}) {
+      bytes.addAll(_thai(generator, text, styles: styles));
+    }
+
+    line(store.storeName, styles: titleStyle);
+    line(layout.label('documentTitle'), styles: centerStyle);
+    if (store.branchLabel.trim().isNotEmpty) {
+      line(store.branchLabel, styles: centerStyle);
+    }
+    if (store.address.trim().isNotEmpty) {
+      line(store.address, styles: centerStyle);
+    }
+    if (store.phone.trim().isNotEmpty) {
+      line(store.phone, styles: centerStyle);
+    }
+    if (store.taxId.trim().isNotEmpty) {
+      line('TAX ID: ${store.taxId}', styles: centerStyle);
+    }
+    if (layout.headerText.trim().isNotEmpty) {
+      line(layout.headerText.trim(), styles: centerStyle);
+    }
+    bytes.addAll(generator.hr());
+
+    final saleNo = sale.saleId
+        .substring(0, sale.saleId.length.clamp(0, 8))
+        .toUpperCase();
+    line('${layout.label('saleNo')}: $saleNo');
+    line('${layout.label('date')}: ${_formatDateTime(sale.createdAt)}');
+    bytes.addAll(generator.hr());
 
     for (final item in sale.items) {
-      bytes
-        ..addAll(generator.text(item.productName, styles: thaiStyle))
-        ..addAll(
-          generator.text(
-            '  ${item.quantity} x ${item.unitPrice.toStringAsFixed(2)}'
-            ' = ${item.subtotal.toStringAsFixed(2)}',
-            styles: thaiStyle,
-          ),
-        );
+      final name = layout.showFullProductName
+          ? item.productName
+          : _truncate(item.productName, paperWidthMm >= 80 ? 28 : 20);
+      line(name);
+      line(
+        '  ${item.quantity} x ${item.unitPrice.toStringAsFixed(2)}'
+        ' = ${item.subtotal.toStringAsFixed(2)}',
+      );
     }
 
-    bytes
-      ..addAll(generator.hr())
-      ..addAll(
-        generator.text(
-          'รวม: ${sale.totalAmount.toStringAsFixed(2)}',
-          styles: boldStyle,
-        ),
-      )
-      ..addAll(
-        generator.text(
-          'ช่องทาง: ${sale.paymentMethod.label}',
-          styles: thaiStyle,
-        ),
-      )
-      ..addAll(
-        generator.text(
-          'รับเงิน: ${sale.cashReceived.toStringAsFixed(2)}',
-          styles: thaiStyle,
-        ),
-      );
-    if (sale.paymentMethod.recordsChange) {
+    if (layout.showItemSummary) {
+      final pieces = sale.items.fold<int>(0, (sum, i) => sum + i.quantity);
+      line('${layout.label('itemSummary')}: ${sale.items.length} / $pieces');
+    }
+
+    bytes.addAll(generator.hr());
+    line(
+      '${layout.label('total')}: ${sale.totalAmount.toStringAsFixed(2)}',
+      styles: boldStyle,
+    );
+    if (layout.showPaymentMethod) {
+      line('${layout.label('payment')}: ${sale.paymentMethod.label}');
+    }
+    line('${layout.label('received')}: ${sale.cashReceived.toStringAsFixed(2)}');
+    if (layout.showChange && sale.paymentMethod.recordsChange) {
+      line('${layout.label('change')}: ${sale.changeAmount.toStringAsFixed(2)}');
+    }
+    bytes.addAll(generator.hr());
+
+    final footer = layout.footerText.trim().isEmpty
+        ? layout.label('thanks')
+        : layout.footerText.trim();
+    line(footer, styles: centerStyle);
+
+    if (layout.showBillBarcode && saleNo.length >= 2) {
       bytes.addAll(
-        generator.text(
-          'เงินทอน: ${sale.changeAmount.toStringAsFixed(2)}',
-          styles: thaiStyle,
+        generator.barcode(
+          Barcode.code128(saleNo.split('')),
+          width: paperWidthMm >= 80 ? 3 : 2,
+          height: 60,
         ),
       );
     }
-    bytes
-      ..addAll(generator.hr())
-      ..addAll(generator.text('ขอบคุณที่ใช้บริการ', styles: centerStyle))
-      ..addAll(generator.feed(2))
-      ..addAll(generator.cut());
+    if (layout.qrPayload.trim().isNotEmpty) {
+      bytes.addAll(generator.qrcode(layout.qrPayload.trim()));
+    }
+
+    final feedLines = (layout.bottomFeedPx / 24).round().clamp(1, 8);
+    bytes.addAll(generator.feed(feedLines));
+    if (layout.cutPaper) {
+      bytes.addAll(generator.cut());
+    }
 
     return bytes;
+  }
+
+  static List<int> _thai(
+    Generator generator,
+    String text, {
+    required PosStyles styles,
+  }) {
+    return generator.textEncoded(encodeCp874(text), styles: styles);
+  }
+
+  static String _truncate(String value, int max) {
+    if (value.length <= max) {
+      return value;
+    }
+    return '${value.substring(0, max - 1)}…';
   }
 
   static String _formatDateTime(DateTime dateTime) {

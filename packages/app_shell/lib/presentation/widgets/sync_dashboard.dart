@@ -33,7 +33,8 @@ class SyncDashboard extends StatelessWidget {
 
     final lastSyncValue =
         overview.lastSyncedAt?.toThaiDateTimeRow() ?? 'ยังไม่เคย';
-    final canSyncBucket = overview.isOnline &&
+    final canSyncBucket =
+        overview.isOnline &&
         overview.isFirebaseAvailable &&
         !overview.isSyncing;
 
@@ -68,9 +69,7 @@ class SyncDashboard extends StatelessWidget {
                 label: 'เครือข่าย',
                 value: overview.isOnline ? 'ออนไลน์' : 'ออฟไลน์',
                 background: _kpiNetwork,
-                icon: overview.isOnline
-                    ? Icons.wifi
-                    : Icons.wifi_off_outlined,
+                icon: overview.isOnline ? Icons.wifi : Icons.wifi_off_outlined,
               ),
               _KpiCard(
                 label: 'สถานะซิงค์',
@@ -126,8 +125,8 @@ class SyncDashboard extends StatelessWidget {
             final crossAxisCount = constraints.maxWidth >= 900
                 ? 3
                 : constraints.maxWidth >= 560
-                    ? 2
-                    : 1;
+                ? 2
+                : 1;
             return Wrap(
               spacing: AppSpacing.md.w,
               runSpacing: AppSpacing.md.h,
@@ -137,15 +136,14 @@ class SyncDashboard extends StatelessWidget {
                     width: crossAxisCount == 1
                         ? constraints.maxWidth
                         : (constraints.maxWidth -
-                                AppSpacing.md.w * (crossAxisCount - 1)) /
-                            crossAxisCount,
+                                  AppSpacing.md.w * (crossAxisCount - 1)) /
+                              crossAxisCount,
                     child: _BucketMetricCard(
                       bucket: bucket,
-                      isSyncing: overview.isSyncing &&
+                      isSyncing:
+                          overview.isSyncing &&
                           overview.syncingBucketId == bucket.id,
-                      onSync: canSyncBucket
-                          ? () => onSyncBucket(bucket)
-                          : null,
+                      onSync: canSyncBucket ? () => onSyncBucket(bucket) : null,
                     ),
                   ),
               ],
@@ -157,12 +155,12 @@ class SyncDashboard extends StatelessWidget {
   }
 
   IconData _statusIcon(SyncStatus status) => switch (status) {
-        SyncStatus.syncing => Icons.sync,
-        SyncStatus.pending => Icons.hourglass_top_outlined,
-        SyncStatus.error => Icons.error_outline,
-        SyncStatus.synced => Icons.cloud_done_outlined,
-        SyncStatus.idle => Icons.cloud_queue_outlined,
-      };
+    SyncStatus.syncing => Icons.sync,
+    SyncStatus.pending => Icons.hourglass_top_outlined,
+    SyncStatus.error => Icons.error_outline,
+    SyncStatus.synced => Icons.cloud_done_outlined,
+    SyncStatus.idle => Icons.cloud_queue_outlined,
+  };
 }
 
 class _KpiCard extends StatelessWidget {
@@ -334,7 +332,7 @@ class _BucketMetricCard extends StatelessWidget {
                 ),
               ),
               SizedBox(
-                height: 36.h,
+                height: 42.h,
                 child: CommonButton(
                   label: 'ซิงค์',
                   expand: false,

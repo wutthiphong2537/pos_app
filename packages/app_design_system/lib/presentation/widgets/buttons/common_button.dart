@@ -47,10 +47,7 @@ class CommonButton extends StatelessWidget {
             ),
           )
         else ...[
-          if (leading != null) ...[
-            leading!,
-            SizedBox(width: AppSpacing.sm.w),
-          ],
+          if (leading != null) ...[leading!, SizedBox(width: AppSpacing.sm.w)],
           Text(label, style: _textStyle),
           if (trailing != null) ...[
             SizedBox(width: AppSpacing.sm.w),
@@ -65,65 +62,63 @@ class CommonButton extends StatelessWidget {
       height: height,
       child: switch (variant) {
         CommonButtonVariant.primary => FilledButton(
-            onPressed: enabled ? onPressed : null,
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primaryButton,
-              foregroundColor: AppColors.onPrimary,
-              disabledBackgroundColor: AppColors.highlightLight,
-              elevation: 0,
-              shadowColor: Colors.transparent,
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.md.w,
-                vertical: 12.h,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.lg.r),
-              ),
+          onPressed: enabled ? onPressed : null,
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.primaryButton,
+            foregroundColor: AppColors.onPrimary,
+            disabledBackgroundColor: AppColors.highlightLight,
+            elevation: 0,
+            shadowColor: Colors.transparent,
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.md.w,
+              vertical: 12.h,
             ),
-            child: child,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.sm.r),
+            ),
           ),
+          child: child,
+        ),
         CommonButtonVariant.secondary => OutlinedButton(
-            onPressed: enabled ? onPressed : null,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.brand,
-              backgroundColor: AppColors.selectedSurface,
-              side: BorderSide(color: AppColors.brand, width: 1.5.w),
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.md.w,
-                vertical: 12.h,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.lg.r),
-              ),
+          onPressed: enabled ? onPressed : null,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.brand,
+            backgroundColor: AppColors.selectedSurface,
+            side: BorderSide(color: AppColors.brand, width: 1.5.w),
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.md.w,
+              vertical: 12.h,
             ),
-            child: child,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.sm.r),
+            ),
           ),
+          child: child,
+        ),
         CommonButtonVariant.tertiary => TextButton(
-            onPressed: enabled ? onPressed : null,
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.brand,
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.md.w,
-                vertical: 12.h,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.md.r),
-              ),
+          onPressed: enabled ? onPressed : null,
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.brand,
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.md.w,
+              vertical: 12.h,
             ),
-            child: child,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.sm.r),
+            ),
           ),
+          child: child,
+        ),
       },
     );
   }
 
   Color get _foregroundColor => switch (variant) {
-        CommonButtonVariant.primary => AppColors.onPrimary,
-        CommonButtonVariant.secondary || CommonButtonVariant.tertiary =>
-          AppColors.brand,
-      };
+    CommonButtonVariant.primary => AppColors.onPrimary,
+    CommonButtonVariant.secondary ||
+    CommonButtonVariant.tertiary => AppColors.brand,
+  };
 
-  TextStyle get _textStyle => AppTypography.actionM.copyWith(
-        color: _foregroundColor,
-        fontSize: 12.sp,
-      );
+  TextStyle get _textStyle =>
+      AppTypography.actionM.copyWith(color: _foregroundColor, fontSize: 12.sp);
 }

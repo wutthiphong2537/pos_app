@@ -6,12 +6,14 @@
 import 'dart:async' as _i687;
 
 import 'package:app_database/app_database.dart' as _i524;
+import 'package:common/common.dart' as _i107;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:products/data/datasources/category/category_local_datasource.dart'
     as _i463;
 import 'package:products/data/datasources/product/product_local_datasource.dart'
     as _i1016;
 import 'package:products/data/excel/product_excel_codec.dart' as _i841;
+import 'package:products/data/labels/product_label_pdf_generator.dart' as _i878;
 import 'package:products/data/repositories/category_repository_impl.dart'
     as _i615;
 import 'package:products/data/repositories/product_excel_repository_impl.dart'
@@ -41,6 +43,8 @@ import 'package:products/domain/usecases/import_products_usecase.dart' as _i107;
 import 'package:products/domain/usecases/move_category_usecase.dart' as _i277;
 import 'package:products/domain/usecases/preview_product_import_usecase.dart'
     as _i3;
+import 'package:products/domain/usecases/print_product_labels_usecase.dart'
+    as _i527;
 import 'package:products/domain/usecases/save_category_usecase.dart' as _i706;
 import 'package:products/domain/usecases/save_product_usecase.dart' as _i520;
 import 'package:products/domain/usecases/watch_active_products_usecase.dart'
@@ -65,6 +69,8 @@ class ProductsPackageModule extends _i526.MicroPackageModule {
 // initializes the registration of main-scope dependencies inside of GetIt
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
+    gh.factory<_i878.ProductLabelPdfGenerator>(
+        () => _i878.ProductLabelPdfGenerator());
     gh.lazySingleton<_i841.ProductExcelCodec>(() => _i841.ProductExcelCodec());
     gh.lazySingleton<_i842.ProductImageStorage>(
         () => _i842.ProductImageStorage());
@@ -101,6 +107,12 @@ class ProductsPackageModule extends _i526.MicroPackageModule {
           gh<_i520.SaveProductUseCase>(),
           gh<_i132.DeactivateProductUseCase>(),
         ));
+    gh.factory<_i527.PrintProductLabelsUseCase>(
+        () => _i527.PrintProductLabelsUseCase(
+              gh<_i878.ProductLabelPdfGenerator>(),
+              gh<_i107.PrintProfileRepository>(),
+              gh<_i107.StoreSettingsRepository>(),
+            ));
     gh.lazySingleton<_i463.CategoryLocalDataSource>(
         () => _i463.CategoryLocalDataSourceImpl(
               gh<_i524.CategoryDao>(),

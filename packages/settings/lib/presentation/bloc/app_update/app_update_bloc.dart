@@ -10,10 +10,8 @@ import 'app_update_state.dart';
 
 @injectable
 class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
-  AppUpdateBloc(
-    this._checkAppUpdateUseCase,
-    this._installAppUpdateUseCase,
-  ) : super(const AppUpdateInitial()) {
+  AppUpdateBloc(this._checkAppUpdateUseCase, this._installAppUpdateUseCase)
+    : super(const AppUpdateInitial()) {
     on<AppUpdateCheckRequested>(_onCheckRequested);
     on<AppUpdateInstallRequested>(_onInstallRequested);
     on<AppUpdateDismissed>(_onDismissed);
@@ -30,19 +28,19 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
     final result = await _checkAppUpdateUseCase();
     switch (result) {
       case AppUpdateUpToDate(
-          :final currentVersionName,
-          :final currentVersionCode,
-        ):
+        :final currentVersionName,
+        :final currentVersionCode,
+      ):
         emit(
           AppUpdateUpToDateState(
             currentLabel: 'v$currentVersionName ($currentVersionCode)',
           ),
         );
       case AppUpdateAvailable(
-          :final currentVersionName,
-          :final currentVersionCode,
-          :final remote,
-        ):
+        :final currentVersionName,
+        :final currentVersionCode,
+        :final remote,
+      ):
         emit(
           AppUpdateAvailableState(
             currentLabel: 'v$currentVersionName ($currentVersionCode)',
@@ -82,12 +80,7 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
 
     // Emit immediately so UI can show a blocking overlay before the first
     // ota_update event arrives (prevents double-tap).
-    emit(
-      AppUpdateDownloading(
-        currentLabel: currentLabel,
-        remote: info,
-      ),
-    );
+    emit(AppUpdateDownloading(currentLabel: currentLabel, remote: info));
 
     await emit.forEach(
       _installAppUpdateUseCase(
@@ -98,28 +91,21 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
       ),
       onData: (progress) => switch (progress.status) {
         AppUpdateProgressStatus.downloading => AppUpdateDownloading(
-            currentLabel: currentLabel,
-            remote: info,
-            percent: progress.percent,
-          ),
-        AppUpdateProgressStatus.installing ||
-        AppUpdateProgressStatus.done =>
-          AppUpdateInstalling(
-            currentLabel: currentLabel,
-            remote: info,
-          ),
+          currentLabel: currentLabel,
+          remote: info,
+          percent: progress.percent,
+        ),
+        AppUpdateProgressStatus.installing || AppUpdateProgressStatus.done =>
+          AppUpdateInstalling(currentLabel: currentLabel, remote: info),
         AppUpdateProgressStatus.error => AppUpdateFailure(
-            progress.message ?? 'อัปเดตไม่สำเร็จ',
-            currentLabel: currentLabel,
-          ),
+          progress.message ?? 'อัปเดตไม่สำเร็จ',
+          currentLabel: currentLabel,
+        ),
       },
     );
   }
 
-  void _onDismissed(
-    AppUpdateDismissed event,
-    Emitter<AppUpdateState> emit,
-  ) {
+  void _onDismissed(AppUpdateDismissed event, Emitter<AppUpdateState> emit) {
     final current = state;
     if (current is AppUpdateAvailableState) {
       emit(

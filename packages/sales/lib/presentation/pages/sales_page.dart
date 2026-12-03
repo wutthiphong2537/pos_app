@@ -360,10 +360,14 @@ class _SalesViewState extends State<_SalesView> {
                 listener: (context, state) async {
                   if (state is CheckoutSuccess) {
                     final sale = state.sale;
+                    final autoPrint = state.autoPrint;
                     context.read<CartBloc>().add(const CartCleared());
                     context.read<CheckoutBloc>().add(const CheckoutReset());
                     if (!context.mounted) {
                       return;
+                    }
+                    if (autoPrint) {
+                      unawaited(_onPrintReceipt(context, sale));
                     }
                     await PaymentChangeDialog.show(
                       context: context,

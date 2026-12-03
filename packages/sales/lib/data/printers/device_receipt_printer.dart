@@ -15,11 +15,15 @@ class DeviceReceiptPrinter implements ReceiptPrinter {
     this._builtIn,
     this._bluetooth,
     this._printerSettings,
+    this._storeSettings,
+    this._printProfiles,
   );
 
   final IminBuiltInPrinter _builtIn;
   final BluetoothReceiptPrinter _bluetooth;
   final PrinterSettingsRepository _printerSettings;
+  final StoreSettingsRepository _storeSettings;
+  final PrintProfileRepository _printProfiles;
 
   @override
   Future<BuiltInPrinterStatus> builtInPrinterStatus() => _builtIn.status();
@@ -29,6 +33,8 @@ class DeviceReceiptPrinter implements ReceiptPrinter {
 
   @override
   Future<void> print(CompletedSaleEntity sale) async {
+    final store = await _storeSettings.getStoreSettings();
+    final layout = await _printProfiles.getActiveReceiptLayout();
     final macAddress = await _printerSettings.getPrinterMacAddress();
     final hasBluetooth = macAddress != null && macAddress.isNotEmpty;
 
@@ -36,20 +42,23 @@ class DeviceReceiptPrinter implements ReceiptPrinter {
     if (status.ready) {
       try {
         final width = await _paperWidthMm();
-        await _builtIn.printReceipt(sale: sale, paperWidthMm: width);
+        await _builtIn.printReceipt(
+          sale: sale,
+          store: store,
+          layout: layout,
+          paperWidthMm: width,
+        );
         return;
       } on Object catch (error) {
         if (!hasBluetooth) {
           throw _asPrintException(error);
         }
-        // Built-in reported ready but failed (common on non-iMin / SDK NPE) —
-        // fall back to the saved Bluetooth printer.
       }
     } else if (status.present && !hasBluetooth) {
       throw ReceiptPrintException(status.message);
     }
 
-    await _bluetooth.print(sale);
+    await _bluetooth.print(sale, store: store, layout: layout);
   }
 
   Future<int> _paperWidthMm() async {

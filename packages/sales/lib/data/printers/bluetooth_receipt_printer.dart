@@ -13,11 +13,17 @@ class BluetoothReceiptPrinter {
 
   final PrinterSettingsRepository _printerSettings;
 
-  Future<void> print(CompletedSaleEntity sale) async {
+  Future<void> print(
+    CompletedSaleEntity sale, {
+    required StoreSettings store,
+    required ReceiptLayout layout,
+  }) async {
     final macAddress = await _printerSettings.getPrinterMacAddress();
     final paperWidthMm = await _printerSettings.getPaperWidthMm();
     final bytes = await EscPosReceiptBuilder.build(
       sale: sale,
+      store: store,
+      layout: layout,
       paperWidthMm: paperWidthMm,
     );
 
@@ -44,7 +50,6 @@ class BluetoothReceiptPrinter {
     }
 
     try {
-      // Plugin keeps a stale OutputStream; reconnect cleanly each print.
       await PrintBluetoothThermal.disconnect;
       final connected = await PrintBluetoothThermal.connect(
         macPrinterAddress: macAddress,
@@ -56,11 +61,14 @@ class BluetoothReceiptPrinter {
         );
       }
 
-      final success = await PrintBluetoothThermal.writeBytes(bytes);
-      if (!success) {
-        throw const ReceiptPrintException(
-          'ส่งข้อมูลไปเครื่องพิมพ์ Bluetooth ไม่สำเร็จ',
-        );
+      final copies = layout.copies.clamp(1, 3);
+      for (var i = 0; i < copies; i++) {
+        final success = await PrintBluetoothThermal.writeBytes(bytes);
+        if (!success) {
+          throw const ReceiptPrintException(
+            'ส่งข้อมูลไปเครื่องพิมพ์ Bluetooth ไม่สำเร็จ',
+          );
+        }
       }
     } on ReceiptPrintException {
       rethrow;

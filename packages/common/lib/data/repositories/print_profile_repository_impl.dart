@@ -1,0 +1,133 @@
+import 'dart:convert';
+
+import 'package:injectable/injectable.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../domain/entities/print_document_kind.dart';
+import '../../domain/entities/print_profile.dart';
+import '../../domain/entities/receipt_layout.dart';
+import '../../domain/repositories/print_profile_repository.dart';
+
+@LazySingleton(as: PrintProfileRepository)
+class PrintProfileRepositoryImpl implements PrintProfileRepository {
+  PrintProfileRepositoryImpl(this._prefs);
+
+  static const _keyPrefix = 'print_profiles_';
+
+  final SharedPreferences _prefs;
+
+  @override
+  Future<List<PrintProfile>> listProfiles(PrintDocumentKind kind) async {
+    return _ensureSeeded(kind);
+  }
+
+  @override
+  Future<PrintProfile> getActiveProfile(PrintDocumentKind kind) async {
+    final profiles = await _ensureSeeded(kind);
+    return profiles.firstWhere(
+      (p) => p.isActive,
+      orElse: () => profiles.first,
+    );
+  }
+
+  @override
+  Future<ReceiptLayout> getActiveReceiptLayout() async {
+    final active = await getActiveProfile(PrintDocumentKind.receipt);
+    return active.receiptLayout ?? ReceiptLayout.defaults();
+  }
+
+  @override
+  Future<PrintProfile> saveProfile(PrintProfile profile) async {
+    final profiles = await _ensureSeeded(profile.kind);
+    final updated = profile.copyWith(updatedAt: DateTime.now().toUtc());
+    final next = [...profiles];
+    final index = next.indexWhere((p) => p.id == updated.id);
+    if (index >= 0) {
+      next[index] = updated;
+    } else {
+      next.add(updated);
+    }
+    if (updated.isActive) {
+      for (var i = 0; i < next.length; i++) {
+        if (next[i].id != updated.id && next[i].isActive) {
+          next[i] = next[i].copyWith(isActive: false);
+        }
+      }
+    }
+    await _write(profile.kind, next);
+    return updated;
+  }
+
+  @override
+  Future<void> setActive({
+    required PrintDocumentKind kind,
+    required String profileId,
+  }) async {
+    final profiles = await _ensureSeeded(kind);
+    final next = [
+      for (final profile in profiles)
+        profile.copyWith(
+          isActive: profile.id == profileId,
+          updatedAt: DateTime.now().toUtc(),
+        ),
+    ];
+    if (!next.any((p) => p.isActive) && next.isNotEmpty) {
+      next[0] = next[0].copyWith(isActive: true);
+    }
+    await _write(kind, next);
+  }
+
+  @override
+  Future<void> deleteProfile({
+    required PrintDocumentKind kind,
+    required String profileId,
+  }) async {
+    final profiles = await _ensureSeeded(kind);
+    if (profiles.length <= 1) {
+      return;
+    }
+    final next = profiles.where((p) => p.id != profileId).toList();
+    if (!next.any((p) => p.isActive) && next.isNotEmpty) {
+      next[0] = next[0].copyWith(isActive: true);
+    }
+    await _write(kind, next);
+  }
+
+  Future<List<PrintProfile>> _ensureSeeded(PrintDocumentKind kind) async {
+    final existing = _read(kind);
+    if (existing.isNotEmpty) {
+      return existing;
+    }
+    final seed = PrintProfile.seed(
+      kind,
+      id: '${kind.name}_default',
+    );
+    await _write(kind, [seed]);
+    return [seed];
+  }
+
+  List<PrintProfile> _read(PrintDocumentKind kind) {
+    final raw = _prefs.getString('$_keyPrefix${kind.storageKey}');
+    if (raw == null || raw.isEmpty) {
+      return const [];
+    }
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) {
+        return const [];
+      }
+      return decoded
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) => PrintProfile.fromJson(Map<String, dynamic>.from(e)))
+          .where((p) => p.id.isNotEmpty)
+          .toList();
+    } on Object {
+      return const [];
+    }
+  }
+
+  Future<void> _write(PrintDocumentKind kind, List<PrintProfile> profiles) {
+    final payload = jsonEncode(profiles.map((p) => p.toJson()).toList());
+    return _prefs.setString('$_keyPrefix${kind.storageKey}', payload);
+  }
+}

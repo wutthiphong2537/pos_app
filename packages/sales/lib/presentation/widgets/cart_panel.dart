@@ -102,7 +102,7 @@ class _CartPanelState extends State<CartPanel> {
                 },
                 child: widget.isCheckoutLoading
                     ? SizedBox(
-                        height: 88.h,
+                        height: 104.h,
                         child: const Center(
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
@@ -234,18 +234,13 @@ class _TotalsHeader extends StatelessWidget {
                   ],
                 ),
               ),
-              InkWell(
-                onTap: onToggle,
-                borderRadius: BorderRadius.circular(AppRadius.sm.r),
-                child: Padding(
-                  padding: EdgeInsets.all(AppSpacing.xs.w),
-                  child: Icon(
-                    isExpanded
-                        ? Icons.keyboard_arrow_up_rounded
-                        : Icons.keyboard_arrow_down_rounded,
-                    color: AppColors.onSurfaceVariant,
-                  ),
-                ),
+              CommonIconButton(
+                icon: isExpanded
+                    ? Icons.keyboard_arrow_up_rounded
+                    : Icons.keyboard_arrow_down_rounded,
+                variant: CommonIconButtonVariant.tertiary,
+                foregroundColor: AppColors.onSurfaceVariant,
+                onPressed: onToggle,
               ),
             ],
           ),
@@ -289,93 +284,43 @@ class _PaymentSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: 52.h,
-          child: FilledButton(
-            onPressed: enabled ? () => onPay(PaymentMethod.cash) : null,
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.onPrimary,
-              disabledBackgroundColor: AppColors.highlightLight,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.md.r),
-              ),
-            ),
-            child: Text(
-              'ชำระเงิน (F12)',
-              style: AppTypography.actionM.copyWith(
-                color: AppColors.onPrimary,
-                fontSize: 16.sp,
-              ),
-            ),
-          ),
+        CommonButton(
+          label: 'ชำระเงิน (F12)',
+          onPressed: enabled ? () => onPay(PaymentMethod.cash) : null,
         ),
         SizedBox(height: AppSpacing.sm.h),
         Row(
           children: [
             Expanded(
-              child: _SecondaryPayButton(
+              child: CommonButton(
                 label: 'โอน',
-                enabled: enabled,
-                onPressed: () => onPay(PaymentMethod.transfer),
+                expand: true,
+                variant: CommonButtonVariant.secondary,
+                onPressed: enabled ? () => onPay(PaymentMethod.transfer) : null,
               ),
             ),
             SizedBox(width: AppSpacing.xs.w),
             Expanded(
-              child: _SecondaryPayButton(
+              child: CommonButton(
                 label: 'QR',
-                enabled: enabled,
-                onPressed: () => onPay(PaymentMethod.promptPay),
+                expand: true,
+                variant: CommonButtonVariant.secondary,
+                onPressed:
+                    enabled ? () => onPay(PaymentMethod.promptPay) : null,
               ),
             ),
             SizedBox(width: AppSpacing.xs.w),
             Expanded(
-              child: _SecondaryPayButton(
+              child: CommonButton(
                 label: 'บัตร',
-                enabled: enabled,
-                onPressed: () => onPay(PaymentMethod.card),
+                expand: true,
+                variant: CommonButtonVariant.secondary,
+                onPressed: enabled ? () => onPay(PaymentMethod.card) : null,
               ),
             ),
           ],
         ),
       ],
-    );
-  }
-}
-
-class _SecondaryPayButton extends StatelessWidget {
-  const _SecondaryPayButton({
-    required this.label,
-    required this.enabled,
-    required this.onPressed,
-  });
-
-  final String label;
-  final bool enabled;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 36.h,
-      child: OutlinedButton(
-        onPressed: enabled ? onPressed : null,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
-          side: const BorderSide(color: AppColors.outline),
-          padding: EdgeInsets.zero,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.sm.r),
-          ),
-        ),
-        child: Text(
-          label,
-          style: AppTypography.captionM.copyWith(
-            color: AppColors.primary,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
     );
   }
 }
@@ -442,13 +387,19 @@ class _CartLineItem extends StatelessWidget {
           SizedBox(height: AppSpacing.xs.h),
           Row(
             children: [
-              _SmallActionButton(
+              CommonIconButton(
                 icon: Icons.delete_outline,
-                color: AppColors.error,
+                size: CommonIconButtonSize.s,
+                foregroundColor: AppColors.error,
                 onPressed: onRemove,
               ),
               SizedBox(width: AppSpacing.xs.w),
-              _SmallActionButton(icon: Icons.edit_outlined, onPressed: onEdit),
+              CommonIconButton(
+                icon: Icons.edit_outlined,
+                size: CommonIconButtonSize.s,
+                foregroundColor: AppColors.onSurfaceVariant,
+                onPressed: onEdit,
+              ),
               const Spacer(),
               _QuantityStepper(
                 quantity: item.quantity,
@@ -479,7 +430,11 @@ class _QuantityStepper extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _QtyButton(icon: Icons.remove, onPressed: onDecrease),
+        CommonIconButton(
+          icon: Icons.remove,
+          size: CommonIconButtonSize.s,
+          onPressed: onDecrease,
+        ),
         Container(
           constraints: BoxConstraints(minWidth: 28.w),
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs.w),
@@ -489,65 +444,12 @@ class _QuantityStepper extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
         ),
-        _QtyButton(icon: Icons.add, onPressed: onIncrease),
+        CommonIconButton(
+          icon: Icons.add,
+          size: CommonIconButtonSize.s,
+          onPressed: onIncrease,
+        ),
       ],
-    );
-  }
-}
-
-class _QtyButton extends StatelessWidget {
-  const _QtyButton({required this.icon, this.onPressed});
-
-  final IconData icon;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 26.w,
-      height: 26.w,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          padding: EdgeInsets.zero,
-          side: BorderSide(color: AppColors.outline.withValues(alpha: 0.6)),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.sm.r),
-          ),
-        ),
-        child: Icon(icon, size: 14.sp),
-      ),
-    );
-  }
-}
-
-class _SmallActionButton extends StatelessWidget {
-  const _SmallActionButton({required this.icon, this.color, this.onPressed});
-
-  final IconData icon;
-  final Color? color;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 28.w,
-      height: 28.w,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          padding: EdgeInsets.zero,
-          side: BorderSide(color: AppColors.outline.withValues(alpha: 0.6)),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.sm.r),
-          ),
-        ),
-        child: Icon(
-          icon,
-          size: 14.sp,
-          color: color ?? AppColors.onSurfaceVariant,
-        ),
-      ),
     );
   }
 }
@@ -582,15 +484,20 @@ class _CustomerRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
         ),
-        TextButton(
+        CommonButton(
+          label: customer == null ? 'เลือกสมาชิก' : 'เปลี่ยน',
+          expand: false,
+          variant: CommonButtonVariant.tertiary,
           onPressed: onSelect,
-          child: Text(customer == null ? 'เลือกสมาชิก' : 'เปลี่ยน'),
         ),
         if (customer != null)
-          IconButton(
+          CommonIconButton(
+            icon: Icons.close,
+            size: CommonIconButtonSize.s,
+            variant: CommonIconButtonVariant.tertiary,
             tooltip: 'ล้างสมาชิก',
+            foregroundColor: AppColors.onSurfaceVariant,
             onPressed: onClear,
-            icon: const Icon(Icons.close, size: 18),
           ),
       ],
     );

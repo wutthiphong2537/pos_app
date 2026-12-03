@@ -18,12 +18,13 @@ final class CheckoutLoading extends CheckoutState {
 }
 
 final class CheckoutSuccess extends CheckoutState {
-  const CheckoutSuccess(this.sale);
+  const CheckoutSuccess(this.sale, {this.autoPrint = false});
 
   final CompletedSaleEntity sale;
+  final bool autoPrint;
 
   @override
-  List<Object?> get props => [sale];
+  List<Object?> get props => [sale, autoPrint];
 }
 
 final class CheckoutFailure extends CheckoutState {

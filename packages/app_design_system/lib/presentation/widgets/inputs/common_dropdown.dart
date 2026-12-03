@@ -5,7 +5,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/theme/common_theme.dart';
 
 enum CommonDropdownSize { s, m, l }
 
@@ -19,6 +18,7 @@ class CommonDropdownOption<T> {
   final String label;
 }
 
+/// DreamsPOS select input — Figma `Input with Select` (node 149:132273).
 class CommonDropdown<T> extends StatelessWidget {
   const CommonDropdown({
     super.key,
@@ -28,6 +28,7 @@ class CommonDropdown<T> extends StatelessWidget {
     this.hintText,
     this.onChanged,
     this.enabled = true,
+    this.isRequired = false,
     this.size = CommonDropdownSize.m,
   });
 
@@ -37,12 +38,13 @@ class CommonDropdown<T> extends StatelessWidget {
   final String? hintText;
   final ValueChanged<T?>? onChanged;
   final bool enabled;
+  final bool isRequired;
   final CommonDropdownSize size;
 
-  double get _verticalPadding => switch (size) {
-        CommonDropdownSize.s => AppSpacing.sm.h,
-        CommonDropdownSize.m => AppSpacing.md.h,
-        CommonDropdownSize.l => AppSpacing.lg.h,
+  double get _fieldHeight => switch (size) {
+        CommonDropdownSize.s => 32.h,
+        CommonDropdownSize.m => 38.h,
+        CommonDropdownSize.l => 44.h,
       };
 
   double get _fontSize => switch (size) {
@@ -52,94 +54,110 @@ class CommonDropdown<T> extends StatelessWidget {
       };
 
   double get _iconSize => switch (size) {
-        CommonDropdownSize.s => 20.sp,
-        CommonDropdownSize.m => 24.sp,
-        CommonDropdownSize.l => 28.sp,
+        CommonDropdownSize.s => 12.sp,
+        CommonDropdownSize.m => 14.sp,
+        CommonDropdownSize.l => 18.sp,
       };
+
+  OutlineInputBorder _border(Color color, {double width = 1}) {
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadius.input.r),
+      borderSide: BorderSide(color: color, width: width.w),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final commonTheme = context.commonTheme;
     final isEnabled = enabled && onChanged != null;
-    final textStyle = AppTypography.bodyM.copyWith(fontSize: _fontSize);
+    final textStyle = AppTypography.bodyM.copyWith(
+      fontSize: _fontSize,
+      height: 21 / 14,
+      color: isEnabled ? AppColors.onSurface : AppColors.onSurfaceVariant,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (label != null) ...[
-          Text(
-            label!,
-            style: AppTypography.captionM.copyWith(
-              color: commonTheme.onSurfaceVariant,
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: label,
+                  style: AppTypography.bodyM.copyWith(
+                    fontWeight: FontWeight.w500,
+                    height: 21 / 14,
+                    color: AppColors.onSurface,
+                  ),
+                ),
+                if (isRequired)
+                  TextSpan(
+                    text: ' *',
+                    style: AppTypography.bodyM.copyWith(
+                      fontWeight: FontWeight.w500,
+                      height: 21 / 14,
+                      color: AppColors.error,
+                    ),
+                  ),
+              ],
             ),
           ),
-          SizedBox(height: AppSpacing.sm.h),
+          SizedBox(height: AppSpacing.xs.h),
         ],
-        DropdownButtonFormField<T>(
-          key: ValueKey<T?>(value),
-          initialValue: _resolvedValue,
-          items: items
-              .map(
-                (item) => DropdownMenuItem<T>(
-                  value: item.value,
-                  child: Text(
-                    item.label,
-                    style: textStyle,
+        SizedBox(
+          height: _fieldHeight,
+          child: DropdownButtonFormField<T>(
+            key: ValueKey<T?>(value),
+            initialValue: _resolvedValue,
+            items: items
+                .map(
+                  (item) => DropdownMenuItem<T>(
+                    value: item.value,
+                    child: Text(
+                      item.label,
+                      style: textStyle,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                )
+                .toList(),
+            onChanged: isEnabled ? onChanged : null,
+            isExpanded: true,
+            hint: hintText == null
+                ? null
+                : Text(
+                    hintText!,
+                    style: textStyle.copyWith(
+                      color: AppColors.onSurfaceVariant,
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
-                ),
-              )
-              .toList(),
-          onChanged: isEnabled ? onChanged : null,
-          isExpanded: true,
-          hint: hintText == null
-              ? null
-              : Text(
-                  hintText!,
-                  style: textStyle.copyWith(
-                    color: commonTheme.onSurfaceVariant,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-          style: textStyle.copyWith(
-            color: isEnabled
-                ? AppColors.onSurface
-                : commonTheme.onSurfaceVariant,
-          ),
-          icon: Icon(
-            Icons.keyboard_arrow_down_rounded,
-            color: isEnabled
-                ? AppColors.neutralDarkDark
-                : commonTheme.onSurfaceVariant,
-            size: _iconSize,
-          ),
-          dropdownColor: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.md.r),
-          menuMaxHeight: 320.h,
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: isEnabled
-                ? AppColors.neutralLightLight
-                : AppColors.neutralLightMedium,
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.md.w,
-              vertical: _verticalPadding,
+            style: textStyle,
+            icon: Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: isEnabled
+                  ? AppColors.onSurfaceVariant
+                  : AppColors.outline,
+              size: _iconSize,
             ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md.r),
-              borderSide: BorderSide(color: commonTheme.outline),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md.r),
-              borderSide: BorderSide(color: commonTheme.outline),
-            ),
-            disabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md.r),
-              borderSide: BorderSide(color: commonTheme.outline),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md.r),
-              borderSide: BorderSide(color: commonTheme.primary, width: 1.5.w),
+            iconSize: _iconSize,
+            dropdownColor: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.input.r),
+            menuMaxHeight: 320.h,
+            decoration: InputDecoration(
+              isDense: true,
+              filled: true,
+              fillColor: AppColors.surface,
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 12.w,
+                vertical: 6.h,
+              ),
+              border: _border(AppColors.outline),
+              enabledBorder: _border(AppColors.outline),
+              disabledBorder: _border(
+                AppColors.outline.withValues(alpha: 0.6),
+              ),
+              focusedBorder: _border(AppColors.highlightDark, width: 1.5),
             ),
           ),
         ),
@@ -183,8 +201,8 @@ class CommonPopupDropdown<T> extends StatelessWidget {
 
   double get _height => switch (size) {
         CommonDropdownSize.s => 32.h,
-        CommonDropdownSize.m => 40.h,
-        CommonDropdownSize.l => 48.h,
+        CommonDropdownSize.m => 38.h,
+        CommonDropdownSize.l => 44.h,
       };
 
   double get _fontSize => switch (size) {
@@ -200,9 +218,9 @@ class CommonPopupDropdown<T> extends StatelessWidget {
       };
 
   double get _chevronSize => switch (size) {
-        CommonDropdownSize.s => 16.sp,
-        CommonDropdownSize.m => 18.sp,
-        CommonDropdownSize.l => 22.sp,
+        CommonDropdownSize.s => 12.sp,
+        CommonDropdownSize.m => 14.sp,
+        CommonDropdownSize.l => 18.sp,
       };
 
   double get _menuOffset => _height + 4.h;
@@ -224,7 +242,7 @@ class CommonPopupDropdown<T> extends StatelessWidget {
       initialValue: _initialEntry,
       offset: Offset(0, _menuOffset),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.sm.r),
+        borderRadius: BorderRadius.circular(AppRadius.input.r),
       ),
       itemBuilder: (context) => [
         for (final item in items)
@@ -238,10 +256,10 @@ class CommonPopupDropdown<T> extends StatelessWidget {
       ],
       child: Container(
         height: _height,
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.md.w),
+        padding: EdgeInsets.symmetric(horizontal: 12.w),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.sm.r),
+          borderRadius: BorderRadius.circular(AppRadius.input.r),
           border: Border.all(color: AppColors.outline),
         ),
         child: Row(
@@ -263,6 +281,7 @@ class CommonPopupDropdown<T> extends StatelessWidget {
             Icon(
               Icons.keyboard_arrow_down_rounded,
               size: _chevronSize,
+              color: AppColors.onSurfaceVariant,
             ),
           ],
         ),

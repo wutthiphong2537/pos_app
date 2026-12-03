@@ -13,6 +13,7 @@ export 'presentation/widgets/badges/common_badge.dart';
 export 'presentation/widgets/badges/common_status_badge.dart';
 
 export 'presentation/widgets/buttons/common_button.dart';
+export 'presentation/widgets/buttons/common_icon_button.dart';
 export 'presentation/widgets/cards/common_card.dart';
 export 'presentation/widgets/cards/common_horizontal_card.dart';
 export 'presentation/widgets/cards/common_vertical_card.dart';

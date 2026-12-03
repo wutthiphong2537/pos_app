@@ -5,8 +5,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/theme/common_theme.dart';
 
+/// DreamsPOS form input — Figma `Input with placeholder` (node 149:132272).
 class CommonTextField extends StatelessWidget {
   const CommonTextField({
     super.key,
@@ -17,9 +17,12 @@ class CommonTextField extends StatelessWidget {
     this.onSubmitted,
     this.obscureText = false,
     this.enabled = true,
+    this.isRequired = false,
     this.keyboardType,
     this.textInputAction,
     this.suffixIcon,
+    this.maxLines = 1,
+    this.minLines,
   });
 
   final TextEditingController? controller;
@@ -29,61 +32,88 @@ class CommonTextField extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
   final bool obscureText;
   final bool enabled;
+  final bool isRequired;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final Widget? suffixIcon;
+  final int maxLines;
+  final int? minLines;
+
+  OutlineInputBorder _border(Color color, {double width = 1}) {
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadius.input.r),
+      borderSide: BorderSide(color: color, width: width.w),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final commonTheme = context.commonTheme;
+    final isMultiline = maxLines > 1 || (minLines ?? 1) > 1;
+    final field = TextField(
+      controller: controller,
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
+      obscureText: obscureText,
+      enabled: enabled,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction,
+      maxLines: obscureText ? 1 : maxLines,
+      minLines: obscureText ? 1 : minLines,
+      style: AppTypography.bodyM.copyWith(
+        color: AppColors.onSurface,
+        height: 21 / 14,
+      ),
+      decoration: InputDecoration(
+        hintText: hintText,
+        suffixIcon: suffixIcon,
+        isDense: true,
+        hintStyle: AppTypography.bodyM.copyWith(
+          color: AppColors.onSurfaceVariant,
+          height: 21 / 14,
+        ),
+        filled: true,
+        fillColor: AppColors.surface,
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: 12.w,
+          vertical: isMultiline ? (10 * 2).h : (6 * 2).h,
+        ),
+        border: _border(AppColors.outline),
+        enabledBorder: _border(AppColors.outline),
+        disabledBorder: _border(AppColors.outline.withValues(alpha: 0.6)),
+        focusedBorder: _border(AppColors.highlightMedium, width: 1.5),
+      ),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (label != null) ...[
-          Text(
-            label!,
-            style: AppTypography.captionM.copyWith(
-              color: commonTheme.onSurfaceVariant,
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: label,
+                  style: AppTypography.bodyM.copyWith(
+                    fontWeight: FontWeight.w500,
+                    height: 21 / 14,
+                    color: AppColors.onSurface,
+                  ),
+                ),
+                if (isRequired)
+                  TextSpan(
+                    text: ' *',
+                    style: AppTypography.bodyM.copyWith(
+                      fontWeight: FontWeight.w500,
+                      height: 21 / 14,
+                      color: AppColors.error,
+                    ),
+                  ),
+              ],
             ),
           ),
-          SizedBox(height: AppSpacing.sm.h),
+          SizedBox(height: AppSpacing.xs.h),
         ],
-        TextField(
-          controller: controller,
-          onChanged: onChanged,
-          onSubmitted: onSubmitted,
-          obscureText: obscureText,
-          enabled: enabled,
-          keyboardType: keyboardType,
-          textInputAction: textInputAction,
-          style: AppTypography.bodyM,
-          decoration: InputDecoration(
-            hintText: hintText,
-            suffixIcon: suffixIcon,
-            hintStyle: AppTypography.bodyM.copyWith(
-              color: commonTheme.onSurfaceVariant,
-            ),
-            filled: true,
-            fillColor: AppColors.surface,
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.md.w,
-              vertical: AppSpacing.md.h,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md.r),
-              borderSide: BorderSide(color: commonTheme.outline),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md.r),
-              borderSide: BorderSide(color: commonTheme.outline),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md.r),
-              borderSide: BorderSide(color: commonTheme.primary, width: 1.5.w),
-            ),
-          ),
-        ),
+        if (isMultiline) field else SizedBox(height: 48.h, child: field),
       ],
     );
   }

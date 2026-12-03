@@ -1,4 +1,7 @@
 abstract final class AppRadius {
+  /// DreamsPOS text inputs (Figma Input ≈ 5).
+  static const double input = 5;
+
   /// DreamsPOS cards/controls lean rounded (~8–16).
   static const double sm = 8;
   static const double md = 12;

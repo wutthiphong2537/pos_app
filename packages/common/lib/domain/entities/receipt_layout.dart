@@ -1,0 +1,185 @@
+/// Receipt layout options inspired by POSPOS “ตั้งค่าใบเสร็จ”
+/// (ข้อความ / ทั่วไป / ขนาด) — not a free-form drag canvas.
+class ReceiptLayout {
+  const ReceiptLayout({
+    this.labels = const {},
+    this.showQueueNumber = false,
+    this.showBillBarcode = false,
+    this.autoPrintOnSale = false,
+    this.showFullProductName = true,
+    this.showProductCode = false,
+    this.showItemSummary = true,
+    this.showUnit = true,
+    this.showCashier = true,
+    this.showPaymentMethod = true,
+    this.showChange = true,
+    this.showVatBreakdown = false,
+    this.headerText = '',
+    this.footerText = 'ขอบคุณที่ใช้บริการ',
+    this.qrPayload = '',
+    this.copies = 1,
+    this.cutPaper = true,
+    this.openDrawerOnCash = true,
+    this.headerFontScale = 1.2,
+    this.itemFontScale = 1.0,
+    this.totalFontScale = 1.1,
+    this.footerFontScale = 1.0,
+    this.bottomFeedPx = 100,
+  });
+
+  /// Editable label strings keyed like POSPOS text tab (subset).
+  final Map<String, String> labels;
+
+  final bool showQueueNumber;
+  final bool showBillBarcode;
+  final bool autoPrintOnSale;
+  final bool showFullProductName;
+  final bool showProductCode;
+  final bool showItemSummary;
+  final bool showUnit;
+  final bool showCashier;
+  final bool showPaymentMethod;
+  final bool showChange;
+  final bool showVatBreakdown;
+  final String headerText;
+  final String footerText;
+  final String qrPayload;
+  final int copies;
+  final bool cutPaper;
+  final bool openDrawerOnCash;
+  final double headerFontScale;
+  final double itemFontScale;
+  final double totalFontScale;
+  final double footerFontScale;
+  final int bottomFeedPx;
+
+  static const defaultLabels = <String, String>{
+    'documentTitle': 'ใบเสร็จรับเงิน',
+    'saleNo': 'เลขที่',
+    'date': 'วันที่',
+    'total': 'รวม',
+    'payment': 'ช่องทาง',
+    'received': 'รับเงิน',
+    'change': 'เงินทอน',
+    'cashier': 'พนักงาน',
+    'itemSummary': 'รายการ',
+    'thanks': 'ขอบคุณที่ใช้บริการ',
+  };
+
+  String label(String key) => labels[key] ?? defaultLabels[key] ?? key;
+
+  factory ReceiptLayout.defaults() => const ReceiptLayout(labels: defaultLabels);
+
+  factory ReceiptLayout.fromJson(Map<String, dynamic> json) {
+    final rawLabels = json['labels'];
+    final labels = <String, String>{...defaultLabels};
+    if (rawLabels is Map) {
+      for (final entry in rawLabels.entries) {
+        labels['${entry.key}'] = '${entry.value}';
+      }
+    }
+    return ReceiptLayout(
+      labels: labels,
+      showQueueNumber: json['showQueueNumber'] as bool? ?? false,
+      showBillBarcode: json['showBillBarcode'] as bool? ?? false,
+      autoPrintOnSale: json['autoPrintOnSale'] as bool? ?? false,
+      showFullProductName: json['showFullProductName'] as bool? ?? true,
+      showProductCode: json['showProductCode'] as bool? ?? false,
+      showItemSummary: json['showItemSummary'] as bool? ?? true,
+      showUnit: json['showUnit'] as bool? ?? true,
+      showCashier: json['showCashier'] as bool? ?? true,
+      showPaymentMethod: json['showPaymentMethod'] as bool? ?? true,
+      showChange: json['showChange'] as bool? ?? true,
+      showVatBreakdown: json['showVatBreakdown'] as bool? ?? false,
+      headerText: json['headerText'] as String? ?? '',
+      footerText: json['footerText'] as String? ?? 'ขอบคุณที่ใช้บริการ',
+      qrPayload: json['qrPayload'] as String? ?? '',
+      copies: (json['copies'] as num?)?.toInt().clamp(1, 3) ?? 1,
+      cutPaper: json['cutPaper'] as bool? ?? true,
+      openDrawerOnCash: json['openDrawerOnCash'] as bool? ?? true,
+      headerFontScale: (json['headerFontScale'] as num?)?.toDouble() ?? 1.2,
+      itemFontScale: (json['itemFontScale'] as num?)?.toDouble() ?? 1.0,
+      totalFontScale: (json['totalFontScale'] as num?)?.toDouble() ?? 1.1,
+      footerFontScale: (json['footerFontScale'] as num?)?.toDouble() ?? 1.0,
+      bottomFeedPx: (json['bottomFeedPx'] as num?)?.toInt() ?? 100,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'labels': labels,
+        'showQueueNumber': showQueueNumber,
+        'showBillBarcode': showBillBarcode,
+        'autoPrintOnSale': autoPrintOnSale,
+        'showFullProductName': showFullProductName,
+        'showProductCode': showProductCode,
+        'showItemSummary': showItemSummary,
+        'showUnit': showUnit,
+        'showCashier': showCashier,
+        'showPaymentMethod': showPaymentMethod,
+        'showChange': showChange,
+        'showVatBreakdown': showVatBreakdown,
+        'headerText': headerText,
+        'footerText': footerText,
+        'qrPayload': qrPayload,
+        'copies': copies,
+        'cutPaper': cutPaper,
+        'openDrawerOnCash': openDrawerOnCash,
+        'headerFontScale': headerFontScale,
+        'itemFontScale': itemFontScale,
+        'totalFontScale': totalFontScale,
+        'footerFontScale': footerFontScale,
+        'bottomFeedPx': bottomFeedPx,
+      };
+
+  ReceiptLayout copyWith({
+    Map<String, String>? labels,
+    bool? showQueueNumber,
+    bool? showBillBarcode,
+    bool? autoPrintOnSale,
+    bool? showFullProductName,
+    bool? showProductCode,
+    bool? showItemSummary,
+    bool? showUnit,
+    bool? showCashier,
+    bool? showPaymentMethod,
+    bool? showChange,
+    bool? showVatBreakdown,
+    String? headerText,
+    String? footerText,
+    String? qrPayload,
+    int? copies,
+    bool? cutPaper,
+    bool? openDrawerOnCash,
+    double? headerFontScale,
+    double? itemFontScale,
+    double? totalFontScale,
+    double? footerFontScale,
+    int? bottomFeedPx,
+  }) {
+    return ReceiptLayout(
+      labels: labels ?? this.labels,
+      showQueueNumber: showQueueNumber ?? this.showQueueNumber,
+      showBillBarcode: showBillBarcode ?? this.showBillBarcode,
+      autoPrintOnSale: autoPrintOnSale ?? this.autoPrintOnSale,
+      showFullProductName: showFullProductName ?? this.showFullProductName,
+      showProductCode: showProductCode ?? this.showProductCode,
+      showItemSummary: showItemSummary ?? this.showItemSummary,
+      showUnit: showUnit ?? this.showUnit,
+      showCashier: showCashier ?? this.showCashier,
+      showPaymentMethod: showPaymentMethod ?? this.showPaymentMethod,
+      showChange: showChange ?? this.showChange,
+      showVatBreakdown: showVatBreakdown ?? this.showVatBreakdown,
+      headerText: headerText ?? this.headerText,
+      footerText: footerText ?? this.footerText,
+      qrPayload: qrPayload ?? this.qrPayload,
+      copies: copies ?? this.copies,
+      cutPaper: cutPaper ?? this.cutPaper,
+      openDrawerOnCash: openDrawerOnCash ?? this.openDrawerOnCash,
+      headerFontScale: headerFontScale ?? this.headerFontScale,
+      itemFontScale: itemFontScale ?? this.itemFontScale,
+      totalFontScale: totalFontScale ?? this.totalFontScale,
+      footerFontScale: footerFontScale ?? this.footerFontScale,
+      bottomFeedPx: bottomFeedPx ?? this.bottomFeedPx,
+    );
+  }
+}

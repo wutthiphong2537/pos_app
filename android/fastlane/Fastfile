@@ -24,6 +24,7 @@ platform :android do
     end
 
     Dir.chdir(repo_root) do
+      sh("fvm", "flutter", "clean")
       sh(*build_args)
     end
 

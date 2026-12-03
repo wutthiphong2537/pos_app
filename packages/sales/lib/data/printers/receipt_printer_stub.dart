@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/built_in_printer_status.dart';
@@ -8,7 +9,11 @@ import 'receipt_formatter.dart';
 class ReceiptPrinterStub implements ReceiptPrinter {
   @override
   Future<void> print(CompletedSaleEntity sale) async {
-    final receipt = ReceiptFormatter.format(sale);
+    final receipt = ReceiptFormatter.format(
+      sale,
+      store: const StoreSettings(),
+      layout: ReceiptLayout.defaults(),
+    );
     debugPrint('--- RECEIPT START ---\n$receipt--- RECEIPT END ---');
   }
 

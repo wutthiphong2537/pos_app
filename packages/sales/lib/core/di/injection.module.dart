@@ -52,11 +52,6 @@ class SalesPackageModule extends _i526.MicroPackageModule {
           gh<_i561.GetCategoriesUseCase>(),
           gh<_i521.SalesDisplayPreferences>(),
         ));
-    gh.lazySingleton<_i798.ReceiptPrinter>(() => _i445.DeviceReceiptPrinter(
-          gh<_i267.IminBuiltInPrinter>(),
-          gh<_i475.BluetoothReceiptPrinter>(),
-          gh<_i107.PrinterSettingsRepository>(),
-        ));
     gh.lazySingleton<_i751.SaleLocalDataSource>(
         () => _i751.SaleLocalDataSourceImpl(
               gh<_i524.SaleDao>(),
@@ -66,10 +61,6 @@ class SalesPackageModule extends _i526.MicroPackageModule {
               gh<_i524.ProductStockByLocationDao>(),
               gh<_i524.CustomerDao>(),
             ));
-    gh.factory<_i331.OpenCashDrawerUseCase>(
-        () => _i331.OpenCashDrawerUseCase(gh<_i798.ReceiptPrinter>()));
-    gh.factory<_i478.PrintReceiptUseCase>(
-        () => _i478.PrintReceiptUseCase(gh<_i798.ReceiptPrinter>()));
     gh.lazySingleton<_i639.CustomerRepository>(
         () => _i40.CustomerRepositoryImpl(
               gh<_i524.CustomerDao>(),
@@ -78,19 +69,31 @@ class SalesPackageModule extends _i526.MicroPackageModule {
             ));
     gh.lazySingleton<_i44.SaleRepository>(
         () => _i999.SaleRepositoryImpl(gh<_i751.SaleLocalDataSource>()));
+    gh.lazySingleton<_i798.ReceiptPrinter>(() => _i445.DeviceReceiptPrinter(
+          gh<_i267.IminBuiltInPrinter>(),
+          gh<_i475.BluetoothReceiptPrinter>(),
+          gh<_i107.PrinterSettingsRepository>(),
+          gh<_i107.StoreSettingsRepository>(),
+          gh<_i107.PrintProfileRepository>(),
+        ));
     gh.factory<_i310.CompleteSaleUseCase>(
         () => _i310.CompleteSaleUseCase(gh<_i44.SaleRepository>()));
     gh.factory<_i242.GetRecentSalesUseCase>(
         () => _i242.GetRecentSalesUseCase(gh<_i44.SaleRepository>()));
     gh.factory<_i242.VoidSaleUseCase>(
         () => _i242.VoidSaleUseCase(gh<_i44.SaleRepository>()));
-    gh.factory<_i784.CheckoutBloc>(() => _i784.CheckoutBloc(
-          gh<_i310.CompleteSaleUseCase>(),
-          gh<_i331.OpenCashDrawerUseCase>(),
-        ));
     gh.factory<_i726.RecentSalesBloc>(() => _i726.RecentSalesBloc(
           gh<_i242.GetRecentSalesUseCase>(),
           gh<_i242.VoidSaleUseCase>(),
+        ));
+    gh.factory<_i331.OpenCashDrawerUseCase>(
+        () => _i331.OpenCashDrawerUseCase(gh<_i798.ReceiptPrinter>()));
+    gh.factory<_i478.PrintReceiptUseCase>(
+        () => _i478.PrintReceiptUseCase(gh<_i798.ReceiptPrinter>()));
+    gh.factory<_i784.CheckoutBloc>(() => _i784.CheckoutBloc(
+          gh<_i310.CompleteSaleUseCase>(),
+          gh<_i331.OpenCashDrawerUseCase>(),
+          gh<_i107.PrintProfileRepository>(),
         ));
   }
 }

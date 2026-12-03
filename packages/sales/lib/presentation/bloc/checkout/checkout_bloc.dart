@@ -9,14 +9,18 @@ import 'checkout_state.dart';
 
 @injectable
 class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
-  CheckoutBloc(this._completeSaleUseCase, this._openCashDrawerUseCase)
-    : super(const CheckoutInitial()) {
+  CheckoutBloc(
+    this._completeSaleUseCase,
+    this._openCashDrawerUseCase,
+    this._printProfiles,
+  ) : super(const CheckoutInitial()) {
     on<CheckoutSubmitted>(_onSubmitted);
     on<CheckoutReset>(_onReset);
   }
 
   final CompleteSaleUseCase _completeSaleUseCase;
   final OpenCashDrawerUseCase _openCashDrawerUseCase;
+  final PrintProfileRepository _printProfiles;
 
   Future<void> _onSubmitted(
     CheckoutSubmitted event,
@@ -36,14 +40,15 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
 
     await result.when(
       success: (sale) async {
-        if (sale.paymentMethod.recordsChange) {
+        final layout = await _printProfiles.getActiveReceiptLayout();
+        if (layout.openDrawerOnCash && sale.paymentMethod.recordsChange) {
           try {
             await _openCashDrawerUseCase();
           } on Object {
             // ลิ้นชักเป็นอุปกรณ์เสริม การขายยังสำเร็จ
           }
         }
-        emit(CheckoutSuccess(sale));
+        emit(CheckoutSuccess(sale, autoPrint: layout.autoPrintOnSale));
       },
       failure: (error) => emit(CheckoutFailure(error.message)),
     );

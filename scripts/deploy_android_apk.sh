@@ -30,5 +30,8 @@ EOF
   echo "Committed pubspec.yaml ${version_name}+${build_number}"
 fi
 
+echo "Cleaning Flutter build before release deploy (fvm flutter clean)"
+fvm flutter clean
+
 cd "${root}/android"
 bundle exec fastlane android deploy build_number:"${build_number}" "$@"

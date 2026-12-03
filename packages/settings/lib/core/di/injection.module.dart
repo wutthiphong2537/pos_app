@@ -24,6 +24,8 @@ import 'package:settings/presentation/bloc/payment_settings/payment_settings_blo
     as _i154;
 import 'package:settings/presentation/bloc/printer_settings/printer_settings_bloc.dart'
     as _i255;
+import 'package:settings/presentation/bloc/receipt_settings/receipt_settings_bloc.dart'
+    as _i288;
 
 class SettingsPackageModule extends _i526.MicroPackageModule {
 // initializes the registration of main-scope dependencies inside of GetIt
@@ -38,6 +40,13 @@ class SettingsPackageModule extends _i526.MicroPackageModule {
               gh<_i651.AppConfig>(),
               gh<_i457.FirebaseStorage>(),
             ));
+    gh.factory<_i288.ReceiptSettingsBloc>(() => _i288.ReceiptSettingsBloc(
+          gh<_i107.GetActivePrintProfileUseCase>(),
+          gh<_i107.SavePrintProfileUseCase>(),
+          gh<_i107.GetStoreSettingsUseCase>(),
+          gh<_i107.PrinterSettingsRepository>(),
+          gh<_i478.PrintReceiptUseCase>(),
+        ));
     gh.factory<_i154.PaymentSettingsBloc>(() => _i154.PaymentSettingsBloc(
           gh<_i107.GetPromptPayIdUseCase>(),
           gh<_i107.SavePromptPayIdUseCase>(),
