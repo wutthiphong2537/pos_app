@@ -14,6 +14,7 @@ import 'package:app_sync/data/sync_product_image_cache.dart' as _i115;
 import 'package:app_sync/domain/cloud_account_service.dart' as _i660;
 import 'package:app_sync/domain/sync_service.dart' as _i861;
 import 'package:cloud_firestore/cloud_firestore.dart' as _i974;
+import 'package:common/common.dart' as _i107;
 import 'package:connectivity_plus/connectivity_plus.dart' as _i895;
 import 'package:firebase_auth/firebase_auth.dart' as _i59;
 import 'package:firebase_storage/firebase_storage.dart' as _i457;
@@ -43,6 +44,7 @@ class AppSyncPackageModule extends _i526.MicroPackageModule {
           gh<_i524.CategoryDao>(),
           gh<_i524.CustomerDao>(),
           gh<_i524.ProductStockByLocationDao>(),
+          gh<_i107.PrintProfileRepository>(),
           gh<_i974.FirebaseFirestore>(),
           gh<_i457.FirebaseStorage>(),
           gh<_i59.FirebaseAuth>(),

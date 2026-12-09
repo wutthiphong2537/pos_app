@@ -31,6 +31,7 @@ class FirebaseSyncService implements SyncService {
     this._categoryDao,
     this._customerDao,
     this._productStockByLocationDao,
+    this._printProfileRepository,
     this._firestore,
     this._storage,
     this._auth,
@@ -47,6 +48,7 @@ class FirebaseSyncService implements SyncService {
     'customer',
     'customer_points',
     'loyalty_settings',
+    'receipt_settings',
   ];
   static const _salesSilentTrigger = 'sales_silent';
 
@@ -57,6 +59,7 @@ class FirebaseSyncService implements SyncService {
   final CategoryDao _categoryDao;
   final CustomerDao _customerDao;
   final ProductStockByLocationDao _productStockByLocationDao;
+  final PrintProfileRepository _printProfileRepository;
   final FirebaseFirestore _firestore;
   final FirebaseStorage _storage;
   final FirebaseAuth _auth;
@@ -492,6 +495,8 @@ class FirebaseSyncService implements SyncService {
             await _pushCustomerPoints(entry);
           case 'loyalty_settings':
             await _pushLoyaltySettings();
+          case 'receipt_settings':
+            await _pushReceiptSettings();
           default:
             // Unknown type — drop to avoid blocking the queue forever.
             break;
@@ -963,6 +968,9 @@ class FirebaseSyncService implements SyncService {
     ])) {
       await _pullLoyaltySettings();
     }
+    if (include(const ['receipt_settings'])) {
+      await _pullReceiptSettings();
+    }
   }
 
   Future<void> _pushCustomer(String customerId) async {
@@ -1135,6 +1143,39 @@ class FirebaseSyncService implements SyncService {
         updatedAt: Value(remoteUpdatedAt),
         syncStatus: const Value('synced'),
       ),
+    );
+  }
+
+  Future<void> _pushReceiptSettings() async {
+    final profile = await _printProfileRepository.getActiveProfile(
+      PrintDocumentKind.receipt,
+    );
+    final layout = profile.receiptLayout ?? ReceiptLayout.defaults();
+    await _firestore.doc(_paths.receiptSettingsDoc()).set({
+      ...layout.toJson(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+    await _printProfileRepository.markReceiptSettingsSynced(profile.id);
+  }
+
+  Future<void> _pullReceiptSettings() async {
+    final snap = await _firestore.doc(_paths.receiptSettingsDoc()).get();
+    if (!snap.exists) {
+      // Seed cloud from tablet so web can edit the same layout.
+      await _pushReceiptSettings();
+      return;
+    }
+    final data = snap.data()!;
+    final local = await _printProfileRepository.getActiveProfile(
+      PrintDocumentKind.receipt,
+    );
+    if (local.isPendingSync) return;
+    final remoteUpdatedAt = _readNullableDateTime(data['updatedAt']);
+    if (remoteUpdatedAt == null) return;
+    if (!local.updatedAt.isBefore(remoteUpdatedAt)) return;
+    await _printProfileRepository.applyRemoteReceiptLayout(
+      layout: ReceiptLayout.fromJson(data),
+      updatedAt: remoteUpdatedAt,
     );
   }
 

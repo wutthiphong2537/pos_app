@@ -74,6 +74,12 @@ class SyncOverview {
       pendingCount: 0,
     ),
     SyncEntityBucket(
+      id: 'settings',
+      label: 'ตั้งค่าใบเสร็จ',
+      entityTypes: ['receipt_settings'],
+      pendingCount: 0,
+    ),
+    SyncEntityBucket(
       id: 'productImages',
       label: 'รูปสินค้า',
       entityTypes: ['product_image'],

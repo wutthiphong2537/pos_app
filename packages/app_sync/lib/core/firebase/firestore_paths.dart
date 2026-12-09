@@ -52,6 +52,8 @@ class FirestorePaths {
   String customersCounterDoc() => '$storeDoc/counters/customers';
 
   String loyaltySettingsDoc() => '$storeDoc/settings/loyalty';
+
+  String receiptSettingsDoc() => '$storeDoc/settings/receipt';
 }
 
 FirestorePaths firestorePaths(AppConfig config) =>

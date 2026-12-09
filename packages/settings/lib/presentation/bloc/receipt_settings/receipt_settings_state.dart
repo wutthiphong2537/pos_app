@@ -20,6 +20,7 @@ final class ReceiptSettingsReady extends ReceiptSettingsState {
     required this.paperWidthMm,
     this.isSaving = false,
     this.isPrinting = false,
+    this.isSyncing = false,
     this.message,
     this.dirty = false,
   });
@@ -30,6 +31,7 @@ final class ReceiptSettingsReady extends ReceiptSettingsState {
   final int paperWidthMm;
   final bool isSaving;
   final bool isPrinting;
+  final bool isSyncing;
   final String? message;
   final bool dirty;
 
@@ -40,6 +42,7 @@ final class ReceiptSettingsReady extends ReceiptSettingsState {
     int? paperWidthMm,
     bool? isSaving,
     bool? isPrinting,
+    bool? isSyncing,
     String? message,
     bool clearMessage = false,
     bool? dirty,
@@ -51,6 +54,7 @@ final class ReceiptSettingsReady extends ReceiptSettingsState {
       paperWidthMm: paperWidthMm ?? this.paperWidthMm,
       isSaving: isSaving ?? this.isSaving,
       isPrinting: isPrinting ?? this.isPrinting,
+      isSyncing: isSyncing ?? this.isSyncing,
       message: clearMessage ? null : (message ?? this.message),
       dirty: dirty ?? this.dirty,
     );
@@ -64,6 +68,7 @@ final class ReceiptSettingsReady extends ReceiptSettingsState {
         paperWidthMm,
         isSaving,
         isPrinting,
+        isSyncing,
         message,
         dirty,
       ];

@@ -1,8 +1,14 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:app_database/app_database.dart';
+import 'package:app_sync/app_sync.dart';
 import 'package:common/common.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:sales/domain/entities/cart_item_entity.dart';
 import 'package:sales/domain/usecases/print_receipt_usecase.dart';
+import 'package:uuid/uuid.dart';
 
 import 'receipt_settings_event.dart';
 import 'receipt_settings_state.dart';
@@ -16,6 +22,8 @@ class ReceiptSettingsBloc
     this._getStore,
     this._printerSettings,
     this._printReceipt,
+    this._syncOutboxDao,
+    this._syncService,
   ) : super(const ReceiptSettingsInitial()) {
     on<ReceiptSettingsStarted>(_onStarted);
     on<ReceiptSettingsLayoutChanged>(_onLayoutChanged);
@@ -23,13 +31,19 @@ class ReceiptSettingsBloc
     on<ReceiptSettingsSaved>(_onSaved);
     on<ReceiptSettingsTestPrintRequested>(_onTestPrint);
     on<ReceiptSettingsResetDefaults>(_onReset);
+    on<ReceiptSettingsSyncFromFirebaseRequested>(_onSyncFromFirebase);
   }
+
+  static const _receiptSettingsEntityId = 'receipt';
 
   final GetActivePrintProfileUseCase _getActiveProfile;
   final SavePrintProfileUseCase _saveProfile;
   final GetStoreSettingsUseCase _getStore;
   final PrinterSettingsRepository _printerSettings;
   final PrintReceiptUseCase _printReceipt;
+  final SyncOutboxDao _syncOutboxDao;
+  final SyncService _syncService;
+  final _uuid = const Uuid();
 
   Future<void> _onStarted(
     ReceiptSettingsStarted event,
@@ -101,6 +115,7 @@ class ReceiptSettingsBloc
           updatedAt: DateTime.now().toUtc(),
         ),
       );
+      await _enqueueReceiptSettingsSync();
       emit(
         current.copyWith(
           profile: saved,
@@ -138,6 +153,7 @@ class ReceiptSettingsBloc
           updatedAt: DateTime.now().toUtc(),
         ),
       );
+      await _enqueueReceiptSettingsSync();
       await _printReceipt(CompletedSaleEntity.sample());
       emit(
         current.copyWith(
@@ -169,6 +185,60 @@ class ReceiptSettingsBloc
         layout: ReceiptLayout.defaults(),
         dirty: true,
         message: 'รีเซ็ตเป็นค่าเริ่มต้นแล้ว (ยังไม่บันทึก)',
+      ),
+    );
+  }
+
+  Future<void> _onSyncFromFirebase(
+    ReceiptSettingsSyncFromFirebaseRequested event,
+    Emitter<ReceiptSettingsState> emit,
+  ) async {
+    final current = state;
+    if (current is! ReceiptSettingsReady) {
+      return;
+    }
+    if (current.isSyncing || current.isSaving || current.isPrinting) {
+      return;
+    }
+    emit(current.copyWith(isSyncing: true, clearMessage: true));
+    try {
+      await _syncService.syncEntityTypes(
+        const ['receipt_settings'],
+        bucketId: 'settings',
+      );
+      final profile = await _getActiveProfile(PrintDocumentKind.receipt);
+      final store = await _getStore();
+      emit(
+        current.copyWith(
+          profile: profile,
+          layout: profile.receiptLayout ?? ReceiptLayout.defaults(),
+          store: store,
+          isSyncing: false,
+          dirty: false,
+          message: 'ดึงตั้งค่าใบเสร็จจาก Firebase แล้ว',
+        ),
+      );
+    } on Object catch (error) {
+      emit(
+        current.copyWith(
+          isSyncing: false,
+          message: 'Sync ไม่สำเร็จ: ${error.toString().split('\n').first}',
+        ),
+      );
+    }
+  }
+
+  Future<void> _enqueueReceiptSettingsSync() async {
+    await _syncOutboxDao.enqueueUpsert(
+      id: _uuid.v4(),
+      entityType: 'receipt_settings',
+      entityId: _receiptSettingsEntityId,
+      payload: jsonEncode({'id': _receiptSettingsEntityId}),
+    );
+    unawaited(
+      _syncService.syncEntityTypes(
+        const ['receipt_settings'],
+        bucketId: 'settings',
       ),
     );
   }

@@ -1,7 +1,7 @@
 # POS Mini Mart — Requirements
 
 > เอกสารเก็บ requirement ก่อนเริ่มพัฒนา `pos_app`  
-> อัปเดตล่าสุด: 2026-12-03 (Settings: บัญชี+อัปเดตบนหน้าหลัก + submenu 3 หมวด + พิมพ์/ป้าย)
+> อัปเดตล่าสุด: 2026-12-09 (sync ตั้งค่ารูปแบบใบเสร็จ `settings/receipt` แท็บเล็ต ↔ เว็บ)
 
 ---
 
@@ -195,9 +195,9 @@ DesignSystemTheme.light()  // Material ThemeData + extensions
 - [x] ตะกร้าสินค้า — เพิ่ม/ลดจำนวน, ลบรายการ (`CartBloc`)
 - [x] ชำระเงินเงินสด + คำนวณเงินทอน — เปิดลิ้นชัก RJ11 ของเครื่อง iMin เมื่อรับเงินสด
 - [x] ชำระหลายช่องทาง — **เงินสด / โอน / QR PromptPay / บัตร** (หน้าขาย; F12 = เงินสด)
-- [x] พิมพ์ใบเสร็จ — เครื่องพิมพ์ในตัว iMin ส่ง **ESC/POS raw (CP874)** ผ่าน `sendRAWData` + buffer (เลิกพึ่ง `printTextBitmap` ที่เคยพิมพ์กระดาษเปล่า); กระดาษ 80 mm ถ้ายังไม่ได้ตั้งค่า; fallback Bluetooth ESC/POS; เนื้อหาดึง `StoreSettings` + active `ReceiptLayout` profile
+- [x] พิมพ์ใบเสร็จ — เครื่องในตัว iMin ใช้ **`printText` Unicode** (ภาษาไทยผ่านฟอนต์เครื่อง; ESC/POS CP874 บน D4 เพี้ยนเป็นอักษรแปลก); buffer `enter`/`commit`/`exit`; Bluetooth ยังใช้ ESC/POS CP874; **fix 2026-12-09:** แก้ plugin raw no-op บน SDK 1.x + สลับ built-in จาก raw เป็น printText; กระดาษ 80 mm ถ้ายังไม่ได้ตั้งค่า; เนื้อหาจาก `StoreSettings` + `ReceiptLayout`
 - [x] **Settings hub** — หน้าหลักมี **บัญชี** + **อัปเดตแอป** ตรงๆ; submenu 3 หมวด (**ร้านค้า** / **การขายและการชำระ** / **พิมพ์และเอกสาร**); Bloc ของหมวดย่อยโหลดเมื่อเปิดหน้า
-- [x] **ตั้งค่าใบเสร็จ (สไตล์ POSPOS)** — Settings › พิมพ์และเอกสาร › ออกแบบใบเสร็จ: แท็บทั่วไป (ติ๊กแสดง / auto-print / สำเนา / หัว-ท้าย / QR) + ข้อความป้าย + สเกลขนาด + พรีวิวขวา + พิมพ์ทดสอบ; บันทึกเป็น print profile local
+- [x] **ตั้งค่าใบเสร็จ (สไตล์ POSPOS)** — Settings › พิมพ์และเอกสาร › ออกแบบใบเสร็จ: แท็บทั่วไป (ติ๊กแสดง / auto-print / สำเนา / หัว-ท้าย / QR) + ข้อความป้าย + สเกลขนาด + พรีวิวขวา + พิมพ์ทดสอบ; บันทึก print profile local + **sync** `stores/default/settings/receipt` (push ทันทีตอนบันทึก / pull ตอน sync); เว็บ `/app/settings/receipt`
 - [x] **ข้อมูลร้าน** — Settings › ร้านค้า › ชื่อ/สาขา/ที่อยู่/เบอร์/เลขผู้เสียภาษี (`StoreSettings`) ใช้บนใบเสร็จและป้าย
 - [x] **ป้ายราคา / ป้ายชั้นวาง** — Settings › พิมพ์และเอกสาร › โปรไฟล์เลย์เอาต์ PDF A4 + พรีวิวสด (การ์ดป้าย + ตาราง A4); พิมพ์จากหน้า Products (รายการที่แสดง) ผ่าน `printing.sharePdf`
 - [x] จัดการสินค้าพื้นฐาน (ชื่อ, บาร์โค้ด, ราคา, หมวดหมู่, รูปภาพ) — ดู §4.1.1, §4.1.2
@@ -210,7 +210,7 @@ DesignSystemTheme.light()  // Material ThemeData + extensions
 หน้าจัดการสินค้าในแท็บ **Products** — อ่าน/เขียนผ่าน local DB (`app_database` + package `products`)
 
 - [x] รายการสินค้า (stream จาก Drift) + ค้นหาชื่อ / บาร์โค้ด / SKU
-- [x] เพิ่ม / แก้ไขสินค้า (ชื่อ, บาร์โค้ด, SKU, หมวด, หน่วย, ราคา, ต้นทุน, สต็อก)
+- [x] เพิ่ม / แก้ไขสินค้า (ชื่อ, บาร์โค้ด, SKU, หมวด, หน่วย, ราคา, ต้นทุน, สต็อก) — **บันทึกแล้วซิงค์ขึ้น Firebase ทันทีอัตโนมัติ** (รวมรูปภาพ; ถ้าออฟไลน์จะค้างใน outbox ไว้ซิงค์ภายหลัง)
 - [x] **รูปภาพสินค้า** — เลือก/ลบรูปในฟอร์ม + sync Storage — ดู §4.1.2
 - [x] **ติดตามวันหมดอายุ** (optional ต่อ SKU) — ดู §4.1.3
 - [x] ปิดการขายสินค้า (soft delete — `is_active = false`)
@@ -745,6 +745,7 @@ Master ตำแหน่ง + สต็อกแยกตามตำแหน�
 - [x] **ซื้อของเข้าร้าน P2** — ตอนยืนยันใบซื้อ (`posted`) อัปเดต `products.cost` จากทุน/หน่วยล่าสุดต่อ `productId` ในใบ (+ `updatedAt`); ยกเลิกใบไม่ย้อนทุนอัตโนมัติ
 - [ ] **ซื้อของเข้าร้าน P3** — ผูก `tabletMovementId` / รับเข้าอ้างอิงใบซื้อจากแท็บเล็ต
 - [x] **สมาชิกบนเว็บ** — `/app/customers` CRUD + counter `CU######` + ตั้งค่า `settings/loyalty` (earn/redeem); แท็บเล็ตเลือกสมาชิก/ใช้แต้มตอนขาย
+- [x] **ตั้งค่าใบเสร็จบนเว็บ** — `/app/settings/receipt` แก้รูปแบบใบเสร็จร่วมกับแท็บเล็ตผ่าน `settings/receipt`
 - [ ] **ขายบนเว็บ** — โค้ด `features/sell` + rules `counters/sales` ยังอยู่ แต่ซ่อน route ไว้ (ยังไม่เปิดใช้)
 - [x] แท็บเล็ตไม่เขียนทับการแก้จากเว็บ: การขาย/ปรับสต็อก enqueue outbox `product_stock` → push เฉพาะ `stock` (ถ้า doc ยังไม่มีจึง push ทั้ง doc); การเปลี่ยนสต็อกไม่ขยับ `products.updatedAt` และ `markProductSynced` ไม่ขยับ `updatedAt` แล้ว; pull สต็อกตามตำแหน่งไม่ mark สินค้าเป็น pending; push/pull `isVatable`
 - [x] Rules รวม (แท็บเล็ต + เว็บ + money-monthly) — deploy แล้วที่ `pos-app-3f0c4` (`firestore:rules`, `firestore:indexes`, `storage`). Anonymous ไม่มีสิทธิ์อะไรเลย; แท็บเล็ตใช้บัญชี cashier หรือ manager ที่ active

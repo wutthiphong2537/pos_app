@@ -6,6 +6,8 @@
 import 'dart:async' as _i687;
 
 import 'package:app_config/app_config.dart' as _i651;
+import 'package:app_database/app_database.dart' as _i524;
+import 'package:app_sync/app_sync.dart' as _i453;
 import 'package:common/common.dart' as _i107;
 import 'package:firebase_storage/firebase_storage.dart' as _i457;
 import 'package:injectable/injectable.dart' as _i526;
@@ -35,18 +37,20 @@ class SettingsPackageModule extends _i526.MicroPackageModule {
           gh<_i107.PrinterSettingsRepository>(),
           gh<_i478.PrintReceiptUseCase>(),
         ));
-    gh.lazySingleton<_i835.AppUpdateRepository>(
-        () => _i637.AppUpdateRepositoryImpl(
-              gh<_i651.AppConfig>(),
-              gh<_i457.FirebaseStorage>(),
-            ));
     gh.factory<_i288.ReceiptSettingsBloc>(() => _i288.ReceiptSettingsBloc(
           gh<_i107.GetActivePrintProfileUseCase>(),
           gh<_i107.SavePrintProfileUseCase>(),
           gh<_i107.GetStoreSettingsUseCase>(),
           gh<_i107.PrinterSettingsRepository>(),
           gh<_i478.PrintReceiptUseCase>(),
+          gh<_i524.SyncOutboxDao>(),
+          gh<_i453.SyncService>(),
         ));
+    gh.lazySingleton<_i835.AppUpdateRepository>(
+        () => _i637.AppUpdateRepositoryImpl(
+              gh<_i651.AppConfig>(),
+              gh<_i457.FirebaseStorage>(),
+            ));
     gh.factory<_i154.PaymentSettingsBloc>(() => _i154.PaymentSettingsBloc(
           gh<_i107.GetPromptPayIdUseCase>(),
           gh<_i107.SavePromptPayIdUseCase>(),

@@ -10,6 +10,7 @@ class PrintProfile {
     required this.kind,
     required this.isActive,
     required this.updatedAt,
+    this.syncStatus = 'synced',
     this.receiptLayout,
     this.priceTagLayout,
     this.shelfTagLayout,
@@ -20,9 +21,14 @@ class PrintProfile {
   final PrintDocumentKind kind;
   final bool isActive;
   final DateTime updatedAt;
+
+  /// Local ↔ Firestore (`settings/receipt`) — `synced` | `pending`.
+  final String syncStatus;
   final ReceiptLayout? receiptLayout;
   final PriceTagLayout? priceTagLayout;
   final ShelfTagLayout? shelfTagLayout;
+
+  bool get isPendingSync => syncStatus == 'pending';
 
   factory PrintProfile.seed(PrintDocumentKind kind, {required String id}) {
     final now = DateTime.now().toUtc();
@@ -32,6 +38,7 @@ class PrintProfile {
       kind: kind,
       isActive: true,
       updatedAt: now,
+      syncStatus: 'synced',
       receiptLayout:
           kind == PrintDocumentKind.receipt ? ReceiptLayout.defaults() : null,
       priceTagLayout:
@@ -51,6 +58,7 @@ class PrintProfile {
       isActive: json['isActive'] as bool? ?? false,
       updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? '') ??
           DateTime.now().toUtc(),
+      syncStatus: json['syncStatus'] as String? ?? 'synced',
       receiptLayout: json['receiptLayout'] is Map<String, dynamic>
           ? ReceiptLayout.fromJson(
               json['receiptLayout'] as Map<String, dynamic>,
@@ -81,6 +89,7 @@ class PrintProfile {
         'kind': kind.name,
         'isActive': isActive,
         'updatedAt': updatedAt.toIso8601String(),
+        'syncStatus': syncStatus,
         if (receiptLayout != null) 'receiptLayout': receiptLayout!.toJson(),
         if (priceTagLayout != null) 'priceTagLayout': priceTagLayout!.toJson(),
         if (shelfTagLayout != null) 'shelfTagLayout': shelfTagLayout!.toJson(),
@@ -92,6 +101,7 @@ class PrintProfile {
     PrintDocumentKind? kind,
     bool? isActive,
     DateTime? updatedAt,
+    String? syncStatus,
     ReceiptLayout? receiptLayout,
     PriceTagLayout? priceTagLayout,
     ShelfTagLayout? shelfTagLayout,
@@ -102,6 +112,7 @@ class PrintProfile {
       kind: kind ?? this.kind,
       isActive: isActive ?? this.isActive,
       updatedAt: updatedAt ?? this.updatedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
       receiptLayout: receiptLayout ?? this.receiptLayout,
       priceTagLayout: priceTagLayout ?? this.priceTagLayout,
       shelfTagLayout: shelfTagLayout ?? this.shelfTagLayout,

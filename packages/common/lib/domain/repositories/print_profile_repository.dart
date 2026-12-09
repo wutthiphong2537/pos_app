@@ -11,6 +11,14 @@ abstract interface class PrintProfileRepository {
 
   Future<PrintProfile> saveProfile(PrintProfile profile);
 
+  /// Apply layout from Firestore without marking the profile pending.
+  Future<PrintProfile> applyRemoteReceiptLayout({
+    required ReceiptLayout layout,
+    required DateTime updatedAt,
+  });
+
+  Future<PrintProfile> markReceiptSettingsSynced(String profileId);
+
   Future<void> setActive({
     required PrintDocumentKind kind,
     required String profileId,

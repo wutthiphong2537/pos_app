@@ -223,26 +223,43 @@ class _ReceiptSettingsBody extends StatelessWidget {
                     label: 'บันทึก',
                     expand: false,
                     isLoading: state.isSaving,
-                    onPressed: () => context.read<ReceiptSettingsBloc>().add(
-                          const ReceiptSettingsSaved(),
-                        ),
+                    onPressed: state.isSyncing
+                        ? null
+                        : () => context.read<ReceiptSettingsBloc>().add(
+                              const ReceiptSettingsSaved(),
+                            ),
+                  ),
+                  CommonButton(
+                    label: 'Sync จาก Firebase',
+                    expand: false,
+                    variant: CommonButtonVariant.secondary,
+                    isLoading: state.isSyncing,
+                    onPressed: state.isSaving || state.isPrinting
+                        ? null
+                        : () => context.read<ReceiptSettingsBloc>().add(
+                              const ReceiptSettingsSyncFromFirebaseRequested(),
+                            ),
                   ),
                   CommonButton(
                     label: 'พิมพ์ทดสอบ',
                     expand: false,
                     variant: CommonButtonVariant.secondary,
                     isLoading: state.isPrinting,
-                    onPressed: () => context.read<ReceiptSettingsBloc>().add(
-                          const ReceiptSettingsTestPrintRequested(),
-                        ),
+                    onPressed: state.isSyncing
+                        ? null
+                        : () => context.read<ReceiptSettingsBloc>().add(
+                              const ReceiptSettingsTestPrintRequested(),
+                            ),
                   ),
                   CommonButton(
                     label: 'ค่าเริ่มต้น',
                     expand: false,
                     variant: CommonButtonVariant.secondary,
-                    onPressed: () => context.read<ReceiptSettingsBloc>().add(
-                          const ReceiptSettingsResetDefaults(),
-                        ),
+                    onPressed: state.isSyncing
+                        ? null
+                        : () => context.read<ReceiptSettingsBloc>().add(
+                              const ReceiptSettingsResetDefaults(),
+                            ),
                   ),
                 ],
               ),
@@ -257,7 +274,7 @@ class _ReceiptSettingsBody extends StatelessWidget {
               ],
               if (state.dirty)
                 Text(
-                  'มีการแก้ไขที่ยังไม่บันทึก',
+                  'มีการแก้ไขที่ยังไม่บันทึก — Sync จะทับด้วยค่าจาก Firebase',
                   style: AppTypography.captionM.copyWith(
                     color: AppColors.highlightDarkest,
                   ),

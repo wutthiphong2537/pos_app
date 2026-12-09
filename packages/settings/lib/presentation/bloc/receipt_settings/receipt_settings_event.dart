@@ -42,3 +42,8 @@ final class ReceiptSettingsTestPrintRequested extends ReceiptSettingsEvent {
 final class ReceiptSettingsResetDefaults extends ReceiptSettingsEvent {
   const ReceiptSettingsResetDefaults();
 }
+
+final class ReceiptSettingsSyncFromFirebaseRequested
+    extends ReceiptSettingsEvent {
+  const ReceiptSettingsSyncFromFirebaseRequested();
+}

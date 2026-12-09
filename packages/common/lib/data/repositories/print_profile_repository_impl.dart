@@ -39,7 +39,12 @@ class PrintProfileRepositoryImpl implements PrintProfileRepository {
   @override
   Future<PrintProfile> saveProfile(PrintProfile profile) async {
     final profiles = await _ensureSeeded(profile.kind);
-    final updated = profile.copyWith(updatedAt: DateTime.now().toUtc());
+    final updated = profile.copyWith(
+      updatedAt: DateTime.now().toUtc(),
+      syncStatus: profile.kind == PrintDocumentKind.receipt
+          ? 'pending'
+          : profile.syncStatus,
+    );
     final next = [...profiles];
     final index = next.indexWhere((p) => p.id == updated.id);
     if (index >= 0) {
@@ -56,6 +61,43 @@ class PrintProfileRepositoryImpl implements PrintProfileRepository {
     }
     await _write(profile.kind, next);
     return updated;
+  }
+
+  @override
+  Future<PrintProfile> applyRemoteReceiptLayout({
+    required ReceiptLayout layout,
+    required DateTime updatedAt,
+  }) async {
+    final profiles = await _ensureSeeded(PrintDocumentKind.receipt);
+    final activeIndex = profiles.indexWhere((p) => p.isActive);
+    final index = activeIndex >= 0 ? activeIndex : 0;
+    final current = profiles[index];
+    final updated = current.copyWith(
+      receiptLayout: layout,
+      updatedAt: updatedAt.toUtc(),
+      syncStatus: 'synced',
+      isActive: true,
+    );
+    final next = [...profiles];
+    next[index] = updated;
+    await _write(PrintDocumentKind.receipt, next);
+    return updated;
+  }
+
+  @override
+  Future<PrintProfile> markReceiptSettingsSynced(String profileId) async {
+    final profiles = await _ensureSeeded(PrintDocumentKind.receipt);
+    final next = [
+      for (final profile in profiles)
+        profile.id == profileId
+            ? profile.copyWith(syncStatus: 'synced')
+            : profile,
+    ];
+    await _write(PrintDocumentKind.receipt, next);
+    return next.firstWhere(
+      (p) => p.id == profileId,
+      orElse: () => next.first,
+    );
   }
 
   @override
