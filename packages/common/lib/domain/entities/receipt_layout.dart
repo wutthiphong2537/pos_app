@@ -64,11 +64,88 @@ class ReceiptLayout {
     'cashier': 'พนักงาน',
     'itemSummary': 'รายการ',
     'thanks': 'ขอบคุณที่ใช้บริการ',
+    'principal': 'ยอด',
+    'fee': 'ค่าบริการ',
+    'serviceType': 'ประเภท',
+    'phone': 'เบอร์',
+    'carrier': 'ค่าย',
+    'bankName': 'ธนาคาร',
+    'bankAccount': 'เลขบัญชี',
+    'note': 'หมายเหตุ',
   };
 
-  String label(String key) => labels[key] ?? defaultLabels[key] ?? key;
+  static const moneyServiceDefaultLabels = <String, String>{
+    'documentTitle': 'สลิปเติมเงิน',
+    'saleNo': 'เลขที่',
+    'date': 'วันที่',
+    'total': 'รวมชำระ',
+    'payment': 'ชำระ',
+    'received': 'รับเงิน',
+    'change': 'เงินทอน',
+    'cashier': 'พนักงาน',
+    'itemSummary': 'รายการ',
+    'thanks': 'ยืนยันแล้ว',
+    'principal': 'ยอด',
+    'fee': 'ค่าบริการ',
+    'serviceType': 'ประเภท',
+    'phone': 'เบอร์',
+    'carrier': 'ค่าย',
+    'bankName': 'ธนาคาร',
+    'bankAccount': 'เลขบัญชี',
+    'note': 'หมายเหตุ',
+  };
+
+  static const transferDefaultLabels = <String, String>{
+    'documentTitle': 'สลิปโอนเงิน',
+    'saleNo': 'เลขที่',
+    'date': 'วันที่',
+    'total': 'รวมชำระ',
+    'payment': 'ชำระ',
+    'received': 'รับเงิน',
+    'change': 'เงินทอน',
+    'cashier': 'พนักงาน',
+    'itemSummary': 'รายการ',
+    'thanks': 'ยืนยันแล้ว',
+    'principal': 'ยอด',
+    'fee': 'ค่าบริการ',
+    'serviceType': 'ประเภท',
+    'phone': 'เบอร์',
+    'carrier': 'ค่าย',
+    'bankName': 'ธนาคาร',
+    'bankAccount': 'เลขบัญชี',
+    'note': 'หมายเหตุ',
+  };
+
+  String label(String key) =>
+      labels[key] ??
+      moneyServiceDefaultLabels[key] ??
+      transferDefaultLabels[key] ??
+      defaultLabels[key] ??
+      key;
 
   factory ReceiptLayout.defaults() => const ReceiptLayout(labels: defaultLabels);
+
+  factory ReceiptLayout.moneyServiceDefaults() => const ReceiptLayout(
+        labels: moneyServiceDefaultLabels,
+        autoPrintOnSale: true,
+        showFullProductName: false,
+        showItemSummary: false,
+        showUnit: false,
+        showChange: false,
+        footerText: 'ยืนยันแล้ว',
+        bottomFeedPx: 80,
+      );
+
+  factory ReceiptLayout.transferDefaults() => const ReceiptLayout(
+        labels: transferDefaultLabels,
+        autoPrintOnSale: true,
+        showFullProductName: false,
+        showItemSummary: false,
+        showUnit: false,
+        showChange: false,
+        footerText: 'ยืนยันแล้ว',
+        bottomFeedPx: 80,
+      );
 
   factory ReceiptLayout.fromJson(Map<String, dynamic> json) {
     final rawLabels = json['labels'];

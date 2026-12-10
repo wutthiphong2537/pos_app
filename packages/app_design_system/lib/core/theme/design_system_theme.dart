@@ -21,7 +21,7 @@ abstract final class DesignSystemTheme {
 
     return ThemeData(
       useMaterial3: true,
-      fontFamily: AppFonts.inter,
+      fontFamily: AppFonts.prompt,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.background,
       extensions: const [CommonTheme.light],

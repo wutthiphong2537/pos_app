@@ -22,6 +22,7 @@ workspace:
   - packages/products
   - packages/inventory
   - packages/reports
+  - packages/money_services
   - packages/settings
 
 dependencies:

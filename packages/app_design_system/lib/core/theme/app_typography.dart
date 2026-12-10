@@ -6,7 +6,7 @@ import 'app_fonts.dart';
 
 abstract final class AppTypography {
   static TextStyle get _base => TextStyle(
-        fontFamily: AppFonts.inter,
+        fontFamily: AppFonts.prompt,
         fontSize: 14.sp,
         fontWeight: FontWeight.w400,
         height: 20 / 14,
@@ -17,7 +17,7 @@ abstract final class AppTypography {
       _base.copyWith(fontWeight: FontWeight.w700, height: 1);
 
   static TextStyle get headingH3 => TextStyle(
-        fontFamily: AppFonts.inter,
+        fontFamily: AppFonts.prompt,
         fontSize: 16.sp,
         fontWeight: FontWeight.w800,
         height: 1,
@@ -28,7 +28,7 @@ abstract final class AppTypography {
   static TextStyle get bodyM => _base;
 
   static TextStyle get bodyS => TextStyle(
-        fontFamily: AppFonts.inter,
+        fontFamily: AppFonts.prompt,
         fontSize: 12.sp,
         fontWeight: FontWeight.w400,
         height: 16 / 12,
@@ -37,7 +37,7 @@ abstract final class AppTypography {
       );
 
   static TextStyle get actionM => TextStyle(
-        fontFamily: AppFonts.inter,
+        fontFamily: AppFonts.prompt,
         fontSize: 12.sp,
         fontWeight: FontWeight.w600,
         height: 1,
@@ -45,7 +45,7 @@ abstract final class AppTypography {
       );
 
   static TextStyle get captionM => TextStyle(
-        fontFamily: AppFonts.inter,
+        fontFamily: AppFonts.prompt,
         fontSize: 10.sp,
         fontWeight: FontWeight.w600,
         height: 1,
@@ -54,7 +54,7 @@ abstract final class AppTypography {
       );
 
   static TextStyle get displayTitle => TextStyle(
-        fontFamily: AppFonts.inter,
+        fontFamily: AppFonts.prompt,
         fontSize: 24.sp,
         fontWeight: FontWeight.w900,
         color: AppColors.onSurface,

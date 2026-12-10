@@ -26,12 +26,12 @@ class AppSidebar extends StatelessWidget {
     super.key,
   });
 
-  static const double collapsedWidth = 72;
+  static const double collapsedWidth = 80;
   static const double expandedWidth = 252;
+  static const double navIconSize = 18;
 
   /// Show labels/padding once animated width clears the mid-point.
-  static double get _labelRevealWidth =>
-      (collapsedWidth + expandedWidth) / 2;
+  static double get _labelRevealWidth => (collapsedWidth + expandedWidth) / 2;
 
   final List<AppSidebarDestination> destinations;
   final int selectedIndex;
@@ -48,9 +48,7 @@ class AppSidebar extends StatelessWidget {
       clipBehavior: Clip.hardEdge,
       decoration: const BoxDecoration(
         color: AppColors.surface,
-        border: Border(
-          right: BorderSide(color: AppColors.outline),
-        ),
+        border: Border(right: BorderSide(color: AppColors.outline)),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -91,8 +89,9 @@ class AppSidebar extends StatelessWidget {
                   bottom: AppSpacing.lg.h,
                 ),
                 child: Align(
-                  alignment:
-                      showLabels ? Alignment.centerLeft : Alignment.center,
+                  alignment: showLabels
+                      ? Alignment.centerLeft
+                      : Alignment.center,
                   child: const SyncStatusIndicator(),
                 ),
               ),
@@ -105,10 +104,7 @@ class AppSidebar extends StatelessWidget {
 }
 
 class _SidebarHeader extends StatelessWidget {
-  const _SidebarHeader({
-    required this.showLabels,
-    required this.onToggle,
-  });
+  const _SidebarHeader({required this.showLabels, required this.onToggle});
 
   final bool showLabels;
   final VoidCallback onToggle;
@@ -119,9 +115,7 @@ class _SidebarHeader extends StatelessWidget {
       height: 65.h,
       child: DecoratedBox(
         decoration: const BoxDecoration(
-          border: Border(
-            bottom: BorderSide(color: AppColors.outline),
-          ),
+          border: Border(bottom: BorderSide(color: AppColors.outline)),
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(
@@ -216,8 +210,7 @@ class _SidebarItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color =
-        selected ? AppColors.selectedOnSurface : AppColors.onSurface;
+    final color = selected ? AppColors.selectedOnSurface : AppColors.onSurface;
     final icon = selected ? destination.selectedIcon : destination.icon;
 
     final child = AnimatedContainer(
@@ -235,7 +228,7 @@ class _SidebarItem extends StatelessWidget {
       child: showLabel
           ? Row(
               children: [
-                Icon(icon, size: 16.w, color: color),
+                Icon(icon, size: AppSidebar.navIconSize.w, color: color),
                 SizedBox(width: AppSpacing.sm.w),
                 Expanded(
                   child: Text(
@@ -254,7 +247,10 @@ class _SidebarItem extends StatelessWidget {
               ],
             )
           : Center(
-              child: Icon(icon, size: 16.w, color: color),
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Icon(icon, size: AppSidebar.navIconSize.w, color: color),
+              ),
             ),
     );
 

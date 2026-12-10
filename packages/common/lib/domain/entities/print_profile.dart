@@ -39,8 +39,15 @@ class PrintProfile {
       isActive: true,
       updatedAt: now,
       syncStatus: 'synced',
-      receiptLayout:
-          kind == PrintDocumentKind.receipt ? ReceiptLayout.defaults() : null,
+      receiptLayout: kind.usesReceiptLayout
+          ? switch (kind) {
+              PrintDocumentKind.moneyServiceSlip =>
+                ReceiptLayout.moneyServiceDefaults(),
+              PrintDocumentKind.transferSlip =>
+                ReceiptLayout.transferDefaults(),
+              _ => ReceiptLayout.defaults(),
+            }
+          : null,
       priceTagLayout:
           kind == PrintDocumentKind.priceTag ? PriceTagLayout.defaults() : null,
       shelfTagLayout:
@@ -63,9 +70,14 @@ class PrintProfile {
           ? ReceiptLayout.fromJson(
               json['receiptLayout'] as Map<String, dynamic>,
             )
-          : kind == PrintDocumentKind.receipt
-              ? ReceiptLayout.defaults()
-              : null,
+          : switch (kind) {
+              PrintDocumentKind.receipt => ReceiptLayout.defaults(),
+              PrintDocumentKind.moneyServiceSlip =>
+                ReceiptLayout.moneyServiceDefaults(),
+              PrintDocumentKind.transferSlip =>
+                ReceiptLayout.transferDefaults(),
+              _ => null,
+            },
       priceTagLayout: json['priceTagLayout'] is Map<String, dynamic>
           ? PriceTagLayout.fromJson(
               json['priceTagLayout'] as Map<String, dynamic>,

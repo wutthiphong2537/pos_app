@@ -4,6 +4,7 @@ import 'package:app_design_system/app_design_system.dart';
 import 'package:app_session/app_session.dart';
 import 'package:common/common.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -54,16 +55,22 @@ class _ShellPageState extends State<ShellPage> {
       branchIndex: 0,
     ),
     _NavDestination(
+      icon: Icons.payments_outlined,
+      selectedIcon: Icons.payments,
+      label: 'Money',
+      branchIndex: 1,
+    ),
+    _NavDestination(
       icon: Icons.inventory_2_outlined,
       selectedIcon: Icons.inventory_2,
       label: 'Products',
-      branchIndex: 1,
+      branchIndex: 2,
     ),
     _NavDestination(
       icon: Icons.warehouse_outlined,
       selectedIcon: Icons.warehouse,
       label: 'Inventory',
-      branchIndex: 2,
+      branchIndex: 3,
       managerOnly: true,
       hidden: true,
     ),
@@ -71,14 +78,14 @@ class _ShellPageState extends State<ShellPage> {
       icon: Icons.bar_chart_outlined,
       selectedIcon: Icons.bar_chart,
       label: 'Reports',
-      branchIndex: 3,
+      branchIndex: 4,
       hidden: true,
     ),
     _NavDestination(
       icon: Icons.settings_outlined,
       selectedIcon: Icons.settings,
       label: 'Settings',
-      branchIndex: 4,
+      branchIndex: 5,
     ),
   ];
 
@@ -116,6 +123,21 @@ class _ShellPageState extends State<ShellPage> {
     return 0;
   }
 
+  Future<void> _onRootBack(bool didPop) async {
+    if (didPop) return;
+
+    final confirmed = await CommonDialog.showConfirm(
+      context: context,
+      title: 'ปิดแอป?',
+      message: 'ต้องการออกจากแอปหรือไม่',
+      cancelLabel: 'ยกเลิก',
+      confirmLabel: 'ปิดแอป',
+    );
+    if (confirmed == true && mounted) {
+      await SystemNavigator.pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final destinations = _visibleDestinations;
@@ -125,53 +147,59 @@ class _ShellPageState extends State<ShellPage> {
     return BlocProvider(
       create: (_) => GetIt.I<AppUpdateBloc>()
         ..add(const AppUpdateCheckRequested(silent: true)),
-      child: MultiBlocListener(
-        listeners: [
-          BlocListener<AppUpdateBloc, AppUpdateState>(
-            listenWhen: appUpdateAvailableListenWhen,
-            listener: (context, state) {
-              unawaited(showAppUpdateDialog(context));
-            },
-          ),
-          BlocListener<AppUpdateBloc, AppUpdateState>(
-            listenWhen: appUpdateFailureListenWhen,
-            listener: (context, state) {
-              if (state is AppUpdateFailure) {
-                unawaited(showAppUpdateFailureDialog(context, state.message));
-              }
-            },
-          ),
-        ],
-        child: AppUpdateBusyOverlay(
-          child: Scaffold(
-            backgroundColor: AppColors.background,
-            body: Row(
-              children: [
-                AppSidebar(
-                  destinations: [
-                    for (final destination in destinations)
-                      AppSidebarDestination(
-                        icon: destination.icon,
-                        selectedIcon: destination.selectedIcon,
-                        label: destination.label,
-                      ),
-                  ],
-                  selectedIndex: selectedIndex,
-                  extended: _sidebarExtended,
-                  onExtendedChanged: (extended) {
-                    setState(() => _sidebarExtended = extended);
-                  },
-                  onDestinationSelected: (index) {
-                    final branchIndex = destinations[index].branchIndex;
-                    widget.navigationShell.goBranch(
-                      branchIndex,
-                      initialLocation:
-                          branchIndex == widget.navigationShell.currentIndex,
-                    );
-                  },
-                ),
-                Expanded(child: widget.navigationShell),
-              ],
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          unawaited(_onRootBack(didPop));
+        },
+        child: MultiBlocListener(
+          listeners: [
+            BlocListener<AppUpdateBloc, AppUpdateState>(
+              listenWhen: appUpdateAvailableListenWhen,
+              listener: (context, state) {
+                unawaited(showAppUpdateDialog(context));
+              },
+            ),
+            BlocListener<AppUpdateBloc, AppUpdateState>(
+              listenWhen: appUpdateFailureListenWhen,
+              listener: (context, state) {
+                if (state is AppUpdateFailure) {
+                  unawaited(showAppUpdateFailureDialog(context, state.message));
+                }
+              },
+            ),
+          ],
+          child: AppUpdateBusyOverlay(
+            child: Scaffold(
+              backgroundColor: AppColors.background,
+              body: Row(
+                children: [
+                  AppSidebar(
+                    destinations: [
+                      for (final destination in destinations)
+                        AppSidebarDestination(
+                          icon: destination.icon,
+                          selectedIcon: destination.selectedIcon,
+                          label: destination.label,
+                        ),
+                    ],
+                    selectedIndex: selectedIndex,
+                    extended: _sidebarExtended,
+                    onExtendedChanged: (extended) {
+                      setState(() => _sidebarExtended = extended);
+                    },
+                    onDestinationSelected: (index) {
+                      final branchIndex = destinations[index].branchIndex;
+                      widget.navigationShell.goBranch(
+                        branchIndex,
+                        initialLocation:
+                            branchIndex == widget.navigationShell.currentIndex,
+                      );
+                    },
+                  ),
+                  Expanded(child: widget.navigationShell),
+                ],
+              ),
             ),
           ),
         ),

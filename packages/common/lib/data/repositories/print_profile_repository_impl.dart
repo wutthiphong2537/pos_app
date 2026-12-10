@@ -37,6 +37,18 @@ class PrintProfileRepositoryImpl implements PrintProfileRepository {
   }
 
   @override
+  Future<ReceiptLayout> getActiveMoneyServiceReceiptLayout() async {
+    final active = await getActiveProfile(PrintDocumentKind.moneyServiceSlip);
+    return active.receiptLayout ?? ReceiptLayout.moneyServiceDefaults();
+  }
+
+  @override
+  Future<ReceiptLayout> getActiveTransferReceiptLayout() async {
+    final active = await getActiveProfile(PrintDocumentKind.transferSlip);
+    return active.receiptLayout ?? ReceiptLayout.transferDefaults();
+  }
+
+  @override
   Future<PrintProfile> saveProfile(PrintProfile profile) async {
     final profiles = await _ensureSeeded(profile.kind);
     final updated = profile.copyWith(
@@ -68,7 +80,43 @@ class PrintProfileRepositoryImpl implements PrintProfileRepository {
     required ReceiptLayout layout,
     required DateTime updatedAt,
   }) async {
-    final profiles = await _ensureSeeded(PrintDocumentKind.receipt);
+    return _applyRemoteLayout(
+      kind: PrintDocumentKind.receipt,
+      layout: layout,
+      updatedAt: updatedAt,
+    );
+  }
+
+  @override
+  Future<PrintProfile> applyRemoteMoneyServiceReceiptLayout({
+    required ReceiptLayout layout,
+    required DateTime updatedAt,
+  }) async {
+    return _applyRemoteLayout(
+      kind: PrintDocumentKind.moneyServiceSlip,
+      layout: layout,
+      updatedAt: updatedAt,
+    );
+  }
+
+  @override
+  Future<PrintProfile> applyRemoteTransferReceiptLayout({
+    required ReceiptLayout layout,
+    required DateTime updatedAt,
+  }) async {
+    return _applyRemoteLayout(
+      kind: PrintDocumentKind.transferSlip,
+      layout: layout,
+      updatedAt: updatedAt,
+    );
+  }
+
+  Future<PrintProfile> _applyRemoteLayout({
+    required PrintDocumentKind kind,
+    required ReceiptLayout layout,
+    required DateTime updatedAt,
+  }) async {
+    final profiles = await _ensureSeeded(kind);
     final activeIndex = profiles.indexWhere((p) => p.isActive);
     final index = activeIndex >= 0 ? activeIndex : 0;
     final current = profiles[index];
@@ -80,7 +128,7 @@ class PrintProfileRepositoryImpl implements PrintProfileRepository {
     );
     final next = [...profiles];
     next[index] = updated;
-    await _write(PrintDocumentKind.receipt, next);
+    await _write(kind, next);
     return updated;
   }
 

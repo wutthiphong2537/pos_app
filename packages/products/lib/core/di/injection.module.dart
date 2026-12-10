@@ -6,6 +6,7 @@
 import 'dart:async' as _i687;
 
 import 'package:app_database/app_database.dart' as _i524;
+import 'package:app_sync/app_sync.dart' as _i453;
 import 'package:common/common.dart' as _i107;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:products/data/datasources/category/category_local_datasource.dart'
@@ -88,6 +89,7 @@ class ProductsPackageModule extends _i526.MicroPackageModule {
           gh<_i524.ProductBatchDao>(),
           gh<_i524.StorageLocationDao>(),
           gh<_i524.ProductStockByLocationDao>(),
+          gh<_i453.SyncService>(),
         ));
     gh.factory<_i848.GetActiveStorageLocationsUseCase>(() =>
         _i848.GetActiveStorageLocationsUseCase(gh<_i524.StorageLocationDao>()));

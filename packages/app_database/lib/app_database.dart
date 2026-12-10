@@ -1,6 +1,7 @@
 export 'core/di/injection.module.dart';
 export 'daos/category_dao.dart';
 export 'daos/customer_dao.dart';
+export 'daos/money_service_dao.dart';
 export 'daos/location_count_dao.dart';
 export 'models/location_stock_product.dart';
 export 'models/assigned_product_at_location.dart';
@@ -18,6 +19,8 @@ export 'database/app_database.dart';
 export 'tables/categories.dart';
 export 'tables/customers.dart';
 export 'tables/loyalty_settings.dart';
+export 'tables/money_service_orders.dart';
+export 'tables/money_service_settings.dart';
 export 'tables/product_batches.dart';
 export 'tables/product_location_assignments.dart';
 export 'tables/product_stock_by_location.dart';

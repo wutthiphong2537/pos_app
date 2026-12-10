@@ -13,6 +13,7 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
 import 'package:inventory/inventory.dart';
+import 'package:money_services/money_services.dart';
 import 'package:products/products.dart';
 import 'package:reports/reports.dart';
 import 'package:sales/sales.dart';
@@ -40,6 +41,7 @@ final GetIt getIt = GetIt.instance;
     ExternalModule(SalesPackageModule),
     ExternalModule(ProductsPackageModule),
     ExternalModule(InventoryPackageModule),
+    ExternalModule(MoneyServicesPackageModule),
     ExternalModule(ReportsPackageModule),
     ExternalModule(SettingsPackageModule),
   ],

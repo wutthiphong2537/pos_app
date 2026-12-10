@@ -41,13 +41,25 @@ service cloud.firestore {
     }
 
     // ---------------------------------------------------------------------
-    // POS web — staff profiles. Managers list/edit role+active+displayName
-    // for *other* users. Creating Auth accounts stays Admin/script-only
-    // (never Admin SDK in the browser).
+    // POS web — staff profiles. Staff may edit own displayName. Managers
+    // list/edit role+active+displayName for *other* users. Creating Auth
+    // accounts stays Admin/script-only (never Admin SDK in the browser).
     // ---------------------------------------------------------------------
     match /users/{uid} {
       allow read: if request.auth != null
         && (request.auth.uid == uid || isManager());
+
+      allow update: if isStaff()
+        && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['displayName'])
+        && request.resource.data.get('email', '') == resource.data.get('email', '')
+        && request.resource.data.get('role', '') == resource.data.get('role', '')
+        && request.resource.data.get('active', false)
+            == resource.data.get('active', false)
+        && request.resource.data.get('createdAt', null)
+            == resource.data.get('createdAt', null)
+        && request.resource.data.displayName is string;
 
       allow update: if isManager()
         && request.auth.uid != uid
@@ -65,8 +77,9 @@ service cloud.firestore {
 
     // ---------------------------------------------------------------------
     // POS web — master data (products, categories, storage_locations,
-    // expenses, suppliers, purchase_bills, customers, settings/loyalty)
-    // is edited via stores/** (active staff). Web UI still gates managers.
+    // expenses, suppliers, purchase_bills, customers, settings/loyalty,
+    // settings/receipt, settings/money_services, ledger_accounts) is edited
+    // via stores/** (active staff). Web UI still gates managers.
     // Cashiers may read products for the (currently hidden) web sell page.
     // Expenses: stores/{storeId}/expenses/{id}
     // Purchases: stores/{storeId}/suppliers/{id},
@@ -75,6 +88,13 @@ service cloud.firestore {
     // Customers: stores/{storeId}/customers/{id},
     //            stores/{storeId}/counters/customers,
     //            stores/{storeId}/settings/loyalty
+    // Receipt:   stores/{storeId}/settings/receipt
+    // Money svc: stores/{storeId}/settings/money_services,
+    //            stores/{storeId}/money_service_orders/{id},
+    //            stores/{storeId}/counters/money_service_orders
+    // Accounting: stores/{storeId}/ledger_accounts/{id},
+    //            stores/{storeId}/journal_entries/{id},
+    //            stores/{storeId}/counters/journal_entries
     // ---------------------------------------------------------------------
     match /stores/{storeId}/products/{productId} {
       allow read: if isStaff();

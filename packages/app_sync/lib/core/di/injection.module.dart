@@ -43,6 +43,7 @@ class AppSyncPackageModule extends _i526.MicroPackageModule {
           gh<_i524.SyncEntityDao>(),
           gh<_i524.CategoryDao>(),
           gh<_i524.CustomerDao>(),
+          gh<_i524.MoneyServiceDao>(),
           gh<_i524.ProductStockByLocationDao>(),
           gh<_i107.PrintProfileRepository>(),
           gh<_i974.FirebaseFirestore>(),

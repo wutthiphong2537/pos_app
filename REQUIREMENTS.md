@@ -1,7 +1,7 @@
 # POS Mini Mart — Requirements
 
 > เอกสารเก็บ requirement ก่อนเริ่มพัฒนา `pos_app`  
-> อัปเดตล่าสุด: 2026-12-09 (sync ตั้งค่ารูปแบบใบเสร็จ `settings/receipt` แท็บเล็ต ↔ เว็บ)
+> อัปเดตล่าสุด: 2026-12-10 (บริการเงิน: ลดค่าบริการบนแท็บเล็ต + feeDiscountSatang)
 
 ---
 
@@ -197,7 +197,7 @@ DesignSystemTheme.light()  // Material ThemeData + extensions
 - [x] ชำระหลายช่องทาง — **เงินสด / โอน / QR PromptPay / บัตร** (หน้าขาย; F12 = เงินสด)
 - [x] พิมพ์ใบเสร็จ — เครื่องในตัว iMin ใช้ **`printText` Unicode** (ภาษาไทยผ่านฟอนต์เครื่อง; ESC/POS CP874 บน D4 เพี้ยนเป็นอักษรแปลก); buffer `enter`/`commit`/`exit`; Bluetooth ยังใช้ ESC/POS CP874; **fix 2026-12-09:** แก้ plugin raw no-op บน SDK 1.x + สลับ built-in จาก raw เป็น printText; กระดาษ 80 mm ถ้ายังไม่ได้ตั้งค่า; เนื้อหาจาก `StoreSettings` + `ReceiptLayout`
 - [x] **Settings hub** — หน้าหลักมี **บัญชี** + **อัปเดตแอป** ตรงๆ; submenu 3 หมวด (**ร้านค้า** / **การขายและการชำระ** / **พิมพ์และเอกสาร**); Bloc ของหมวดย่อยโหลดเมื่อเปิดหน้า
-- [x] **ตั้งค่าใบเสร็จ (สไตล์ POSPOS)** — Settings › พิมพ์และเอกสาร › ออกแบบใบเสร็จ: แท็บทั่วไป (ติ๊กแสดง / auto-print / สำเนา / หัว-ท้าย / QR) + ข้อความป้าย + สเกลขนาด + พรีวิวขวา + พิมพ์ทดสอบ; บันทึก print profile local + **sync** `stores/default/settings/receipt` (push ทันทีตอนบันทึก / pull ตอน sync); เว็บ `/app/settings/receipt`
+- [x] **ตั้งค่าใบเสร็จ (สไตล์ POSPOS)** — Settings › พิมพ์และเอกสาร › ออกแบบใบเสร็จ: แท็บทั่วไป (ติ๊กแสดง / auto-print / สำเนา / หัว-ท้าย / QR) + ข้อความป้าย + สเกลขนาด + พรีวิวขวา + พิมพ์ทดสอบ; บันทึก print profile local + **sync** `stores/default/settings/receipt` (push ทันทีตอนบันทึก / pull ตอน sync); เว็บ `/app/settings/receipt` มีแท็บ **บิลขาย** / **เติมเงิน** / **โอนเงิน** (`sale` + `moneyService` + `transfer`; แท็บเล็ตพิมพ์ topup→moneyService, โอน/ฝาก/ถอน/จ่ายบิล→transfer)
 - [x] **ข้อมูลร้าน** — Settings › ร้านค้า › ชื่อ/สาขา/ที่อยู่/เบอร์/เลขผู้เสียภาษี (`StoreSettings`) ใช้บนใบเสร็จและป้าย
 - [x] **ป้ายราคา / ป้ายชั้นวาง** — Settings › พิมพ์และเอกสาร › โปรไฟล์เลย์เอาต์ PDF A4 + พรีวิวสด (การ์ดป้าย + ตาราง A4); พิมพ์จากหน้า Products (รายการที่แสดง) ผ่าน `printing.sharePdf`
 - [x] จัดการสินค้าพื้นฐาน (ชื่อ, บาร์โค้ด, ราคา, หมวดหมู่, รูปภาพ) — ดู §4.1.1, §4.1.2
@@ -615,7 +615,9 @@ Master ตำแหน่ง + สต็อกแยกตามตำแหน�
 ### 4.4 มินิมาร์ทเฉพาะ (Optional)
 
 - [ ] สินค้าชั่งน้ำหนัก (ผัก/ผลไม้ ราคาต่อ กก.)
-- [ ] บริการเติมเงิน / จ่ายบิล
+- [x] บริการเติมเงิน / จ่ายบิล — แท็บเล็ต `packages/money_services`: ประเภท `topup` / `transfer` / `deposit` / `withdraw` / `billpay`; อ่านค่าบริการจาก Drift (**เปิดฟอร์มแล้ว pull `settings/money_services` จาก Firebase** — เว็บเป็น source of truth สำหรับ enabled/ค่าธรรมเนียม); ยืนยัน → บันทึก local + outbox `money_service_order` + พิมพ์สลิปสั้น + push `money_service_orders` / `counters/money_service_orders` (เลขที่ `MS######`); ชำระเงินสด (principal + fee); **ลดค่าบริการ** กรอกบาทได้ (clamp ไม่เกินค่าบริการตามตาราง → เก็บ `feeDiscountSatang` + `feeSatang` สุทธิ); **โอน** เลือกธนาคารจาก Dialog (โลโก้+ชื่อ) + กรอก `bankAccountNumber` (พิมพ์บนสลิป); **ไม่เชื่อม API ค่าย/ธนาคาร** (พนักงานไปทำในแอปหลังพิมพ์)
+- [x] **ค่าบริการเริ่มต้นตามป้ายร้าน** — เติมเงินขั้นบันได 20–50→3 / 51–200→5 / 201–500→10 บาท; ฝาก-ถอน-โอน 1–1k→15 / … / 5k–10k→50 บาท และ**เกิน 10,000 บาท คิดหมื่นละ 50** (`perPrincipalSatang`); จ่ายบิลค่าน้ำ-ค่าไฟ คงที่ 15 บาท/บิล (เว็บมีปุ่ม «ใช้ตารางป้ายร้าน»)
+- [x] **บริการเงินบนเว็บ** — `/app/settings/money-services` (ค่าบริการคงที่ / เปอร์เซ็นต์ / **ขั้นบันได** + ค่าย) + `/app/money-services` ประวัติอ่านอย่างเดียว; ดึงเข้าสมุดรายวันได้ (JV: รับเงิน / รายได้ค่าบริการ 4200 / พักเงินต้น 1190)
 - [ ] Supplier management
 
 ### 4.5 In-app APK update (Android)
@@ -745,7 +747,10 @@ Master ตำแหน่ง + สต็อกแยกตามตำแหน�
 - [x] **ซื้อของเข้าร้าน P2** — ตอนยืนยันใบซื้อ (`posted`) อัปเดต `products.cost` จากทุน/หน่วยล่าสุดต่อ `productId` ในใบ (+ `updatedAt`); ยกเลิกใบไม่ย้อนทุนอัตโนมัติ
 - [ ] **ซื้อของเข้าร้าน P3** — ผูก `tabletMovementId` / รับเข้าอ้างอิงใบซื้อจากแท็บเล็ต
 - [x] **สมาชิกบนเว็บ** — `/app/customers` CRUD + counter `CU######` + ตั้งค่า `settings/loyalty` (earn/redeem); แท็บเล็ตเลือกสมาชิก/ใช้แต้มตอนขาย
-- [x] **ตั้งค่าใบเสร็จบนเว็บ** — `/app/settings/receipt` แก้รูปแบบใบเสร็จร่วมกับแท็บเล็ตผ่าน `settings/receipt`
+- [x] **ตั้งค่าใบเสร็จบนเว็บ** — `/app/settings/receipt` แท็บแยกบิลขาย / เติมเงิน / โอนเงิน; sync `settings/receipt` (`sale`, `moneyService`, `transfer`)
+- [x] **สมุดรายวัน (เว็บ)** — ผังบัญชี + JV; auto-post ขายเว็บ/ค่าใช้จ่าย/ใบซื้อ; **ดึงที่พบใหม่** / **ดึงเอกสารทั้งหมด** (+ บริการเงิน) + progress; JV ลิงก์ไปบิลขาย/ค่าใช้จ่าย/ใบซื้อ/บริการเงิน
+- [x] **บัญชีแยกประเภท (เว็บ)** — `/app/accounting/ledger` สรุป Debit/Credit/คงเหลือต่อบัญชีจาก JV ตามช่วงวัน + drill-down เคลื่อนไหว
+- [x] **ภาพรวมบัญชี (เว็บ)** — `/app/accounting` KPI + กำไรขาดทุน + บัญชีสำคัญจาก GL จริง มีคำอธิบายแต่ละส่วน + dialog วงจรชีวิต (เอกสาร → JV → GL → ภาพรวม / ขาย·ค่าใช้จ่าย·ใบซื้อ); งบทดลอง/ปิดงวด/VAT ยังไม่ทำ
 - [ ] **ขายบนเว็บ** — โค้ด `features/sell` + rules `counters/sales` ยังอยู่ แต่ซ่อน route ไว้ (ยังไม่เปิดใช้)
 - [x] แท็บเล็ตไม่เขียนทับการแก้จากเว็บ: การขาย/ปรับสต็อก enqueue outbox `product_stock` → push เฉพาะ `stock` (ถ้า doc ยังไม่มีจึง push ทั้ง doc); การเปลี่ยนสต็อกไม่ขยับ `products.updatedAt` และ `markProductSynced` ไม่ขยับ `updatedAt` แล้ว; pull สต็อกตามตำแหน่งไม่ mark สินค้าเป็น pending; push/pull `isVatable`
 - [x] Rules รวม (แท็บเล็ต + เว็บ + money-monthly) — deploy แล้วที่ `pos-app-3f0c4` (`firestore:rules`, `firestore:indexes`, `storage`). Anonymous ไม่มีสิทธิ์อะไรเลย; แท็บเล็ตใช้บัญชี cashier หรือ manager ที่ active

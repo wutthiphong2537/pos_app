@@ -8663,6 +8663,1498 @@ class LoyaltySettingsCompanion extends UpdateCompanion<LoyaltySetting> {
   }
 }
 
+class $MoneyServiceSettingsTable extends MoneyServiceSettings
+    with TableInfo<$MoneyServiceSettingsTable, MoneyServiceSetting> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MoneyServiceSettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadJsonMeta = const VerificationMeta(
+    'payloadJson',
+  );
+  @override
+  late final GeneratedColumn<String> payloadJson = GeneratedColumn<String>(
+    'payload_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('synced'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    payloadJson,
+    updatedAt,
+    syncStatus,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'money_service_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MoneyServiceSetting> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('payload_json')) {
+      context.handle(
+        _payloadJsonMeta,
+        payloadJson.isAcceptableOrUnknown(
+          data['payload_json']!,
+          _payloadJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadJsonMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MoneyServiceSetting map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MoneyServiceSetting(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      payloadJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload_json'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+    );
+  }
+
+  @override
+  $MoneyServiceSettingsTable createAlias(String alias) {
+    return $MoneyServiceSettingsTable(attachedDatabase, alias);
+  }
+}
+
+class MoneyServiceSetting extends DataClass
+    implements Insertable<MoneyServiceSetting> {
+  final String id;
+  final String payloadJson;
+  final DateTime? updatedAt;
+  final String syncStatus;
+  const MoneyServiceSetting({
+    required this.id,
+    required this.payloadJson,
+    this.updatedAt,
+    required this.syncStatus,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['payload_json'] = Variable<String>(payloadJson);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    return map;
+  }
+
+  MoneyServiceSettingsCompanion toCompanion(bool nullToAbsent) {
+    return MoneyServiceSettingsCompanion(
+      id: Value(id),
+      payloadJson: Value(payloadJson),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      syncStatus: Value(syncStatus),
+    );
+  }
+
+  factory MoneyServiceSetting.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MoneyServiceSetting(
+      id: serializer.fromJson<String>(json['id']),
+      payloadJson: serializer.fromJson<String>(json['payloadJson']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'payloadJson': serializer.toJson<String>(payloadJson),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+    };
+  }
+
+  MoneyServiceSetting copyWith({
+    String? id,
+    String? payloadJson,
+    Value<DateTime?> updatedAt = const Value.absent(),
+    String? syncStatus,
+  }) => MoneyServiceSetting(
+    id: id ?? this.id,
+    payloadJson: payloadJson ?? this.payloadJson,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    syncStatus: syncStatus ?? this.syncStatus,
+  );
+  MoneyServiceSetting copyWithCompanion(MoneyServiceSettingsCompanion data) {
+    return MoneyServiceSetting(
+      id: data.id.present ? data.id.value : this.id,
+      payloadJson: data.payloadJson.present
+          ? data.payloadJson.value
+          : this.payloadJson,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MoneyServiceSetting(')
+          ..write('id: $id, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncStatus: $syncStatus')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, payloadJson, updatedAt, syncStatus);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MoneyServiceSetting &&
+          other.id == this.id &&
+          other.payloadJson == this.payloadJson &&
+          other.updatedAt == this.updatedAt &&
+          other.syncStatus == this.syncStatus);
+}
+
+class MoneyServiceSettingsCompanion
+    extends UpdateCompanion<MoneyServiceSetting> {
+  final Value<String> id;
+  final Value<String> payloadJson;
+  final Value<DateTime?> updatedAt;
+  final Value<String> syncStatus;
+  final Value<int> rowid;
+  const MoneyServiceSettingsCompanion({
+    this.id = const Value.absent(),
+    this.payloadJson = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MoneyServiceSettingsCompanion.insert({
+    required String id,
+    required String payloadJson,
+    this.updatedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       payloadJson = Value(payloadJson);
+  static Insertable<MoneyServiceSetting> custom({
+    Expression<String>? id,
+    Expression<String>? payloadJson,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? syncStatus,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (payloadJson != null) 'payload_json': payloadJson,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MoneyServiceSettingsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? payloadJson,
+    Value<DateTime?>? updatedAt,
+    Value<String>? syncStatus,
+    Value<int>? rowid,
+  }) {
+    return MoneyServiceSettingsCompanion(
+      id: id ?? this.id,
+      payloadJson: payloadJson ?? this.payloadJson,
+      updatedAt: updatedAt ?? this.updatedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (payloadJson.present) {
+      map['payload_json'] = Variable<String>(payloadJson.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MoneyServiceSettingsCompanion(')
+          ..write('id: $id, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MoneyServiceOrdersTable extends MoneyServiceOrders
+    with TableInfo<$MoneyServiceOrdersTable, MoneyServiceOrder> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MoneyServiceOrdersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _orderNoMeta = const VerificationMeta(
+    'orderNo',
+  );
+  @override
+  late final GeneratedColumn<String> orderNo = GeneratedColumn<String>(
+    'order_no',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _orderSeqMeta = const VerificationMeta(
+    'orderSeq',
+  );
+  @override
+  late final GeneratedColumn<int> orderSeq = GeneratedColumn<int>(
+    'order_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _principalSatangMeta = const VerificationMeta(
+    'principalSatang',
+  );
+  @override
+  late final GeneratedColumn<int> principalSatang = GeneratedColumn<int>(
+    'principal_satang',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _feeSatangMeta = const VerificationMeta(
+    'feeSatang',
+  );
+  @override
+  late final GeneratedColumn<int> feeSatang = GeneratedColumn<int>(
+    'fee_satang',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _feeDiscountSatangMeta = const VerificationMeta(
+    'feeDiscountSatang',
+  );
+  @override
+  late final GeneratedColumn<int> feeDiscountSatang = GeneratedColumn<int>(
+    'fee_discount_satang',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _totalSatangMeta = const VerificationMeta(
+    'totalSatang',
+  );
+  @override
+  late final GeneratedColumn<int> totalSatang = GeneratedColumn<int>(
+    'total_satang',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _paymentMethodMeta = const VerificationMeta(
+    'paymentMethod',
+  );
+  @override
+  late final GeneratedColumn<String> paymentMethod = GeneratedColumn<String>(
+    'payment_method',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('cash'),
+  );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _carrierIdMeta = const VerificationMeta(
+    'carrierId',
+  );
+  @override
+  late final GeneratedColumn<String> carrierId = GeneratedColumn<String>(
+    'carrier_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _carrierNameMeta = const VerificationMeta(
+    'carrierName',
+  );
+  @override
+  late final GeneratedColumn<String> carrierName = GeneratedColumn<String>(
+    'carrier_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bankNameMeta = const VerificationMeta(
+    'bankName',
+  );
+  @override
+  late final GeneratedColumn<String> bankName = GeneratedColumn<String>(
+    'bank_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bankAccountNumberMeta = const VerificationMeta(
+    'bankAccountNumber',
+  );
+  @override
+  late final GeneratedColumn<String> bankAccountNumber =
+      GeneratedColumn<String>(
+        'bank_account_number',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('confirmed'),
+  );
+  static const VerificationMeta _cashierUidMeta = const VerificationMeta(
+    'cashierUid',
+  );
+  @override
+  late final GeneratedColumn<String> cashierUid = GeneratedColumn<String>(
+    'cashier_uid',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cashierNameMeta = const VerificationMeta(
+    'cashierName',
+  );
+  @override
+  late final GeneratedColumn<String> cashierName = GeneratedColumn<String>(
+    'cashier_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    orderNo,
+    orderSeq,
+    type,
+    principalSatang,
+    feeSatang,
+    feeDiscountSatang,
+    totalSatang,
+    paymentMethod,
+    phone,
+    carrierId,
+    carrierName,
+    bankName,
+    bankAccountNumber,
+    note,
+    status,
+    cashierUid,
+    cashierName,
+    createdAt,
+    updatedAt,
+    syncStatus,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'money_service_orders';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MoneyServiceOrder> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('order_no')) {
+      context.handle(
+        _orderNoMeta,
+        orderNo.isAcceptableOrUnknown(data['order_no']!, _orderNoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_orderNoMeta);
+    }
+    if (data.containsKey('order_seq')) {
+      context.handle(
+        _orderSeqMeta,
+        orderSeq.isAcceptableOrUnknown(data['order_seq']!, _orderSeqMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_orderSeqMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('principal_satang')) {
+      context.handle(
+        _principalSatangMeta,
+        principalSatang.isAcceptableOrUnknown(
+          data['principal_satang']!,
+          _principalSatangMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_principalSatangMeta);
+    }
+    if (data.containsKey('fee_satang')) {
+      context.handle(
+        _feeSatangMeta,
+        feeSatang.isAcceptableOrUnknown(data['fee_satang']!, _feeSatangMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_feeSatangMeta);
+    }
+    if (data.containsKey('fee_discount_satang')) {
+      context.handle(
+        _feeDiscountSatangMeta,
+        feeDiscountSatang.isAcceptableOrUnknown(
+          data['fee_discount_satang']!,
+          _feeDiscountSatangMeta,
+        ),
+      );
+    }
+    if (data.containsKey('total_satang')) {
+      context.handle(
+        _totalSatangMeta,
+        totalSatang.isAcceptableOrUnknown(
+          data['total_satang']!,
+          _totalSatangMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_totalSatangMeta);
+    }
+    if (data.containsKey('payment_method')) {
+      context.handle(
+        _paymentMethodMeta,
+        paymentMethod.isAcceptableOrUnknown(
+          data['payment_method']!,
+          _paymentMethodMeta,
+        ),
+      );
+    }
+    if (data.containsKey('phone')) {
+      context.handle(
+        _phoneMeta,
+        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
+      );
+    }
+    if (data.containsKey('carrier_id')) {
+      context.handle(
+        _carrierIdMeta,
+        carrierId.isAcceptableOrUnknown(data['carrier_id']!, _carrierIdMeta),
+      );
+    }
+    if (data.containsKey('carrier_name')) {
+      context.handle(
+        _carrierNameMeta,
+        carrierName.isAcceptableOrUnknown(
+          data['carrier_name']!,
+          _carrierNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('bank_name')) {
+      context.handle(
+        _bankNameMeta,
+        bankName.isAcceptableOrUnknown(data['bank_name']!, _bankNameMeta),
+      );
+    }
+    if (data.containsKey('bank_account_number')) {
+      context.handle(
+        _bankAccountNumberMeta,
+        bankAccountNumber.isAcceptableOrUnknown(
+          data['bank_account_number']!,
+          _bankAccountNumberMeta,
+        ),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('cashier_uid')) {
+      context.handle(
+        _cashierUidMeta,
+        cashierUid.isAcceptableOrUnknown(data['cashier_uid']!, _cashierUidMeta),
+      );
+    }
+    if (data.containsKey('cashier_name')) {
+      context.handle(
+        _cashierNameMeta,
+        cashierName.isAcceptableOrUnknown(
+          data['cashier_name']!,
+          _cashierNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MoneyServiceOrder map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MoneyServiceOrder(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      orderNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}order_no'],
+      )!,
+      orderSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}order_seq'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      principalSatang: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}principal_satang'],
+      )!,
+      feeSatang: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fee_satang'],
+      )!,
+      feeDiscountSatang: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fee_discount_satang'],
+      )!,
+      totalSatang: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_satang'],
+      )!,
+      paymentMethod: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payment_method'],
+      )!,
+      phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone'],
+      ),
+      carrierId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}carrier_id'],
+      ),
+      carrierName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}carrier_name'],
+      ),
+      bankName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bank_name'],
+      ),
+      bankAccountNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bank_account_number'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      cashierUid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cashier_uid'],
+      ),
+      cashierName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cashier_name'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+    );
+  }
+
+  @override
+  $MoneyServiceOrdersTable createAlias(String alias) {
+    return $MoneyServiceOrdersTable(attachedDatabase, alias);
+  }
+}
+
+class MoneyServiceOrder extends DataClass
+    implements Insertable<MoneyServiceOrder> {
+  final String id;
+  final String orderNo;
+  final int orderSeq;
+  final String type;
+  final int principalSatang;
+  final int feeSatang;
+
+  /// Amount subtracted from the rule-based fee (satang). Final fee is [feeSatang].
+  final int feeDiscountSatang;
+  final int totalSatang;
+  final String paymentMethod;
+  final String? phone;
+  final String? carrierId;
+  final String? carrierName;
+  final String? bankName;
+  final String? bankAccountNumber;
+  final String note;
+  final String status;
+  final String? cashierUid;
+  final String cashierName;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final String syncStatus;
+  const MoneyServiceOrder({
+    required this.id,
+    required this.orderNo,
+    required this.orderSeq,
+    required this.type,
+    required this.principalSatang,
+    required this.feeSatang,
+    required this.feeDiscountSatang,
+    required this.totalSatang,
+    required this.paymentMethod,
+    this.phone,
+    this.carrierId,
+    this.carrierName,
+    this.bankName,
+    this.bankAccountNumber,
+    required this.note,
+    required this.status,
+    this.cashierUid,
+    required this.cashierName,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.syncStatus,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['order_no'] = Variable<String>(orderNo);
+    map['order_seq'] = Variable<int>(orderSeq);
+    map['type'] = Variable<String>(type);
+    map['principal_satang'] = Variable<int>(principalSatang);
+    map['fee_satang'] = Variable<int>(feeSatang);
+    map['fee_discount_satang'] = Variable<int>(feeDiscountSatang);
+    map['total_satang'] = Variable<int>(totalSatang);
+    map['payment_method'] = Variable<String>(paymentMethod);
+    if (!nullToAbsent || phone != null) {
+      map['phone'] = Variable<String>(phone);
+    }
+    if (!nullToAbsent || carrierId != null) {
+      map['carrier_id'] = Variable<String>(carrierId);
+    }
+    if (!nullToAbsent || carrierName != null) {
+      map['carrier_name'] = Variable<String>(carrierName);
+    }
+    if (!nullToAbsent || bankName != null) {
+      map['bank_name'] = Variable<String>(bankName);
+    }
+    if (!nullToAbsent || bankAccountNumber != null) {
+      map['bank_account_number'] = Variable<String>(bankAccountNumber);
+    }
+    map['note'] = Variable<String>(note);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || cashierUid != null) {
+      map['cashier_uid'] = Variable<String>(cashierUid);
+    }
+    map['cashier_name'] = Variable<String>(cashierName);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['sync_status'] = Variable<String>(syncStatus);
+    return map;
+  }
+
+  MoneyServiceOrdersCompanion toCompanion(bool nullToAbsent) {
+    return MoneyServiceOrdersCompanion(
+      id: Value(id),
+      orderNo: Value(orderNo),
+      orderSeq: Value(orderSeq),
+      type: Value(type),
+      principalSatang: Value(principalSatang),
+      feeSatang: Value(feeSatang),
+      feeDiscountSatang: Value(feeDiscountSatang),
+      totalSatang: Value(totalSatang),
+      paymentMethod: Value(paymentMethod),
+      phone: phone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(phone),
+      carrierId: carrierId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(carrierId),
+      carrierName: carrierName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(carrierName),
+      bankName: bankName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bankName),
+      bankAccountNumber: bankAccountNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bankAccountNumber),
+      note: Value(note),
+      status: Value(status),
+      cashierUid: cashierUid == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cashierUid),
+      cashierName: Value(cashierName),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      syncStatus: Value(syncStatus),
+    );
+  }
+
+  factory MoneyServiceOrder.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MoneyServiceOrder(
+      id: serializer.fromJson<String>(json['id']),
+      orderNo: serializer.fromJson<String>(json['orderNo']),
+      orderSeq: serializer.fromJson<int>(json['orderSeq']),
+      type: serializer.fromJson<String>(json['type']),
+      principalSatang: serializer.fromJson<int>(json['principalSatang']),
+      feeSatang: serializer.fromJson<int>(json['feeSatang']),
+      feeDiscountSatang: serializer.fromJson<int>(json['feeDiscountSatang']),
+      totalSatang: serializer.fromJson<int>(json['totalSatang']),
+      paymentMethod: serializer.fromJson<String>(json['paymentMethod']),
+      phone: serializer.fromJson<String?>(json['phone']),
+      carrierId: serializer.fromJson<String?>(json['carrierId']),
+      carrierName: serializer.fromJson<String?>(json['carrierName']),
+      bankName: serializer.fromJson<String?>(json['bankName']),
+      bankAccountNumber: serializer.fromJson<String?>(
+        json['bankAccountNumber'],
+      ),
+      note: serializer.fromJson<String>(json['note']),
+      status: serializer.fromJson<String>(json['status']),
+      cashierUid: serializer.fromJson<String?>(json['cashierUid']),
+      cashierName: serializer.fromJson<String>(json['cashierName']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'orderNo': serializer.toJson<String>(orderNo),
+      'orderSeq': serializer.toJson<int>(orderSeq),
+      'type': serializer.toJson<String>(type),
+      'principalSatang': serializer.toJson<int>(principalSatang),
+      'feeSatang': serializer.toJson<int>(feeSatang),
+      'feeDiscountSatang': serializer.toJson<int>(feeDiscountSatang),
+      'totalSatang': serializer.toJson<int>(totalSatang),
+      'paymentMethod': serializer.toJson<String>(paymentMethod),
+      'phone': serializer.toJson<String?>(phone),
+      'carrierId': serializer.toJson<String?>(carrierId),
+      'carrierName': serializer.toJson<String?>(carrierName),
+      'bankName': serializer.toJson<String?>(bankName),
+      'bankAccountNumber': serializer.toJson<String?>(bankAccountNumber),
+      'note': serializer.toJson<String>(note),
+      'status': serializer.toJson<String>(status),
+      'cashierUid': serializer.toJson<String?>(cashierUid),
+      'cashierName': serializer.toJson<String>(cashierName),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+    };
+  }
+
+  MoneyServiceOrder copyWith({
+    String? id,
+    String? orderNo,
+    int? orderSeq,
+    String? type,
+    int? principalSatang,
+    int? feeSatang,
+    int? feeDiscountSatang,
+    int? totalSatang,
+    String? paymentMethod,
+    Value<String?> phone = const Value.absent(),
+    Value<String?> carrierId = const Value.absent(),
+    Value<String?> carrierName = const Value.absent(),
+    Value<String?> bankName = const Value.absent(),
+    Value<String?> bankAccountNumber = const Value.absent(),
+    String? note,
+    String? status,
+    Value<String?> cashierUid = const Value.absent(),
+    String? cashierName,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    String? syncStatus,
+  }) => MoneyServiceOrder(
+    id: id ?? this.id,
+    orderNo: orderNo ?? this.orderNo,
+    orderSeq: orderSeq ?? this.orderSeq,
+    type: type ?? this.type,
+    principalSatang: principalSatang ?? this.principalSatang,
+    feeSatang: feeSatang ?? this.feeSatang,
+    feeDiscountSatang: feeDiscountSatang ?? this.feeDiscountSatang,
+    totalSatang: totalSatang ?? this.totalSatang,
+    paymentMethod: paymentMethod ?? this.paymentMethod,
+    phone: phone.present ? phone.value : this.phone,
+    carrierId: carrierId.present ? carrierId.value : this.carrierId,
+    carrierName: carrierName.present ? carrierName.value : this.carrierName,
+    bankName: bankName.present ? bankName.value : this.bankName,
+    bankAccountNumber: bankAccountNumber.present
+        ? bankAccountNumber.value
+        : this.bankAccountNumber,
+    note: note ?? this.note,
+    status: status ?? this.status,
+    cashierUid: cashierUid.present ? cashierUid.value : this.cashierUid,
+    cashierName: cashierName ?? this.cashierName,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    syncStatus: syncStatus ?? this.syncStatus,
+  );
+  MoneyServiceOrder copyWithCompanion(MoneyServiceOrdersCompanion data) {
+    return MoneyServiceOrder(
+      id: data.id.present ? data.id.value : this.id,
+      orderNo: data.orderNo.present ? data.orderNo.value : this.orderNo,
+      orderSeq: data.orderSeq.present ? data.orderSeq.value : this.orderSeq,
+      type: data.type.present ? data.type.value : this.type,
+      principalSatang: data.principalSatang.present
+          ? data.principalSatang.value
+          : this.principalSatang,
+      feeSatang: data.feeSatang.present ? data.feeSatang.value : this.feeSatang,
+      feeDiscountSatang: data.feeDiscountSatang.present
+          ? data.feeDiscountSatang.value
+          : this.feeDiscountSatang,
+      totalSatang: data.totalSatang.present
+          ? data.totalSatang.value
+          : this.totalSatang,
+      paymentMethod: data.paymentMethod.present
+          ? data.paymentMethod.value
+          : this.paymentMethod,
+      phone: data.phone.present ? data.phone.value : this.phone,
+      carrierId: data.carrierId.present ? data.carrierId.value : this.carrierId,
+      carrierName: data.carrierName.present
+          ? data.carrierName.value
+          : this.carrierName,
+      bankName: data.bankName.present ? data.bankName.value : this.bankName,
+      bankAccountNumber: data.bankAccountNumber.present
+          ? data.bankAccountNumber.value
+          : this.bankAccountNumber,
+      note: data.note.present ? data.note.value : this.note,
+      status: data.status.present ? data.status.value : this.status,
+      cashierUid: data.cashierUid.present
+          ? data.cashierUid.value
+          : this.cashierUid,
+      cashierName: data.cashierName.present
+          ? data.cashierName.value
+          : this.cashierName,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MoneyServiceOrder(')
+          ..write('id: $id, ')
+          ..write('orderNo: $orderNo, ')
+          ..write('orderSeq: $orderSeq, ')
+          ..write('type: $type, ')
+          ..write('principalSatang: $principalSatang, ')
+          ..write('feeSatang: $feeSatang, ')
+          ..write('feeDiscountSatang: $feeDiscountSatang, ')
+          ..write('totalSatang: $totalSatang, ')
+          ..write('paymentMethod: $paymentMethod, ')
+          ..write('phone: $phone, ')
+          ..write('carrierId: $carrierId, ')
+          ..write('carrierName: $carrierName, ')
+          ..write('bankName: $bankName, ')
+          ..write('bankAccountNumber: $bankAccountNumber, ')
+          ..write('note: $note, ')
+          ..write('status: $status, ')
+          ..write('cashierUid: $cashierUid, ')
+          ..write('cashierName: $cashierName, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncStatus: $syncStatus')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    orderNo,
+    orderSeq,
+    type,
+    principalSatang,
+    feeSatang,
+    feeDiscountSatang,
+    totalSatang,
+    paymentMethod,
+    phone,
+    carrierId,
+    carrierName,
+    bankName,
+    bankAccountNumber,
+    note,
+    status,
+    cashierUid,
+    cashierName,
+    createdAt,
+    updatedAt,
+    syncStatus,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MoneyServiceOrder &&
+          other.id == this.id &&
+          other.orderNo == this.orderNo &&
+          other.orderSeq == this.orderSeq &&
+          other.type == this.type &&
+          other.principalSatang == this.principalSatang &&
+          other.feeSatang == this.feeSatang &&
+          other.feeDiscountSatang == this.feeDiscountSatang &&
+          other.totalSatang == this.totalSatang &&
+          other.paymentMethod == this.paymentMethod &&
+          other.phone == this.phone &&
+          other.carrierId == this.carrierId &&
+          other.carrierName == this.carrierName &&
+          other.bankName == this.bankName &&
+          other.bankAccountNumber == this.bankAccountNumber &&
+          other.note == this.note &&
+          other.status == this.status &&
+          other.cashierUid == this.cashierUid &&
+          other.cashierName == this.cashierName &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.syncStatus == this.syncStatus);
+}
+
+class MoneyServiceOrdersCompanion extends UpdateCompanion<MoneyServiceOrder> {
+  final Value<String> id;
+  final Value<String> orderNo;
+  final Value<int> orderSeq;
+  final Value<String> type;
+  final Value<int> principalSatang;
+  final Value<int> feeSatang;
+  final Value<int> feeDiscountSatang;
+  final Value<int> totalSatang;
+  final Value<String> paymentMethod;
+  final Value<String?> phone;
+  final Value<String?> carrierId;
+  final Value<String?> carrierName;
+  final Value<String?> bankName;
+  final Value<String?> bankAccountNumber;
+  final Value<String> note;
+  final Value<String> status;
+  final Value<String?> cashierUid;
+  final Value<String> cashierName;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<String> syncStatus;
+  final Value<int> rowid;
+  const MoneyServiceOrdersCompanion({
+    this.id = const Value.absent(),
+    this.orderNo = const Value.absent(),
+    this.orderSeq = const Value.absent(),
+    this.type = const Value.absent(),
+    this.principalSatang = const Value.absent(),
+    this.feeSatang = const Value.absent(),
+    this.feeDiscountSatang = const Value.absent(),
+    this.totalSatang = const Value.absent(),
+    this.paymentMethod = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.carrierId = const Value.absent(),
+    this.carrierName = const Value.absent(),
+    this.bankName = const Value.absent(),
+    this.bankAccountNumber = const Value.absent(),
+    this.note = const Value.absent(),
+    this.status = const Value.absent(),
+    this.cashierUid = const Value.absent(),
+    this.cashierName = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MoneyServiceOrdersCompanion.insert({
+    required String id,
+    required String orderNo,
+    required int orderSeq,
+    required String type,
+    required int principalSatang,
+    required int feeSatang,
+    this.feeDiscountSatang = const Value.absent(),
+    required int totalSatang,
+    this.paymentMethod = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.carrierId = const Value.absent(),
+    this.carrierName = const Value.absent(),
+    this.bankName = const Value.absent(),
+    this.bankAccountNumber = const Value.absent(),
+    this.note = const Value.absent(),
+    this.status = const Value.absent(),
+    this.cashierUid = const Value.absent(),
+    this.cashierName = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       orderNo = Value(orderNo),
+       orderSeq = Value(orderSeq),
+       type = Value(type),
+       principalSatang = Value(principalSatang),
+       feeSatang = Value(feeSatang),
+       totalSatang = Value(totalSatang),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<MoneyServiceOrder> custom({
+    Expression<String>? id,
+    Expression<String>? orderNo,
+    Expression<int>? orderSeq,
+    Expression<String>? type,
+    Expression<int>? principalSatang,
+    Expression<int>? feeSatang,
+    Expression<int>? feeDiscountSatang,
+    Expression<int>? totalSatang,
+    Expression<String>? paymentMethod,
+    Expression<String>? phone,
+    Expression<String>? carrierId,
+    Expression<String>? carrierName,
+    Expression<String>? bankName,
+    Expression<String>? bankAccountNumber,
+    Expression<String>? note,
+    Expression<String>? status,
+    Expression<String>? cashierUid,
+    Expression<String>? cashierName,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? syncStatus,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (orderNo != null) 'order_no': orderNo,
+      if (orderSeq != null) 'order_seq': orderSeq,
+      if (type != null) 'type': type,
+      if (principalSatang != null) 'principal_satang': principalSatang,
+      if (feeSatang != null) 'fee_satang': feeSatang,
+      if (feeDiscountSatang != null) 'fee_discount_satang': feeDiscountSatang,
+      if (totalSatang != null) 'total_satang': totalSatang,
+      if (paymentMethod != null) 'payment_method': paymentMethod,
+      if (phone != null) 'phone': phone,
+      if (carrierId != null) 'carrier_id': carrierId,
+      if (carrierName != null) 'carrier_name': carrierName,
+      if (bankName != null) 'bank_name': bankName,
+      if (bankAccountNumber != null) 'bank_account_number': bankAccountNumber,
+      if (note != null) 'note': note,
+      if (status != null) 'status': status,
+      if (cashierUid != null) 'cashier_uid': cashierUid,
+      if (cashierName != null) 'cashier_name': cashierName,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MoneyServiceOrdersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? orderNo,
+    Value<int>? orderSeq,
+    Value<String>? type,
+    Value<int>? principalSatang,
+    Value<int>? feeSatang,
+    Value<int>? feeDiscountSatang,
+    Value<int>? totalSatang,
+    Value<String>? paymentMethod,
+    Value<String?>? phone,
+    Value<String?>? carrierId,
+    Value<String?>? carrierName,
+    Value<String?>? bankName,
+    Value<String?>? bankAccountNumber,
+    Value<String>? note,
+    Value<String>? status,
+    Value<String?>? cashierUid,
+    Value<String>? cashierName,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<String>? syncStatus,
+    Value<int>? rowid,
+  }) {
+    return MoneyServiceOrdersCompanion(
+      id: id ?? this.id,
+      orderNo: orderNo ?? this.orderNo,
+      orderSeq: orderSeq ?? this.orderSeq,
+      type: type ?? this.type,
+      principalSatang: principalSatang ?? this.principalSatang,
+      feeSatang: feeSatang ?? this.feeSatang,
+      feeDiscountSatang: feeDiscountSatang ?? this.feeDiscountSatang,
+      totalSatang: totalSatang ?? this.totalSatang,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
+      phone: phone ?? this.phone,
+      carrierId: carrierId ?? this.carrierId,
+      carrierName: carrierName ?? this.carrierName,
+      bankName: bankName ?? this.bankName,
+      bankAccountNumber: bankAccountNumber ?? this.bankAccountNumber,
+      note: note ?? this.note,
+      status: status ?? this.status,
+      cashierUid: cashierUid ?? this.cashierUid,
+      cashierName: cashierName ?? this.cashierName,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (orderNo.present) {
+      map['order_no'] = Variable<String>(orderNo.value);
+    }
+    if (orderSeq.present) {
+      map['order_seq'] = Variable<int>(orderSeq.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (principalSatang.present) {
+      map['principal_satang'] = Variable<int>(principalSatang.value);
+    }
+    if (feeSatang.present) {
+      map['fee_satang'] = Variable<int>(feeSatang.value);
+    }
+    if (feeDiscountSatang.present) {
+      map['fee_discount_satang'] = Variable<int>(feeDiscountSatang.value);
+    }
+    if (totalSatang.present) {
+      map['total_satang'] = Variable<int>(totalSatang.value);
+    }
+    if (paymentMethod.present) {
+      map['payment_method'] = Variable<String>(paymentMethod.value);
+    }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
+    }
+    if (carrierId.present) {
+      map['carrier_id'] = Variable<String>(carrierId.value);
+    }
+    if (carrierName.present) {
+      map['carrier_name'] = Variable<String>(carrierName.value);
+    }
+    if (bankName.present) {
+      map['bank_name'] = Variable<String>(bankName.value);
+    }
+    if (bankAccountNumber.present) {
+      map['bank_account_number'] = Variable<String>(bankAccountNumber.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (cashierUid.present) {
+      map['cashier_uid'] = Variable<String>(cashierUid.value);
+    }
+    if (cashierName.present) {
+      map['cashier_name'] = Variable<String>(cashierName.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MoneyServiceOrdersCompanion(')
+          ..write('id: $id, ')
+          ..write('orderNo: $orderNo, ')
+          ..write('orderSeq: $orderSeq, ')
+          ..write('type: $type, ')
+          ..write('principalSatang: $principalSatang, ')
+          ..write('feeSatang: $feeSatang, ')
+          ..write('feeDiscountSatang: $feeDiscountSatang, ')
+          ..write('totalSatang: $totalSatang, ')
+          ..write('paymentMethod: $paymentMethod, ')
+          ..write('phone: $phone, ')
+          ..write('carrierId: $carrierId, ')
+          ..write('carrierName: $carrierName, ')
+          ..write('bankName: $bankName, ')
+          ..write('bankAccountNumber: $bankAccountNumber, ')
+          ..write('note: $note, ')
+          ..write('status: $status, ')
+          ..write('cashierUid: $cashierUid, ')
+          ..write('cashierName: $cashierName, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -8686,6 +10178,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LoyaltySettingsTable loyaltySettings = $LoyaltySettingsTable(
     this,
   );
+  late final $MoneyServiceSettingsTable moneyServiceSettings =
+      $MoneyServiceSettingsTable(this);
+  late final $MoneyServiceOrdersTable moneyServiceOrders =
+      $MoneyServiceOrdersTable(this);
   late final Index idxStorageLocationsCode = Index(
     'idx_storage_locations_code',
     'CREATE UNIQUE INDEX idx_storage_locations_code ON storage_locations (code)',
@@ -8764,6 +10260,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final SaleDao saleDao = SaleDao(this as AppDatabase);
   late final StaffDao staffDao = StaffDao(this as AppDatabase);
   late final CustomerDao customerDao = CustomerDao(this as AppDatabase);
+  late final MoneyServiceDao moneyServiceDao = MoneyServiceDao(
+    this as AppDatabase,
+  );
   late final SyncOutboxDao syncOutboxDao = SyncOutboxDao(this as AppDatabase);
   late final SyncLogDao syncLogDao = SyncLogDao(this as AppDatabase);
   late final SyncEntityDao syncEntityDao = SyncEntityDao(this as AppDatabase);
@@ -8786,6 +10285,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     staff,
     customers,
     loyaltySettings,
+    moneyServiceSettings,
+    moneyServiceOrders,
     idxStorageLocationsCode,
     idxProductsBarcode,
     idxProductsSku,
@@ -15699,6 +17200,742 @@ typedef $$LoyaltySettingsTableProcessedTableManager =
       LoyaltySetting,
       PrefetchHooks Function()
     >;
+typedef $$MoneyServiceSettingsTableCreateCompanionBuilder =
+    MoneyServiceSettingsCompanion Function({
+      required String id,
+      required String payloadJson,
+      Value<DateTime?> updatedAt,
+      Value<String> syncStatus,
+      Value<int> rowid,
+    });
+typedef $$MoneyServiceSettingsTableUpdateCompanionBuilder =
+    MoneyServiceSettingsCompanion Function({
+      Value<String> id,
+      Value<String> payloadJson,
+      Value<DateTime?> updatedAt,
+      Value<String> syncStatus,
+      Value<int> rowid,
+    });
+
+class $$MoneyServiceSettingsTableFilterComposer
+    extends Composer<_$AppDatabase, $MoneyServiceSettingsTable> {
+  $$MoneyServiceSettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MoneyServiceSettingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $MoneyServiceSettingsTable> {
+  $$MoneyServiceSettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MoneyServiceSettingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MoneyServiceSettingsTable> {
+  $$MoneyServiceSettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+}
+
+class $$MoneyServiceSettingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MoneyServiceSettingsTable,
+          MoneyServiceSetting,
+          $$MoneyServiceSettingsTableFilterComposer,
+          $$MoneyServiceSettingsTableOrderingComposer,
+          $$MoneyServiceSettingsTableAnnotationComposer,
+          $$MoneyServiceSettingsTableCreateCompanionBuilder,
+          $$MoneyServiceSettingsTableUpdateCompanionBuilder,
+          (
+            MoneyServiceSetting,
+            BaseReferences<
+              _$AppDatabase,
+              $MoneyServiceSettingsTable,
+              MoneyServiceSetting
+            >,
+          ),
+          MoneyServiceSetting,
+          PrefetchHooks Function()
+        > {
+  $$MoneyServiceSettingsTableTableManager(
+    _$AppDatabase db,
+    $MoneyServiceSettingsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MoneyServiceSettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MoneyServiceSettingsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$MoneyServiceSettingsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> payloadJson = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MoneyServiceSettingsCompanion(
+                id: id,
+                payloadJson: payloadJson,
+                updatedAt: updatedAt,
+                syncStatus: syncStatus,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String payloadJson,
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MoneyServiceSettingsCompanion.insert(
+                id: id,
+                payloadJson: payloadJson,
+                updatedAt: updatedAt,
+                syncStatus: syncStatus,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MoneyServiceSettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MoneyServiceSettingsTable,
+      MoneyServiceSetting,
+      $$MoneyServiceSettingsTableFilterComposer,
+      $$MoneyServiceSettingsTableOrderingComposer,
+      $$MoneyServiceSettingsTableAnnotationComposer,
+      $$MoneyServiceSettingsTableCreateCompanionBuilder,
+      $$MoneyServiceSettingsTableUpdateCompanionBuilder,
+      (
+        MoneyServiceSetting,
+        BaseReferences<
+          _$AppDatabase,
+          $MoneyServiceSettingsTable,
+          MoneyServiceSetting
+        >,
+      ),
+      MoneyServiceSetting,
+      PrefetchHooks Function()
+    >;
+typedef $$MoneyServiceOrdersTableCreateCompanionBuilder =
+    MoneyServiceOrdersCompanion Function({
+      required String id,
+      required String orderNo,
+      required int orderSeq,
+      required String type,
+      required int principalSatang,
+      required int feeSatang,
+      Value<int> feeDiscountSatang,
+      required int totalSatang,
+      Value<String> paymentMethod,
+      Value<String?> phone,
+      Value<String?> carrierId,
+      Value<String?> carrierName,
+      Value<String?> bankName,
+      Value<String?> bankAccountNumber,
+      Value<String> note,
+      Value<String> status,
+      Value<String?> cashierUid,
+      Value<String> cashierName,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<String> syncStatus,
+      Value<int> rowid,
+    });
+typedef $$MoneyServiceOrdersTableUpdateCompanionBuilder =
+    MoneyServiceOrdersCompanion Function({
+      Value<String> id,
+      Value<String> orderNo,
+      Value<int> orderSeq,
+      Value<String> type,
+      Value<int> principalSatang,
+      Value<int> feeSatang,
+      Value<int> feeDiscountSatang,
+      Value<int> totalSatang,
+      Value<String> paymentMethod,
+      Value<String?> phone,
+      Value<String?> carrierId,
+      Value<String?> carrierName,
+      Value<String?> bankName,
+      Value<String?> bankAccountNumber,
+      Value<String> note,
+      Value<String> status,
+      Value<String?> cashierUid,
+      Value<String> cashierName,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<String> syncStatus,
+      Value<int> rowid,
+    });
+
+class $$MoneyServiceOrdersTableFilterComposer
+    extends Composer<_$AppDatabase, $MoneyServiceOrdersTable> {
+  $$MoneyServiceOrdersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get orderNo => $composableBuilder(
+    column: $table.orderNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get orderSeq => $composableBuilder(
+    column: $table.orderSeq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get principalSatang => $composableBuilder(
+    column: $table.principalSatang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get feeSatang => $composableBuilder(
+    column: $table.feeSatang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get feeDiscountSatang => $composableBuilder(
+    column: $table.feeDiscountSatang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalSatang => $composableBuilder(
+    column: $table.totalSatang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get paymentMethod => $composableBuilder(
+    column: $table.paymentMethod,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get carrierId => $composableBuilder(
+    column: $table.carrierId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get carrierName => $composableBuilder(
+    column: $table.carrierName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bankName => $composableBuilder(
+    column: $table.bankName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bankAccountNumber => $composableBuilder(
+    column: $table.bankAccountNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cashierUid => $composableBuilder(
+    column: $table.cashierUid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cashierName => $composableBuilder(
+    column: $table.cashierName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MoneyServiceOrdersTableOrderingComposer
+    extends Composer<_$AppDatabase, $MoneyServiceOrdersTable> {
+  $$MoneyServiceOrdersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get orderNo => $composableBuilder(
+    column: $table.orderNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get orderSeq => $composableBuilder(
+    column: $table.orderSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get principalSatang => $composableBuilder(
+    column: $table.principalSatang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get feeSatang => $composableBuilder(
+    column: $table.feeSatang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get feeDiscountSatang => $composableBuilder(
+    column: $table.feeDiscountSatang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalSatang => $composableBuilder(
+    column: $table.totalSatang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get paymentMethod => $composableBuilder(
+    column: $table.paymentMethod,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get carrierId => $composableBuilder(
+    column: $table.carrierId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get carrierName => $composableBuilder(
+    column: $table.carrierName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bankName => $composableBuilder(
+    column: $table.bankName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bankAccountNumber => $composableBuilder(
+    column: $table.bankAccountNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cashierUid => $composableBuilder(
+    column: $table.cashierUid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cashierName => $composableBuilder(
+    column: $table.cashierName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MoneyServiceOrdersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MoneyServiceOrdersTable> {
+  $$MoneyServiceOrdersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get orderNo =>
+      $composableBuilder(column: $table.orderNo, builder: (column) => column);
+
+  GeneratedColumn<int> get orderSeq =>
+      $composableBuilder(column: $table.orderSeq, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<int> get principalSatang => $composableBuilder(
+    column: $table.principalSatang,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get feeSatang =>
+      $composableBuilder(column: $table.feeSatang, builder: (column) => column);
+
+  GeneratedColumn<int> get feeDiscountSatang => $composableBuilder(
+    column: $table.feeDiscountSatang,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get totalSatang => $composableBuilder(
+    column: $table.totalSatang,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get paymentMethod => $composableBuilder(
+    column: $table.paymentMethod,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => column);
+
+  GeneratedColumn<String> get carrierId =>
+      $composableBuilder(column: $table.carrierId, builder: (column) => column);
+
+  GeneratedColumn<String> get carrierName => $composableBuilder(
+    column: $table.carrierName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get bankName =>
+      $composableBuilder(column: $table.bankName, builder: (column) => column);
+
+  GeneratedColumn<String> get bankAccountNumber => $composableBuilder(
+    column: $table.bankAccountNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get cashierUid => $composableBuilder(
+    column: $table.cashierUid,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cashierName => $composableBuilder(
+    column: $table.cashierName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+}
+
+class $$MoneyServiceOrdersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MoneyServiceOrdersTable,
+          MoneyServiceOrder,
+          $$MoneyServiceOrdersTableFilterComposer,
+          $$MoneyServiceOrdersTableOrderingComposer,
+          $$MoneyServiceOrdersTableAnnotationComposer,
+          $$MoneyServiceOrdersTableCreateCompanionBuilder,
+          $$MoneyServiceOrdersTableUpdateCompanionBuilder,
+          (
+            MoneyServiceOrder,
+            BaseReferences<
+              _$AppDatabase,
+              $MoneyServiceOrdersTable,
+              MoneyServiceOrder
+            >,
+          ),
+          MoneyServiceOrder,
+          PrefetchHooks Function()
+        > {
+  $$MoneyServiceOrdersTableTableManager(
+    _$AppDatabase db,
+    $MoneyServiceOrdersTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MoneyServiceOrdersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MoneyServiceOrdersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MoneyServiceOrdersTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> orderNo = const Value.absent(),
+                Value<int> orderSeq = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<int> principalSatang = const Value.absent(),
+                Value<int> feeSatang = const Value.absent(),
+                Value<int> feeDiscountSatang = const Value.absent(),
+                Value<int> totalSatang = const Value.absent(),
+                Value<String> paymentMethod = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
+                Value<String?> carrierId = const Value.absent(),
+                Value<String?> carrierName = const Value.absent(),
+                Value<String?> bankName = const Value.absent(),
+                Value<String?> bankAccountNumber = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> cashierUid = const Value.absent(),
+                Value<String> cashierName = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MoneyServiceOrdersCompanion(
+                id: id,
+                orderNo: orderNo,
+                orderSeq: orderSeq,
+                type: type,
+                principalSatang: principalSatang,
+                feeSatang: feeSatang,
+                feeDiscountSatang: feeDiscountSatang,
+                totalSatang: totalSatang,
+                paymentMethod: paymentMethod,
+                phone: phone,
+                carrierId: carrierId,
+                carrierName: carrierName,
+                bankName: bankName,
+                bankAccountNumber: bankAccountNumber,
+                note: note,
+                status: status,
+                cashierUid: cashierUid,
+                cashierName: cashierName,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                syncStatus: syncStatus,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String orderNo,
+                required int orderSeq,
+                required String type,
+                required int principalSatang,
+                required int feeSatang,
+                Value<int> feeDiscountSatang = const Value.absent(),
+                required int totalSatang,
+                Value<String> paymentMethod = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
+                Value<String?> carrierId = const Value.absent(),
+                Value<String?> carrierName = const Value.absent(),
+                Value<String?> bankName = const Value.absent(),
+                Value<String?> bankAccountNumber = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> cashierUid = const Value.absent(),
+                Value<String> cashierName = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MoneyServiceOrdersCompanion.insert(
+                id: id,
+                orderNo: orderNo,
+                orderSeq: orderSeq,
+                type: type,
+                principalSatang: principalSatang,
+                feeSatang: feeSatang,
+                feeDiscountSatang: feeDiscountSatang,
+                totalSatang: totalSatang,
+                paymentMethod: paymentMethod,
+                phone: phone,
+                carrierId: carrierId,
+                carrierName: carrierName,
+                bankName: bankName,
+                bankAccountNumber: bankAccountNumber,
+                note: note,
+                status: status,
+                cashierUid: cashierUid,
+                cashierName: cashierName,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                syncStatus: syncStatus,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MoneyServiceOrdersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MoneyServiceOrdersTable,
+      MoneyServiceOrder,
+      $$MoneyServiceOrdersTableFilterComposer,
+      $$MoneyServiceOrdersTableOrderingComposer,
+      $$MoneyServiceOrdersTableAnnotationComposer,
+      $$MoneyServiceOrdersTableCreateCompanionBuilder,
+      $$MoneyServiceOrdersTableUpdateCompanionBuilder,
+      (
+        MoneyServiceOrder,
+        BaseReferences<
+          _$AppDatabase,
+          $MoneyServiceOrdersTable,
+          MoneyServiceOrder
+        >,
+      ),
+      MoneyServiceOrder,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -15738,4 +17975,8 @@ class $AppDatabaseManager {
       $$CustomersTableTableManager(_db, _db.customers);
   $$LoyaltySettingsTableTableManager get loyaltySettings =>
       $$LoyaltySettingsTableTableManager(_db, _db.loyaltySettings);
+  $$MoneyServiceSettingsTableTableManager get moneyServiceSettings =>
+      $$MoneyServiceSettingsTableTableManager(_db, _db.moneyServiceSettings);
+  $$MoneyServiceOrdersTableTableManager get moneyServiceOrders =>
+      $$MoneyServiceOrdersTableTableManager(_db, _db.moneyServiceOrders);
 }

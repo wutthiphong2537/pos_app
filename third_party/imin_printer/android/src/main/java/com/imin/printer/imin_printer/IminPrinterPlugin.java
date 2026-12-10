@@ -1089,8 +1089,17 @@ public class IminPrinterPlugin implements FlutterPlugin, MethodCallHandler, Stre
                 }
                 break;
             case "sendRAWData":
-                if (iminPrintUtils == null) {
-                    PrinterHelper.getInstance().sendRAWData((byte[]) call.argument("bytes"), null);
+                // SDK 1.x uses IminPrintUtils; SDK 2.x (Android 15+) uses PrinterHelper.
+                // Previously only PrinterHelper was called — on D4/Android 11–13 this was a no-op.
+                {
+                    byte[] rawBytes = toByteArray(call.argument("bytes"));
+                    if (rawBytes != null) {
+                        if (iminPrintUtils != null) {
+                            iminPrintUtils.sendRAWData(rawBytes);
+                        } else {
+                            PrinterHelper.getInstance().sendRAWData(rawBytes, null);
+                        }
+                    }
                 }
                 result.success(true);
                 break;
@@ -1251,23 +1260,33 @@ public class IminPrinterPlugin implements FlutterPlugin, MethodCallHandler, Stre
                 break;
 
             case "enterPrinterBuffer"://进入事务模式
-                if (iminPrintUtils == null) {
+                {
                     boolean isClean = call.argument("isClean");
-                    PrinterHelper.getInstance().enterPrinterBuffer(isClean);
+                    if (iminPrintUtils != null) {
+                        iminPrintUtils.enterPrinterBuffer(isClean);
+                    } else {
+                        PrinterHelper.getInstance().enterPrinterBuffer(isClean);
+                    }
                 }
                 result.success(true);
                 break;
             case "commitPrinterBuffer"://提交事务打印
-                if (iminPrintUtils == null) {
+                if (iminPrintUtils != null) {
+                    iminPrintUtils.commitPrinterBuffer();
+                } else {
                     PrinterHelper.getInstance().commitPrinterBuffer(null);
                 }
                 result.success(true);
                 break;
 
             case "exitPrinterBuffer"://exit事务模式
-                if (iminPrintUtils == null) {
+                {
                     boolean isCommit = call.argument("isCommit");
-                    PrinterHelper.getInstance().exitPrinterBuffer(isCommit);
+                    if (iminPrintUtils != null) {
+                        iminPrintUtils.exitPrinterBuffer(isCommit);
+                    } else {
+                        PrinterHelper.getInstance().exitPrinterBuffer(isCommit);
+                    }
                 }
                 result.success(true);
                 break;
@@ -1723,6 +1742,29 @@ public class IminPrinterPlugin implements FlutterPlugin, MethodCallHandler, Stre
         int currentApiLevel = Build.VERSION.SDK_INT;
         // 判断是否是Android 15
         return currentApiLevel >= ANDROID_15_API_LEVEL;
+    }
+
+    /** Flutter may send Uint8List as byte[] or ArrayList<Integer>. */
+    @SuppressWarnings("unchecked")
+    private static byte[] toByteArray(Object raw) {
+        if (raw == null) {
+            return null;
+        }
+        if (raw instanceof byte[]) {
+            return (byte[]) raw;
+        }
+        if (raw instanceof ArrayList) {
+            ArrayList<?> list = (ArrayList<?>) raw;
+            byte[] out = new byte[list.size()];
+            for (int i = 0; i < list.size(); i++) {
+                Object item = list.get(i);
+                if (item instanceof Number) {
+                    out[i] = ((Number) item).byteValue();
+                }
+            }
+            return out;
+        }
+        return null;
     }
 
 }

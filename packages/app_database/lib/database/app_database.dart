@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../daos/category_dao.dart';
 import '../daos/customer_dao.dart';
 import '../daos/location_count_dao.dart';
+import '../daos/money_service_dao.dart';
 import '../daos/product_batch_dao.dart';
 import '../daos/product_dao.dart';
 import '../daos/product_location_assignment_dao.dart';
@@ -19,6 +20,9 @@ import '../daos/sync_outbox_dao.dart';
 import '../tables/categories.dart';
 import '../tables/customers.dart';
 import '../tables/loyalty_settings.dart';
+import '../tables/money_service_orders.dart';
+import '../tables/money_service_settings.dart';
+import '../models/money_service_settings_seed.dart';
 import '../tables/product_batches.dart';
 import '../tables/product_location_assignments.dart';
 import '../tables/product_stock_by_location.dart';
@@ -49,6 +53,8 @@ part 'app_database.g.dart';
     Staff,
     Customers,
     LoyaltySettings,
+    MoneyServiceSettings,
+    MoneyServiceOrders,
   ],
   daos: [
     CategoryDao,
@@ -61,6 +67,7 @@ part 'app_database.g.dart';
     SaleDao,
     StaffDao,
     CustomerDao,
+    MoneyServiceDao,
     SyncOutboxDao,
     SyncLogDao,
     SyncEntityDao,
@@ -70,7 +77,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 16;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -147,6 +154,29 @@ class AppDatabase extends _$AppDatabase {
               LoyaltySettingsCompanion.insert(
                 id: CustomerDao.loyaltySettingsRowId,
               ),
+            );
+          }
+          if (from < 14) {
+            await m.createTable(moneyServiceSettings);
+            await m.createTable(moneyServiceOrders);
+            await into(moneyServiceSettings).insert(
+              MoneyServiceSettingsCompanion.insert(
+                id: MoneyServiceDao.settingsRowId,
+                payloadJson: MoneyServiceSettingsSeed.payloadJson.trim(),
+              ),
+            );
+          }
+          if (from < 15) {
+            await m.addColumn(moneyServiceOrders, moneyServiceOrders.bankName);
+            await m.addColumn(
+              moneyServiceOrders,
+              moneyServiceOrders.bankAccountNumber,
+            );
+          }
+          if (from < 16) {
+            await m.addColumn(
+              moneyServiceOrders,
+              moneyServiceOrders.feeDiscountSatang,
             );
           }
         },

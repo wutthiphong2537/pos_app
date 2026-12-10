@@ -22,6 +22,7 @@ import 'package:get_it/get_it.dart' as _i174;
 import 'package:go_router/go_router.dart' as _i583;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:inventory/inventory.dart' as _i781;
+import 'package:money_services/money_services.dart' as _i36;
 import 'package:products/products.dart' as _i561;
 import 'package:reports/reports.dart' as _i363;
 import 'package:sales/sales.dart' as _i1060;
@@ -49,6 +50,7 @@ extension GetItInjectableX on _i174.GetIt {
     await _i1060.SalesPackageModule().init(gh);
     await _i561.ProductsPackageModule().init(gh);
     await _i781.InventoryPackageModule().init(gh);
+    await _i36.MoneyServicesPackageModule().init(gh);
     await _i363.ReportsPackageModule().init(gh);
     await _i133.SettingsPackageModule().init(gh);
     final registerModule = _$RegisterModule();

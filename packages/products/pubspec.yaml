@@ -17,10 +17,12 @@ dependencies:
     path: ../app_database
   app_design_system:
     path: ../app_design_system
-  common:
-    path: ../common
   app_session:
     path: ../app_session
+  app_sync:
+    path: ../app_sync
+  common:
+    path: ../common
 
   drift: 2.34.0
   equatable: ^2.0.7

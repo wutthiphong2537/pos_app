@@ -30,6 +30,7 @@ class FirebaseSyncService implements SyncService {
     this._syncEntityDao,
     this._categoryDao,
     this._customerDao,
+    this._moneyServiceDao,
     this._productStockByLocationDao,
     this._printProfileRepository,
     this._firestore,
@@ -49,6 +50,7 @@ class FirebaseSyncService implements SyncService {
     'customer_points',
     'loyalty_settings',
     'receipt_settings',
+    'money_service_order',
   ];
   static const _salesSilentTrigger = 'sales_silent';
 
@@ -58,6 +60,7 @@ class FirebaseSyncService implements SyncService {
   final SyncEntityDao _syncEntityDao;
   final CategoryDao _categoryDao;
   final CustomerDao _customerDao;
+  final MoneyServiceDao _moneyServiceDao;
   final ProductStockByLocationDao _productStockByLocationDao;
   final PrintProfileRepository _printProfileRepository;
   final FirebaseFirestore _firestore;
@@ -497,6 +500,8 @@ class FirebaseSyncService implements SyncService {
             await _pushLoyaltySettings();
           case 'receipt_settings':
             await _pushReceiptSettings();
+          case 'money_service_order':
+            await _pushMoneyServiceOrder(entry.entityId);
           default:
             // Unknown type — drop to avoid blocking the queue forever.
             break;
@@ -971,6 +976,9 @@ class FirebaseSyncService implements SyncService {
     if (include(const ['receipt_settings'])) {
       await _pullReceiptSettings();
     }
+    if (include(const ['money_service_order', 'money_service_settings'])) {
+      await _pullMoneyServiceSettings();
+    }
   }
 
   Future<void> _pushCustomer(String customerId) async {
@@ -1146,13 +1154,91 @@ class FirebaseSyncService implements SyncService {
     );
   }
 
+  Future<void> _pullMoneyServiceSettings() async {
+    final snap = await _firestore.doc(_paths.moneyServiceSettingsDoc()).get();
+    if (!snap.exists) return;
+    final data = snap.data()!;
+    // Web is source of truth for fee/enabled — always overwrite local cache.
+    final remoteUpdatedAt = _readNullableDateTime(data['updatedAt']);
+    final payload = jsonEncode({
+      'services': data['services'] ?? <Object?>[],
+      'carriers': data['carriers'] ?? <Object?>[],
+    });
+    await _moneyServiceDao.upsertSettings(
+      MoneyServiceSettingsCompanion.insert(
+        id: MoneyServiceDao.settingsRowId,
+        payloadJson: payload,
+        updatedAt: Value(remoteUpdatedAt ?? DateTime.now()),
+        syncStatus: const Value('synced'),
+      ),
+    );
+  }
+
+  Future<void> _pushMoneyServiceOrder(String orderId) async {
+    final order = await _moneyServiceDao.findOrderById(orderId);
+    if (order == null) return;
+
+    final orderRef = _firestore.doc(_paths.moneyServiceOrderDoc(orderId));
+    final counterRef = _firestore.doc(_paths.moneyServiceOrdersCounterDoc());
+
+    await _firestore.runTransaction((tx) async {
+      final counterSnap = await tx.get(counterRef);
+      final lastNumber =
+          (counterSnap.data()?['lastNumber'] as num?)?.toInt() ?? 0;
+      final seq = order.orderSeq;
+      final nextCounter = seq > lastNumber ? seq : lastNumber;
+      tx.set(counterRef, {
+        'lastNumber': nextCounter,
+        'lastOrderId': orderId,
+      });
+      tx.set(orderRef, {
+        'orderNo': order.orderNo,
+        'orderSeq': seq,
+        'type': order.type,
+        'principalSatang': order.principalSatang,
+        'feeSatang': order.feeSatang,
+        'feeDiscountSatang': order.feeDiscountSatang,
+        'totalSatang': order.totalSatang,
+        'totalAmount': order.totalSatang / 100,
+        'paymentMethod': order.paymentMethod,
+        'phone': order.phone,
+        'carrierId': order.carrierId,
+        'carrierName': order.carrierName,
+        'bankName': order.bankName,
+        'bankAccountNumber': order.bankAccountNumber,
+        'note': order.note,
+        'status': order.status,
+        'cashierUid': order.cashierUid,
+        'cashierName': order.cashierName,
+        'source': 'tablet',
+        'createdAt': Timestamp.fromDate(order.createdAt),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    });
+
+    await _moneyServiceDao.markOrderSynced(orderId);
+  }
+
   Future<void> _pushReceiptSettings() async {
     final profile = await _printProfileRepository.getActiveProfile(
       PrintDocumentKind.receipt,
     );
-    final layout = profile.receiptLayout ?? ReceiptLayout.defaults();
+    final moneyProfile = await _printProfileRepository.getActiveProfile(
+      PrintDocumentKind.moneyServiceSlip,
+    );
+    final transferProfile = await _printProfileRepository.getActiveProfile(
+      PrintDocumentKind.transferSlip,
+    );
+    final saleLayout = profile.receiptLayout ?? ReceiptLayout.defaults();
+    final moneyLayout =
+        moneyProfile.receiptLayout ?? ReceiptLayout.moneyServiceDefaults();
+    final transferLayout =
+        transferProfile.receiptLayout ?? ReceiptLayout.transferDefaults();
     await _firestore.doc(_paths.receiptSettingsDoc()).set({
-      ...layout.toJson(),
+      ...saleLayout.toJson(),
+      'sale': saleLayout.toJson(),
+      'moneyService': moneyLayout.toJson(),
+      'transfer': transferLayout.toJson(),
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
     await _printProfileRepository.markReceiptSettingsSynced(profile.id);
@@ -1173,10 +1259,39 @@ class FirebaseSyncService implements SyncService {
     final remoteUpdatedAt = _readNullableDateTime(data['updatedAt']);
     if (remoteUpdatedAt == null) return;
     if (!local.updatedAt.isBefore(remoteUpdatedAt)) return;
+
+    final saleRaw = data['sale'];
+    final Map<String, dynamic> saleMap;
+    if (saleRaw is Map) {
+      saleMap = Map<String, dynamic>.from(saleRaw);
+    } else {
+      saleMap = Map<String, dynamic>.from(data)
+        ..remove('sale')
+        ..remove('moneyService')
+        ..remove('transfer')
+        ..remove('updatedAt');
+    }
+
     await _printProfileRepository.applyRemoteReceiptLayout(
-      layout: ReceiptLayout.fromJson(data),
+      layout: ReceiptLayout.fromJson(saleMap),
       updatedAt: remoteUpdatedAt,
     );
+
+    final moneyRaw = data['moneyService'];
+    if (moneyRaw is Map) {
+      await _printProfileRepository.applyRemoteMoneyServiceReceiptLayout(
+        layout: ReceiptLayout.fromJson(Map<String, dynamic>.from(moneyRaw)),
+        updatedAt: remoteUpdatedAt,
+      );
+    }
+
+    final transferRaw = data['transfer'] ?? data['moneyService'];
+    if (transferRaw is Map) {
+      await _printProfileRepository.applyRemoteTransferReceiptLayout(
+        layout: ReceiptLayout.fromJson(Map<String, dynamic>.from(transferRaw)),
+        updatedAt: remoteUpdatedAt,
+      );
+    }
   }
 
   Future<void> _pullCategories() async {

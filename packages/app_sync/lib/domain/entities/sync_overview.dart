@@ -68,6 +68,12 @@ class SyncOverview {
       pendingCount: 0,
     ),
     SyncEntityBucket(
+      id: 'moneyServices',
+      label: 'บริการเงิน',
+      entityTypes: ['money_service_order', 'money_service_settings'],
+      pendingCount: 0,
+    ),
+    SyncEntityBucket(
       id: 'customers',
       label: 'สมาชิก/แต้ม',
       entityTypes: ['customer', 'customer_points', 'loyalty_settings'],

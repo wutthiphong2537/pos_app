@@ -11,12 +11,16 @@ class CommonTextField extends StatelessWidget {
   const CommonTextField({
     super.key,
     this.controller,
+    this.focusNode,
     this.label,
     this.hintText,
     this.onChanged,
     this.onSubmitted,
+    this.onTap,
     this.obscureText = false,
     this.enabled = true,
+    this.readOnly = false,
+    this.showCursor,
     this.isRequired = false,
     this.keyboardType,
     this.textInputAction,
@@ -26,12 +30,16 @@ class CommonTextField extends StatelessWidget {
   });
 
   final TextEditingController? controller;
+  final FocusNode? focusNode;
   final String? label;
   final String? hintText;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
+  final VoidCallback? onTap;
   final bool obscureText;
   final bool enabled;
+  final bool readOnly;
+  final bool? showCursor;
   final bool isRequired;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
@@ -51,10 +59,14 @@ class CommonTextField extends StatelessWidget {
     final isMultiline = maxLines > 1 || (minLines ?? 1) > 1;
     final field = TextField(
       controller: controller,
+      focusNode: focusNode,
       onChanged: onChanged,
       onSubmitted: onSubmitted,
+      onTap: onTap,
       obscureText: obscureText,
       enabled: enabled,
+      readOnly: readOnly,
+      showCursor: showCursor,
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       maxLines: obscureText ? 1 : maxLines,

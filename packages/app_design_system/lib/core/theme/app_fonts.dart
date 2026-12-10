@@ -1,3 +1,4 @@
 abstract final class AppFonts {
-  static const String inter = 'packages/app_design_system/Inter';
+  /// Matches pos_web (`Prompt` via Google Fonts).
+  static const String prompt = 'packages/app_design_system/Prompt';
 }

@@ -33,6 +33,8 @@ dependencies:
     path: ../common
   inventory:
     path: ../inventory
+  money_services:
+    path: ../money_services
   products:
     path: ../products
   reports:

@@ -35,6 +35,7 @@ import '../widgets/low_stock_notifications_dialog.dart';
 import '../widgets/manage_quick_keys_dialog.dart';
 import '../widgets/payment_change_dialog.dart';
 import '../widgets/product_grid_tile.dart';
+import '../widgets/product_not_found_dialog.dart';
 import '../widgets/prompt_pay_qr_dialog.dart';
 import '../widgets/quick_settings_dialog.dart';
 import '../widgets/redeem_points_dialog.dart';
@@ -176,9 +177,7 @@ class _SalesViewState extends State<_SalesView> {
       }
 
       if (product == null) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('ไม่พบสินค้า')));
+        await ProductNotFoundDialog.show(context: context, query: trimmed);
         return;
       }
 

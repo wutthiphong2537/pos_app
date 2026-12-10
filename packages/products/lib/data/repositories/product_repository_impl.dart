@@ -1,8 +1,10 @@
+import 'dart:async';
+
+import 'package:app_database/app_database.dart' as db;
+import 'package:app_sync/app_sync.dart';
 import 'package:common/common.dart';
 import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
-
-import 'package:app_database/app_database.dart' as db;
 
 import '../../domain/entities/category_entity.dart';
 import '../../domain/entities/product_entity.dart';
@@ -18,6 +20,7 @@ class ProductRepositoryImpl implements ProductRepository {
     this._batchDao,
     this._storageLocationDao,
     this._stockByLocationDao,
+    this._syncService,
   );
 
   final ProductLocalDataSource _localDataSource;
@@ -25,6 +28,7 @@ class ProductRepositoryImpl implements ProductRepository {
   final db.ProductBatchDao _batchDao;
   final db.StorageLocationDao _storageLocationDao;
   final db.ProductStockByLocationDao _stockByLocationDao;
+  final SyncService _syncService;
   final Uuid _uuid = const Uuid();
 
   @override
@@ -202,10 +206,31 @@ class ProductRepositoryImpl implements ProductRepository {
         action: 'upload',
       );
     }
+
+    // Push product changes to Firebase immediately (non-blocking) without
+    // requiring a manual sync press. Offline saves remain pending in outbox.
+    final syncTypes = <String>['product'];
+    if (removeImage || pendingImagePath != null) {
+      syncTypes.add('product_image');
+    }
+    unawaited(
+      _syncService.syncEntityTypes(
+        syncTypes,
+        bucketId: 'products',
+      ),
+    );
   }
 
   @override
-  Future<void> deactivateProduct(String id) => _localDataSource.deactivateProduct(id);
+  Future<void> deactivateProduct(String id) async {
+    await _localDataSource.deactivateProduct(id);
+    unawaited(
+      _syncService.syncEntityTypes(
+        const ['product'],
+        bucketId: 'products',
+      ),
+    );
+  }
 
   @override
   Future<List<ProductEntity>> getProductsForExport({

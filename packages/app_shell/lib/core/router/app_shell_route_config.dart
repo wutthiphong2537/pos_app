@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:inventory/inventory.dart';
+import 'package:money_services/money_services.dart';
 import 'package:products/products.dart';
 import 'package:reports/reports.dart';
 import 'package:sales/sales.dart';
@@ -31,6 +32,9 @@ class AppShellRouteConfig {
                   builder: (context, state) => const SalesPage(),
                 ),
               ],
+            ),
+            StatefulShellBranch(
+              routes: const MoneyServicesRouteConfig().routes,
             ),
             StatefulShellBranch(
               routes: const ProductsRouteConfig().routes,

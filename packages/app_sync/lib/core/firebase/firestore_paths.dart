@@ -54,6 +54,16 @@ class FirestorePaths {
   String loyaltySettingsDoc() => '$storeDoc/settings/loyalty';
 
   String receiptSettingsDoc() => '$storeDoc/settings/receipt';
+
+  String moneyServiceSettingsDoc() => '$storeDoc/settings/money_services';
+
+  String moneyServiceOrdersCollection() => '$storeDoc/money_service_orders';
+
+  String moneyServiceOrderDoc(String orderId) =>
+      '${moneyServiceOrdersCollection()}/$orderId';
+
+  String moneyServiceOrdersCounterDoc() =>
+      '$storeDoc/counters/money_service_orders';
 }
 
 FirestorePaths firestorePaths(AppConfig config) =>
