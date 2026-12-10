@@ -23,6 +23,8 @@ import 'package:money_services/domain/usecases/print_money_service_slip_usecase.
     as _i59;
 import 'package:money_services/presentation/bloc/confirm_order/money_service_confirm_bloc.dart'
     as _i540;
+import 'package:money_services/presentation/bloc/history/money_service_history_bloc.dart'
+    as _i178;
 import 'package:money_services/presentation/bloc/order_form/money_service_form_bloc.dart'
     as _i416;
 import 'package:sales/data/printers/imin_built_in_printer.dart' as _i267;
@@ -50,9 +52,17 @@ class MoneyServicesPackageModule extends _i526.MicroPackageModule {
     gh.factory<_i849.CreateMoneyServiceOrderUseCase>(() =>
         _i849.CreateMoneyServiceOrderUseCase(
             gh<_i911.MoneyServiceRepository>()));
+    gh.factory<_i849.WatchTodayMoneyServiceOrdersUseCase>(() =>
+        _i849.WatchTodayMoneyServiceOrdersUseCase(
+            gh<_i911.MoneyServiceRepository>()));
     gh.factory<_i540.MoneyServiceConfirmBloc>(
         () => _i540.MoneyServiceConfirmBloc(
               gh<_i849.CreateMoneyServiceOrderUseCase>(),
+              gh<_i59.PrintMoneyServiceSlipUseCase>(),
+            ));
+    gh.factory<_i178.MoneyServiceHistoryBloc>(
+        () => _i178.MoneyServiceHistoryBloc(
+              gh<_i849.WatchTodayMoneyServiceOrdersUseCase>(),
               gh<_i59.PrintMoneyServiceSlipUseCase>(),
             ));
     gh.factory<_i416.MoneyServiceFormBloc>(() =>

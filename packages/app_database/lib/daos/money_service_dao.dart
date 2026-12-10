@@ -32,6 +32,21 @@ class MoneyServiceDao extends DatabaseAccessor<AppDatabase>
         ..where((row) => row.id.equals(id)))
       .getSingleOrNull();
 
+  /// Orders with [createdAt] in `[fromInclusive, toExclusive)`.
+  Stream<List<MoneyServiceOrder>> watchOrdersCreatedBetween({
+    required DateTime fromInclusive,
+    required DateTime toExclusive,
+  }) {
+    return (select(moneyServiceOrders)
+          ..where(
+            (row) =>
+                row.createdAt.isBiggerOrEqualValue(fromInclusive) &
+                row.createdAt.isSmallerThanValue(toExclusive),
+          )
+          ..orderBy([(row) => OrderingTerm.desc(row.createdAt)]))
+        .watch();
+  }
+
   Future<int> nextOrderSeq() async {
     final maxExp = moneyServiceOrders.orderSeq.max();
     final row =

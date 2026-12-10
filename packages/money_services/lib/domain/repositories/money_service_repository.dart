@@ -36,4 +36,7 @@ abstract interface class MoneyServiceRepository {
   Future<MoneyServiceSettings> getSettings({bool syncRemote = false});
 
   Future<MoneyServiceOrder> createOrder(CreateMoneyServiceOrderInput input);
+
+  /// Live list of local orders for the calendar day of [day] (device local TZ).
+  Stream<List<MoneyServiceOrder>> watchOrdersForDay(DateTime day);
 }

@@ -35,3 +35,15 @@ class CreateMoneyServiceOrderUseCase
     return _repository.createOrder(params.input);
   }
 }
+
+/// Local-only watch of today's money-service orders (no network).
+@injectable
+class WatchTodayMoneyServiceOrdersUseCase {
+  WatchTodayMoneyServiceOrdersUseCase(this._repository);
+
+  final MoneyServiceRepository _repository;
+
+  Stream<List<MoneyServiceOrder>> call({DateTime? day}) {
+    return _repository.watchOrdersForDay(day ?? DateTime.now());
+  }
+}

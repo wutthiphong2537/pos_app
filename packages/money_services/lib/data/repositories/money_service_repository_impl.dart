@@ -184,4 +184,41 @@ class MoneyServiceRepositoryImpl implements MoneyServiceRepository {
       createdAt: now,
     );
   }
+
+  @override
+  Stream<List<MoneyServiceOrder>> watchOrdersForDay(DateTime day) {
+    final from = DateTime(day.year, day.month, day.day);
+    final to = from.add(const Duration(days: 1));
+    return _moneyServiceDao
+        .watchOrdersCreatedBetween(fromInclusive: from, toExclusive: to)
+        .map(
+          (rows) => [
+            for (final row in rows) _mapOrder(row),
+          ],
+        );
+  }
+
+  MoneyServiceOrder _mapOrder(db.MoneyServiceOrder row) {
+    return MoneyServiceOrder(
+      id: row.id,
+      orderNo: row.orderNo,
+      orderSeq: row.orderSeq,
+      type: MoneyServiceType.tryParse(row.type) ?? MoneyServiceType.topup,
+      principalSatang: row.principalSatang,
+      feeSatang: row.feeSatang,
+      feeDiscountSatang: row.feeDiscountSatang,
+      totalSatang: row.totalSatang,
+      paymentMethod: row.paymentMethod,
+      phone: row.phone,
+      carrierId: row.carrierId,
+      carrierName: row.carrierName,
+      bankName: row.bankName,
+      bankAccountNumber: row.bankAccountNumber,
+      note: row.note,
+      status: row.status,
+      cashierUid: row.cashierUid,
+      cashierName: row.cashierName,
+      createdAt: row.createdAt,
+    );
+  }
 }

@@ -12,10 +12,13 @@ import '../../domain/entities/thai_bank.dart';
 import '../bloc/confirm_order/money_service_confirm_bloc.dart';
 import '../bloc/confirm_order/money_service_confirm_event.dart';
 import '../bloc/confirm_order/money_service_confirm_state.dart';
+import '../bloc/history/money_service_history_bloc.dart';
+import '../bloc/history/money_service_history_event.dart';
 import '../bloc/order_form/money_service_form_bloc.dart';
 import '../bloc/order_form/money_service_form_event.dart';
 import '../bloc/order_form/money_service_form_state.dart';
 import '../widgets/bank_picker_dialog.dart';
+import '../widgets/money_service_history_panel.dart';
 import '../widgets/money_service_number_pad.dart';
 
 enum _PadTarget { principal, feeDiscount, phone, bankAccount, note }
@@ -27,15 +30,24 @@ class MoneyServicesPage extends StatefulWidget {
   State<MoneyServicesPage> createState() => _MoneyServicesPageState();
 }
 
-class _MoneyServicesPageState extends State<MoneyServicesPage> {
+class _MoneyServicesPageState extends State<MoneyServicesPage>
+    with SingleTickerProviderStateMixin {
   StaffSession? _session;
+  late final TabController _modeTabController;
 
   static final _money = NumberFormat('#,##0.00', 'th_TH');
 
   @override
   void initState() {
     super.initState();
+    _modeTabController = TabController(length: 2, vsync: this);
     unawaited(_loadSession());
+  }
+
+  @override
+  void dispose() {
+    _modeTabController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadSession() async {
@@ -53,6 +65,10 @@ class _MoneyServicesPageState extends State<MoneyServicesPage> {
             ..add(const MoneyServiceFormStarted()),
         ),
         BlocProvider(create: (_) => GetIt.I<MoneyServiceConfirmBloc>()),
+        BlocProvider(
+          create: (_) => GetIt.I<MoneyServiceHistoryBloc>()
+            ..add(const MoneyServiceHistoryStarted()),
+        ),
       ],
       child: MultiBlocListener(
         listeners: [
@@ -66,22 +82,61 @@ class _MoneyServicesPageState extends State<MoneyServicesPage> {
           body: SafeArea(
             child: Padding(
               padding: EdgeInsets.all(AppSpacing.lg.w),
-              child: BlocBuilder<MoneyServiceFormBloc, MoneyServiceFormState>(
-                builder: (context, state) {
-                  return switch (state) {
-                    MoneyServiceFormLoading() => const Center(
-                        child: CircularProgressIndicator(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('บริการเงิน', style: AppTypography.displayTitle),
+                  SizedBox(height: AppSpacing.md.h),
+                  Material(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.sm.r),
+                    child: TabBar(
+                      controller: _modeTabController,
+                      labelColor: AppColors.brand,
+                      unselectedLabelColor: AppColors.onSurfaceVariant,
+                      indicatorColor: AppColors.brand,
+                      indicatorWeight: 3,
+                      labelStyle: AppTypography.bodyM.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16.sp,
                       ),
-                    MoneyServiceFormFailure(:final message) => Center(
-                        child: Text(message),
+                      unselectedLabelStyle: AppTypography.bodyM.copyWith(
+                        fontWeight: FontWeight.w500,
+                        fontSize: 16.sp,
                       ),
-                    MoneyServiceFormReady() => _MoneyServiceFormView(
-                        state: state,
-                        session: _session,
-                        moneyFormat: _money,
-                      ),
-                  };
-                },
+                      tabs: const [
+                        Tab(text: 'สร้างใบ'),
+                        Tab(text: 'ประวัติ'),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: AppSpacing.md.h),
+                  Expanded(
+                    child: TabBarView(
+                      controller: _modeTabController,
+                      children: [
+                        BlocBuilder<MoneyServiceFormBloc,
+                            MoneyServiceFormState>(
+                          builder: (context, state) {
+                            return switch (state) {
+                              MoneyServiceFormLoading() => const Center(
+                                  child: CircularProgressIndicator(),
+                                ),
+                              MoneyServiceFormFailure(:final message) =>
+                                Center(child: Text(message)),
+                              MoneyServiceFormReady() => _MoneyServiceFormView(
+                                  state: state,
+                                  session: _session,
+                                  moneyFormat: _money,
+                                ),
+                            };
+                          },
+                        ),
+                        const MoneyServiceHistoryPanel(),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -399,8 +454,6 @@ class _MoneyServiceFormViewState extends State<_MoneyServiceFormView>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('บริการเงิน', style: AppTypography.displayTitle),
-        SizedBox(height: AppSpacing.md.h),
         Material(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.sm.r),

@@ -1,7 +1,7 @@
 # POS Mini Mart — Requirements
 
 > เอกสารเก็บ requirement ก่อนเริ่มพัฒนา `pos_app`  
-> อัปเดตล่าสุด: 2026-12-10 (บริการเงิน: ลดค่าบริการบนแท็บเล็ต + feeDiscountSatang)
+> อัปเดตล่าสุด: 2026-12-10 (บริการเงิน: แท็บประวัติวันนี้บนแท็บเล็ต + เมนูเว็บประวัติบริการเงิน)
 
 ---
 
@@ -615,9 +615,9 @@ Master ตำแหน่ง + สต็อกแยกตามตำแหน�
 ### 4.4 มินิมาร์ทเฉพาะ (Optional)
 
 - [ ] สินค้าชั่งน้ำหนัก (ผัก/ผลไม้ ราคาต่อ กก.)
-- [x] บริการเติมเงิน / จ่ายบิล — แท็บเล็ต `packages/money_services`: ประเภท `topup` / `transfer` / `deposit` / `withdraw` / `billpay`; อ่านค่าบริการจาก Drift (**เปิดฟอร์มแล้ว pull `settings/money_services` จาก Firebase** — เว็บเป็น source of truth สำหรับ enabled/ค่าธรรมเนียม); ยืนยัน → บันทึก local + outbox `money_service_order` + พิมพ์สลิปสั้น + push `money_service_orders` / `counters/money_service_orders` (เลขที่ `MS######`); ชำระเงินสด (principal + fee); **ลดค่าบริการ** กรอกบาทได้ (clamp ไม่เกินค่าบริการตามตาราง → เก็บ `feeDiscountSatang` + `feeSatang` สุทธิ); **โอน** เลือกธนาคารจาก Dialog (โลโก้+ชื่อ) + กรอก `bankAccountNumber` (พิมพ์บนสลิป); **ไม่เชื่อม API ค่าย/ธนาคาร** (พนักงานไปทำในแอปหลังพิมพ์)
+- [x] บริการเติมเงิน / จ่ายบิล — แท็บเล็ต `packages/money_services`: แท็บ **สร้างใบ** / **ประวัติ** (วันนี้ local + พิมพ์ซ้ำ); ประเภท `topup` / `transfer` / `deposit` / `withdraw` / `billpay`; อ่านค่าบริการจาก Drift (**เปิดฟอร์มแล้ว pull `settings/money_services` จาก Firebase** — เว็บเป็น source of truth สำหรับ enabled/ค่าธรรมเนียม); ยืนยัน → บันทึก local + outbox `money_service_order` + พิมพ์สลิปสั้น + push `money_service_orders` / `counters/money_service_orders` (เลขที่ `MS######`); ชำระเงินสด (principal + fee); **ลดค่าบริการ** กรอกบาทได้ (clamp ไม่เกินค่าบริการตามตาราง → เก็บ `feeDiscountSatang` + `feeSatang` สุทธิ); **โอน** เลือกธนาคารจาก Dialog (โลโก้+ชื่อ) + กรอก `bankAccountNumber` (พิมพ์บนสลิป); **ไม่เชื่อม API ค่าย/ธนาคาร** (พนักงานไปทำในแอปหลังพิมพ์)
 - [x] **ค่าบริการเริ่มต้นตามป้ายร้าน** — เติมเงินขั้นบันได 20–50→3 / 51–200→5 / 201–500→10 บาท; ฝาก-ถอน-โอน 1–1k→15 / … / 5k–10k→50 บาท และ**เกิน 10,000 บาท คิดหมื่นละ 50** (`perPrincipalSatang`); จ่ายบิลค่าน้ำ-ค่าไฟ คงที่ 15 บาท/บิล (เว็บมีปุ่ม «ใช้ตารางป้ายร้าน»)
-- [x] **บริการเงินบนเว็บ** — `/app/settings/money-services` (ค่าบริการคงที่ / เปอร์เซ็นต์ / **ขั้นบันได** + ค่าย) + `/app/money-services` ประวัติอ่านอย่างเดียว; ดึงเข้าสมุดรายวันได้ (JV: รับเงิน / รายได้ค่าบริการ 4200 / พักเงินต้น 1190)
+- [x] **บริการเงินบนเว็บ** — `/app/settings/money-services` (ค่าบริการคงที่ / เปอร์เซ็นต์ / **ขั้นบันได** + ค่าย) + sidebar **ประวัติบริการเงิน** `/app/money-services` (อ่านอย่างเดียว); ดึงเข้าสมุดรายวันได้ (JV: รับเงิน / รายได้ค่าบริการ 4200 / พักเงินต้น 1190)
 - [ ] Supplier management
 
 ### 4.5 In-app APK update (Android)
