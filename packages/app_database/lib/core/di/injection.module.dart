@@ -7,14 +7,17 @@ import 'dart:async' as _i687;
 
 import 'package:app_database/core/di/injection.dart' as _i137;
 import 'package:app_database/daos/category_dao.dart' as _i890;
+import 'package:app_database/daos/coupon_dao.dart' as _i897;
 import 'package:app_database/daos/customer_dao.dart' as _i534;
 import 'package:app_database/daos/location_count_dao.dart' as _i713;
+import 'package:app_database/daos/manual_discount_settings_dao.dart' as _i546;
 import 'package:app_database/daos/money_service_dao.dart' as _i345;
 import 'package:app_database/daos/product_batch_dao.dart' as _i172;
 import 'package:app_database/daos/product_dao.dart' as _i302;
 import 'package:app_database/daos/product_location_assignment_dao.dart'
     as _i150;
 import 'package:app_database/daos/product_stock_by_location_dao.dart' as _i95;
+import 'package:app_database/daos/promotion_dao.dart' as _i267;
 import 'package:app_database/daos/sale_dao.dart' as _i743;
 import 'package:app_database/daos/staff_dao.dart' as _i413;
 import 'package:app_database/daos/storage_location_dao.dart' as _i43;
@@ -53,6 +56,13 @@ class AppDatabasePackageModule extends _i526.MicroPackageModule {
         () => appDatabaseRegisterModule.customerDao(gh<_i632.AppDatabase>()));
     gh.lazySingleton<_i345.MoneyServiceDao>(() =>
         appDatabaseRegisterModule.moneyServiceDao(gh<_i632.AppDatabase>()));
+    gh.lazySingleton<_i267.PromotionDao>(
+        () => appDatabaseRegisterModule.promotionDao(gh<_i632.AppDatabase>()));
+    gh.lazySingleton<_i897.CouponDao>(
+        () => appDatabaseRegisterModule.couponDao(gh<_i632.AppDatabase>()));
+    gh.lazySingleton<_i546.ManualDiscountSettingsDao>(() =>
+        appDatabaseRegisterModule
+            .manualDiscountSettingsDao(gh<_i632.AppDatabase>()));
     gh.lazySingleton<_i165.SyncOutboxDao>(
         () => appDatabaseRegisterModule.syncOutboxDao(gh<_i632.AppDatabase>()));
     gh.lazySingleton<_i254.SyncLogDao>(

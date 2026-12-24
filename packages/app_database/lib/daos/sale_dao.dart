@@ -25,16 +25,25 @@ part 'sale_dao.g.dart';
 class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
   SaleDao(super.db);
 
-  Future<List<Sale>> getRecent({int limit = 50}) => (select(sales)
-        ..orderBy([(row) => OrderingTerm.desc(row.createdAt)])
-        ..limit(limit))
-      .get();
+  Future<List<Sale>> getRecent({int limit = 50}) =>
+      (select(sales)
+            ..orderBy([(row) => OrderingTerm.desc(row.createdAt)])
+            ..limit(limit))
+          .get();
 
   Future<Sale?> findById(String id) =>
       (select(sales)..where((row) => row.id.equals(id))).getSingleOrNull();
 
   Future<List<SaleItem>> getItemsForSale(String saleId) =>
       (select(saleItems)..where((row) => row.saleId.equals(saleId))).get();
+
+  Future<List<StockMovement>> getSaleStockMovements(String saleId) =>
+      (select(stockMovements)..where(
+            (row) =>
+                row.referenceType.equals('sale') &
+                row.referenceId.equals(saleId),
+          ))
+          .get();
 
   Future<int> nextReceiptSeq() async {
     final maxExp = sales.receiptSeq.max();
@@ -76,21 +85,21 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
         final delta = entry.quantityDelta.value;
         final hasLocation =
             entry.locationId.present && entry.locationId.value != null;
-        final hasBatch =
-            entry.batchId.present && entry.batchId.value != null;
+        final hasBatch = entry.batchId.present && entry.batchId.value != null;
         if (hasLocation || hasBatch) {
           continue;
         }
 
-        final product = await (select(products)
-              ..where((row) => row.id.equals(productId)))
-            .getSingleOrNull();
+        final product = await (select(
+          products,
+        )..where((row) => row.id.equals(productId))).getSingleOrNull();
         if (product == null) {
           continue;
         }
 
-        await (update(products)..where((row) => row.id.equals(productId)))
-            .write(
+        await (update(
+          products,
+        )..where((row) => row.id.equals(productId))).write(
           ProductsCompanion(
             stock: Value(product.stock + delta),
             syncStatus: const Value('pending'),
@@ -139,13 +148,13 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
         batch.insert(syncOutbox, outboxEntry);
       });
 
-      final originalMovements = await (select(stockMovements)
-            ..where(
-              (row) =>
-                  row.referenceType.equals('sale') &
-                  row.referenceId.equals(saleId),
-            ))
-          .get();
+      final originalMovements =
+          await (select(stockMovements)..where(
+                (row) =>
+                    row.referenceType.equals('sale') &
+                    row.referenceId.equals(saleId),
+              ))
+              .get();
 
       final restoredProductIds = <String>{};
       final locationRestoredProductIds = <String>{};
@@ -153,18 +162,18 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
         final locationId = movement.locationId;
         if (locationId != null && movement.quantityDelta < 0) {
           final restoreQty = -movement.quantityDelta;
-          final stockRow = await (select(productStockByLocation)
-                ..where(
-                  (row) =>
-                      row.productId.equals(movement.productId) &
-                      row.locationId.equals(locationId),
-                ))
-              .getSingleOrNull();
+          final stockRow =
+              await (select(productStockByLocation)..where(
+                    (row) =>
+                        row.productId.equals(movement.productId) &
+                        row.locationId.equals(locationId),
+                  ))
+                  .getSingleOrNull();
 
           if (stockRow != null) {
-            await (update(productStockByLocation)
-                  ..where((row) => row.id.equals(stockRow.id)))
-                .write(
+            await (update(
+              productStockByLocation,
+            )..where((row) => row.id.equals(stockRow.id))).write(
               ProductStockByLocationCompanion(
                 quantity: Value(stockRow.quantity + restoreQty),
                 updatedAt: Value(now),
@@ -192,15 +201,16 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
           continue;
         }
 
-        final batch = await (select(productBatches)
-              ..where((row) => row.id.equals(batchId)))
-            .getSingleOrNull();
+        final batch = await (select(
+          productBatches,
+        )..where((row) => row.id.equals(batchId))).getSingleOrNull();
         if (batch == null) {
           continue;
         }
 
-        await (update(productBatches)..where((row) => row.id.equals(batchId)))
-            .write(
+        await (update(
+          productBatches,
+        )..where((row) => row.id.equals(batchId))).write(
           ProductBatchesCompanion(
             quantity: Value(batch.quantity + (-movement.quantityDelta)),
             updatedAt: Value(now),
@@ -211,16 +221,17 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
       }
 
       for (final productId in restoredProductIds) {
-        final product = await (select(products)
-              ..where((row) => row.id.equals(productId)))
-            .getSingleOrNull();
+        final product = await (select(
+          products,
+        )..where((row) => row.id.equals(productId))).getSingleOrNull();
         if (product == null || !product.tracksExpiry) {
           continue;
         }
 
         final total = await _sumBatchQuantity(productId);
-        await (update(products)..where((row) => row.id.equals(productId)))
-            .write(
+        await (update(
+          products,
+        )..where((row) => row.id.equals(productId))).write(
           ProductsCompanion(
             stock: Value(total),
             syncStatus: const Value('pending'),
@@ -229,15 +240,17 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
       }
 
       for (final productId in locationRestoredProductIds) {
-        final product = await (select(products)
-              ..where((row) => row.id.equals(productId)))
-            .getSingleOrNull();
+        final product = await (select(
+          products,
+        )..where((row) => row.id.equals(productId))).getSingleOrNull();
         if (product == null || product.tracksExpiry) {
           continue;
         }
 
         final total = await _sumLocationQuantity(productId);
-        await (update(products)..where((row) => row.id.equals(productId))).write(
+        await (update(
+          products,
+        )..where((row) => row.id.equals(productId))).write(
           ProductsCompanion(
             stock: Value(total),
             syncStatus: const Value('pending'),
@@ -250,9 +263,9 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
         if (locationRestoredProductIds.contains(productId)) {
           continue;
         }
-        final product = await (select(products)
-              ..where((row) => row.id.equals(productId)))
-            .getSingleOrNull();
+        final product = await (select(
+          products,
+        )..where((row) => row.id.equals(productId))).getSingleOrNull();
         if (product == null || product.tracksExpiry) {
           continue;
         }
@@ -283,17 +296,19 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
     final start = DateTime(day.year, day.month, day.day);
     final end = start.add(const Duration(days: 1));
 
-    final rows = await (select(sales)
-          ..where(
-            (row) =>
-                row.status.equals('completed') &
-                row.createdAt.isBiggerOrEqualValue(start) &
-                row.createdAt.isSmallerThanValue(end),
-          ))
-        .get();
+    final rows =
+        await (select(sales)..where(
+              (row) =>
+                  row.status.equals('completed') &
+                  row.createdAt.isBiggerOrEqualValue(start) &
+                  row.createdAt.isSmallerThanValue(end),
+            ))
+            .get();
 
-    final totalAmount =
-        rows.fold<double>(0, (sum, row) => sum + row.totalAmount);
+    final totalAmount = rows.fold<double>(
+      0,
+      (sum, row) => sum + row.totalAmount,
+    );
     final amountByMethod = <String, double>{};
     final countByMethod = <String, int>{};
     var vatableAmount = 0.0;
@@ -323,14 +338,14 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
     required DateTime to,
     int limit = 10,
   }) async {
-    final query = select(saleItems).join([
-      innerJoin(sales, sales.id.equalsExp(saleItems.saleId)),
-    ])
-      ..where(
-        sales.status.equals('completed') &
-            sales.createdAt.isBiggerOrEqualValue(from) &
-            sales.createdAt.isSmallerThanValue(to),
-      );
+    final query =
+        select(
+          saleItems,
+        ).join([innerJoin(sales, sales.id.equalsExp(saleItems.saleId))])..where(
+          sales.status.equals('completed') &
+              sales.createdAt.isBiggerOrEqualValue(from) &
+              sales.createdAt.isSmallerThanValue(to),
+        );
 
     final rows = await query.get();
     final totals = <String, TopProductSalesData>{};
@@ -365,9 +380,9 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
   }
 
   Future<void> adjustProductStock(String productId, int delta) async {
-    final product = await (select(products)
-          ..where((row) => row.id.equals(productId)))
-        .getSingleOrNull();
+    final product = await (select(
+      products,
+    )..where((row) => row.id.equals(productId))).getSingleOrNull();
     if (product == null) {
       return;
     }

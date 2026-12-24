@@ -109,9 +109,7 @@ class AppUpdateRepositoryImpl implements AppUpdateRepository {
               status: AppUpdateProgressStatus.installing,
             );
           case OtaStatus.INSTALLATION_DONE:
-            yield const AppUpdateProgress(
-              status: AppUpdateProgressStatus.done,
-            );
+            yield const AppUpdateProgress(status: AppUpdateProgressStatus.done);
           case OtaStatus.PERMISSION_NOT_GRANTED_ERROR:
           case OtaStatus.INTERNAL_ERROR:
           case OtaStatus.DOWNLOAD_ERROR:

@@ -220,6 +220,9 @@ class _CategoriesView extends StatelessWidget {
       message: message,
       cancelLabel: 'ยกเลิก',
       confirmLabel: 'ลบ',
+      icon: Icons.delete_outline_rounded,
+      iconColor: AppColors.errorMedium,
+      iconBackgroundColor: AppColors.errorLight,
     );
 
     if (confirmed != true || !context.mounted || category.productCount > 0) {

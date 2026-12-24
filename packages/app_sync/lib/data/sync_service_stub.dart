@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:common/common.dart';
 
+import '../domain/entities/sync_history_entry.dart';
 import '../domain/entities/sync_log_entry.dart';
 import '../domain/entities/sync_overview.dart';
 import '../domain/sync_service.dart';
@@ -29,6 +30,21 @@ class SyncServiceStub implements SyncService {
   @override
   Stream<List<SyncLogEntry>> watchRecentLogs({int limit = 40}) =>
       Stream.value(const []);
+
+  @override
+  Stream<List<SyncHistoryEntry>> watchHistoryByBucket(
+    String bucketId, {
+    int limit = 100,
+  }) => Stream.value(const []);
+
+  @override
+  Stream<void> get settingsChangedStream => const Stream.empty();
+
+  @override
+  Stream<void> get customersChangedStream => const Stream.empty();
+
+  @override
+  Stream<void> get couponsChangedStream => const Stream.empty();
 
   @override
   Future<void> start() async {
@@ -73,6 +89,14 @@ class SyncServiceStub implements SyncService {
   @override
   Future<void> refreshOverview() async {
     _publish(_overview);
+  }
+
+  @override
+  Future<List<String>> issueUniqueCoupons({
+    required String campaignId,
+    required int count,
+  }) async {
+    throw Exception('ต้องเชื่อมต่ออินเทอร์เน็ตเพื่อออกคูปองย่อย');
   }
 
   void _publish(SyncOverview overview) {

@@ -98,9 +98,7 @@ class _RedeemPointsDialogState extends State<RedeemPointsDialog> {
             controller: _controller,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: const InputDecoration(
-              labelText: 'จำนวนแต้มที่ใช้',
-            ),
+            decoration: const InputDecoration(labelText: 'จำนวนแต้มที่ใช้'),
             onChanged: _recalc,
           ),
           SizedBox(height: AppSpacing.sm.h),

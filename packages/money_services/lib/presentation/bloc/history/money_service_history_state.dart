@@ -16,29 +16,33 @@ final class MoneyServiceHistoryLoading extends MoneyServiceHistoryState {
 final class MoneyServiceHistoryReady extends MoneyServiceHistoryState {
   const MoneyServiceHistoryReady({
     required this.orders,
+    required this.day,
     this.isPrinting = false,
     this.message,
   });
 
   final List<MoneyServiceOrder> orders;
+  final DateTime day;
   final bool isPrinting;
   final String? message;
 
   MoneyServiceHistoryReady copyWith({
     List<MoneyServiceOrder>? orders,
+    DateTime? day,
     bool? isPrinting,
     String? message,
     bool clearMessage = false,
   }) {
     return MoneyServiceHistoryReady(
       orders: orders ?? this.orders,
+      day: day ?? this.day,
       isPrinting: isPrinting ?? this.isPrinting,
       message: clearMessage ? null : message ?? this.message,
     );
   }
 
   @override
-  List<Object?> get props => [orders, isPrinting, message];
+  List<Object?> get props => [orders, day, isPrinting, message];
 }
 
 final class MoneyServiceHistoryFailure extends MoneyServiceHistoryState {

@@ -1,16 +1,7 @@
-enum AppUpdateProgressStatus {
-  downloading,
-  installing,
-  done,
-  error,
-}
+enum AppUpdateProgressStatus { downloading, installing, done, error }
 
 class AppUpdateProgress {
-  const AppUpdateProgress({
-    required this.status,
-    this.percent,
-    this.message,
-  });
+  const AppUpdateProgress({required this.status, this.percent, this.message});
 
   final AppUpdateProgressStatus status;
   final int? percent;

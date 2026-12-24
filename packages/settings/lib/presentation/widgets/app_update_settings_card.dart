@@ -19,21 +19,21 @@ class AppUpdateSettingsCard extends StatelessWidget {
             'เป็นเวอร์ชันล่าสุด — $currentLabel',
           AppUpdateAvailableState(:final currentLabel, :final remote) =>
             'มีเวอร์ชันใหม่ ${remote.label} (ตอนนี้ $currentLabel)',
-          AppUpdateDownloading(:final percent) => percent == null
-              ? 'กำลังดาวน์โหลด…'
-              : 'กำลังดาวน์โหลด… $percent%',
-          AppUpdateInstalling(:final remote) =>
-            'กำลังติดตั้ง ${remote.label}…',
+          AppUpdateDownloading(:final percent) =>
+            percent == null ? 'กำลังดาวน์โหลด…' : 'กำลังดาวน์โหลด… $percent%',
+          AppUpdateInstalling(:final remote) => 'กำลังติดตั้ง ${remote.label}…',
           AppUpdateFailure(:final message) => message,
           AppUpdateDismissedState(:final currentLabel, :final remote) =>
             'มีเวอร์ชันใหม่ ${remote.label} (ตอนนี้ $currentLabel)',
           AppUpdateInitial() => 'ตรวจสอบเวอร์ชันจากเซิร์ฟเวอร์',
         };
         final isError = state is AppUpdateFailure;
-        final isBusy = state is AppUpdateChecking ||
+        final isBusy =
+            state is AppUpdateChecking ||
             state is AppUpdateDownloading ||
             state is AppUpdateInstalling;
-        final canInstall = state is AppUpdateAvailableState ||
+        final canInstall =
+            state is AppUpdateAvailableState ||
             state is AppUpdateDismissedState;
 
         return CommonCard(
@@ -83,8 +83,8 @@ class AppUpdateSettingsCard extends StatelessWidget {
                             expand: false,
                             onPressed: () {
                               context.read<AppUpdateBloc>().add(
-                                    const AppUpdateInstallRequested(),
-                                  );
+                                const AppUpdateInstallRequested(),
+                              );
                             },
                           )
                         : CommonButton(
@@ -93,8 +93,8 @@ class AppUpdateSettingsCard extends StatelessWidget {
                             variant: CommonButtonVariant.secondary,
                             onPressed: () {
                               context.read<AppUpdateBloc>().add(
-                                    const AppUpdateCheckRequested(),
-                                  );
+                                const AppUpdateCheckRequested(),
+                              );
                             },
                           ),
                 ],

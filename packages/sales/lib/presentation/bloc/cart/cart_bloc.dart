@@ -1,13 +1,25 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../domain/coupons/coupon_code.dart';
+import '../../../domain/coupons/coupon_engine.dart';
+import '../../../domain/customer_group.dart';
 import '../../../domain/entities/cart_item_entity.dart';
+import '../../../domain/manual_discount/manual_discount_engine.dart';
+import '../../../domain/promotions/promotion_engine.dart';
+import '../../../domain/repositories/coupon_repository.dart';
+import '../../../domain/repositories/manual_discount_repository.dart';
+import '../../../domain/repositories/promotion_repository.dart';
 import 'cart_event.dart';
 import 'cart_state.dart';
 
 @injectable
 class CartBloc extends Bloc<CartEvent, CartState> {
-  CartBloc() : super(const CartReady()) {
+  CartBloc(
+    this._promotionRepository,
+    this._manualDiscountRepository,
+    this._couponRepository,
+  ) : super(const CartReady()) {
     on<CartProductAdded>(_onProductAdded);
     on<CartQuantityIncreased>(_onQuantityIncreased);
     on<CartQuantityDecreased>(_onQuantityDecreased);
@@ -16,9 +28,101 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     on<CartCleared>(_onCleared);
     on<CartFeedbackCleared>(_onFeedbackCleared);
     on<CartCustomerSet>(_onCustomerSet);
+    on<CartPromosRequested>(_onPromosRequested);
+    on<CartCouponApplied>(_onCouponApplied);
+    on<CartCouponCleared>(_onCouponCleared);
+    on<CartLineDiscountSet>(_onLineDiscountSet);
+    on<CartBillDiscountSet>(_onBillDiscountSet);
   }
 
-  void _onProductAdded(CartProductAdded event, Emitter<CartState> emit) {
+  final PromotionRepository _promotionRepository;
+  final ManualDiscountRepository _manualDiscountRepository;
+  final CouponRepository _couponRepository;
+
+  Future<CartReady> _priced(CartReady state) async {
+    final rules = await _promotionRepository.listRules();
+    final discountRules = await _manualDiscountRepository.getRules();
+    final result = applyPromotions(
+      lines: [
+        for (final item in state.items)
+          PromoLineInput(
+            productId: item.productId,
+            categoryId: item.categoryId,
+            quantity: item.quantity,
+            unitPriceSatang: bahtToSatang(item.unitPrice),
+          ),
+      ],
+      promotions: rules,
+      now: DateTime.now(),
+      memberGroup: state.customer == null
+          ? null
+          : parseCustomerGroup(state.customer!.customerGroup),
+    );
+    var next = state.copyWith(
+      promoResult: result,
+      manualDiscountRules: discountRules,
+    );
+    if (!discountRules.enabled) {
+      next = next.copyWith(
+        items: [
+          for (final item in next.items)
+            item.copyWith(clearManualDiscount: true),
+        ],
+        clearBillManualDiscount: true,
+        clearManualDiscountApproval: true,
+      );
+    }
+    final afterPromo = (next.listSubtotal - result.promoDiscountBaht).clamp(
+      0,
+      next.listSubtotal,
+    );
+    next = await _revalidateCoupon(next, afterPromo.toDouble(), rules: rules);
+    final afterCoupon = next.afterCouponAmount;
+    final manual = applyManualDiscounts(
+      lines: [
+        for (final item in next.items)
+          ManualDiscountLineInput(
+            productId: item.productId,
+            lineBaht: item.subtotal,
+            kind: item.manualDiscountKind,
+            value: item.manualDiscountValue,
+            reason: item.manualDiscountReason,
+          ),
+      ],
+      afterPromoBaht: afterCoupon,
+      billKind: next.billManualDiscountKind,
+      billValue: next.billManualDiscountValue,
+      billReason: next.billManualDiscountReason,
+    );
+    if (exceedsCashierManualDiscountLimit(
+      rules: discountRules,
+      applied: manual,
+    )) {
+      final cleared = next.copyWith(
+        items: [
+          for (final item in next.items)
+            item.copyWith(clearManualDiscount: true),
+        ],
+        clearBillManualDiscount: true,
+        clearManualDiscountApproval: true,
+        feedbackMessage: 'ส่วนลดเกินวงเงินที่ตั้งไว้ ระบบล้างส่วนลดแล้ว',
+      );
+      return _priced(cleared);
+    }
+    return next.copyWith(
+      manualDiscountResult: manual,
+      clearManualDiscountApproval: true,
+    );
+  }
+
+  Future<void> _emitPriced(CartReady next, Emitter<CartState> emit) async {
+    emit(await _priced(next));
+  }
+
+  Future<void> _onProductAdded(
+    CartProductAdded event,
+    Emitter<CartState> emit,
+  ) async {
     final current = state as CartReady;
     final product = event.product;
 
@@ -35,6 +139,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         productName: product.name,
         barcode: product.barcode,
         unit: product.unit,
+        categoryId: product.categoryId,
         unitPrice: product.price,
         quantity: 1,
         availableStock: product.stock,
@@ -43,18 +148,19 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       );
     }
 
-    emit(
+    await _emitPriced(
       current.copyWith(
         items: _withItemMovedToTop(current.items, updated),
         clearFeedback: true,
       ),
+      emit,
     );
   }
 
-  void _onQuantityIncreased(
+  Future<void> _onQuantityIncreased(
     CartQuantityIncreased event,
     Emitter<CartState> emit,
-  ) {
+  ) async {
     final current = state as CartReady;
     final index = current.items.indexWhere(
       (item) => item.productId == event.productId,
@@ -66,18 +172,19 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     final updated = current.items[index].copyWith(
       quantity: current.items[index].quantity + 1,
     );
-    emit(
+    await _emitPriced(
       current.copyWith(
         items: _withItemMovedToTop(current.items, updated),
         clearFeedback: true,
       ),
+      emit,
     );
   }
 
-  void _onQuantityDecreased(
+  Future<void> _onQuantityDecreased(
     CartQuantityDecreased event,
     Emitter<CartState> emit,
-  ) {
+  ) async {
     final current = state as CartReady;
     final index = current.items.indexWhere(
       (item) => item.productId == event.productId,
@@ -88,27 +195,32 @@ class CartBloc extends Bloc<CartEvent, CartState> {
 
     final item = current.items[index];
     if (item.quantity <= 1) {
-      emit(
+      await _emitPriced(
         current.copyWith(
           items: current.items
               .where((entry) => entry.productId != event.productId)
               .toList(),
           clearFeedback: true,
         ),
+        emit,
       );
       return;
     }
 
     final updated = item.copyWith(quantity: item.quantity - 1);
-    emit(
+    await _emitPriced(
       current.copyWith(
         items: _withItemMovedToTop(current.items, updated),
         clearFeedback: true,
       ),
+      emit,
     );
   }
 
-  void _onQuantitySet(CartQuantitySet event, Emitter<CartState> emit) {
+  Future<void> _onQuantitySet(
+    CartQuantitySet event,
+    Emitter<CartState> emit,
+  ) async {
     final current = state as CartReady;
     final index = current.items.indexWhere(
       (item) => item.productId == event.productId,
@@ -118,23 +230,25 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     }
 
     if (event.quantity <= 0) {
-      emit(
+      await _emitPriced(
         current.copyWith(
           items: current.items
               .where((entry) => entry.productId != event.productId)
               .toList(),
           clearFeedback: true,
         ),
+        emit,
       );
       return;
     }
 
     final updated = current.items[index].copyWith(quantity: event.quantity);
-    emit(
+    await _emitPriced(
       current.copyWith(
         items: _withItemMovedToTop(current.items, updated),
         clearFeedback: true,
       ),
+      emit,
     );
   }
 
@@ -149,12 +263,18 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     ];
   }
 
-  void _onItemRemoved(CartItemRemoved event, Emitter<CartState> emit) {
+  Future<void> _onItemRemoved(
+    CartItemRemoved event,
+    Emitter<CartState> emit,
+  ) async {
     final current = state as CartReady;
     final items = current.items
         .where((item) => item.productId != event.productId)
         .toList();
-    emit(current.copyWith(items: items, clearFeedback: true));
+    await _emitPriced(
+      current.copyWith(items: items, clearFeedback: true),
+      emit,
+    );
   }
 
   void _onCleared(CartCleared event, Emitter<CartState> emit) {
@@ -168,12 +288,175 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     }
   }
 
-  void _onCustomerSet(CartCustomerSet event, Emitter<CartState> emit) {
+  Future<void> _onCustomerSet(
+    CartCustomerSet event,
+    Emitter<CartState> emit,
+  ) async {
     final current = state as CartReady;
     if (event.customer == null) {
-      emit(current.copyWith(clearCustomer: true, clearFeedback: true));
+      await _emitPriced(
+        current.copyWith(clearCustomer: true, clearFeedback: true),
+        emit,
+      );
       return;
     }
-    emit(current.copyWith(customer: event.customer, clearFeedback: true));
+    await _emitPriced(
+      current.copyWith(customer: event.customer, clearFeedback: true),
+      emit,
+    );
+  }
+
+  Future<void> _onPromosRequested(
+    CartPromosRequested event,
+    Emitter<CartState> emit,
+  ) async {
+    final current = state as CartReady;
+    await _emitPriced(current, emit);
+  }
+
+  Future<void> _onCouponApplied(
+    CartCouponApplied event,
+    Emitter<CartState> emit,
+  ) async {
+    final current = state as CartReady;
+    if (current.customer == null) {
+      emit(
+        current.copyWith(
+          feedbackMessage: 'ใช้คูปองได้เมื่อเลือกสมาชิกแล้วเท่านั้น',
+        ),
+      );
+      return;
+    }
+    final scanned = parseCouponScan(event.code);
+    final code = normalizeCouponCode(scanned ?? event.code);
+    await _emitPriced(
+      current.copyWith(
+        couponResult: CouponApplyResult(
+          code: code,
+          campaignId: '',
+          name: '',
+          discountSatang: 0,
+        ),
+        clearFeedback: true,
+      ),
+      emit,
+    );
+  }
+
+  Future<void> _onCouponCleared(
+    CartCouponCleared event,
+    Emitter<CartState> emit,
+  ) async {
+    final current = state as CartReady;
+    await _emitPriced(
+      current.copyWith(clearCoupon: true, clearFeedback: true),
+      emit,
+    );
+  }
+
+  Future<CartReady> _revalidateCoupon(
+    CartReady state,
+    double afterPromo, {
+    required List<PromotionRule> rules,
+  }) async {
+    if (state.couponResult.code.isEmpty) {
+      return state.copyWith(clearCoupon: true);
+    }
+    if (state.customer == null) {
+      return state.copyWith(
+        clearCoupon: true,
+        feedbackMessage: 'ใช้คูปองได้เมื่อเลือกสมาชิกแล้วเท่านั้น',
+      );
+    }
+    final lookup = await _couponRepository.lookup(
+      code: state.couponResult.code,
+      customerId: state.customer!.id,
+    );
+    final promoLines = [
+      for (final item in state.items)
+        PromoLineInput(
+          productId: item.productId,
+          categoryId: item.categoryId,
+          quantity: item.quantity,
+          unitPriceSatang: bahtToSatang(item.unitPrice),
+        ),
+    ];
+    final remaining = afterPromoLineSatangs(
+      lines: promoLines,
+      promotions: rules,
+      now: DateTime.now(),
+      memberGroup: parseCustomerGroup(state.customer!.customerGroup),
+    );
+    final lines = [
+      for (var i = 0; i < state.items.length; i++)
+        CouponLineInput(
+          productId: state.items[i].productId,
+          categoryId: state.items[i].categoryId,
+          lineSatang: remaining[i],
+        ),
+    ];
+    final input = CouponValidateInput(
+      code: state.couponResult.code,
+      coupon: lookup.coupon,
+      campaign: lookup.campaign,
+      now: DateTime.now(),
+      afterPromoSatang: bahtToSatang(afterPromo),
+      lines: lines,
+      customerId: state.customer!.id,
+      customerGroup: parseCustomerGroup(state.customer!.customerGroup),
+      customerUseCount: lookup.customerUseCount,
+    );
+    final error = validateCoupon(input);
+    if (error != null) {
+      return state.copyWith(clearCoupon: true, feedbackMessage: error);
+    }
+    return state.copyWith(couponResult: applyCoupon(input: input));
+  }
+
+  Future<void> _onLineDiscountSet(
+    CartLineDiscountSet event,
+    Emitter<CartState> emit,
+  ) async {
+    final current = state as CartReady;
+    final index = current.items.indexWhere(
+      (item) => item.productId == event.productId,
+    );
+    if (index < 0) return;
+    final updated = event.kind == ManualDiscountKind.none || event.value <= 0
+        ? current.items[index].copyWith(clearManualDiscount: true)
+        : current.items[index].copyWith(
+            manualDiscountKind: event.kind,
+            manualDiscountValue: event.value,
+            manualDiscountReason: event.reason,
+          );
+    await _emitPriced(
+      current.copyWith(
+        items: _withItemMovedToTop(current.items, updated),
+        manualDiscountApprovedByUid: event.approvedByUid,
+        manualDiscountApprovedByName: event.approvedByName,
+        clearFeedback: true,
+      ),
+      emit,
+    );
+  }
+
+  Future<void> _onBillDiscountSet(
+    CartBillDiscountSet event,
+    Emitter<CartState> emit,
+  ) async {
+    final current = state as CartReady;
+    final clear = event.kind == ManualDiscountKind.none || event.value <= 0;
+    await _emitPriced(
+      current.copyWith(
+        clearBillManualDiscount: clear,
+        billManualDiscountKind: clear ? null : event.kind,
+        billManualDiscountValue: clear ? null : event.value,
+        billManualDiscountReason: clear ? null : event.reason,
+        manualDiscountApprovedByUid: event.approvedByUid,
+        manualDiscountApprovedByName: event.approvedByName,
+        clearFeedback: true,
+      ),
+      emit,
+    );
   }
 }

@@ -13,6 +13,8 @@ class CompleteSaleParams {
     required this.paymentMethod,
     this.customer,
     this.pointsToRedeem = 0,
+    this.manualDiscount = const ManualDiscountCheckout(),
+    this.couponCode,
   });
 
   final List<CartItemEntity> items;
@@ -20,6 +22,8 @@ class CompleteSaleParams {
   final PaymentMethod paymentMethod;
   final CartCustomerEntity? customer;
   final int pointsToRedeem;
+  final ManualDiscountCheckout manualDiscount;
+  final String? couponCode;
 }
 
 @injectable
@@ -37,6 +41,8 @@ class CompleteSaleUseCase
       paymentMethod: params.paymentMethod,
       customer: params.customer,
       pointsToRedeem: params.pointsToRedeem,
+      manualDiscount: params.manualDiscount,
+      couponCode: params.couponCode,
     );
   }
 }

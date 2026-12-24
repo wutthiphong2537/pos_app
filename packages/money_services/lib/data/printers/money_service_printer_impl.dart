@@ -9,11 +9,7 @@ import 'money_service_slip_formatter.dart';
 
 @LazySingleton(as: MoneyServicePrinter)
 class MoneyServicePrinterImpl implements MoneyServicePrinter {
-  MoneyServicePrinterImpl(
-    this._imin,
-    this._printProfiles,
-    this._storeSettings,
-  );
+  MoneyServicePrinterImpl(this._imin, this._printProfiles, this._storeSettings);
 
   final IminBuiltInPrinter _imin;
   final PrintProfileRepository _printProfiles;
@@ -25,17 +21,17 @@ class MoneyServicePrinterImpl implements MoneyServicePrinter {
     final layout = order.type == MoneyServiceType.topup
         ? await _printProfiles.getActiveMoneyServiceReceiptLayout()
         : await _printProfiles.getActiveTransferReceiptLayout();
-    final body = MoneyServiceSlipFormatter.format(
+    final lines = MoneyServiceSlipFormatter.renderLines(
       order: order,
-      storeName: store.storeName,
+      store: store,
       layout: layout,
     );
-    final status = await _imin.status();
+    final status = await _imin.waitUntilReady();
     if (!status.ready) {
       throw const UnknownException(
         message: 'เครื่องพิมพ์ไม่พร้อม — ตรวจการเชื่อมต่อเครื่องพิมพ์',
       );
     }
-    await _imin.printPlainText(body, layout: layout);
+    await _imin.printFormattedLines(lines, layout: layout);
   }
 }

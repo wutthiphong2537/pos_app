@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:common/common.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:injectable/injectable.dart';
 
 import '../domain/cloud_account_service.dart';
@@ -82,6 +83,77 @@ class FirebaseCloudAccountService implements CloudAccountService {
     }
   }
 
+  static const _approvalAppName = 'managerApproval';
+
+  @override
+  Future<CloudAccount> verifyManagerCredentials({
+    required String email,
+    required String password,
+  }) async {
+    final trimmed = email.trim();
+    if (trimmed.isEmpty || password.isEmpty) {
+      throw const CloudAccountException('กรุณากรอกอีเมลและรหัสผ่านผู้จัดการ');
+    }
+
+    FirebaseApp app;
+    try {
+      app = Firebase.app(_approvalAppName);
+    } on Object {
+      app = await Firebase.initializeApp(
+        name: _approvalAppName,
+        options: Firebase.app().options,
+      );
+    }
+
+    final auth = FirebaseAuth.instanceFor(app: app);
+    final firestore = FirebaseFirestore.instanceFor(app: app);
+
+    try {
+      final User user;
+      try {
+        final credential = await auth.signInWithEmailAndPassword(
+          email: trimmed,
+          password: password,
+        );
+        user = credential.user!;
+      } on FirebaseAuthException catch (error) {
+        throw CloudAccountException(_authMessage(error.code));
+      }
+
+      await user.getIdToken();
+      final profile = (await firestore.doc('users/${user.uid}').get()).data();
+      final reason = switch (profile) {
+        null => 'ไม่พบโปรไฟล์ users/{uid} ของบัญชีนี้',
+        _ when profile['active'] != true => 'บัญชีนี้ถูกปิดใช้งาน',
+        _ when profile['role'] != 'manager' =>
+          'ต้องใช้บัญชีผู้จัดการเพื่ออนุมัติส่วนลด',
+        _ => null,
+      };
+      if (reason != null) {
+        throw CloudAccountException(reason);
+      }
+
+      final emailFromProfile = (profile!['email'] as String?)?.trim();
+      final displayName = (profile['displayName'] as String?)?.trim();
+      return CloudAccount(
+        uid: user.uid,
+        email: (emailFromProfile != null && emailFromProfile.isNotEmpty)
+            ? emailFromProfile
+            : (user.email ?? trimmed),
+        displayName: (displayName != null && displayName.isNotEmpty)
+            ? displayName
+            : (user.email ?? trimmed),
+        role: StaffRole.manager,
+      );
+    } on FirebaseException catch (error) {
+      throw CloudAccountException(
+        _profileReadMessage(_normalizeFirestoreCode(error.code)),
+      );
+    } finally {
+      await auth.signOut();
+    }
+  }
+
   @override
   Future<void> signOut() async {
     _cached = null;
@@ -95,10 +167,7 @@ class FirebaseCloudAccountService implements CloudAccountService {
     }
     if (_cached?.uid == user.uid) return _cached;
     try {
-      return await _requireStaffAccount(
-        user,
-        fallbackEmail: user.email ?? '',
-      );
+      return await _requireStaffAccount(user, fallbackEmail: user.email ?? '');
     } on CloudAccountException {
       // Session is present but profile is invalid — treat as signed out locally.
       _cached = null;
@@ -176,8 +245,8 @@ class FirebaseCloudAccountService implements CloudAccountService {
   String _profileReadMessage(String code) => switch (code) {
     'permission-denied' =>
       'อ่านโปรไฟล์ไม่ได้ — ตรวจว่า deploy Firestore rules ล่าสุดแล้ว',
-    'unavailable' || 'deadline-exceeded' =>
-      'เชื่อมต่อ Firestore ไม่ได้ ตรวจเน็ตแล้วลองใหม่',
+    'unavailable' ||
+    'deadline-exceeded' => 'เชื่อมต่อ Firestore ไม่ได้ ตรวจเน็ตแล้วลองใหม่',
     'unauthenticated' => 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง',
     _ => 'อ่านโปรไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง ($code)',
   };

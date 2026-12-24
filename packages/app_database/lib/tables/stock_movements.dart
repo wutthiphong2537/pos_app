@@ -15,8 +15,7 @@ class StockMovements extends Table {
   IntColumn get quantityDelta => integer()();
   TextColumn get referenceType => text()();
   TextColumn get referenceId => text()();
-  TextColumn get batchId =>
-      text().nullable().references(ProductBatches, #id)();
+  TextColumn get batchId => text().nullable().references(ProductBatches, #id)();
   TextColumn get locationId =>
       text().nullable().references(StorageLocations, #id)();
   TextColumn get note => text().nullable()();

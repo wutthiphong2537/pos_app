@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
 import '../widgets/loyalty_settings_body.dart';
+import '../widgets/manual_discount_settings_body.dart';
 import '../widgets/settings_section_card.dart';
 import '../widgets/store_settings_body.dart';
 
@@ -14,11 +15,9 @@ class ShopSettingsPage extends StatefulWidget {
   const ShopSettingsPage({super.key});
 
   static Future<void> open(BuildContext context) {
-    return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const ShopSettingsPage(),
-      ),
-    );
+    return Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const ShopSettingsPage()));
   }
 
   @override
@@ -42,8 +41,8 @@ class _ShopSettingsPageState extends State<ShopSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isManager = _session != null &&
-        StaffPermissions.isManager(_session!.role);
+    final isManager =
+        _session != null && StaffPermissions.isManager(_session!.role);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -59,7 +58,8 @@ class _ShopSettingsPageState extends State<ShopSettingsPage> {
           const SettingsSectionCard(
             icon: Icons.storefront_outlined,
             title: 'ข้อมูลร้าน',
-            description: 'ชื่อ ที่อยู่ เบอร์ เลขผู้เสียภาษี — ใช้บนใบเสร็จ/ป้าย',
+            description:
+                'ชื่อ ที่อยู่ เบอร์ เลขผู้เสียภาษี — ใช้บนใบเสร็จ/ป้าย',
             child: StoreSettingsBody(),
           ),
           if (isManager) ...[
@@ -70,6 +70,14 @@ class _ShopSettingsPageState extends State<ShopSettingsPage> {
               description:
                   'กติกาสะสมและใช้แต้ม (บันทึกแล้วส่งขึ้น Firebase ทันที)',
               child: LoyaltySettingsBody(),
+            ),
+            SizedBox(height: AppSpacing.lg.h),
+            const SettingsSectionCard(
+              icon: Icons.percent_outlined,
+              title: 'แคชเชียร์ลดมือ',
+              description:
+                  'วงเงินลดรายชิ้น/ท้ายบิล/รวมต่อบิล — ใส่เกินวงเงินไม่ได้ทุกระดับผู้ใช้ (บันทึกแล้วส่งขึ้น Firebase ทันที)',
+              child: ManualDiscountSettingsBody(),
             ),
           ],
         ],

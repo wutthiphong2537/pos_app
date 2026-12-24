@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app_design_system/app_design_system.dart';
 import 'package:app_session/app_session.dart';
+import 'package:app_sync/app_sync.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -61,13 +62,15 @@ class _MoneyServicesPageState extends State<MoneyServicesPage>
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) => GetIt.I<MoneyServiceFormBloc>()
-            ..add(const MoneyServiceFormStarted()),
+          create: (_) =>
+              GetIt.I<MoneyServiceFormBloc>()
+                ..add(const MoneyServiceFormStarted()),
         ),
         BlocProvider(create: (_) => GetIt.I<MoneyServiceConfirmBloc>()),
         BlocProvider(
-          create: (_) => GetIt.I<MoneyServiceHistoryBloc>()
-            ..add(const MoneyServiceHistoryStarted()),
+          create: (_) =>
+              GetIt.I<MoneyServiceHistoryBloc>()
+                ..add(const MoneyServiceHistoryStarted()),
         ),
       ],
       child: MultiBlocListener(
@@ -77,66 +80,71 @@ class _MoneyServicesPageState extends State<MoneyServicesPage>
             listener: _onConfirmState,
           ),
         ],
-        child: Scaffold(
-          backgroundColor: AppColors.background,
-          body: SafeArea(
-            child: Padding(
-              padding: EdgeInsets.all(AppSpacing.lg.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('บริการเงิน', style: AppTypography.displayTitle),
-                  SizedBox(height: AppSpacing.md.h),
-                  Material(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.sm.r),
-                    child: TabBar(
-                      controller: _modeTabController,
-                      labelColor: AppColors.brand,
-                      unselectedLabelColor: AppColors.onSurfaceVariant,
-                      indicatorColor: AppColors.brand,
-                      indicatorWeight: 3,
-                      labelStyle: AppTypography.bodyM.copyWith(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16.sp,
+        child: _MoneyServiceSettingsLiveReload(
+          child: Scaffold(
+            backgroundColor: AppColors.background,
+            body: SafeArea(
+              child: Padding(
+                padding: EdgeInsets.all(AppSpacing.lg.w),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('บริการเงิน', style: AppTypography.displayTitle),
+                    SizedBox(height: AppSpacing.md.h),
+                    Material(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(AppRadius.sm.r),
+                      child: TabBar(
+                        controller: _modeTabController,
+                        labelColor: AppColors.brand,
+                        unselectedLabelColor: AppColors.onSurfaceVariant,
+                        indicatorColor: AppColors.brand,
+                        indicatorWeight: 3,
+                        labelStyle: AppTypography.bodyM.copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16.sp,
+                        ),
+                        unselectedLabelStyle: AppTypography.bodyM.copyWith(
+                          fontWeight: FontWeight.w500,
+                          fontSize: 16.sp,
+                        ),
+                        tabs: const [
+                          Tab(text: 'สร้างใบ'),
+                          Tab(text: 'ประวัติ'),
+                        ],
                       ),
-                      unselectedLabelStyle: AppTypography.bodyM.copyWith(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 16.sp,
-                      ),
-                      tabs: const [
-                        Tab(text: 'สร้างใบ'),
-                        Tab(text: 'ประวัติ'),
-                      ],
                     ),
-                  ),
-                  SizedBox(height: AppSpacing.md.h),
-                  Expanded(
-                    child: TabBarView(
-                      controller: _modeTabController,
-                      children: [
-                        BlocBuilder<MoneyServiceFormBloc,
-                            MoneyServiceFormState>(
-                          builder: (context, state) {
-                            return switch (state) {
-                              MoneyServiceFormLoading() => const Center(
+                    SizedBox(height: AppSpacing.md.h),
+                    Expanded(
+                      child: TabBarView(
+                        controller: _modeTabController,
+                        children: [
+                          BlocBuilder<
+                            MoneyServiceFormBloc,
+                            MoneyServiceFormState
+                          >(
+                            builder: (context, state) {
+                              return switch (state) {
+                                MoneyServiceFormLoading() => const Center(
                                   child: CircularProgressIndicator(),
                                 ),
-                              MoneyServiceFormFailure(:final message) =>
-                                Center(child: Text(message)),
-                              MoneyServiceFormReady() => _MoneyServiceFormView(
-                                  state: state,
-                                  session: _session,
-                                  moneyFormat: _money,
-                                ),
-                            };
-                          },
-                        ),
-                        const MoneyServiceHistoryPanel(),
-                      ],
+                                MoneyServiceFormFailure(:final message) =>
+                                  Center(child: Text(message)),
+                                MoneyServiceFormReady() =>
+                                  _MoneyServiceFormView(
+                                    state: state,
+                                    session: _session,
+                                    moneyFormat: _money,
+                                  ),
+                              };
+                            },
+                          ),
+                          const MoneyServiceHistoryPanel(),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -144,6 +152,41 @@ class _MoneyServicesPageState extends State<MoneyServicesPage>
       ),
     );
   }
+}
+
+class _MoneyServiceSettingsLiveReload extends StatefulWidget {
+  const _MoneyServiceSettingsLiveReload({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_MoneyServiceSettingsLiveReload> createState() =>
+      _MoneyServiceSettingsLiveReloadState();
+}
+
+class _MoneyServiceSettingsLiveReloadState
+    extends State<_MoneyServiceSettingsLiveReload> {
+  StreamSubscription<void>? _settingsSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _settingsSub = GetIt.I<SyncService>().settingsChangedStream.listen((_) {
+      if (!mounted) return;
+      context.read<MoneyServiceFormBloc>().add(
+        const MoneyServiceFormSettingsRefreshRequested(),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    unawaited(_settingsSub?.cancel());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 bool _confirmListenWhen(
@@ -168,11 +211,9 @@ Future<void> _onConfirmState(
     );
     if (!context.mounted) return;
     context.read<MoneyServiceConfirmBloc>().add(
-          const MoneyServiceConfirmReset(),
-        );
-    context.read<MoneyServiceFormBloc>().add(
-          const MoneyServiceFormStarted(),
-        );
+      const MoneyServiceConfirmReset(),
+    );
+    context.read<MoneyServiceFormBloc>().add(const MoneyServiceFormStarted());
     return;
   }
   if (state is MoneyServiceConfirmFailure) {
@@ -184,8 +225,8 @@ Future<void> _onConfirmState(
     );
     if (!context.mounted) return;
     context.read<MoneyServiceConfirmBloc>().add(
-          const MoneyServiceConfirmReset(),
-        );
+      const MoneyServiceConfirmReset(),
+    );
   }
 }
 
@@ -228,8 +269,9 @@ class _MoneyServiceFormViewState extends State<_MoneyServiceFormView>
   @override
   void initState() {
     super.initState();
-    final initialIndex =
-        _tabs.indexOf(widget.state.selectedType.tab).clamp(0, _tabs.length - 1);
+    final initialIndex = _tabs
+        .indexOf(widget.state.selectedType.tab)
+        .clamp(0, _tabs.length - 1);
     _tabController = TabController(
       length: _tabs.length,
       vsync: this,
@@ -237,13 +279,16 @@ class _MoneyServiceFormViewState extends State<_MoneyServiceFormView>
     );
     _tabController.addListener(_onTabChanged);
 
-    _principalController =
-        TextEditingController(text: widget.state.principalInput);
-    _feeDiscountController =
-        TextEditingController(text: widget.state.feeDiscountInput);
+    _principalController = TextEditingController(
+      text: widget.state.principalInput,
+    );
+    _feeDiscountController = TextEditingController(
+      text: widget.state.feeDiscountInput,
+    );
     _phoneController = TextEditingController(text: widget.state.phone);
-    _bankAccountController =
-        TextEditingController(text: widget.state.bankAccountNumber);
+    _bankAccountController = TextEditingController(
+      text: widget.state.bankAccountNumber,
+    );
     _noteController = TextEditingController(text: widget.state.note);
 
     _principalFocus = FocusNode()..addListener(_onFocusChanged);
@@ -306,10 +351,7 @@ class _MoneyServiceFormViewState extends State<_MoneyServiceFormView>
     final valid = switch (_padTarget) {
       _PadTarget.phone => type == MoneyServiceType.topup,
       _PadTarget.bankAccount => type == MoneyServiceType.transfer,
-      _PadTarget.principal ||
-      _PadTarget.feeDiscount ||
-      _PadTarget.note =>
-        true,
+      _PadTarget.principal || _PadTarget.feeDiscount || _PadTarget.note => true,
     };
     if (valid) return;
     setState(() => _padTarget = _PadTarget.principal);
@@ -321,8 +363,8 @@ class _MoneyServiceFormViewState extends State<_MoneyServiceFormView>
     final tab = _tabs[_tabController.index];
     if (tab == widget.state.selectedType.tab) return;
     context.read<MoneyServiceFormBloc>().add(
-          MoneyServiceTypeChanged(tab.defaultType),
-        );
+      MoneyServiceTypeChanged(tab.defaultType),
+    );
   }
 
   @override
@@ -356,12 +398,12 @@ class _MoneyServiceFormViewState extends State<_MoneyServiceFormView>
   MoneyServiceFormReady get state => widget.state;
 
   TextEditingController get _activeController => switch (_padTarget) {
-        _PadTarget.principal => _principalController,
-        _PadTarget.feeDiscount => _feeDiscountController,
-        _PadTarget.phone => _phoneController,
-        _PadTarget.bankAccount => _bankAccountController,
-        _PadTarget.note => _noteController,
-      };
+    _PadTarget.principal => _principalController,
+    _PadTarget.feeDiscount => _feeDiscountController,
+    _PadTarget.phone => _phoneController,
+    _PadTarget.bankAccount => _bankAccountController,
+    _PadTarget.note => _noteController,
+  };
 
   bool get _padAllowsDecimal =>
       _padTarget == _PadTarget.principal ||
@@ -473,9 +515,7 @@ class _MoneyServiceFormViewState extends State<_MoneyServiceFormView>
               fontWeight: FontWeight.w500,
               fontSize: 16.sp,
             ),
-            tabs: [
-              for (final tab in _tabs) Tab(text: tab.label),
-            ],
+            tabs: [for (final tab in _tabs) Tab(text: tab.label)],
           ),
         ),
         if (cashMove) ...[
@@ -489,8 +529,8 @@ class _MoneyServiceFormViewState extends State<_MoneyServiceFormView>
                   label: Text(type.shortLabel),
                   selected: state.selectedType == type,
                   onSelected: (_) => context.read<MoneyServiceFormBloc>().add(
-                        MoneyServiceTypeChanged(type),
-                      ),
+                    MoneyServiceTypeChanged(type),
+                  ),
                 ),
             ],
           ),
@@ -522,9 +562,8 @@ class _MoneyServiceFormViewState extends State<_MoneyServiceFormView>
                           readOnly: true,
                           showCursor: true,
                           keyboardType: TextInputType.none,
-                          onTap: () => setState(
-                            () => _padTarget = _PadTarget.principal,
-                          ),
+                          onTap: () =>
+                              setState(() => _padTarget = _PadTarget.principal),
                           onChanged: (value) => context
                               .read<MoneyServiceFormBloc>()
                               .add(MoneyServicePrincipalChanged(value)),
@@ -554,9 +593,8 @@ class _MoneyServiceFormViewState extends State<_MoneyServiceFormView>
                             readOnly: true,
                             showCursor: true,
                             keyboardType: TextInputType.none,
-                            onTap: () => setState(
-                              () => _padTarget = _PadTarget.phone,
-                            ),
+                            onTap: () =>
+                                setState(() => _padTarget = _PadTarget.phone),
                             onChanged: (value) => context
                                 .read<MoneyServiceFormBloc>()
                                 .add(MoneyServicePhoneChanged(value)),
@@ -606,9 +644,8 @@ class _MoneyServiceFormViewState extends State<_MoneyServiceFormView>
                           label: 'หมายเหตุ (ถ้ามี)',
                           controller: _noteController,
                           focusNode: _noteFocus,
-                          onTap: () => setState(
-                            () => _padTarget = _PadTarget.note,
-                          ),
+                          onTap: () =>
+                              setState(() => _padTarget = _PadTarget.note),
                           onChanged: (value) => context
                               .read<MoneyServiceFormBloc>()
                               .add(MoneyServiceNoteChanged(value)),
@@ -656,7 +693,8 @@ class _MoneyServiceFormViewState extends State<_MoneyServiceFormView>
             constraints: BoxConstraints(maxWidth: 520.w),
             child: CommonButton(
               label: confirmLoading ? 'กำลังบันทึก…' : 'ยืนยันและพิมพ์สลิป',
-              onPressed: state.canSubmit &&
+              onPressed:
+                  state.canSubmit &&
                       widget.session != null &&
                       !confirmLoading &&
                       !disabled
@@ -676,34 +714,34 @@ class _MoneyServiceFormViewState extends State<_MoneyServiceFormView>
     );
     if (bank == null || !context.mounted) return;
     context.read<MoneyServiceFormBloc>().add(
-          MoneyServiceBankNameChanged(bank.nameTh),
-        );
+      MoneyServiceBankNameChanged(bank.nameTh),
+    );
   }
 
   void _submit(BuildContext context) {
     final staff = widget.session!;
     context.read<MoneyServiceConfirmBloc>().add(
-          MoneyServiceOrderSubmitted(
-            type: state.selectedType,
-            principalSatang: state.principalSatang,
-            feeDiscountSatang: state.feeDiscountSatang,
-            phone: state.selectedType == MoneyServiceType.topup
-                ? state.phone
-                : null,
-            carrierId: state.selectedType == MoneyServiceType.topup
-                ? state.carrierId
-                : null,
-            bankName: state.selectedType == MoneyServiceType.transfer
-                ? state.bankName
-                : null,
-            bankAccountNumber: state.selectedType == MoneyServiceType.transfer
-                ? state.bankAccountNumber
-                : null,
-            note: state.note,
-            cashierUid: staff.staffId,
-            cashierName: staff.name,
-          ),
-        );
+      MoneyServiceOrderSubmitted(
+        type: state.selectedType,
+        principalSatang: state.principalSatang,
+        feeDiscountSatang: state.feeDiscountSatang,
+        phone: state.selectedType == MoneyServiceType.topup
+            ? state.phone
+            : null,
+        carrierId: state.selectedType == MoneyServiceType.topup
+            ? state.carrierId
+            : null,
+        bankName: state.selectedType == MoneyServiceType.transfer
+            ? state.bankName
+            : null,
+        bankAccountNumber: state.selectedType == MoneyServiceType.transfer
+            ? state.bankAccountNumber
+            : null,
+        note: state.note,
+        cashierUid: staff.staffId,
+        cashierName: staff.name,
+      ),
+    );
   }
 }
 
@@ -742,10 +780,7 @@ class _BankPickerField extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadius.input.r),
             child: Container(
               constraints: BoxConstraints(minHeight: 44.h),
-              padding: EdgeInsets.symmetric(
-                horizontal: 12.w,
-                vertical: 8.h,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppRadius.input.r),
                 border: Border.all(color: AppColors.outline),
@@ -763,8 +798,9 @@ class _BankPickerField extends StatelessWidget {
                         color: hasValue
                             ? AppColors.onSurface
                             : AppColors.onSurfaceVariant,
-                        fontWeight:
-                            hasValue ? FontWeight.w600 : FontWeight.w400,
+                        fontWeight: hasValue
+                            ? FontWeight.w600
+                            : FontWeight.w400,
                       ),
                     ),
                   ),
@@ -784,10 +820,7 @@ class _BankPickerField extends StatelessWidget {
 }
 
 class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({
-    required this.state,
-    required this.moneyFormat,
-  });
+  const _SummaryCard({required this.state, required this.moneyFormat});
 
   final MoneyServiceFormReady state;
   final NumberFormat moneyFormat;

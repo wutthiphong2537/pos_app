@@ -19,16 +19,19 @@ abstract interface class PrintProfileRepository {
   Future<PrintProfile> applyRemoteReceiptLayout({
     required ReceiptLayout layout,
     required DateTime updatedAt,
+    String? profileName,
   });
 
   Future<PrintProfile> applyRemoteMoneyServiceReceiptLayout({
     required ReceiptLayout layout,
     required DateTime updatedAt,
+    String? profileName,
   });
 
   Future<PrintProfile> applyRemoteTransferReceiptLayout({
     required ReceiptLayout layout,
     required DateTime updatedAt,
+    String? profileName,
   });
 
   Future<PrintProfile> markReceiptSettingsSynced(String profileId);

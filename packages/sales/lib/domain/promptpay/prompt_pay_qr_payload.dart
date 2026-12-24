@@ -1,10 +1,7 @@
 class PromptPayQrPayload {
   static const _aid = 'A000000677010111';
 
-  static String build({
-    required String target,
-    required double amount,
-  }) {
+  static String build({required String target, required double amount}) {
     if (amount <= 0) {
       throw ArgumentError('ยอด PromptPay ต้องมากกว่า 0');
     }

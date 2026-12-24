@@ -18,6 +18,17 @@ class ReceiptPrinterStub implements ReceiptPrinter {
   }
 
   @override
+  Future<void> printCoupon({
+    required String storeName,
+    required String body,
+    required String barcodePayload,
+  }) async {
+    debugPrint(
+      '--- COUPON START ---\n$body\n$barcodePayload\n--- COUPON END ---',
+    );
+  }
+
+  @override
   Future<void> openCashDrawer() async {}
 
   @override

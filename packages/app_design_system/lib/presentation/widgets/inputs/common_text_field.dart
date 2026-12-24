@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -23,6 +24,7 @@ class CommonTextField extends StatelessWidget {
     this.showCursor,
     this.isRequired = false,
     this.keyboardType,
+    this.inputFormatters,
     this.textInputAction,
     this.suffixIcon,
     this.maxLines = 1,
@@ -42,6 +44,7 @@ class CommonTextField extends StatelessWidget {
   final bool? showCursor;
   final bool isRequired;
   final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
   final TextInputAction? textInputAction;
   final Widget? suffixIcon;
   final int maxLines;
@@ -68,6 +71,7 @@ class CommonTextField extends StatelessWidget {
       readOnly: readOnly,
       showCursor: showCursor,
       keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
       textInputAction: textInputAction,
       maxLines: obscureText ? 1 : maxLines,
       minLines: obscureText ? 1 : minLines,

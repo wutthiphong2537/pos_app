@@ -20,8 +20,9 @@ class PrintSettingsPage extends StatelessWidget {
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider(
-          create: (_) => GetIt.I<PrinterSettingsBloc>()
-            ..add(const PrinterSettingsStarted()),
+          create: (_) =>
+              GetIt.I<PrinterSettingsBloc>()
+                ..add(const PrinterSettingsStarted()),
           child: const PrintSettingsPage(),
         ),
       ),
@@ -48,15 +49,13 @@ class PrintSettingsPage extends StatelessWidget {
             child: BlocBuilder<PrinterSettingsBloc, PrinterSettingsState>(
               builder: (context, state) => switch (state) {
                 PrinterSettingsInitial() => const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
                 PrinterSettingsFailure(:final message) => Text(
-                    message,
-                    style: AppTypography.bodyM.copyWith(
-                      color: AppColors.error,
-                    ),
-                  ),
+                  message,
+                  style: AppTypography.bodyM.copyWith(color: AppColors.error),
+                ),
                 PrinterSettingsReady() => PrinterSettingsBody(state: state),
               },
             ),
@@ -80,8 +79,7 @@ class PrintSettingsPage extends StatelessWidget {
             trailing: CommonButton(
               label: 'เปิด',
               expand: false,
-              onPressed: () =>
-                  unawaited(LabelPrintSettingsPage.open(context)),
+              onPressed: () => unawaited(LabelPrintSettingsPage.open(context)),
             ),
           ),
         ],

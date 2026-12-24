@@ -16,5 +16,11 @@ abstract interface class CloudAccountService {
     required String password,
   });
 
+  /// Verifies a manager password without replacing the current cashier session.
+  Future<CloudAccount> verifyManagerCredentials({
+    required String email,
+    required String password,
+  });
+
   Future<void> signOut();
 }

@@ -13,16 +13,15 @@ import 'storage_location_dao.dart';
 part 'product_batch_dao.g.dart';
 
 class BatchDeduction {
-  const BatchDeduction({
-    required this.batchId,
-    required this.quantity,
-  });
+  const BatchDeduction({required this.batchId, required this.quantity});
 
   final String batchId;
   final int quantity;
 }
 
-@DriftAccessor(tables: [ProductBatches, Products, StockMovements, StorageLocations])
+@DriftAccessor(
+  tables: [ProductBatches, Products, StockMovements, StorageLocations],
+)
 class ProductBatchDao extends DatabaseAccessor<AppDatabase>
     with _$ProductBatchDaoMixin {
   ProductBatchDao(super.db);
@@ -81,52 +80,55 @@ class ProductBatchDao extends DatabaseAccessor<AppDatabase>
 
   Future<DateTime?> nearestExpiryDate(String productId) async {
     final today = dateOnly(DateTime.now());
-    final row = await (select(productBatches)
-          ..where(
-            (batch) =>
-                batch.productId.equals(productId) &
-                batch.quantity.isBiggerThanValue(0) &
-                batch.expiryDate.isBiggerOrEqualValue(today),
-          )
-          ..orderBy([(batch) => OrderingTerm.asc(batch.expiryDate)])
-          ..limit(1))
-        .getSingleOrNull();
+    final row =
+        await (select(productBatches)
+              ..where(
+                (batch) =>
+                    batch.productId.equals(productId) &
+                    batch.quantity.isBiggerThanValue(0) &
+                    batch.expiryDate.isBiggerOrEqualValue(today),
+              )
+              ..orderBy([(batch) => OrderingTerm.asc(batch.expiryDate)])
+              ..limit(1))
+            .getSingleOrNull();
     return row?.expiryDate;
   }
 
   Future<bool> hasExpiredStock(String productId) async {
     final today = dateOnly(DateTime.now());
-    final row = await (select(productBatches)
-          ..where(
-            (batch) =>
-                batch.productId.equals(productId) &
-                batch.quantity.isBiggerThanValue(0) &
-                batch.expiryDate.isSmallerThanValue(today),
-          )
-          ..limit(1))
-        .getSingleOrNull();
+    final row =
+        await (select(productBatches)
+              ..where(
+                (batch) =>
+                    batch.productId.equals(productId) &
+                    batch.quantity.isBiggerThanValue(0) &
+                    batch.expiryDate.isSmallerThanValue(today),
+              )
+              ..limit(1))
+            .getSingleOrNull();
     return row != null;
   }
 
   Future<bool> hasNearExpiryStock(String productId, int alertDays) async {
     final today = dateOnly(DateTime.now());
     final threshold = today.add(Duration(days: alertDays));
-    final row = await (select(productBatches)
-          ..where(
-            (batch) =>
-                batch.productId.equals(productId) &
-                batch.quantity.isBiggerThanValue(0) &
-                batch.expiryDate.isBiggerOrEqualValue(today) &
-                batch.expiryDate.isSmallerOrEqualValue(threshold),
-          )
-          ..limit(1))
-        .getSingleOrNull();
+    final row =
+        await (select(productBatches)
+              ..where(
+                (batch) =>
+                    batch.productId.equals(productId) &
+                    batch.quantity.isBiggerThanValue(0) &
+                    batch.expiryDate.isBiggerOrEqualValue(today) &
+                    batch.expiryDate.isSmallerOrEqualValue(threshold),
+              )
+              ..limit(1))
+            .getSingleOrNull();
     return row != null;
   }
 
-  Future<ProductBatch?> findById(String id) =>
-      (select(productBatches)..where((row) => row.id.equals(id)))
-          .getSingleOrNull();
+  Future<ProductBatch?> findById(String id) => (select(
+    productBatches,
+  )..where((row) => row.id.equals(id))).getSingleOrNull();
 
   Future<List<ProductBatch>> getAllForPull() => select(productBatches).get();
 
@@ -134,12 +136,11 @@ class ProductBatchDao extends DatabaseAccessor<AppDatabase>
     required String referenceType,
     required String referenceId,
   }) =>
-      (select(stockMovements)
-            ..where(
-              (row) =>
-                  row.referenceType.equals(referenceType) &
-                  row.referenceId.equals(referenceId),
-            ))
+      (select(stockMovements)..where(
+            (row) =>
+                row.referenceType.equals(referenceType) &
+                row.referenceId.equals(referenceId),
+          ))
           .get();
 
   Future<String> addBatch({
@@ -180,7 +181,9 @@ class ProductBatchDao extends DatabaseAccessor<AppDatabase>
   }
 
   Future<void> markSynced(String batchId) async {
-    await (update(productBatches)..where((row) => row.id.equals(batchId))).write(
+    await (update(
+      productBatches,
+    )..where((row) => row.id.equals(batchId))).write(
       ProductBatchesCompanion(
         syncStatus: const Value('synced'),
         updatedAt: Value(DateTime.now()),
@@ -189,9 +192,9 @@ class ProductBatchDao extends DatabaseAccessor<AppDatabase>
   }
 
   Future<void> syncProductStockFromBatches(String productId) async {
-    final product = await (select(products)
-          ..where((row) => row.id.equals(productId)))
-        .getSingleOrNull();
+    final product = await (select(
+      products,
+    )..where((row) => row.id.equals(productId))).getSingleOrNull();
     if (product == null || !product.tracksExpiry) {
       return;
     }
@@ -216,9 +219,9 @@ class ProductBatchDao extends DatabaseAccessor<AppDatabase>
       throw ArgumentError.value(targetStock, 'targetStock', 'must be >= 0');
     }
 
-    final product = await (select(products)
-          ..where((row) => row.id.equals(productId)))
-        .getSingleOrNull();
+    final product = await (select(
+      products,
+    )..where((row) => row.id.equals(productId))).getSingleOrNull();
     if (product == null || !product.tracksExpiry) {
       return;
     }
@@ -245,15 +248,16 @@ class ProductBatchDao extends DatabaseAccessor<AppDatabase>
 
     var remaining = -delta;
     final today = dateOnly(DateTime.now());
-    final batches = await (select(productBatches)
-          ..where(
-            (batch) =>
-                batch.productId.equals(productId) &
-                batch.quantity.isBiggerThanValue(0) &
-                batch.expiryDate.isBiggerOrEqualValue(today),
-          )
-          ..orderBy([(batch) => OrderingTerm.asc(batch.expiryDate)]))
-        .get();
+    final batches =
+        await (select(productBatches)
+              ..where(
+                (batch) =>
+                    batch.productId.equals(productId) &
+                    batch.quantity.isBiggerThanValue(0) &
+                    batch.expiryDate.isBiggerOrEqualValue(today),
+              )
+              ..orderBy([(batch) => OrderingTerm.asc(batch.expiryDate)]))
+            .get();
 
     for (final batch in batches) {
       if (remaining <= 0) {
@@ -261,8 +265,9 @@ class ProductBatchDao extends DatabaseAccessor<AppDatabase>
       }
 
       final remove = min(remaining, batch.quantity);
-      await (update(productBatches)..where((row) => row.id.equals(batch.id)))
-          .write(
+      await (update(
+        productBatches,
+      )..where((row) => row.id.equals(batch.id))).write(
         ProductBatchesCompanion(
           quantity: Value(batch.quantity - remove),
           updatedAt: Value(DateTime.now()),
@@ -289,33 +294,34 @@ class ProductBatchDao extends DatabaseAccessor<AppDatabase>
 
   Future<String> _resolveLocationId(String? preferred) async {
     if (preferred != null && preferred.isNotEmpty) {
-      final match = await (select(storageLocations)
-            ..where((row) => row.id.equals(preferred)))
-          .getSingleOrNull();
+      final match = await (select(
+        storageLocations,
+      )..where((row) => row.id.equals(preferred))).getSingleOrNull();
       if (match != null) {
         return match.id;
       }
     }
 
-    final main = await (select(storageLocations)
-          ..where(
-            (row) => row.code.upper().equals(
-                  StorageLocationDao.defaultLocationCode,
-                ),
-          ))
-        .getSingleOrNull();
+    final main =
+        await (select(storageLocations)..where(
+              (row) => row.code.upper().equals(
+                StorageLocationDao.defaultLocationCode,
+              ),
+            ))
+            .getSingleOrNull();
     if (main != null) {
       return main.id;
     }
 
-    final firstActive = await (select(storageLocations)
-          ..where((row) => row.isActive.equals(true))
-          ..orderBy([
-            (row) => OrderingTerm.asc(row.sortOrder),
-            (row) => OrderingTerm.asc(row.code),
-          ])
-          ..limit(1))
-        .getSingleOrNull();
+    final firstActive =
+        await (select(storageLocations)
+              ..where((row) => row.isActive.equals(true))
+              ..orderBy([
+                (row) => OrderingTerm.asc(row.sortOrder),
+                (row) => OrderingTerm.asc(row.code),
+              ])
+              ..limit(1))
+            .getSingleOrNull();
     if (firstActive != null) {
       return firstActive.id;
     }
@@ -337,14 +343,15 @@ class ProductBatchDao extends DatabaseAccessor<AppDatabase>
     }
 
     final today = dateOnly(DateTime.now());
-    final batches = await (select(productBatches)
-          ..where(
-            (batch) =>
-                batch.productId.equals(productId) &
-                batch.quantity.isBiggerThanValue(0),
-          )
-          ..orderBy([(batch) => OrderingTerm.asc(batch.expiryDate)]))
-        .get();
+    final batches =
+        await (select(productBatches)
+              ..where(
+                (batch) =>
+                    batch.productId.equals(productId) &
+                    batch.quantity.isBiggerThanValue(0),
+              )
+              ..orderBy([(batch) => OrderingTerm.asc(batch.expiryDate)]))
+            .get();
 
     var remaining = quantity;
     final movements = <StockMovementsCompanion>[];
@@ -358,8 +365,9 @@ class ProductBatchDao extends DatabaseAccessor<AppDatabase>
       }
 
       final deduct = min(remaining, batch.quantity);
-      await (update(productBatches)..where((row) => row.id.equals(batch.id)))
-          .write(
+      await (update(
+        productBatches,
+      )..where((row) => row.id.equals(batch.id))).write(
         ProductBatchesCompanion(
           quantity: Value(batch.quantity - deduct),
           updatedAt: Value(DateTime.now()),
@@ -410,27 +418,28 @@ class ProductBatchDao extends DatabaseAccessor<AppDatabase>
     required DateTime createdAt,
     String? note,
   }) async {
-    final product = await (select(products)
-          ..where((row) => row.id.equals(productId)))
-        .getSingleOrNull();
+    final product = await (select(
+      products,
+    )..where((row) => row.id.equals(productId))).getSingleOrNull();
     final locationId = await _tryResolveLocationId(product?.primaryLocationId);
     final today = dateOnly(DateTime.now());
     final shelfDays = product?.defaultShelfLifeDays ?? 7;
 
-    final sellableBatch = await (select(productBatches)
-          ..where(
-            (batch) =>
-                batch.productId.equals(productId) &
-                batch.expiryDate.isBiggerOrEqualValue(today),
-          )
-          ..orderBy([(batch) => OrderingTerm.asc(batch.expiryDate)])
-          ..limit(1))
-        .getSingleOrNull();
+    final sellableBatch =
+        await (select(productBatches)
+              ..where(
+                (batch) =>
+                    batch.productId.equals(productId) &
+                    batch.expiryDate.isBiggerOrEqualValue(today),
+              )
+              ..orderBy([(batch) => OrderingTerm.asc(batch.expiryDate)])
+              ..limit(1))
+            .getSingleOrNull();
 
     if (sellableBatch != null) {
-      await (update(productBatches)
-            ..where((row) => row.id.equals(sellableBatch.id)))
-          .write(
+      await (update(
+        productBatches,
+      )..where((row) => row.id.equals(sellableBatch.id))).write(
         ProductBatchesCompanion(
           quantity: Value(sellableBatch.quantity - remaining),
           updatedAt: Value(DateTime.now()),
@@ -496,15 +505,16 @@ class ProductBatchDao extends DatabaseAccessor<AppDatabase>
     }
 
     final today = dateOnly(DateTime.now());
-    final batches = await (select(productBatches)
-          ..where(
-            (batch) =>
-                batch.productId.equals(productId) &
-                batch.locationId.equals(locationId) &
-                batch.quantity.isBiggerThanValue(0),
-          )
-          ..orderBy([(batch) => OrderingTerm.asc(batch.expiryDate)]))
-        .get();
+    final batches =
+        await (select(productBatches)
+              ..where(
+                (batch) =>
+                    batch.productId.equals(productId) &
+                    batch.locationId.equals(locationId) &
+                    batch.quantity.isBiggerThanValue(0),
+              )
+              ..orderBy([(batch) => OrderingTerm.asc(batch.expiryDate)]))
+            .get();
 
     var remaining = quantity;
     final movements = <StockMovementsCompanion>[];
@@ -518,8 +528,9 @@ class ProductBatchDao extends DatabaseAccessor<AppDatabase>
       }
 
       final deduct = min(remaining, batch.quantity);
-      await (update(productBatches)..where((row) => row.id.equals(batch.id)))
-          .write(
+      await (update(
+        productBatches,
+      )..where((row) => row.id.equals(batch.id))).write(
         ProductBatchesCompanion(
           quantity: Value(batch.quantity - deduct),
           updatedAt: Value(DateTime.now()),
@@ -564,8 +575,9 @@ class ProductBatchDao extends DatabaseAccessor<AppDatabase>
         continue;
       }
 
-      await (update(productBatches)..where((row) => row.id.equals(batchId)))
-          .write(
+      await (update(
+        productBatches,
+      )..where((row) => row.id.equals(batchId))).write(
         ProductBatchesCompanion(
           quantity: Value(batch.quantity + restoreQty),
           updatedAt: Value(DateTime.now()),

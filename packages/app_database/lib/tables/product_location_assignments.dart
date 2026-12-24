@@ -16,8 +16,7 @@ import 'storage_locations.dart';
 class ProductLocationAssignments extends Table {
   TextColumn get id => text()();
   TextColumn get productId => text().references(Products, #id)();
-  TextColumn get locationId =>
-      text().references(StorageLocations, #id)();
+  TextColumn get locationId => text().references(StorageLocations, #id)();
   DateTimeColumn get updatedAt => dateTime()();
   TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
 

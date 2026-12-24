@@ -3842,6 +3842,167 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _customerGroupMeta = const VerificationMeta(
+    'customerGroup',
+  );
+  @override
+  late final GeneratedColumn<String> customerGroup = GeneratedColumn<String>(
+    'customer_group',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _promoDiscountMeta = const VerificationMeta(
+    'promoDiscount',
+  );
+  @override
+  late final GeneratedColumn<double> promoDiscount = GeneratedColumn<double>(
+    'promo_discount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _appliedPromotionsJsonMeta =
+      const VerificationMeta('appliedPromotionsJson');
+  @override
+  late final GeneratedColumn<String> appliedPromotionsJson =
+      GeneratedColumn<String>(
+        'applied_promotions_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      );
+  static const VerificationMeta _subtotalAmountMeta = const VerificationMeta(
+    'subtotalAmount',
+  );
+  @override
+  late final GeneratedColumn<double> subtotalAmount = GeneratedColumn<double>(
+    'subtotal_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lineManualDiscountMeta =
+      const VerificationMeta('lineManualDiscount');
+  @override
+  late final GeneratedColumn<double> lineManualDiscount =
+      GeneratedColumn<double>(
+        'line_manual_discount',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
+  static const VerificationMeta _billManualDiscountMeta =
+      const VerificationMeta('billManualDiscount');
+  @override
+  late final GeneratedColumn<double> billManualDiscount =
+      GeneratedColumn<double>(
+        'bill_manual_discount',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
+  static const VerificationMeta _manualDiscountMeta = const VerificationMeta(
+    'manualDiscount',
+  );
+  @override
+  late final GeneratedColumn<double> manualDiscount = GeneratedColumn<double>(
+    'manual_discount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _billManualDiscountReasonMeta =
+      const VerificationMeta('billManualDiscountReason');
+  @override
+  late final GeneratedColumn<String> billManualDiscountReason =
+      GeneratedColumn<String>(
+        'bill_manual_discount_reason',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _manualDiscountApprovedByUidMeta =
+      const VerificationMeta('manualDiscountApprovedByUid');
+  @override
+  late final GeneratedColumn<String> manualDiscountApprovedByUid =
+      GeneratedColumn<String>(
+        'manual_discount_approved_by_uid',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _manualDiscountApprovedByNameMeta =
+      const VerificationMeta('manualDiscountApprovedByName');
+  @override
+  late final GeneratedColumn<String> manualDiscountApprovedByName =
+      GeneratedColumn<String>(
+        'manual_discount_approved_by_name',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _couponCodeMeta = const VerificationMeta(
+    'couponCode',
+  );
+  @override
+  late final GeneratedColumn<String> couponCode = GeneratedColumn<String>(
+    'coupon_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _couponCampaignIdMeta = const VerificationMeta(
+    'couponCampaignId',
+  );
+  @override
+  late final GeneratedColumn<String> couponCampaignId = GeneratedColumn<String>(
+    'coupon_campaign_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _couponNameMeta = const VerificationMeta(
+    'couponName',
+  );
+  @override
+  late final GeneratedColumn<String> couponName = GeneratedColumn<String>(
+    'coupon_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _couponDiscountMeta = const VerificationMeta(
+    'couponDiscount',
+  );
+  @override
+  late final GeneratedColumn<double> couponDiscount = GeneratedColumn<double>(
+    'coupon_discount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
   late final GeneratedColumn<String> status = GeneratedColumn<String>(
@@ -3907,6 +4068,20 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
     pointsDiscount,
     earnBahtPerPoint,
     redeemBahtPerPoint,
+    customerGroup,
+    promoDiscount,
+    appliedPromotionsJson,
+    subtotalAmount,
+    lineManualDiscount,
+    billManualDiscount,
+    manualDiscount,
+    billManualDiscountReason,
+    manualDiscountApprovedByUid,
+    manualDiscountApprovedByName,
+    couponCode,
+    couponCampaignId,
+    couponName,
+    couponDiscount,
     status,
     createdAt,
     syncStatus,
@@ -4078,6 +4253,126 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
         ),
       );
     }
+    if (data.containsKey('customer_group')) {
+      context.handle(
+        _customerGroupMeta,
+        customerGroup.isAcceptableOrUnknown(
+          data['customer_group']!,
+          _customerGroupMeta,
+        ),
+      );
+    }
+    if (data.containsKey('promo_discount')) {
+      context.handle(
+        _promoDiscountMeta,
+        promoDiscount.isAcceptableOrUnknown(
+          data['promo_discount']!,
+          _promoDiscountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('applied_promotions_json')) {
+      context.handle(
+        _appliedPromotionsJsonMeta,
+        appliedPromotionsJson.isAcceptableOrUnknown(
+          data['applied_promotions_json']!,
+          _appliedPromotionsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('subtotal_amount')) {
+      context.handle(
+        _subtotalAmountMeta,
+        subtotalAmount.isAcceptableOrUnknown(
+          data['subtotal_amount']!,
+          _subtotalAmountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('line_manual_discount')) {
+      context.handle(
+        _lineManualDiscountMeta,
+        lineManualDiscount.isAcceptableOrUnknown(
+          data['line_manual_discount']!,
+          _lineManualDiscountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('bill_manual_discount')) {
+      context.handle(
+        _billManualDiscountMeta,
+        billManualDiscount.isAcceptableOrUnknown(
+          data['bill_manual_discount']!,
+          _billManualDiscountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('manual_discount')) {
+      context.handle(
+        _manualDiscountMeta,
+        manualDiscount.isAcceptableOrUnknown(
+          data['manual_discount']!,
+          _manualDiscountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('bill_manual_discount_reason')) {
+      context.handle(
+        _billManualDiscountReasonMeta,
+        billManualDiscountReason.isAcceptableOrUnknown(
+          data['bill_manual_discount_reason']!,
+          _billManualDiscountReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('manual_discount_approved_by_uid')) {
+      context.handle(
+        _manualDiscountApprovedByUidMeta,
+        manualDiscountApprovedByUid.isAcceptableOrUnknown(
+          data['manual_discount_approved_by_uid']!,
+          _manualDiscountApprovedByUidMeta,
+        ),
+      );
+    }
+    if (data.containsKey('manual_discount_approved_by_name')) {
+      context.handle(
+        _manualDiscountApprovedByNameMeta,
+        manualDiscountApprovedByName.isAcceptableOrUnknown(
+          data['manual_discount_approved_by_name']!,
+          _manualDiscountApprovedByNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('coupon_code')) {
+      context.handle(
+        _couponCodeMeta,
+        couponCode.isAcceptableOrUnknown(data['coupon_code']!, _couponCodeMeta),
+      );
+    }
+    if (data.containsKey('coupon_campaign_id')) {
+      context.handle(
+        _couponCampaignIdMeta,
+        couponCampaignId.isAcceptableOrUnknown(
+          data['coupon_campaign_id']!,
+          _couponCampaignIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('coupon_name')) {
+      context.handle(
+        _couponNameMeta,
+        couponName.isAcceptableOrUnknown(data['coupon_name']!, _couponNameMeta),
+      );
+    }
+    if (data.containsKey('coupon_discount')) {
+      context.handle(
+        _couponDiscountMeta,
+        couponDiscount.isAcceptableOrUnknown(
+          data['coupon_discount']!,
+          _couponDiscountMeta,
+        ),
+      );
+    }
     if (data.containsKey('status')) {
       context.handle(
         _statusMeta,
@@ -4189,6 +4484,62 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
         DriftSqlType.int,
         data['${effectivePrefix}redeem_baht_per_point'],
       ),
+      customerGroup: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_group'],
+      ),
+      promoDiscount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}promo_discount'],
+      )!,
+      appliedPromotionsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}applied_promotions_json'],
+      )!,
+      subtotalAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}subtotal_amount'],
+      )!,
+      lineManualDiscount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}line_manual_discount'],
+      )!,
+      billManualDiscount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}bill_manual_discount'],
+      )!,
+      manualDiscount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}manual_discount'],
+      )!,
+      billManualDiscountReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bill_manual_discount_reason'],
+      ),
+      manualDiscountApprovedByUid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}manual_discount_approved_by_uid'],
+      ),
+      manualDiscountApprovedByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}manual_discount_approved_by_name'],
+      ),
+      couponCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}coupon_code'],
+      ),
+      couponCampaignId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}coupon_campaign_id'],
+      ),
+      couponName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}coupon_name'],
+      ),
+      couponDiscount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}coupon_discount'],
+      )!,
       status: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}status'],
@@ -4234,6 +4585,20 @@ class Sale extends DataClass implements Insertable<Sale> {
   final double pointsDiscount;
   final int? earnBahtPerPoint;
   final int? redeemBahtPerPoint;
+  final String? customerGroup;
+  final double promoDiscount;
+  final String appliedPromotionsJson;
+  final double subtotalAmount;
+  final double lineManualDiscount;
+  final double billManualDiscount;
+  final double manualDiscount;
+  final String? billManualDiscountReason;
+  final String? manualDiscountApprovedByUid;
+  final String? manualDiscountApprovedByName;
+  final String? couponCode;
+  final String? couponCampaignId;
+  final String? couponName;
+  final double couponDiscount;
   final String status;
   final DateTime createdAt;
   final String syncStatus;
@@ -4258,6 +4623,20 @@ class Sale extends DataClass implements Insertable<Sale> {
     required this.pointsDiscount,
     this.earnBahtPerPoint,
     this.redeemBahtPerPoint,
+    this.customerGroup,
+    required this.promoDiscount,
+    required this.appliedPromotionsJson,
+    required this.subtotalAmount,
+    required this.lineManualDiscount,
+    required this.billManualDiscount,
+    required this.manualDiscount,
+    this.billManualDiscountReason,
+    this.manualDiscountApprovedByUid,
+    this.manualDiscountApprovedByName,
+    this.couponCode,
+    this.couponCampaignId,
+    this.couponName,
+    required this.couponDiscount,
     required this.status,
     required this.createdAt,
     required this.syncStatus,
@@ -4305,6 +4684,40 @@ class Sale extends DataClass implements Insertable<Sale> {
     if (!nullToAbsent || redeemBahtPerPoint != null) {
       map['redeem_baht_per_point'] = Variable<int>(redeemBahtPerPoint);
     }
+    if (!nullToAbsent || customerGroup != null) {
+      map['customer_group'] = Variable<String>(customerGroup);
+    }
+    map['promo_discount'] = Variable<double>(promoDiscount);
+    map['applied_promotions_json'] = Variable<String>(appliedPromotionsJson);
+    map['subtotal_amount'] = Variable<double>(subtotalAmount);
+    map['line_manual_discount'] = Variable<double>(lineManualDiscount);
+    map['bill_manual_discount'] = Variable<double>(billManualDiscount);
+    map['manual_discount'] = Variable<double>(manualDiscount);
+    if (!nullToAbsent || billManualDiscountReason != null) {
+      map['bill_manual_discount_reason'] = Variable<String>(
+        billManualDiscountReason,
+      );
+    }
+    if (!nullToAbsent || manualDiscountApprovedByUid != null) {
+      map['manual_discount_approved_by_uid'] = Variable<String>(
+        manualDiscountApprovedByUid,
+      );
+    }
+    if (!nullToAbsent || manualDiscountApprovedByName != null) {
+      map['manual_discount_approved_by_name'] = Variable<String>(
+        manualDiscountApprovedByName,
+      );
+    }
+    if (!nullToAbsent || couponCode != null) {
+      map['coupon_code'] = Variable<String>(couponCode);
+    }
+    if (!nullToAbsent || couponCampaignId != null) {
+      map['coupon_campaign_id'] = Variable<String>(couponCampaignId);
+    }
+    if (!nullToAbsent || couponName != null) {
+      map['coupon_name'] = Variable<String>(couponName);
+    }
+    map['coupon_discount'] = Variable<double>(couponDiscount);
     map['status'] = Variable<String>(status);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['sync_status'] = Variable<String>(syncStatus);
@@ -4355,6 +4768,36 @@ class Sale extends DataClass implements Insertable<Sale> {
       redeemBahtPerPoint: redeemBahtPerPoint == null && nullToAbsent
           ? const Value.absent()
           : Value(redeemBahtPerPoint),
+      customerGroup: customerGroup == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customerGroup),
+      promoDiscount: Value(promoDiscount),
+      appliedPromotionsJson: Value(appliedPromotionsJson),
+      subtotalAmount: Value(subtotalAmount),
+      lineManualDiscount: Value(lineManualDiscount),
+      billManualDiscount: Value(billManualDiscount),
+      manualDiscount: Value(manualDiscount),
+      billManualDiscountReason: billManualDiscountReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(billManualDiscountReason),
+      manualDiscountApprovedByUid:
+          manualDiscountApprovedByUid == null && nullToAbsent
+          ? const Value.absent()
+          : Value(manualDiscountApprovedByUid),
+      manualDiscountApprovedByName:
+          manualDiscountApprovedByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(manualDiscountApprovedByName),
+      couponCode: couponCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(couponCode),
+      couponCampaignId: couponCampaignId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(couponCampaignId),
+      couponName: couponName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(couponName),
+      couponDiscount: Value(couponDiscount),
       status: Value(status),
       createdAt: Value(createdAt),
       syncStatus: Value(syncStatus),
@@ -4389,6 +4832,32 @@ class Sale extends DataClass implements Insertable<Sale> {
       pointsDiscount: serializer.fromJson<double>(json['pointsDiscount']),
       earnBahtPerPoint: serializer.fromJson<int?>(json['earnBahtPerPoint']),
       redeemBahtPerPoint: serializer.fromJson<int?>(json['redeemBahtPerPoint']),
+      customerGroup: serializer.fromJson<String?>(json['customerGroup']),
+      promoDiscount: serializer.fromJson<double>(json['promoDiscount']),
+      appliedPromotionsJson: serializer.fromJson<String>(
+        json['appliedPromotionsJson'],
+      ),
+      subtotalAmount: serializer.fromJson<double>(json['subtotalAmount']),
+      lineManualDiscount: serializer.fromJson<double>(
+        json['lineManualDiscount'],
+      ),
+      billManualDiscount: serializer.fromJson<double>(
+        json['billManualDiscount'],
+      ),
+      manualDiscount: serializer.fromJson<double>(json['manualDiscount']),
+      billManualDiscountReason: serializer.fromJson<String?>(
+        json['billManualDiscountReason'],
+      ),
+      manualDiscountApprovedByUid: serializer.fromJson<String?>(
+        json['manualDiscountApprovedByUid'],
+      ),
+      manualDiscountApprovedByName: serializer.fromJson<String?>(
+        json['manualDiscountApprovedByName'],
+      ),
+      couponCode: serializer.fromJson<String?>(json['couponCode']),
+      couponCampaignId: serializer.fromJson<String?>(json['couponCampaignId']),
+      couponName: serializer.fromJson<String?>(json['couponName']),
+      couponDiscount: serializer.fromJson<double>(json['couponDiscount']),
       status: serializer.fromJson<String>(json['status']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
@@ -4418,6 +4887,26 @@ class Sale extends DataClass implements Insertable<Sale> {
       'pointsDiscount': serializer.toJson<double>(pointsDiscount),
       'earnBahtPerPoint': serializer.toJson<int?>(earnBahtPerPoint),
       'redeemBahtPerPoint': serializer.toJson<int?>(redeemBahtPerPoint),
+      'customerGroup': serializer.toJson<String?>(customerGroup),
+      'promoDiscount': serializer.toJson<double>(promoDiscount),
+      'appliedPromotionsJson': serializer.toJson<String>(appliedPromotionsJson),
+      'subtotalAmount': serializer.toJson<double>(subtotalAmount),
+      'lineManualDiscount': serializer.toJson<double>(lineManualDiscount),
+      'billManualDiscount': serializer.toJson<double>(billManualDiscount),
+      'manualDiscount': serializer.toJson<double>(manualDiscount),
+      'billManualDiscountReason': serializer.toJson<String?>(
+        billManualDiscountReason,
+      ),
+      'manualDiscountApprovedByUid': serializer.toJson<String?>(
+        manualDiscountApprovedByUid,
+      ),
+      'manualDiscountApprovedByName': serializer.toJson<String?>(
+        manualDiscountApprovedByName,
+      ),
+      'couponCode': serializer.toJson<String?>(couponCode),
+      'couponCampaignId': serializer.toJson<String?>(couponCampaignId),
+      'couponName': serializer.toJson<String?>(couponName),
+      'couponDiscount': serializer.toJson<double>(couponDiscount),
       'status': serializer.toJson<String>(status),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'syncStatus': serializer.toJson<String>(syncStatus),
@@ -4445,6 +4934,20 @@ class Sale extends DataClass implements Insertable<Sale> {
     double? pointsDiscount,
     Value<int?> earnBahtPerPoint = const Value.absent(),
     Value<int?> redeemBahtPerPoint = const Value.absent(),
+    Value<String?> customerGroup = const Value.absent(),
+    double? promoDiscount,
+    String? appliedPromotionsJson,
+    double? subtotalAmount,
+    double? lineManualDiscount,
+    double? billManualDiscount,
+    double? manualDiscount,
+    Value<String?> billManualDiscountReason = const Value.absent(),
+    Value<String?> manualDiscountApprovedByUid = const Value.absent(),
+    Value<String?> manualDiscountApprovedByName = const Value.absent(),
+    Value<String?> couponCode = const Value.absent(),
+    Value<String?> couponCampaignId = const Value.absent(),
+    Value<String?> couponName = const Value.absent(),
+    double? couponDiscount,
     String? status,
     DateTime? createdAt,
     String? syncStatus,
@@ -4473,6 +4976,30 @@ class Sale extends DataClass implements Insertable<Sale> {
     redeemBahtPerPoint: redeemBahtPerPoint.present
         ? redeemBahtPerPoint.value
         : this.redeemBahtPerPoint,
+    customerGroup: customerGroup.present
+        ? customerGroup.value
+        : this.customerGroup,
+    promoDiscount: promoDiscount ?? this.promoDiscount,
+    appliedPromotionsJson: appliedPromotionsJson ?? this.appliedPromotionsJson,
+    subtotalAmount: subtotalAmount ?? this.subtotalAmount,
+    lineManualDiscount: lineManualDiscount ?? this.lineManualDiscount,
+    billManualDiscount: billManualDiscount ?? this.billManualDiscount,
+    manualDiscount: manualDiscount ?? this.manualDiscount,
+    billManualDiscountReason: billManualDiscountReason.present
+        ? billManualDiscountReason.value
+        : this.billManualDiscountReason,
+    manualDiscountApprovedByUid: manualDiscountApprovedByUid.present
+        ? manualDiscountApprovedByUid.value
+        : this.manualDiscountApprovedByUid,
+    manualDiscountApprovedByName: manualDiscountApprovedByName.present
+        ? manualDiscountApprovedByName.value
+        : this.manualDiscountApprovedByName,
+    couponCode: couponCode.present ? couponCode.value : this.couponCode,
+    couponCampaignId: couponCampaignId.present
+        ? couponCampaignId.value
+        : this.couponCampaignId,
+    couponName: couponName.present ? couponName.value : this.couponName,
+    couponDiscount: couponDiscount ?? this.couponDiscount,
     status: status ?? this.status,
     createdAt: createdAt ?? this.createdAt,
     syncStatus: syncStatus ?? this.syncStatus,
@@ -4529,6 +5056,48 @@ class Sale extends DataClass implements Insertable<Sale> {
       redeemBahtPerPoint: data.redeemBahtPerPoint.present
           ? data.redeemBahtPerPoint.value
           : this.redeemBahtPerPoint,
+      customerGroup: data.customerGroup.present
+          ? data.customerGroup.value
+          : this.customerGroup,
+      promoDiscount: data.promoDiscount.present
+          ? data.promoDiscount.value
+          : this.promoDiscount,
+      appliedPromotionsJson: data.appliedPromotionsJson.present
+          ? data.appliedPromotionsJson.value
+          : this.appliedPromotionsJson,
+      subtotalAmount: data.subtotalAmount.present
+          ? data.subtotalAmount.value
+          : this.subtotalAmount,
+      lineManualDiscount: data.lineManualDiscount.present
+          ? data.lineManualDiscount.value
+          : this.lineManualDiscount,
+      billManualDiscount: data.billManualDiscount.present
+          ? data.billManualDiscount.value
+          : this.billManualDiscount,
+      manualDiscount: data.manualDiscount.present
+          ? data.manualDiscount.value
+          : this.manualDiscount,
+      billManualDiscountReason: data.billManualDiscountReason.present
+          ? data.billManualDiscountReason.value
+          : this.billManualDiscountReason,
+      manualDiscountApprovedByUid: data.manualDiscountApprovedByUid.present
+          ? data.manualDiscountApprovedByUid.value
+          : this.manualDiscountApprovedByUid,
+      manualDiscountApprovedByName: data.manualDiscountApprovedByName.present
+          ? data.manualDiscountApprovedByName.value
+          : this.manualDiscountApprovedByName,
+      couponCode: data.couponCode.present
+          ? data.couponCode.value
+          : this.couponCode,
+      couponCampaignId: data.couponCampaignId.present
+          ? data.couponCampaignId.value
+          : this.couponCampaignId,
+      couponName: data.couponName.present
+          ? data.couponName.value
+          : this.couponName,
+      couponDiscount: data.couponDiscount.present
+          ? data.couponDiscount.value
+          : this.couponDiscount,
       status: data.status.present ? data.status.value : this.status,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       syncStatus: data.syncStatus.present
@@ -4560,6 +5129,22 @@ class Sale extends DataClass implements Insertable<Sale> {
           ..write('pointsDiscount: $pointsDiscount, ')
           ..write('earnBahtPerPoint: $earnBahtPerPoint, ')
           ..write('redeemBahtPerPoint: $redeemBahtPerPoint, ')
+          ..write('customerGroup: $customerGroup, ')
+          ..write('promoDiscount: $promoDiscount, ')
+          ..write('appliedPromotionsJson: $appliedPromotionsJson, ')
+          ..write('subtotalAmount: $subtotalAmount, ')
+          ..write('lineManualDiscount: $lineManualDiscount, ')
+          ..write('billManualDiscount: $billManualDiscount, ')
+          ..write('manualDiscount: $manualDiscount, ')
+          ..write('billManualDiscountReason: $billManualDiscountReason, ')
+          ..write('manualDiscountApprovedByUid: $manualDiscountApprovedByUid, ')
+          ..write(
+            'manualDiscountApprovedByName: $manualDiscountApprovedByName, ',
+          )
+          ..write('couponCode: $couponCode, ')
+          ..write('couponCampaignId: $couponCampaignId, ')
+          ..write('couponName: $couponName, ')
+          ..write('couponDiscount: $couponDiscount, ')
           ..write('status: $status, ')
           ..write('createdAt: $createdAt, ')
           ..write('syncStatus: $syncStatus, ')
@@ -4589,6 +5174,20 @@ class Sale extends DataClass implements Insertable<Sale> {
     pointsDiscount,
     earnBahtPerPoint,
     redeemBahtPerPoint,
+    customerGroup,
+    promoDiscount,
+    appliedPromotionsJson,
+    subtotalAmount,
+    lineManualDiscount,
+    billManualDiscount,
+    manualDiscount,
+    billManualDiscountReason,
+    manualDiscountApprovedByUid,
+    manualDiscountApprovedByName,
+    couponCode,
+    couponCampaignId,
+    couponName,
+    couponDiscount,
     status,
     createdAt,
     syncStatus,
@@ -4617,6 +5216,22 @@ class Sale extends DataClass implements Insertable<Sale> {
           other.pointsDiscount == this.pointsDiscount &&
           other.earnBahtPerPoint == this.earnBahtPerPoint &&
           other.redeemBahtPerPoint == this.redeemBahtPerPoint &&
+          other.customerGroup == this.customerGroup &&
+          other.promoDiscount == this.promoDiscount &&
+          other.appliedPromotionsJson == this.appliedPromotionsJson &&
+          other.subtotalAmount == this.subtotalAmount &&
+          other.lineManualDiscount == this.lineManualDiscount &&
+          other.billManualDiscount == this.billManualDiscount &&
+          other.manualDiscount == this.manualDiscount &&
+          other.billManualDiscountReason == this.billManualDiscountReason &&
+          other.manualDiscountApprovedByUid ==
+              this.manualDiscountApprovedByUid &&
+          other.manualDiscountApprovedByName ==
+              this.manualDiscountApprovedByName &&
+          other.couponCode == this.couponCode &&
+          other.couponCampaignId == this.couponCampaignId &&
+          other.couponName == this.couponName &&
+          other.couponDiscount == this.couponDiscount &&
           other.status == this.status &&
           other.createdAt == this.createdAt &&
           other.syncStatus == this.syncStatus &&
@@ -4643,6 +5258,20 @@ class SalesCompanion extends UpdateCompanion<Sale> {
   final Value<double> pointsDiscount;
   final Value<int?> earnBahtPerPoint;
   final Value<int?> redeemBahtPerPoint;
+  final Value<String?> customerGroup;
+  final Value<double> promoDiscount;
+  final Value<String> appliedPromotionsJson;
+  final Value<double> subtotalAmount;
+  final Value<double> lineManualDiscount;
+  final Value<double> billManualDiscount;
+  final Value<double> manualDiscount;
+  final Value<String?> billManualDiscountReason;
+  final Value<String?> manualDiscountApprovedByUid;
+  final Value<String?> manualDiscountApprovedByName;
+  final Value<String?> couponCode;
+  final Value<String?> couponCampaignId;
+  final Value<String?> couponName;
+  final Value<double> couponDiscount;
   final Value<String> status;
   final Value<DateTime> createdAt;
   final Value<String> syncStatus;
@@ -4668,6 +5297,20 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     this.pointsDiscount = const Value.absent(),
     this.earnBahtPerPoint = const Value.absent(),
     this.redeemBahtPerPoint = const Value.absent(),
+    this.customerGroup = const Value.absent(),
+    this.promoDiscount = const Value.absent(),
+    this.appliedPromotionsJson = const Value.absent(),
+    this.subtotalAmount = const Value.absent(),
+    this.lineManualDiscount = const Value.absent(),
+    this.billManualDiscount = const Value.absent(),
+    this.manualDiscount = const Value.absent(),
+    this.billManualDiscountReason = const Value.absent(),
+    this.manualDiscountApprovedByUid = const Value.absent(),
+    this.manualDiscountApprovedByName = const Value.absent(),
+    this.couponCode = const Value.absent(),
+    this.couponCampaignId = const Value.absent(),
+    this.couponName = const Value.absent(),
+    this.couponDiscount = const Value.absent(),
     this.status = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.syncStatus = const Value.absent(),
@@ -4694,6 +5337,20 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     this.pointsDiscount = const Value.absent(),
     this.earnBahtPerPoint = const Value.absent(),
     this.redeemBahtPerPoint = const Value.absent(),
+    this.customerGroup = const Value.absent(),
+    this.promoDiscount = const Value.absent(),
+    this.appliedPromotionsJson = const Value.absent(),
+    this.subtotalAmount = const Value.absent(),
+    this.lineManualDiscount = const Value.absent(),
+    this.billManualDiscount = const Value.absent(),
+    this.manualDiscount = const Value.absent(),
+    this.billManualDiscountReason = const Value.absent(),
+    this.manualDiscountApprovedByUid = const Value.absent(),
+    this.manualDiscountApprovedByName = const Value.absent(),
+    this.couponCode = const Value.absent(),
+    this.couponCampaignId = const Value.absent(),
+    this.couponName = const Value.absent(),
+    this.couponDiscount = const Value.absent(),
     this.status = const Value.absent(),
     required DateTime createdAt,
     this.syncStatus = const Value.absent(),
@@ -4722,6 +5379,20 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     Expression<double>? pointsDiscount,
     Expression<int>? earnBahtPerPoint,
     Expression<int>? redeemBahtPerPoint,
+    Expression<String>? customerGroup,
+    Expression<double>? promoDiscount,
+    Expression<String>? appliedPromotionsJson,
+    Expression<double>? subtotalAmount,
+    Expression<double>? lineManualDiscount,
+    Expression<double>? billManualDiscount,
+    Expression<double>? manualDiscount,
+    Expression<String>? billManualDiscountReason,
+    Expression<String>? manualDiscountApprovedByUid,
+    Expression<String>? manualDiscountApprovedByName,
+    Expression<String>? couponCode,
+    Expression<String>? couponCampaignId,
+    Expression<String>? couponName,
+    Expression<double>? couponDiscount,
     Expression<String>? status,
     Expression<DateTime>? createdAt,
     Expression<String>? syncStatus,
@@ -4749,6 +5420,26 @@ class SalesCompanion extends UpdateCompanion<Sale> {
       if (earnBahtPerPoint != null) 'earn_baht_per_point': earnBahtPerPoint,
       if (redeemBahtPerPoint != null)
         'redeem_baht_per_point': redeemBahtPerPoint,
+      if (customerGroup != null) 'customer_group': customerGroup,
+      if (promoDiscount != null) 'promo_discount': promoDiscount,
+      if (appliedPromotionsJson != null)
+        'applied_promotions_json': appliedPromotionsJson,
+      if (subtotalAmount != null) 'subtotal_amount': subtotalAmount,
+      if (lineManualDiscount != null)
+        'line_manual_discount': lineManualDiscount,
+      if (billManualDiscount != null)
+        'bill_manual_discount': billManualDiscount,
+      if (manualDiscount != null) 'manual_discount': manualDiscount,
+      if (billManualDiscountReason != null)
+        'bill_manual_discount_reason': billManualDiscountReason,
+      if (manualDiscountApprovedByUid != null)
+        'manual_discount_approved_by_uid': manualDiscountApprovedByUid,
+      if (manualDiscountApprovedByName != null)
+        'manual_discount_approved_by_name': manualDiscountApprovedByName,
+      if (couponCode != null) 'coupon_code': couponCode,
+      if (couponCampaignId != null) 'coupon_campaign_id': couponCampaignId,
+      if (couponName != null) 'coupon_name': couponName,
+      if (couponDiscount != null) 'coupon_discount': couponDiscount,
       if (status != null) 'status': status,
       if (createdAt != null) 'created_at': createdAt,
       if (syncStatus != null) 'sync_status': syncStatus,
@@ -4777,6 +5468,20 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     Value<double>? pointsDiscount,
     Value<int?>? earnBahtPerPoint,
     Value<int?>? redeemBahtPerPoint,
+    Value<String?>? customerGroup,
+    Value<double>? promoDiscount,
+    Value<String>? appliedPromotionsJson,
+    Value<double>? subtotalAmount,
+    Value<double>? lineManualDiscount,
+    Value<double>? billManualDiscount,
+    Value<double>? manualDiscount,
+    Value<String?>? billManualDiscountReason,
+    Value<String?>? manualDiscountApprovedByUid,
+    Value<String?>? manualDiscountApprovedByName,
+    Value<String?>? couponCode,
+    Value<String?>? couponCampaignId,
+    Value<String?>? couponName,
+    Value<double>? couponDiscount,
     Value<String>? status,
     Value<DateTime>? createdAt,
     Value<String>? syncStatus,
@@ -4803,6 +5508,24 @@ class SalesCompanion extends UpdateCompanion<Sale> {
       pointsDiscount: pointsDiscount ?? this.pointsDiscount,
       earnBahtPerPoint: earnBahtPerPoint ?? this.earnBahtPerPoint,
       redeemBahtPerPoint: redeemBahtPerPoint ?? this.redeemBahtPerPoint,
+      customerGroup: customerGroup ?? this.customerGroup,
+      promoDiscount: promoDiscount ?? this.promoDiscount,
+      appliedPromotionsJson:
+          appliedPromotionsJson ?? this.appliedPromotionsJson,
+      subtotalAmount: subtotalAmount ?? this.subtotalAmount,
+      lineManualDiscount: lineManualDiscount ?? this.lineManualDiscount,
+      billManualDiscount: billManualDiscount ?? this.billManualDiscount,
+      manualDiscount: manualDiscount ?? this.manualDiscount,
+      billManualDiscountReason:
+          billManualDiscountReason ?? this.billManualDiscountReason,
+      manualDiscountApprovedByUid:
+          manualDiscountApprovedByUid ?? this.manualDiscountApprovedByUid,
+      manualDiscountApprovedByName:
+          manualDiscountApprovedByName ?? this.manualDiscountApprovedByName,
+      couponCode: couponCode ?? this.couponCode,
+      couponCampaignId: couponCampaignId ?? this.couponCampaignId,
+      couponName: couponName ?? this.couponName,
+      couponDiscount: couponDiscount ?? this.couponDiscount,
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
       syncStatus: syncStatus ?? this.syncStatus,
@@ -4871,6 +5594,56 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     if (redeemBahtPerPoint.present) {
       map['redeem_baht_per_point'] = Variable<int>(redeemBahtPerPoint.value);
     }
+    if (customerGroup.present) {
+      map['customer_group'] = Variable<String>(customerGroup.value);
+    }
+    if (promoDiscount.present) {
+      map['promo_discount'] = Variable<double>(promoDiscount.value);
+    }
+    if (appliedPromotionsJson.present) {
+      map['applied_promotions_json'] = Variable<String>(
+        appliedPromotionsJson.value,
+      );
+    }
+    if (subtotalAmount.present) {
+      map['subtotal_amount'] = Variable<double>(subtotalAmount.value);
+    }
+    if (lineManualDiscount.present) {
+      map['line_manual_discount'] = Variable<double>(lineManualDiscount.value);
+    }
+    if (billManualDiscount.present) {
+      map['bill_manual_discount'] = Variable<double>(billManualDiscount.value);
+    }
+    if (manualDiscount.present) {
+      map['manual_discount'] = Variable<double>(manualDiscount.value);
+    }
+    if (billManualDiscountReason.present) {
+      map['bill_manual_discount_reason'] = Variable<String>(
+        billManualDiscountReason.value,
+      );
+    }
+    if (manualDiscountApprovedByUid.present) {
+      map['manual_discount_approved_by_uid'] = Variable<String>(
+        manualDiscountApprovedByUid.value,
+      );
+    }
+    if (manualDiscountApprovedByName.present) {
+      map['manual_discount_approved_by_name'] = Variable<String>(
+        manualDiscountApprovedByName.value,
+      );
+    }
+    if (couponCode.present) {
+      map['coupon_code'] = Variable<String>(couponCode.value);
+    }
+    if (couponCampaignId.present) {
+      map['coupon_campaign_id'] = Variable<String>(couponCampaignId.value);
+    }
+    if (couponName.present) {
+      map['coupon_name'] = Variable<String>(couponName.value);
+    }
+    if (couponDiscount.present) {
+      map['coupon_discount'] = Variable<double>(couponDiscount.value);
+    }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
@@ -4911,6 +5684,22 @@ class SalesCompanion extends UpdateCompanion<Sale> {
           ..write('pointsDiscount: $pointsDiscount, ')
           ..write('earnBahtPerPoint: $earnBahtPerPoint, ')
           ..write('redeemBahtPerPoint: $redeemBahtPerPoint, ')
+          ..write('customerGroup: $customerGroup, ')
+          ..write('promoDiscount: $promoDiscount, ')
+          ..write('appliedPromotionsJson: $appliedPromotionsJson, ')
+          ..write('subtotalAmount: $subtotalAmount, ')
+          ..write('lineManualDiscount: $lineManualDiscount, ')
+          ..write('billManualDiscount: $billManualDiscount, ')
+          ..write('manualDiscount: $manualDiscount, ')
+          ..write('billManualDiscountReason: $billManualDiscountReason, ')
+          ..write('manualDiscountApprovedByUid: $manualDiscountApprovedByUid, ')
+          ..write(
+            'manualDiscountApprovedByName: $manualDiscountApprovedByName, ',
+          )
+          ..write('couponCode: $couponCode, ')
+          ..write('couponCampaignId: $couponCampaignId, ')
+          ..write('couponName: $couponName, ')
+          ..write('couponDiscount: $couponDiscount, ')
           ..write('status: $status, ')
           ..write('createdAt: $createdAt, ')
           ..write('syncStatus: $syncStatus, ')
@@ -5017,6 +5806,52 @@ class $SaleItemsTable extends SaleItems
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _manualDiscountMeta = const VerificationMeta(
+    'manualDiscount',
+  );
+  @override
+  late final GeneratedColumn<double> manualDiscount = GeneratedColumn<double>(
+    'manual_discount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _manualDiscountReasonMeta =
+      const VerificationMeta('manualDiscountReason');
+  @override
+  late final GeneratedColumn<String> manualDiscountReason =
+      GeneratedColumn<String>(
+        'manual_discount_reason',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _manualDiscountKindMeta =
+      const VerificationMeta('manualDiscountKind');
+  @override
+  late final GeneratedColumn<String> manualDiscountKind =
+      GeneratedColumn<String>(
+        'manual_discount_kind',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _manualDiscountValueMeta =
+      const VerificationMeta('manualDiscountValue');
+  @override
+  late final GeneratedColumn<double> manualDiscountValue =
+      GeneratedColumn<double>(
+        'manual_discount_value',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
   static const VerificationMeta _isVatableMeta = const VerificationMeta(
     'isVatable',
   );
@@ -5042,6 +5877,10 @@ class $SaleItemsTable extends SaleItems
     unitPrice,
     quantity,
     subtotal,
+    manualDiscount,
+    manualDiscountReason,
+    manualDiscountKind,
+    manualDiscountValue,
     isVatable,
   ];
   @override
@@ -5116,6 +5955,42 @@ class $SaleItemsTable extends SaleItems
     } else if (isInserting) {
       context.missing(_subtotalMeta);
     }
+    if (data.containsKey('manual_discount')) {
+      context.handle(
+        _manualDiscountMeta,
+        manualDiscount.isAcceptableOrUnknown(
+          data['manual_discount']!,
+          _manualDiscountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('manual_discount_reason')) {
+      context.handle(
+        _manualDiscountReasonMeta,
+        manualDiscountReason.isAcceptableOrUnknown(
+          data['manual_discount_reason']!,
+          _manualDiscountReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('manual_discount_kind')) {
+      context.handle(
+        _manualDiscountKindMeta,
+        manualDiscountKind.isAcceptableOrUnknown(
+          data['manual_discount_kind']!,
+          _manualDiscountKindMeta,
+        ),
+      );
+    }
+    if (data.containsKey('manual_discount_value')) {
+      context.handle(
+        _manualDiscountValueMeta,
+        manualDiscountValue.isAcceptableOrUnknown(
+          data['manual_discount_value']!,
+          _manualDiscountValueMeta,
+        ),
+      );
+    }
     if (data.containsKey('is_vatable')) {
       context.handle(
         _isVatableMeta,
@@ -5163,6 +6038,22 @@ class $SaleItemsTable extends SaleItems
         DriftSqlType.double,
         data['${effectivePrefix}subtotal'],
       )!,
+      manualDiscount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}manual_discount'],
+      )!,
+      manualDiscountReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}manual_discount_reason'],
+      ),
+      manualDiscountKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}manual_discount_kind'],
+      ),
+      manualDiscountValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}manual_discount_value'],
+      )!,
       isVatable: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_vatable'],
@@ -5185,6 +6076,10 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
   final double unitPrice;
   final int quantity;
   final double subtotal;
+  final double manualDiscount;
+  final String? manualDiscountReason;
+  final String? manualDiscountKind;
+  final double manualDiscountValue;
   final bool isVatable;
   const SaleItem({
     required this.id,
@@ -5195,6 +6090,10 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
     required this.unitPrice,
     required this.quantity,
     required this.subtotal,
+    required this.manualDiscount,
+    this.manualDiscountReason,
+    this.manualDiscountKind,
+    required this.manualDiscountValue,
     required this.isVatable,
   });
   @override
@@ -5212,6 +6111,14 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
     map['unit_price'] = Variable<double>(unitPrice);
     map['quantity'] = Variable<int>(quantity);
     map['subtotal'] = Variable<double>(subtotal);
+    map['manual_discount'] = Variable<double>(manualDiscount);
+    if (!nullToAbsent || manualDiscountReason != null) {
+      map['manual_discount_reason'] = Variable<String>(manualDiscountReason);
+    }
+    if (!nullToAbsent || manualDiscountKind != null) {
+      map['manual_discount_kind'] = Variable<String>(manualDiscountKind);
+    }
+    map['manual_discount_value'] = Variable<double>(manualDiscountValue);
     map['is_vatable'] = Variable<bool>(isVatable);
     return map;
   }
@@ -5230,6 +6137,14 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
       unitPrice: Value(unitPrice),
       quantity: Value(quantity),
       subtotal: Value(subtotal),
+      manualDiscount: Value(manualDiscount),
+      manualDiscountReason: manualDiscountReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(manualDiscountReason),
+      manualDiscountKind: manualDiscountKind == null && nullToAbsent
+          ? const Value.absent()
+          : Value(manualDiscountKind),
+      manualDiscountValue: Value(manualDiscountValue),
       isVatable: Value(isVatable),
     );
   }
@@ -5248,6 +6163,16 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
       unitPrice: serializer.fromJson<double>(json['unitPrice']),
       quantity: serializer.fromJson<int>(json['quantity']),
       subtotal: serializer.fromJson<double>(json['subtotal']),
+      manualDiscount: serializer.fromJson<double>(json['manualDiscount']),
+      manualDiscountReason: serializer.fromJson<String?>(
+        json['manualDiscountReason'],
+      ),
+      manualDiscountKind: serializer.fromJson<String?>(
+        json['manualDiscountKind'],
+      ),
+      manualDiscountValue: serializer.fromJson<double>(
+        json['manualDiscountValue'],
+      ),
       isVatable: serializer.fromJson<bool>(json['isVatable']),
     );
   }
@@ -5263,6 +6188,10 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
       'unitPrice': serializer.toJson<double>(unitPrice),
       'quantity': serializer.toJson<int>(quantity),
       'subtotal': serializer.toJson<double>(subtotal),
+      'manualDiscount': serializer.toJson<double>(manualDiscount),
+      'manualDiscountReason': serializer.toJson<String?>(manualDiscountReason),
+      'manualDiscountKind': serializer.toJson<String?>(manualDiscountKind),
+      'manualDiscountValue': serializer.toJson<double>(manualDiscountValue),
       'isVatable': serializer.toJson<bool>(isVatable),
     };
   }
@@ -5276,6 +6205,10 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
     double? unitPrice,
     int? quantity,
     double? subtotal,
+    double? manualDiscount,
+    Value<String?> manualDiscountReason = const Value.absent(),
+    Value<String?> manualDiscountKind = const Value.absent(),
+    double? manualDiscountValue,
     bool? isVatable,
   }) => SaleItem(
     id: id ?? this.id,
@@ -5286,6 +6219,14 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
     unitPrice: unitPrice ?? this.unitPrice,
     quantity: quantity ?? this.quantity,
     subtotal: subtotal ?? this.subtotal,
+    manualDiscount: manualDiscount ?? this.manualDiscount,
+    manualDiscountReason: manualDiscountReason.present
+        ? manualDiscountReason.value
+        : this.manualDiscountReason,
+    manualDiscountKind: manualDiscountKind.present
+        ? manualDiscountKind.value
+        : this.manualDiscountKind,
+    manualDiscountValue: manualDiscountValue ?? this.manualDiscountValue,
     isVatable: isVatable ?? this.isVatable,
   );
   SaleItem copyWithCompanion(SaleItemsCompanion data) {
@@ -5300,6 +6241,18 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
       unitPrice: data.unitPrice.present ? data.unitPrice.value : this.unitPrice,
       quantity: data.quantity.present ? data.quantity.value : this.quantity,
       subtotal: data.subtotal.present ? data.subtotal.value : this.subtotal,
+      manualDiscount: data.manualDiscount.present
+          ? data.manualDiscount.value
+          : this.manualDiscount,
+      manualDiscountReason: data.manualDiscountReason.present
+          ? data.manualDiscountReason.value
+          : this.manualDiscountReason,
+      manualDiscountKind: data.manualDiscountKind.present
+          ? data.manualDiscountKind.value
+          : this.manualDiscountKind,
+      manualDiscountValue: data.manualDiscountValue.present
+          ? data.manualDiscountValue.value
+          : this.manualDiscountValue,
       isVatable: data.isVatable.present ? data.isVatable.value : this.isVatable,
     );
   }
@@ -5315,6 +6268,10 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
           ..write('unitPrice: $unitPrice, ')
           ..write('quantity: $quantity, ')
           ..write('subtotal: $subtotal, ')
+          ..write('manualDiscount: $manualDiscount, ')
+          ..write('manualDiscountReason: $manualDiscountReason, ')
+          ..write('manualDiscountKind: $manualDiscountKind, ')
+          ..write('manualDiscountValue: $manualDiscountValue, ')
           ..write('isVatable: $isVatable')
           ..write(')'))
         .toString();
@@ -5330,6 +6287,10 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
     unitPrice,
     quantity,
     subtotal,
+    manualDiscount,
+    manualDiscountReason,
+    manualDiscountKind,
+    manualDiscountValue,
     isVatable,
   );
   @override
@@ -5344,6 +6305,10 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
           other.unitPrice == this.unitPrice &&
           other.quantity == this.quantity &&
           other.subtotal == this.subtotal &&
+          other.manualDiscount == this.manualDiscount &&
+          other.manualDiscountReason == this.manualDiscountReason &&
+          other.manualDiscountKind == this.manualDiscountKind &&
+          other.manualDiscountValue == this.manualDiscountValue &&
           other.isVatable == this.isVatable);
 }
 
@@ -5356,6 +6321,10 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
   final Value<double> unitPrice;
   final Value<int> quantity;
   final Value<double> subtotal;
+  final Value<double> manualDiscount;
+  final Value<String?> manualDiscountReason;
+  final Value<String?> manualDiscountKind;
+  final Value<double> manualDiscountValue;
   final Value<bool> isVatable;
   final Value<int> rowid;
   const SaleItemsCompanion({
@@ -5367,6 +6336,10 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
     this.unitPrice = const Value.absent(),
     this.quantity = const Value.absent(),
     this.subtotal = const Value.absent(),
+    this.manualDiscount = const Value.absent(),
+    this.manualDiscountReason = const Value.absent(),
+    this.manualDiscountKind = const Value.absent(),
+    this.manualDiscountValue = const Value.absent(),
     this.isVatable = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -5379,6 +6352,10 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
     required double unitPrice,
     required int quantity,
     required double subtotal,
+    this.manualDiscount = const Value.absent(),
+    this.manualDiscountReason = const Value.absent(),
+    this.manualDiscountKind = const Value.absent(),
+    this.manualDiscountValue = const Value.absent(),
     this.isVatable = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -5396,6 +6373,10 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
     Expression<double>? unitPrice,
     Expression<int>? quantity,
     Expression<double>? subtotal,
+    Expression<double>? manualDiscount,
+    Expression<String>? manualDiscountReason,
+    Expression<String>? manualDiscountKind,
+    Expression<double>? manualDiscountValue,
     Expression<bool>? isVatable,
     Expression<int>? rowid,
   }) {
@@ -5408,6 +6389,13 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
       if (unitPrice != null) 'unit_price': unitPrice,
       if (quantity != null) 'quantity': quantity,
       if (subtotal != null) 'subtotal': subtotal,
+      if (manualDiscount != null) 'manual_discount': manualDiscount,
+      if (manualDiscountReason != null)
+        'manual_discount_reason': manualDiscountReason,
+      if (manualDiscountKind != null)
+        'manual_discount_kind': manualDiscountKind,
+      if (manualDiscountValue != null)
+        'manual_discount_value': manualDiscountValue,
       if (isVatable != null) 'is_vatable': isVatable,
       if (rowid != null) 'rowid': rowid,
     });
@@ -5422,6 +6410,10 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
     Value<double>? unitPrice,
     Value<int>? quantity,
     Value<double>? subtotal,
+    Value<double>? manualDiscount,
+    Value<String?>? manualDiscountReason,
+    Value<String?>? manualDiscountKind,
+    Value<double>? manualDiscountValue,
     Value<bool>? isVatable,
     Value<int>? rowid,
   }) {
@@ -5434,6 +6426,10 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
       unitPrice: unitPrice ?? this.unitPrice,
       quantity: quantity ?? this.quantity,
       subtotal: subtotal ?? this.subtotal,
+      manualDiscount: manualDiscount ?? this.manualDiscount,
+      manualDiscountReason: manualDiscountReason ?? this.manualDiscountReason,
+      manualDiscountKind: manualDiscountKind ?? this.manualDiscountKind,
+      manualDiscountValue: manualDiscountValue ?? this.manualDiscountValue,
       isVatable: isVatable ?? this.isVatable,
       rowid: rowid ?? this.rowid,
     );
@@ -5466,6 +6462,22 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
     if (subtotal.present) {
       map['subtotal'] = Variable<double>(subtotal.value);
     }
+    if (manualDiscount.present) {
+      map['manual_discount'] = Variable<double>(manualDiscount.value);
+    }
+    if (manualDiscountReason.present) {
+      map['manual_discount_reason'] = Variable<String>(
+        manualDiscountReason.value,
+      );
+    }
+    if (manualDiscountKind.present) {
+      map['manual_discount_kind'] = Variable<String>(manualDiscountKind.value);
+    }
+    if (manualDiscountValue.present) {
+      map['manual_discount_value'] = Variable<double>(
+        manualDiscountValue.value,
+      );
+    }
     if (isVatable.present) {
       map['is_vatable'] = Variable<bool>(isVatable.value);
     }
@@ -5486,6 +6498,10 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
           ..write('unitPrice: $unitPrice, ')
           ..write('quantity: $quantity, ')
           ..write('subtotal: $subtotal, ')
+          ..write('manualDiscount: $manualDiscount, ')
+          ..write('manualDiscountReason: $manualDiscountReason, ')
+          ..write('manualDiscountKind: $manualDiscountKind, ')
+          ..write('manualDiscountValue: $manualDiscountValue, ')
           ..write('isVatable: $isVatable, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -7126,6 +8142,629 @@ class SyncLogsCompanion extends UpdateCompanion<SyncLog> {
   }
 }
 
+class $SyncHistoryItemsTable extends SyncHistoryItems
+    with TableInfo<$SyncHistoryItemsTable, SyncHistoryItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncHistoryItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bucketIdMeta = const VerificationMeta(
+    'bucketId',
+  );
+  @override
+  late final GeneratedColumn<String> bucketId = GeneratedColumn<String>(
+    'bucket_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _entityTypeMeta = const VerificationMeta(
+    'entityType',
+  );
+  @override
+  late final GeneratedColumn<String> entityType = GeneratedColumn<String>(
+    'entity_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _entityIdMeta = const VerificationMeta(
+    'entityId',
+  );
+  @override
+  late final GeneratedColumn<String> entityId = GeneratedColumn<String>(
+    'entity_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _subtitleMeta = const VerificationMeta(
+    'subtitle',
+  );
+  @override
+  late final GeneratedColumn<String> subtitle = GeneratedColumn<String>(
+    'subtitle',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _directionMeta = const VerificationMeta(
+    'direction',
+  );
+  @override
+  late final GeneratedColumn<String> direction = GeneratedColumn<String>(
+    'direction',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _errorMessageMeta = const VerificationMeta(
+    'errorMessage',
+  );
+  @override
+  late final GeneratedColumn<String> errorMessage = GeneratedColumn<String>(
+    'error_message',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncedAtMeta = const VerificationMeta(
+    'syncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> syncedAt = GeneratedColumn<DateTime>(
+    'synced_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    bucketId,
+    entityType,
+    entityId,
+    title,
+    subtitle,
+    direction,
+    status,
+    errorMessage,
+    syncedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_history_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncHistoryItem> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('bucket_id')) {
+      context.handle(
+        _bucketIdMeta,
+        bucketId.isAcceptableOrUnknown(data['bucket_id']!, _bucketIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bucketIdMeta);
+    }
+    if (data.containsKey('entity_type')) {
+      context.handle(
+        _entityTypeMeta,
+        entityType.isAcceptableOrUnknown(data['entity_type']!, _entityTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityTypeMeta);
+    }
+    if (data.containsKey('entity_id')) {
+      context.handle(
+        _entityIdMeta,
+        entityId.isAcceptableOrUnknown(data['entity_id']!, _entityIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityIdMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('subtitle')) {
+      context.handle(
+        _subtitleMeta,
+        subtitle.isAcceptableOrUnknown(data['subtitle']!, _subtitleMeta),
+      );
+    }
+    if (data.containsKey('direction')) {
+      context.handle(
+        _directionMeta,
+        direction.isAcceptableOrUnknown(data['direction']!, _directionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_directionMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('error_message')) {
+      context.handle(
+        _errorMessageMeta,
+        errorMessage.isAcceptableOrUnknown(
+          data['error_message']!,
+          _errorMessageMeta,
+        ),
+      );
+    }
+    if (data.containsKey('synced_at')) {
+      context.handle(
+        _syncedAtMeta,
+        syncedAt.isAcceptableOrUnknown(data['synced_at']!, _syncedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_syncedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SyncHistoryItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncHistoryItem(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      bucketId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bucket_id'],
+      )!,
+      entityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_type'],
+      )!,
+      entityId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      subtitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subtitle'],
+      ),
+      direction: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}direction'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      errorMessage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}error_message'],
+      ),
+      syncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}synced_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SyncHistoryItemsTable createAlias(String alias) {
+    return $SyncHistoryItemsTable(attachedDatabase, alias);
+  }
+}
+
+class SyncHistoryItem extends DataClass implements Insertable<SyncHistoryItem> {
+  final String id;
+
+  /// Matches `SyncEntityBucket.id` (e.g. `products`, `categories`, `sales`).
+  final String bucketId;
+
+  /// Entity type (e.g. `product`, `product_stock`, `category`, `sale`).
+  final String entityType;
+  final String entityId;
+
+  /// Human-readable name (e.g. product name, category name, bill id).
+  final String title;
+  final String? subtitle;
+
+  /// `push` | `pull`
+  final String direction;
+
+  /// `success` | `failure`
+  final String status;
+  final String? errorMessage;
+  final DateTime syncedAt;
+  const SyncHistoryItem({
+    required this.id,
+    required this.bucketId,
+    required this.entityType,
+    required this.entityId,
+    required this.title,
+    this.subtitle,
+    required this.direction,
+    required this.status,
+    this.errorMessage,
+    required this.syncedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['bucket_id'] = Variable<String>(bucketId);
+    map['entity_type'] = Variable<String>(entityType);
+    map['entity_id'] = Variable<String>(entityId);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || subtitle != null) {
+      map['subtitle'] = Variable<String>(subtitle);
+    }
+    map['direction'] = Variable<String>(direction);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || errorMessage != null) {
+      map['error_message'] = Variable<String>(errorMessage);
+    }
+    map['synced_at'] = Variable<DateTime>(syncedAt);
+    return map;
+  }
+
+  SyncHistoryItemsCompanion toCompanion(bool nullToAbsent) {
+    return SyncHistoryItemsCompanion(
+      id: Value(id),
+      bucketId: Value(bucketId),
+      entityType: Value(entityType),
+      entityId: Value(entityId),
+      title: Value(title),
+      subtitle: subtitle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subtitle),
+      direction: Value(direction),
+      status: Value(status),
+      errorMessage: errorMessage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(errorMessage),
+      syncedAt: Value(syncedAt),
+    );
+  }
+
+  factory SyncHistoryItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncHistoryItem(
+      id: serializer.fromJson<String>(json['id']),
+      bucketId: serializer.fromJson<String>(json['bucketId']),
+      entityType: serializer.fromJson<String>(json['entityType']),
+      entityId: serializer.fromJson<String>(json['entityId']),
+      title: serializer.fromJson<String>(json['title']),
+      subtitle: serializer.fromJson<String?>(json['subtitle']),
+      direction: serializer.fromJson<String>(json['direction']),
+      status: serializer.fromJson<String>(json['status']),
+      errorMessage: serializer.fromJson<String?>(json['errorMessage']),
+      syncedAt: serializer.fromJson<DateTime>(json['syncedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'bucketId': serializer.toJson<String>(bucketId),
+      'entityType': serializer.toJson<String>(entityType),
+      'entityId': serializer.toJson<String>(entityId),
+      'title': serializer.toJson<String>(title),
+      'subtitle': serializer.toJson<String?>(subtitle),
+      'direction': serializer.toJson<String>(direction),
+      'status': serializer.toJson<String>(status),
+      'errorMessage': serializer.toJson<String?>(errorMessage),
+      'syncedAt': serializer.toJson<DateTime>(syncedAt),
+    };
+  }
+
+  SyncHistoryItem copyWith({
+    String? id,
+    String? bucketId,
+    String? entityType,
+    String? entityId,
+    String? title,
+    Value<String?> subtitle = const Value.absent(),
+    String? direction,
+    String? status,
+    Value<String?> errorMessage = const Value.absent(),
+    DateTime? syncedAt,
+  }) => SyncHistoryItem(
+    id: id ?? this.id,
+    bucketId: bucketId ?? this.bucketId,
+    entityType: entityType ?? this.entityType,
+    entityId: entityId ?? this.entityId,
+    title: title ?? this.title,
+    subtitle: subtitle.present ? subtitle.value : this.subtitle,
+    direction: direction ?? this.direction,
+    status: status ?? this.status,
+    errorMessage: errorMessage.present ? errorMessage.value : this.errorMessage,
+    syncedAt: syncedAt ?? this.syncedAt,
+  );
+  SyncHistoryItem copyWithCompanion(SyncHistoryItemsCompanion data) {
+    return SyncHistoryItem(
+      id: data.id.present ? data.id.value : this.id,
+      bucketId: data.bucketId.present ? data.bucketId.value : this.bucketId,
+      entityType: data.entityType.present
+          ? data.entityType.value
+          : this.entityType,
+      entityId: data.entityId.present ? data.entityId.value : this.entityId,
+      title: data.title.present ? data.title.value : this.title,
+      subtitle: data.subtitle.present ? data.subtitle.value : this.subtitle,
+      direction: data.direction.present ? data.direction.value : this.direction,
+      status: data.status.present ? data.status.value : this.status,
+      errorMessage: data.errorMessage.present
+          ? data.errorMessage.value
+          : this.errorMessage,
+      syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncHistoryItem(')
+          ..write('id: $id, ')
+          ..write('bucketId: $bucketId, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('title: $title, ')
+          ..write('subtitle: $subtitle, ')
+          ..write('direction: $direction, ')
+          ..write('status: $status, ')
+          ..write('errorMessage: $errorMessage, ')
+          ..write('syncedAt: $syncedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    bucketId,
+    entityType,
+    entityId,
+    title,
+    subtitle,
+    direction,
+    status,
+    errorMessage,
+    syncedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncHistoryItem &&
+          other.id == this.id &&
+          other.bucketId == this.bucketId &&
+          other.entityType == this.entityType &&
+          other.entityId == this.entityId &&
+          other.title == this.title &&
+          other.subtitle == this.subtitle &&
+          other.direction == this.direction &&
+          other.status == this.status &&
+          other.errorMessage == this.errorMessage &&
+          other.syncedAt == this.syncedAt);
+}
+
+class SyncHistoryItemsCompanion extends UpdateCompanion<SyncHistoryItem> {
+  final Value<String> id;
+  final Value<String> bucketId;
+  final Value<String> entityType;
+  final Value<String> entityId;
+  final Value<String> title;
+  final Value<String?> subtitle;
+  final Value<String> direction;
+  final Value<String> status;
+  final Value<String?> errorMessage;
+  final Value<DateTime> syncedAt;
+  final Value<int> rowid;
+  const SyncHistoryItemsCompanion({
+    this.id = const Value.absent(),
+    this.bucketId = const Value.absent(),
+    this.entityType = const Value.absent(),
+    this.entityId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.subtitle = const Value.absent(),
+    this.direction = const Value.absent(),
+    this.status = const Value.absent(),
+    this.errorMessage = const Value.absent(),
+    this.syncedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncHistoryItemsCompanion.insert({
+    required String id,
+    required String bucketId,
+    required String entityType,
+    required String entityId,
+    required String title,
+    this.subtitle = const Value.absent(),
+    required String direction,
+    required String status,
+    this.errorMessage = const Value.absent(),
+    required DateTime syncedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       bucketId = Value(bucketId),
+       entityType = Value(entityType),
+       entityId = Value(entityId),
+       title = Value(title),
+       direction = Value(direction),
+       status = Value(status),
+       syncedAt = Value(syncedAt);
+  static Insertable<SyncHistoryItem> custom({
+    Expression<String>? id,
+    Expression<String>? bucketId,
+    Expression<String>? entityType,
+    Expression<String>? entityId,
+    Expression<String>? title,
+    Expression<String>? subtitle,
+    Expression<String>? direction,
+    Expression<String>? status,
+    Expression<String>? errorMessage,
+    Expression<DateTime>? syncedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (bucketId != null) 'bucket_id': bucketId,
+      if (entityType != null) 'entity_type': entityType,
+      if (entityId != null) 'entity_id': entityId,
+      if (title != null) 'title': title,
+      if (subtitle != null) 'subtitle': subtitle,
+      if (direction != null) 'direction': direction,
+      if (status != null) 'status': status,
+      if (errorMessage != null) 'error_message': errorMessage,
+      if (syncedAt != null) 'synced_at': syncedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncHistoryItemsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? bucketId,
+    Value<String>? entityType,
+    Value<String>? entityId,
+    Value<String>? title,
+    Value<String?>? subtitle,
+    Value<String>? direction,
+    Value<String>? status,
+    Value<String?>? errorMessage,
+    Value<DateTime>? syncedAt,
+    Value<int>? rowid,
+  }) {
+    return SyncHistoryItemsCompanion(
+      id: id ?? this.id,
+      bucketId: bucketId ?? this.bucketId,
+      entityType: entityType ?? this.entityType,
+      entityId: entityId ?? this.entityId,
+      title: title ?? this.title,
+      subtitle: subtitle ?? this.subtitle,
+      direction: direction ?? this.direction,
+      status: status ?? this.status,
+      errorMessage: errorMessage ?? this.errorMessage,
+      syncedAt: syncedAt ?? this.syncedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (bucketId.present) {
+      map['bucket_id'] = Variable<String>(bucketId.value);
+    }
+    if (entityType.present) {
+      map['entity_type'] = Variable<String>(entityType.value);
+    }
+    if (entityId.present) {
+      map['entity_id'] = Variable<String>(entityId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (subtitle.present) {
+      map['subtitle'] = Variable<String>(subtitle.value);
+    }
+    if (direction.present) {
+      map['direction'] = Variable<String>(direction.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (errorMessage.present) {
+      map['error_message'] = Variable<String>(errorMessage.value);
+    }
+    if (syncedAt.present) {
+      map['synced_at'] = Variable<DateTime>(syncedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncHistoryItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('bucketId: $bucketId, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('title: $title, ')
+          ..write('subtitle: $subtitle, ')
+          ..write('direction: $direction, ')
+          ..write('status: $status, ')
+          ..write('errorMessage: $errorMessage, ')
+          ..write('syncedAt: $syncedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $StaffTable extends Staff with TableInfo<$StaffTable, StaffData> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -7619,6 +9258,18 @@ class $CustomersTable extends Customers
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _customerGroupMeta = const VerificationMeta(
+    'customerGroup',
+  );
+  @override
+  late final GeneratedColumn<String> customerGroup = GeneratedColumn<String>(
+    'customer_group',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('general'),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -7663,6 +9314,7 @@ class $CustomersTable extends Customers
     note,
     isActive,
     pointsBalance,
+    customerGroup,
     createdAt,
     updatedAt,
     syncStatus,
@@ -7735,6 +9387,15 @@ class $CustomersTable extends Customers
         ),
       );
     }
+    if (data.containsKey('customer_group')) {
+      context.handle(
+        _customerGroupMeta,
+        customerGroup.isAcceptableOrUnknown(
+          data['customer_group']!,
+          _customerGroupMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -7798,6 +9459,10 @@ class $CustomersTable extends Customers
         DriftSqlType.int,
         data['${effectivePrefix}points_balance'],
       )!,
+      customerGroup: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_group'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -7828,6 +9493,7 @@ class Customer extends DataClass implements Insertable<Customer> {
   final String note;
   final bool isActive;
   final int pointsBalance;
+  final String customerGroup;
   final DateTime createdAt;
   final DateTime updatedAt;
   final String syncStatus;
@@ -7840,6 +9506,7 @@ class Customer extends DataClass implements Insertable<Customer> {
     required this.note,
     required this.isActive,
     required this.pointsBalance,
+    required this.customerGroup,
     required this.createdAt,
     required this.updatedAt,
     required this.syncStatus,
@@ -7857,6 +9524,7 @@ class Customer extends DataClass implements Insertable<Customer> {
     map['note'] = Variable<String>(note);
     map['is_active'] = Variable<bool>(isActive);
     map['points_balance'] = Variable<int>(pointsBalance);
+    map['customer_group'] = Variable<String>(customerGroup);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     map['sync_status'] = Variable<String>(syncStatus);
@@ -7875,6 +9543,7 @@ class Customer extends DataClass implements Insertable<Customer> {
       note: Value(note),
       isActive: Value(isActive),
       pointsBalance: Value(pointsBalance),
+      customerGroup: Value(customerGroup),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       syncStatus: Value(syncStatus),
@@ -7895,6 +9564,7 @@ class Customer extends DataClass implements Insertable<Customer> {
       note: serializer.fromJson<String>(json['note']),
       isActive: serializer.fromJson<bool>(json['isActive']),
       pointsBalance: serializer.fromJson<int>(json['pointsBalance']),
+      customerGroup: serializer.fromJson<String>(json['customerGroup']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
@@ -7912,6 +9582,7 @@ class Customer extends DataClass implements Insertable<Customer> {
       'note': serializer.toJson<String>(note),
       'isActive': serializer.toJson<bool>(isActive),
       'pointsBalance': serializer.toJson<int>(pointsBalance),
+      'customerGroup': serializer.toJson<String>(customerGroup),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'syncStatus': serializer.toJson<String>(syncStatus),
@@ -7927,6 +9598,7 @@ class Customer extends DataClass implements Insertable<Customer> {
     String? note,
     bool? isActive,
     int? pointsBalance,
+    String? customerGroup,
     DateTime? createdAt,
     DateTime? updatedAt,
     String? syncStatus,
@@ -7939,6 +9611,7 @@ class Customer extends DataClass implements Insertable<Customer> {
     note: note ?? this.note,
     isActive: isActive ?? this.isActive,
     pointsBalance: pointsBalance ?? this.pointsBalance,
+    customerGroup: customerGroup ?? this.customerGroup,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     syncStatus: syncStatus ?? this.syncStatus,
@@ -7955,6 +9628,9 @@ class Customer extends DataClass implements Insertable<Customer> {
       pointsBalance: data.pointsBalance.present
           ? data.pointsBalance.value
           : this.pointsBalance,
+      customerGroup: data.customerGroup.present
+          ? data.customerGroup.value
+          : this.customerGroup,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       syncStatus: data.syncStatus.present
@@ -7974,6 +9650,7 @@ class Customer extends DataClass implements Insertable<Customer> {
           ..write('note: $note, ')
           ..write('isActive: $isActive, ')
           ..write('pointsBalance: $pointsBalance, ')
+          ..write('customerGroup: $customerGroup, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('syncStatus: $syncStatus')
@@ -7991,6 +9668,7 @@ class Customer extends DataClass implements Insertable<Customer> {
     note,
     isActive,
     pointsBalance,
+    customerGroup,
     createdAt,
     updatedAt,
     syncStatus,
@@ -8007,6 +9685,7 @@ class Customer extends DataClass implements Insertable<Customer> {
           other.note == this.note &&
           other.isActive == this.isActive &&
           other.pointsBalance == this.pointsBalance &&
+          other.customerGroup == this.customerGroup &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.syncStatus == this.syncStatus);
@@ -8021,6 +9700,7 @@ class CustomersCompanion extends UpdateCompanion<Customer> {
   final Value<String> note;
   final Value<bool> isActive;
   final Value<int> pointsBalance;
+  final Value<String> customerGroup;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<String> syncStatus;
@@ -8034,6 +9714,7 @@ class CustomersCompanion extends UpdateCompanion<Customer> {
     this.note = const Value.absent(),
     this.isActive = const Value.absent(),
     this.pointsBalance = const Value.absent(),
+    this.customerGroup = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.syncStatus = const Value.absent(),
@@ -8048,6 +9729,7 @@ class CustomersCompanion extends UpdateCompanion<Customer> {
     this.note = const Value.absent(),
     this.isActive = const Value.absent(),
     this.pointsBalance = const Value.absent(),
+    this.customerGroup = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.syncStatus = const Value.absent(),
@@ -8067,6 +9749,7 @@ class CustomersCompanion extends UpdateCompanion<Customer> {
     Expression<String>? note,
     Expression<bool>? isActive,
     Expression<int>? pointsBalance,
+    Expression<String>? customerGroup,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<String>? syncStatus,
@@ -8081,6 +9764,7 @@ class CustomersCompanion extends UpdateCompanion<Customer> {
       if (note != null) 'note': note,
       if (isActive != null) 'is_active': isActive,
       if (pointsBalance != null) 'points_balance': pointsBalance,
+      if (customerGroup != null) 'customer_group': customerGroup,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (syncStatus != null) 'sync_status': syncStatus,
@@ -8097,6 +9781,7 @@ class CustomersCompanion extends UpdateCompanion<Customer> {
     Value<String>? note,
     Value<bool>? isActive,
     Value<int>? pointsBalance,
+    Value<String>? customerGroup,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<String>? syncStatus,
@@ -8111,6 +9796,7 @@ class CustomersCompanion extends UpdateCompanion<Customer> {
       note: note ?? this.note,
       isActive: isActive ?? this.isActive,
       pointsBalance: pointsBalance ?? this.pointsBalance,
+      customerGroup: customerGroup ?? this.customerGroup,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       syncStatus: syncStatus ?? this.syncStatus,
@@ -8145,6 +9831,9 @@ class CustomersCompanion extends UpdateCompanion<Customer> {
     if (pointsBalance.present) {
       map['points_balance'] = Variable<int>(pointsBalance.value);
     }
+    if (customerGroup.present) {
+      map['customer_group'] = Variable<String>(customerGroup.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -8171,6 +9860,7 @@ class CustomersCompanion extends UpdateCompanion<Customer> {
           ..write('note: $note, ')
           ..write('isActive: $isActive, ')
           ..write('pointsBalance: $pointsBalance, ')
+          ..write('customerGroup: $customerGroup, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('syncStatus: $syncStatus, ')
@@ -8655,6 +10345,539 @@ class LoyaltySettingsCompanion extends UpdateCompanion<LoyaltySetting> {
           ..write('earnBahtPerPoint: $earnBahtPerPoint, ')
           ..write('redeemEnabled: $redeemEnabled, ')
           ..write('redeemBahtPerPoint: $redeemBahtPerPoint, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ManualDiscountSettingsTable extends ManualDiscountSettings
+    with TableInfo<$ManualDiscountSettingsTable, ManualDiscountSetting> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ManualDiscountSettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _enabledMeta = const VerificationMeta(
+    'enabled',
+  );
+  @override
+  late final GeneratedColumn<bool> enabled = GeneratedColumn<bool>(
+    'enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _requireReasonMeta = const VerificationMeta(
+    'requireReason',
+  );
+  @override
+  late final GeneratedColumn<bool> requireReason = GeneratedColumn<bool>(
+    'require_reason',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("require_reason" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _cashierMaxLineMeta = const VerificationMeta(
+    'cashierMaxLine',
+  );
+  @override
+  late final GeneratedColumn<double> cashierMaxLine = GeneratedColumn<double>(
+    'cashier_max_line',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(20),
+  );
+  static const VerificationMeta _cashierMaxBillMeta = const VerificationMeta(
+    'cashierMaxBill',
+  );
+  @override
+  late final GeneratedColumn<double> cashierMaxBill = GeneratedColumn<double>(
+    'cashier_max_bill',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(50),
+  );
+  static const VerificationMeta _cashierMaxTotalMeta = const VerificationMeta(
+    'cashierMaxTotal',
+  );
+  @override
+  late final GeneratedColumn<double> cashierMaxTotal = GeneratedColumn<double>(
+    'cashier_max_total',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(50),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('synced'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    enabled,
+    requireReason,
+    cashierMaxLine,
+    cashierMaxBill,
+    cashierMaxTotal,
+    updatedAt,
+    syncStatus,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'manual_discount_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ManualDiscountSetting> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('enabled')) {
+      context.handle(
+        _enabledMeta,
+        enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta),
+      );
+    }
+    if (data.containsKey('require_reason')) {
+      context.handle(
+        _requireReasonMeta,
+        requireReason.isAcceptableOrUnknown(
+          data['require_reason']!,
+          _requireReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cashier_max_line')) {
+      context.handle(
+        _cashierMaxLineMeta,
+        cashierMaxLine.isAcceptableOrUnknown(
+          data['cashier_max_line']!,
+          _cashierMaxLineMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cashier_max_bill')) {
+      context.handle(
+        _cashierMaxBillMeta,
+        cashierMaxBill.isAcceptableOrUnknown(
+          data['cashier_max_bill']!,
+          _cashierMaxBillMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cashier_max_total')) {
+      context.handle(
+        _cashierMaxTotalMeta,
+        cashierMaxTotal.isAcceptableOrUnknown(
+          data['cashier_max_total']!,
+          _cashierMaxTotalMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ManualDiscountSetting map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ManualDiscountSetting(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      enabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}enabled'],
+      )!,
+      requireReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}require_reason'],
+      )!,
+      cashierMaxLine: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}cashier_max_line'],
+      )!,
+      cashierMaxBill: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}cashier_max_bill'],
+      )!,
+      cashierMaxTotal: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}cashier_max_total'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+    );
+  }
+
+  @override
+  $ManualDiscountSettingsTable createAlias(String alias) {
+    return $ManualDiscountSettingsTable(attachedDatabase, alias);
+  }
+}
+
+class ManualDiscountSetting extends DataClass
+    implements Insertable<ManualDiscountSetting> {
+  final String id;
+  final bool enabled;
+  final bool requireReason;
+  final double cashierMaxLine;
+  final double cashierMaxBill;
+  final double cashierMaxTotal;
+  final DateTime? updatedAt;
+  final String syncStatus;
+  const ManualDiscountSetting({
+    required this.id,
+    required this.enabled,
+    required this.requireReason,
+    required this.cashierMaxLine,
+    required this.cashierMaxBill,
+    required this.cashierMaxTotal,
+    this.updatedAt,
+    required this.syncStatus,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['enabled'] = Variable<bool>(enabled);
+    map['require_reason'] = Variable<bool>(requireReason);
+    map['cashier_max_line'] = Variable<double>(cashierMaxLine);
+    map['cashier_max_bill'] = Variable<double>(cashierMaxBill);
+    map['cashier_max_total'] = Variable<double>(cashierMaxTotal);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    return map;
+  }
+
+  ManualDiscountSettingsCompanion toCompanion(bool nullToAbsent) {
+    return ManualDiscountSettingsCompanion(
+      id: Value(id),
+      enabled: Value(enabled),
+      requireReason: Value(requireReason),
+      cashierMaxLine: Value(cashierMaxLine),
+      cashierMaxBill: Value(cashierMaxBill),
+      cashierMaxTotal: Value(cashierMaxTotal),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      syncStatus: Value(syncStatus),
+    );
+  }
+
+  factory ManualDiscountSetting.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ManualDiscountSetting(
+      id: serializer.fromJson<String>(json['id']),
+      enabled: serializer.fromJson<bool>(json['enabled']),
+      requireReason: serializer.fromJson<bool>(json['requireReason']),
+      cashierMaxLine: serializer.fromJson<double>(json['cashierMaxLine']),
+      cashierMaxBill: serializer.fromJson<double>(json['cashierMaxBill']),
+      cashierMaxTotal: serializer.fromJson<double>(json['cashierMaxTotal']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'enabled': serializer.toJson<bool>(enabled),
+      'requireReason': serializer.toJson<bool>(requireReason),
+      'cashierMaxLine': serializer.toJson<double>(cashierMaxLine),
+      'cashierMaxBill': serializer.toJson<double>(cashierMaxBill),
+      'cashierMaxTotal': serializer.toJson<double>(cashierMaxTotal),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+    };
+  }
+
+  ManualDiscountSetting copyWith({
+    String? id,
+    bool? enabled,
+    bool? requireReason,
+    double? cashierMaxLine,
+    double? cashierMaxBill,
+    double? cashierMaxTotal,
+    Value<DateTime?> updatedAt = const Value.absent(),
+    String? syncStatus,
+  }) => ManualDiscountSetting(
+    id: id ?? this.id,
+    enabled: enabled ?? this.enabled,
+    requireReason: requireReason ?? this.requireReason,
+    cashierMaxLine: cashierMaxLine ?? this.cashierMaxLine,
+    cashierMaxBill: cashierMaxBill ?? this.cashierMaxBill,
+    cashierMaxTotal: cashierMaxTotal ?? this.cashierMaxTotal,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    syncStatus: syncStatus ?? this.syncStatus,
+  );
+  ManualDiscountSetting copyWithCompanion(
+    ManualDiscountSettingsCompanion data,
+  ) {
+    return ManualDiscountSetting(
+      id: data.id.present ? data.id.value : this.id,
+      enabled: data.enabled.present ? data.enabled.value : this.enabled,
+      requireReason: data.requireReason.present
+          ? data.requireReason.value
+          : this.requireReason,
+      cashierMaxLine: data.cashierMaxLine.present
+          ? data.cashierMaxLine.value
+          : this.cashierMaxLine,
+      cashierMaxBill: data.cashierMaxBill.present
+          ? data.cashierMaxBill.value
+          : this.cashierMaxBill,
+      cashierMaxTotal: data.cashierMaxTotal.present
+          ? data.cashierMaxTotal.value
+          : this.cashierMaxTotal,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ManualDiscountSetting(')
+          ..write('id: $id, ')
+          ..write('enabled: $enabled, ')
+          ..write('requireReason: $requireReason, ')
+          ..write('cashierMaxLine: $cashierMaxLine, ')
+          ..write('cashierMaxBill: $cashierMaxBill, ')
+          ..write('cashierMaxTotal: $cashierMaxTotal, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncStatus: $syncStatus')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    enabled,
+    requireReason,
+    cashierMaxLine,
+    cashierMaxBill,
+    cashierMaxTotal,
+    updatedAt,
+    syncStatus,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ManualDiscountSetting &&
+          other.id == this.id &&
+          other.enabled == this.enabled &&
+          other.requireReason == this.requireReason &&
+          other.cashierMaxLine == this.cashierMaxLine &&
+          other.cashierMaxBill == this.cashierMaxBill &&
+          other.cashierMaxTotal == this.cashierMaxTotal &&
+          other.updatedAt == this.updatedAt &&
+          other.syncStatus == this.syncStatus);
+}
+
+class ManualDiscountSettingsCompanion
+    extends UpdateCompanion<ManualDiscountSetting> {
+  final Value<String> id;
+  final Value<bool> enabled;
+  final Value<bool> requireReason;
+  final Value<double> cashierMaxLine;
+  final Value<double> cashierMaxBill;
+  final Value<double> cashierMaxTotal;
+  final Value<DateTime?> updatedAt;
+  final Value<String> syncStatus;
+  final Value<int> rowid;
+  const ManualDiscountSettingsCompanion({
+    this.id = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.requireReason = const Value.absent(),
+    this.cashierMaxLine = const Value.absent(),
+    this.cashierMaxBill = const Value.absent(),
+    this.cashierMaxTotal = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ManualDiscountSettingsCompanion.insert({
+    required String id,
+    this.enabled = const Value.absent(),
+    this.requireReason = const Value.absent(),
+    this.cashierMaxLine = const Value.absent(),
+    this.cashierMaxBill = const Value.absent(),
+    this.cashierMaxTotal = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id);
+  static Insertable<ManualDiscountSetting> custom({
+    Expression<String>? id,
+    Expression<bool>? enabled,
+    Expression<bool>? requireReason,
+    Expression<double>? cashierMaxLine,
+    Expression<double>? cashierMaxBill,
+    Expression<double>? cashierMaxTotal,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? syncStatus,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (enabled != null) 'enabled': enabled,
+      if (requireReason != null) 'require_reason': requireReason,
+      if (cashierMaxLine != null) 'cashier_max_line': cashierMaxLine,
+      if (cashierMaxBill != null) 'cashier_max_bill': cashierMaxBill,
+      if (cashierMaxTotal != null) 'cashier_max_total': cashierMaxTotal,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ManualDiscountSettingsCompanion copyWith({
+    Value<String>? id,
+    Value<bool>? enabled,
+    Value<bool>? requireReason,
+    Value<double>? cashierMaxLine,
+    Value<double>? cashierMaxBill,
+    Value<double>? cashierMaxTotal,
+    Value<DateTime?>? updatedAt,
+    Value<String>? syncStatus,
+    Value<int>? rowid,
+  }) {
+    return ManualDiscountSettingsCompanion(
+      id: id ?? this.id,
+      enabled: enabled ?? this.enabled,
+      requireReason: requireReason ?? this.requireReason,
+      cashierMaxLine: cashierMaxLine ?? this.cashierMaxLine,
+      cashierMaxBill: cashierMaxBill ?? this.cashierMaxBill,
+      cashierMaxTotal: cashierMaxTotal ?? this.cashierMaxTotal,
+      updatedAt: updatedAt ?? this.updatedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (enabled.present) {
+      map['enabled'] = Variable<bool>(enabled.value);
+    }
+    if (requireReason.present) {
+      map['require_reason'] = Variable<bool>(requireReason.value);
+    }
+    if (cashierMaxLine.present) {
+      map['cashier_max_line'] = Variable<double>(cashierMaxLine.value);
+    }
+    if (cashierMaxBill.present) {
+      map['cashier_max_bill'] = Variable<double>(cashierMaxBill.value);
+    }
+    if (cashierMaxTotal.present) {
+      map['cashier_max_total'] = Variable<double>(cashierMaxTotal.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ManualDiscountSettingsCompanion(')
+          ..write('id: $id, ')
+          ..write('enabled: $enabled, ')
+          ..write('requireReason: $requireReason, ')
+          ..write('cashierMaxLine: $cashierMaxLine, ')
+          ..write('cashierMaxBill: $cashierMaxBill, ')
+          ..write('cashierMaxTotal: $cashierMaxTotal, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('rowid: $rowid')
@@ -10155,6 +12378,3788 @@ class MoneyServiceOrdersCompanion extends UpdateCompanion<MoneyServiceOrder> {
   }
 }
 
+class $PromotionsTable extends Promotions
+    with TableInfo<$PromotionsTable, Promotion> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PromotionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _startsAtMeta = const VerificationMeta(
+    'startsAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startsAt = GeneratedColumn<DateTime>(
+    'starts_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _endsAtMeta = const VerificationMeta('endsAt');
+  @override
+  late final GeneratedColumn<DateTime> endsAt = GeneratedColumn<DateTime>(
+    'ends_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _customerGroupMeta = const VerificationMeta(
+    'customerGroup',
+  );
+  @override
+  late final GeneratedColumn<String> customerGroup = GeneratedColumn<String>(
+    'customer_group',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _discountTypeMeta = const VerificationMeta(
+    'discountType',
+  );
+  @override
+  late final GeneratedColumn<String> discountType = GeneratedColumn<String>(
+    'discount_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountSatangMeta = const VerificationMeta(
+    'amountSatang',
+  );
+  @override
+  late final GeneratedColumn<int> amountSatang = GeneratedColumn<int>(
+    'amount_satang',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _percentMeta = const VerificationMeta(
+    'percent',
+  );
+  @override
+  late final GeneratedColumn<int> percent = GeneratedColumn<int>(
+    'percent',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _specialPriceSatangMeta =
+      const VerificationMeta('specialPriceSatang');
+  @override
+  late final GeneratedColumn<int> specialPriceSatang = GeneratedColumn<int>(
+    'special_price_satang',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _minSpendSatangMeta = const VerificationMeta(
+    'minSpendSatang',
+  );
+  @override
+  late final GeneratedColumn<int> minSpendSatang = GeneratedColumn<int>(
+    'min_spend_satang',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('synced'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    isActive,
+    startsAt,
+    endsAt,
+    kind,
+    customerGroup,
+    productId,
+    categoryId,
+    discountType,
+    amountSatang,
+    percent,
+    specialPriceSatang,
+    minSpendSatang,
+    updatedAt,
+    syncStatus,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'promotions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Promotion> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    if (data.containsKey('starts_at')) {
+      context.handle(
+        _startsAtMeta,
+        startsAt.isAcceptableOrUnknown(data['starts_at']!, _startsAtMeta),
+      );
+    }
+    if (data.containsKey('ends_at')) {
+      context.handle(
+        _endsAtMeta,
+        endsAt.isAcceptableOrUnknown(data['ends_at']!, _endsAtMeta),
+      );
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('customer_group')) {
+      context.handle(
+        _customerGroupMeta,
+        customerGroup.isAcceptableOrUnknown(
+          data['customer_group']!,
+          _customerGroupMeta,
+        ),
+      );
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    }
+    if (data.containsKey('discount_type')) {
+      context.handle(
+        _discountTypeMeta,
+        discountType.isAcceptableOrUnknown(
+          data['discount_type']!,
+          _discountTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_discountTypeMeta);
+    }
+    if (data.containsKey('amount_satang')) {
+      context.handle(
+        _amountSatangMeta,
+        amountSatang.isAcceptableOrUnknown(
+          data['amount_satang']!,
+          _amountSatangMeta,
+        ),
+      );
+    }
+    if (data.containsKey('percent')) {
+      context.handle(
+        _percentMeta,
+        percent.isAcceptableOrUnknown(data['percent']!, _percentMeta),
+      );
+    }
+    if (data.containsKey('special_price_satang')) {
+      context.handle(
+        _specialPriceSatangMeta,
+        specialPriceSatang.isAcceptableOrUnknown(
+          data['special_price_satang']!,
+          _specialPriceSatangMeta,
+        ),
+      );
+    }
+    if (data.containsKey('min_spend_satang')) {
+      context.handle(
+        _minSpendSatangMeta,
+        minSpendSatang.isAcceptableOrUnknown(
+          data['min_spend_satang']!,
+          _minSpendSatangMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Promotion map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Promotion(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+      startsAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}starts_at'],
+      ),
+      endsAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ends_at'],
+      ),
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      customerGroup: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_group'],
+      ),
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      ),
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      ),
+      discountType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}discount_type'],
+      )!,
+      amountSatang: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_satang'],
+      ),
+      percent: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}percent'],
+      ),
+      specialPriceSatang: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}special_price_satang'],
+      ),
+      minSpendSatang: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}min_spend_satang'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+    );
+  }
+
+  @override
+  $PromotionsTable createAlias(String alias) {
+    return $PromotionsTable(attachedDatabase, alias);
+  }
+}
+
+class Promotion extends DataClass implements Insertable<Promotion> {
+  final String id;
+  final String name;
+  final bool isActive;
+  final DateTime? startsAt;
+  final DateTime? endsAt;
+  final String kind;
+  final String? customerGroup;
+  final String? productId;
+  final String? categoryId;
+  final String discountType;
+  final int? amountSatang;
+  final int? percent;
+  final int? specialPriceSatang;
+  final int? minSpendSatang;
+  final DateTime updatedAt;
+  final String syncStatus;
+  const Promotion({
+    required this.id,
+    required this.name,
+    required this.isActive,
+    this.startsAt,
+    this.endsAt,
+    required this.kind,
+    this.customerGroup,
+    this.productId,
+    this.categoryId,
+    required this.discountType,
+    this.amountSatang,
+    this.percent,
+    this.specialPriceSatang,
+    this.minSpendSatang,
+    required this.updatedAt,
+    required this.syncStatus,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['is_active'] = Variable<bool>(isActive);
+    if (!nullToAbsent || startsAt != null) {
+      map['starts_at'] = Variable<DateTime>(startsAt);
+    }
+    if (!nullToAbsent || endsAt != null) {
+      map['ends_at'] = Variable<DateTime>(endsAt);
+    }
+    map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || customerGroup != null) {
+      map['customer_group'] = Variable<String>(customerGroup);
+    }
+    if (!nullToAbsent || productId != null) {
+      map['product_id'] = Variable<String>(productId);
+    }
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<String>(categoryId);
+    }
+    map['discount_type'] = Variable<String>(discountType);
+    if (!nullToAbsent || amountSatang != null) {
+      map['amount_satang'] = Variable<int>(amountSatang);
+    }
+    if (!nullToAbsent || percent != null) {
+      map['percent'] = Variable<int>(percent);
+    }
+    if (!nullToAbsent || specialPriceSatang != null) {
+      map['special_price_satang'] = Variable<int>(specialPriceSatang);
+    }
+    if (!nullToAbsent || minSpendSatang != null) {
+      map['min_spend_satang'] = Variable<int>(minSpendSatang);
+    }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['sync_status'] = Variable<String>(syncStatus);
+    return map;
+  }
+
+  PromotionsCompanion toCompanion(bool nullToAbsent) {
+    return PromotionsCompanion(
+      id: Value(id),
+      name: Value(name),
+      isActive: Value(isActive),
+      startsAt: startsAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startsAt),
+      endsAt: endsAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endsAt),
+      kind: Value(kind),
+      customerGroup: customerGroup == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customerGroup),
+      productId: productId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(productId),
+      categoryId: categoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryId),
+      discountType: Value(discountType),
+      amountSatang: amountSatang == null && nullToAbsent
+          ? const Value.absent()
+          : Value(amountSatang),
+      percent: percent == null && nullToAbsent
+          ? const Value.absent()
+          : Value(percent),
+      specialPriceSatang: specialPriceSatang == null && nullToAbsent
+          ? const Value.absent()
+          : Value(specialPriceSatang),
+      minSpendSatang: minSpendSatang == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minSpendSatang),
+      updatedAt: Value(updatedAt),
+      syncStatus: Value(syncStatus),
+    );
+  }
+
+  factory Promotion.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Promotion(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      startsAt: serializer.fromJson<DateTime?>(json['startsAt']),
+      endsAt: serializer.fromJson<DateTime?>(json['endsAt']),
+      kind: serializer.fromJson<String>(json['kind']),
+      customerGroup: serializer.fromJson<String?>(json['customerGroup']),
+      productId: serializer.fromJson<String?>(json['productId']),
+      categoryId: serializer.fromJson<String?>(json['categoryId']),
+      discountType: serializer.fromJson<String>(json['discountType']),
+      amountSatang: serializer.fromJson<int?>(json['amountSatang']),
+      percent: serializer.fromJson<int?>(json['percent']),
+      specialPriceSatang: serializer.fromJson<int?>(json['specialPriceSatang']),
+      minSpendSatang: serializer.fromJson<int?>(json['minSpendSatang']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'isActive': serializer.toJson<bool>(isActive),
+      'startsAt': serializer.toJson<DateTime?>(startsAt),
+      'endsAt': serializer.toJson<DateTime?>(endsAt),
+      'kind': serializer.toJson<String>(kind),
+      'customerGroup': serializer.toJson<String?>(customerGroup),
+      'productId': serializer.toJson<String?>(productId),
+      'categoryId': serializer.toJson<String?>(categoryId),
+      'discountType': serializer.toJson<String>(discountType),
+      'amountSatang': serializer.toJson<int?>(amountSatang),
+      'percent': serializer.toJson<int?>(percent),
+      'specialPriceSatang': serializer.toJson<int?>(specialPriceSatang),
+      'minSpendSatang': serializer.toJson<int?>(minSpendSatang),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+    };
+  }
+
+  Promotion copyWith({
+    String? id,
+    String? name,
+    bool? isActive,
+    Value<DateTime?> startsAt = const Value.absent(),
+    Value<DateTime?> endsAt = const Value.absent(),
+    String? kind,
+    Value<String?> customerGroup = const Value.absent(),
+    Value<String?> productId = const Value.absent(),
+    Value<String?> categoryId = const Value.absent(),
+    String? discountType,
+    Value<int?> amountSatang = const Value.absent(),
+    Value<int?> percent = const Value.absent(),
+    Value<int?> specialPriceSatang = const Value.absent(),
+    Value<int?> minSpendSatang = const Value.absent(),
+    DateTime? updatedAt,
+    String? syncStatus,
+  }) => Promotion(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    isActive: isActive ?? this.isActive,
+    startsAt: startsAt.present ? startsAt.value : this.startsAt,
+    endsAt: endsAt.present ? endsAt.value : this.endsAt,
+    kind: kind ?? this.kind,
+    customerGroup: customerGroup.present
+        ? customerGroup.value
+        : this.customerGroup,
+    productId: productId.present ? productId.value : this.productId,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
+    discountType: discountType ?? this.discountType,
+    amountSatang: amountSatang.present ? amountSatang.value : this.amountSatang,
+    percent: percent.present ? percent.value : this.percent,
+    specialPriceSatang: specialPriceSatang.present
+        ? specialPriceSatang.value
+        : this.specialPriceSatang,
+    minSpendSatang: minSpendSatang.present
+        ? minSpendSatang.value
+        : this.minSpendSatang,
+    updatedAt: updatedAt ?? this.updatedAt,
+    syncStatus: syncStatus ?? this.syncStatus,
+  );
+  Promotion copyWithCompanion(PromotionsCompanion data) {
+    return Promotion(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      startsAt: data.startsAt.present ? data.startsAt.value : this.startsAt,
+      endsAt: data.endsAt.present ? data.endsAt.value : this.endsAt,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      customerGroup: data.customerGroup.present
+          ? data.customerGroup.value
+          : this.customerGroup,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      discountType: data.discountType.present
+          ? data.discountType.value
+          : this.discountType,
+      amountSatang: data.amountSatang.present
+          ? data.amountSatang.value
+          : this.amountSatang,
+      percent: data.percent.present ? data.percent.value : this.percent,
+      specialPriceSatang: data.specialPriceSatang.present
+          ? data.specialPriceSatang.value
+          : this.specialPriceSatang,
+      minSpendSatang: data.minSpendSatang.present
+          ? data.minSpendSatang.value
+          : this.minSpendSatang,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Promotion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('isActive: $isActive, ')
+          ..write('startsAt: $startsAt, ')
+          ..write('endsAt: $endsAt, ')
+          ..write('kind: $kind, ')
+          ..write('customerGroup: $customerGroup, ')
+          ..write('productId: $productId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('discountType: $discountType, ')
+          ..write('amountSatang: $amountSatang, ')
+          ..write('percent: $percent, ')
+          ..write('specialPriceSatang: $specialPriceSatang, ')
+          ..write('minSpendSatang: $minSpendSatang, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncStatus: $syncStatus')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    isActive,
+    startsAt,
+    endsAt,
+    kind,
+    customerGroup,
+    productId,
+    categoryId,
+    discountType,
+    amountSatang,
+    percent,
+    specialPriceSatang,
+    minSpendSatang,
+    updatedAt,
+    syncStatus,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Promotion &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.isActive == this.isActive &&
+          other.startsAt == this.startsAt &&
+          other.endsAt == this.endsAt &&
+          other.kind == this.kind &&
+          other.customerGroup == this.customerGroup &&
+          other.productId == this.productId &&
+          other.categoryId == this.categoryId &&
+          other.discountType == this.discountType &&
+          other.amountSatang == this.amountSatang &&
+          other.percent == this.percent &&
+          other.specialPriceSatang == this.specialPriceSatang &&
+          other.minSpendSatang == this.minSpendSatang &&
+          other.updatedAt == this.updatedAt &&
+          other.syncStatus == this.syncStatus);
+}
+
+class PromotionsCompanion extends UpdateCompanion<Promotion> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<bool> isActive;
+  final Value<DateTime?> startsAt;
+  final Value<DateTime?> endsAt;
+  final Value<String> kind;
+  final Value<String?> customerGroup;
+  final Value<String?> productId;
+  final Value<String?> categoryId;
+  final Value<String> discountType;
+  final Value<int?> amountSatang;
+  final Value<int?> percent;
+  final Value<int?> specialPriceSatang;
+  final Value<int?> minSpendSatang;
+  final Value<DateTime> updatedAt;
+  final Value<String> syncStatus;
+  final Value<int> rowid;
+  const PromotionsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.startsAt = const Value.absent(),
+    this.endsAt = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.customerGroup = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.discountType = const Value.absent(),
+    this.amountSatang = const Value.absent(),
+    this.percent = const Value.absent(),
+    this.specialPriceSatang = const Value.absent(),
+    this.minSpendSatang = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PromotionsCompanion.insert({
+    required String id,
+    required String name,
+    this.isActive = const Value.absent(),
+    this.startsAt = const Value.absent(),
+    this.endsAt = const Value.absent(),
+    required String kind,
+    this.customerGroup = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    required String discountType,
+    this.amountSatang = const Value.absent(),
+    this.percent = const Value.absent(),
+    this.specialPriceSatang = const Value.absent(),
+    this.minSpendSatang = const Value.absent(),
+    required DateTime updatedAt,
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       kind = Value(kind),
+       discountType = Value(discountType),
+       updatedAt = Value(updatedAt);
+  static Insertable<Promotion> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<bool>? isActive,
+    Expression<DateTime>? startsAt,
+    Expression<DateTime>? endsAt,
+    Expression<String>? kind,
+    Expression<String>? customerGroup,
+    Expression<String>? productId,
+    Expression<String>? categoryId,
+    Expression<String>? discountType,
+    Expression<int>? amountSatang,
+    Expression<int>? percent,
+    Expression<int>? specialPriceSatang,
+    Expression<int>? minSpendSatang,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? syncStatus,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (isActive != null) 'is_active': isActive,
+      if (startsAt != null) 'starts_at': startsAt,
+      if (endsAt != null) 'ends_at': endsAt,
+      if (kind != null) 'kind': kind,
+      if (customerGroup != null) 'customer_group': customerGroup,
+      if (productId != null) 'product_id': productId,
+      if (categoryId != null) 'category_id': categoryId,
+      if (discountType != null) 'discount_type': discountType,
+      if (amountSatang != null) 'amount_satang': amountSatang,
+      if (percent != null) 'percent': percent,
+      if (specialPriceSatang != null)
+        'special_price_satang': specialPriceSatang,
+      if (minSpendSatang != null) 'min_spend_satang': minSpendSatang,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PromotionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<bool>? isActive,
+    Value<DateTime?>? startsAt,
+    Value<DateTime?>? endsAt,
+    Value<String>? kind,
+    Value<String?>? customerGroup,
+    Value<String?>? productId,
+    Value<String?>? categoryId,
+    Value<String>? discountType,
+    Value<int?>? amountSatang,
+    Value<int?>? percent,
+    Value<int?>? specialPriceSatang,
+    Value<int?>? minSpendSatang,
+    Value<DateTime>? updatedAt,
+    Value<String>? syncStatus,
+    Value<int>? rowid,
+  }) {
+    return PromotionsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      isActive: isActive ?? this.isActive,
+      startsAt: startsAt ?? this.startsAt,
+      endsAt: endsAt ?? this.endsAt,
+      kind: kind ?? this.kind,
+      customerGroup: customerGroup ?? this.customerGroup,
+      productId: productId ?? this.productId,
+      categoryId: categoryId ?? this.categoryId,
+      discountType: discountType ?? this.discountType,
+      amountSatang: amountSatang ?? this.amountSatang,
+      percent: percent ?? this.percent,
+      specialPriceSatang: specialPriceSatang ?? this.specialPriceSatang,
+      minSpendSatang: minSpendSatang ?? this.minSpendSatang,
+      updatedAt: updatedAt ?? this.updatedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (startsAt.present) {
+      map['starts_at'] = Variable<DateTime>(startsAt.value);
+    }
+    if (endsAt.present) {
+      map['ends_at'] = Variable<DateTime>(endsAt.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (customerGroup.present) {
+      map['customer_group'] = Variable<String>(customerGroup.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (discountType.present) {
+      map['discount_type'] = Variable<String>(discountType.value);
+    }
+    if (amountSatang.present) {
+      map['amount_satang'] = Variable<int>(amountSatang.value);
+    }
+    if (percent.present) {
+      map['percent'] = Variable<int>(percent.value);
+    }
+    if (specialPriceSatang.present) {
+      map['special_price_satang'] = Variable<int>(specialPriceSatang.value);
+    }
+    if (minSpendSatang.present) {
+      map['min_spend_satang'] = Variable<int>(minSpendSatang.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PromotionsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('isActive: $isActive, ')
+          ..write('startsAt: $startsAt, ')
+          ..write('endsAt: $endsAt, ')
+          ..write('kind: $kind, ')
+          ..write('customerGroup: $customerGroup, ')
+          ..write('productId: $productId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('discountType: $discountType, ')
+          ..write('amountSatang: $amountSatang, ')
+          ..write('percent: $percent, ')
+          ..write('specialPriceSatang: $specialPriceSatang, ')
+          ..write('minSpendSatang: $minSpendSatang, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CouponCampaignsTable extends CouponCampaigns
+    with TableInfo<$CouponCampaignsTable, CouponCampaign> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CouponCampaignsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _startsAtMeta = const VerificationMeta(
+    'startsAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startsAt = GeneratedColumn<DateTime>(
+    'starts_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _endsAtMeta = const VerificationMeta('endsAt');
+  @override
+  late final GeneratedColumn<DateTime> endsAt = GeneratedColumn<DateTime>(
+    'ends_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _codeModeMeta = const VerificationMeta(
+    'codeMode',
+  );
+  @override
+  late final GeneratedColumn<String> codeMode = GeneratedColumn<String>(
+    'code_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sharedCodeMeta = const VerificationMeta(
+    'sharedCode',
+  );
+  @override
+  late final GeneratedColumn<String> sharedCode = GeneratedColumn<String>(
+    'shared_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _audienceMeta = const VerificationMeta(
+    'audience',
+  );
+  @override
+  late final GeneratedColumn<String> audience = GeneratedColumn<String>(
+    'audience',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _customerGroupMeta = const VerificationMeta(
+    'customerGroup',
+  );
+  @override
+  late final GeneratedColumn<String> customerGroup = GeneratedColumn<String>(
+    'customer_group',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _assignedCustomerIdMeta =
+      const VerificationMeta('assignedCustomerId');
+  @override
+  late final GeneratedColumn<String> assignedCustomerId =
+      GeneratedColumn<String>(
+        'assigned_customer_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _scopeMeta = const VerificationMeta('scope');
+  @override
+  late final GeneratedColumn<String> scope = GeneratedColumn<String>(
+    'scope',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _discountTypeMeta = const VerificationMeta(
+    'discountType',
+  );
+  @override
+  late final GeneratedColumn<String> discountType = GeneratedColumn<String>(
+    'discount_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountSatangMeta = const VerificationMeta(
+    'amountSatang',
+  );
+  @override
+  late final GeneratedColumn<int> amountSatang = GeneratedColumn<int>(
+    'amount_satang',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _percentMeta = const VerificationMeta(
+    'percent',
+  );
+  @override
+  late final GeneratedColumn<int> percent = GeneratedColumn<int>(
+    'percent',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _maxDiscountSatangMeta = const VerificationMeta(
+    'maxDiscountSatang',
+  );
+  @override
+  late final GeneratedColumn<int> maxDiscountSatang = GeneratedColumn<int>(
+    'max_discount_satang',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _minSpendSatangMeta = const VerificationMeta(
+    'minSpendSatang',
+  );
+  @override
+  late final GeneratedColumn<int> minSpendSatang = GeneratedColumn<int>(
+    'min_spend_satang',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _maxUsesMeta = const VerificationMeta(
+    'maxUses',
+  );
+  @override
+  late final GeneratedColumn<int> maxUses = GeneratedColumn<int>(
+    'max_uses',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _maxUsesPerCustomerMeta =
+      const VerificationMeta('maxUsesPerCustomer');
+  @override
+  late final GeneratedColumn<int> maxUsesPerCustomer = GeneratedColumn<int>(
+    'max_uses_per_customer',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('synced'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    isActive,
+    startsAt,
+    endsAt,
+    codeMode,
+    sharedCode,
+    audience,
+    customerGroup,
+    assignedCustomerId,
+    scope,
+    productId,
+    categoryId,
+    discountType,
+    amountSatang,
+    percent,
+    maxDiscountSatang,
+    minSpendSatang,
+    maxUses,
+    maxUsesPerCustomer,
+    updatedAt,
+    syncStatus,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'coupon_campaigns';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CouponCampaign> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    if (data.containsKey('starts_at')) {
+      context.handle(
+        _startsAtMeta,
+        startsAt.isAcceptableOrUnknown(data['starts_at']!, _startsAtMeta),
+      );
+    }
+    if (data.containsKey('ends_at')) {
+      context.handle(
+        _endsAtMeta,
+        endsAt.isAcceptableOrUnknown(data['ends_at']!, _endsAtMeta),
+      );
+    }
+    if (data.containsKey('code_mode')) {
+      context.handle(
+        _codeModeMeta,
+        codeMode.isAcceptableOrUnknown(data['code_mode']!, _codeModeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_codeModeMeta);
+    }
+    if (data.containsKey('shared_code')) {
+      context.handle(
+        _sharedCodeMeta,
+        sharedCode.isAcceptableOrUnknown(data['shared_code']!, _sharedCodeMeta),
+      );
+    }
+    if (data.containsKey('audience')) {
+      context.handle(
+        _audienceMeta,
+        audience.isAcceptableOrUnknown(data['audience']!, _audienceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_audienceMeta);
+    }
+    if (data.containsKey('customer_group')) {
+      context.handle(
+        _customerGroupMeta,
+        customerGroup.isAcceptableOrUnknown(
+          data['customer_group']!,
+          _customerGroupMeta,
+        ),
+      );
+    }
+    if (data.containsKey('assigned_customer_id')) {
+      context.handle(
+        _assignedCustomerIdMeta,
+        assignedCustomerId.isAcceptableOrUnknown(
+          data['assigned_customer_id']!,
+          _assignedCustomerIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('scope')) {
+      context.handle(
+        _scopeMeta,
+        scope.isAcceptableOrUnknown(data['scope']!, _scopeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scopeMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    }
+    if (data.containsKey('discount_type')) {
+      context.handle(
+        _discountTypeMeta,
+        discountType.isAcceptableOrUnknown(
+          data['discount_type']!,
+          _discountTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_discountTypeMeta);
+    }
+    if (data.containsKey('amount_satang')) {
+      context.handle(
+        _amountSatangMeta,
+        amountSatang.isAcceptableOrUnknown(
+          data['amount_satang']!,
+          _amountSatangMeta,
+        ),
+      );
+    }
+    if (data.containsKey('percent')) {
+      context.handle(
+        _percentMeta,
+        percent.isAcceptableOrUnknown(data['percent']!, _percentMeta),
+      );
+    }
+    if (data.containsKey('max_discount_satang')) {
+      context.handle(
+        _maxDiscountSatangMeta,
+        maxDiscountSatang.isAcceptableOrUnknown(
+          data['max_discount_satang']!,
+          _maxDiscountSatangMeta,
+        ),
+      );
+    }
+    if (data.containsKey('min_spend_satang')) {
+      context.handle(
+        _minSpendSatangMeta,
+        minSpendSatang.isAcceptableOrUnknown(
+          data['min_spend_satang']!,
+          _minSpendSatangMeta,
+        ),
+      );
+    }
+    if (data.containsKey('max_uses')) {
+      context.handle(
+        _maxUsesMeta,
+        maxUses.isAcceptableOrUnknown(data['max_uses']!, _maxUsesMeta),
+      );
+    }
+    if (data.containsKey('max_uses_per_customer')) {
+      context.handle(
+        _maxUsesPerCustomerMeta,
+        maxUsesPerCustomer.isAcceptableOrUnknown(
+          data['max_uses_per_customer']!,
+          _maxUsesPerCustomerMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CouponCampaign map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CouponCampaign(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+      startsAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}starts_at'],
+      ),
+      endsAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ends_at'],
+      ),
+      codeMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code_mode'],
+      )!,
+      sharedCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shared_code'],
+      ),
+      audience: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}audience'],
+      )!,
+      customerGroup: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_group'],
+      ),
+      assignedCustomerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}assigned_customer_id'],
+      ),
+      scope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scope'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      ),
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      ),
+      discountType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}discount_type'],
+      )!,
+      amountSatang: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_satang'],
+      ),
+      percent: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}percent'],
+      ),
+      maxDiscountSatang: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}max_discount_satang'],
+      ),
+      minSpendSatang: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}min_spend_satang'],
+      ),
+      maxUses: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}max_uses'],
+      ),
+      maxUsesPerCustomer: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}max_uses_per_customer'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+    );
+  }
+
+  @override
+  $CouponCampaignsTable createAlias(String alias) {
+    return $CouponCampaignsTable(attachedDatabase, alias);
+  }
+}
+
+class CouponCampaign extends DataClass implements Insertable<CouponCampaign> {
+  final String id;
+  final String name;
+  final bool isActive;
+  final DateTime? startsAt;
+  final DateTime? endsAt;
+  final String codeMode;
+  final String? sharedCode;
+  final String audience;
+  final String? customerGroup;
+  final String? assignedCustomerId;
+  final String scope;
+  final String? productId;
+  final String? categoryId;
+  final String discountType;
+  final int? amountSatang;
+  final int? percent;
+  final int? maxDiscountSatang;
+  final int? minSpendSatang;
+  final int? maxUses;
+  final int? maxUsesPerCustomer;
+  final DateTime updatedAt;
+  final String syncStatus;
+  const CouponCampaign({
+    required this.id,
+    required this.name,
+    required this.isActive,
+    this.startsAt,
+    this.endsAt,
+    required this.codeMode,
+    this.sharedCode,
+    required this.audience,
+    this.customerGroup,
+    this.assignedCustomerId,
+    required this.scope,
+    this.productId,
+    this.categoryId,
+    required this.discountType,
+    this.amountSatang,
+    this.percent,
+    this.maxDiscountSatang,
+    this.minSpendSatang,
+    this.maxUses,
+    this.maxUsesPerCustomer,
+    required this.updatedAt,
+    required this.syncStatus,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['is_active'] = Variable<bool>(isActive);
+    if (!nullToAbsent || startsAt != null) {
+      map['starts_at'] = Variable<DateTime>(startsAt);
+    }
+    if (!nullToAbsent || endsAt != null) {
+      map['ends_at'] = Variable<DateTime>(endsAt);
+    }
+    map['code_mode'] = Variable<String>(codeMode);
+    if (!nullToAbsent || sharedCode != null) {
+      map['shared_code'] = Variable<String>(sharedCode);
+    }
+    map['audience'] = Variable<String>(audience);
+    if (!nullToAbsent || customerGroup != null) {
+      map['customer_group'] = Variable<String>(customerGroup);
+    }
+    if (!nullToAbsent || assignedCustomerId != null) {
+      map['assigned_customer_id'] = Variable<String>(assignedCustomerId);
+    }
+    map['scope'] = Variable<String>(scope);
+    if (!nullToAbsent || productId != null) {
+      map['product_id'] = Variable<String>(productId);
+    }
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<String>(categoryId);
+    }
+    map['discount_type'] = Variable<String>(discountType);
+    if (!nullToAbsent || amountSatang != null) {
+      map['amount_satang'] = Variable<int>(amountSatang);
+    }
+    if (!nullToAbsent || percent != null) {
+      map['percent'] = Variable<int>(percent);
+    }
+    if (!nullToAbsent || maxDiscountSatang != null) {
+      map['max_discount_satang'] = Variable<int>(maxDiscountSatang);
+    }
+    if (!nullToAbsent || minSpendSatang != null) {
+      map['min_spend_satang'] = Variable<int>(minSpendSatang);
+    }
+    if (!nullToAbsent || maxUses != null) {
+      map['max_uses'] = Variable<int>(maxUses);
+    }
+    if (!nullToAbsent || maxUsesPerCustomer != null) {
+      map['max_uses_per_customer'] = Variable<int>(maxUsesPerCustomer);
+    }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['sync_status'] = Variable<String>(syncStatus);
+    return map;
+  }
+
+  CouponCampaignsCompanion toCompanion(bool nullToAbsent) {
+    return CouponCampaignsCompanion(
+      id: Value(id),
+      name: Value(name),
+      isActive: Value(isActive),
+      startsAt: startsAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startsAt),
+      endsAt: endsAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endsAt),
+      codeMode: Value(codeMode),
+      sharedCode: sharedCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sharedCode),
+      audience: Value(audience),
+      customerGroup: customerGroup == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customerGroup),
+      assignedCustomerId: assignedCustomerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(assignedCustomerId),
+      scope: Value(scope),
+      productId: productId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(productId),
+      categoryId: categoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryId),
+      discountType: Value(discountType),
+      amountSatang: amountSatang == null && nullToAbsent
+          ? const Value.absent()
+          : Value(amountSatang),
+      percent: percent == null && nullToAbsent
+          ? const Value.absent()
+          : Value(percent),
+      maxDiscountSatang: maxDiscountSatang == null && nullToAbsent
+          ? const Value.absent()
+          : Value(maxDiscountSatang),
+      minSpendSatang: minSpendSatang == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minSpendSatang),
+      maxUses: maxUses == null && nullToAbsent
+          ? const Value.absent()
+          : Value(maxUses),
+      maxUsesPerCustomer: maxUsesPerCustomer == null && nullToAbsent
+          ? const Value.absent()
+          : Value(maxUsesPerCustomer),
+      updatedAt: Value(updatedAt),
+      syncStatus: Value(syncStatus),
+    );
+  }
+
+  factory CouponCampaign.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CouponCampaign(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      startsAt: serializer.fromJson<DateTime?>(json['startsAt']),
+      endsAt: serializer.fromJson<DateTime?>(json['endsAt']),
+      codeMode: serializer.fromJson<String>(json['codeMode']),
+      sharedCode: serializer.fromJson<String?>(json['sharedCode']),
+      audience: serializer.fromJson<String>(json['audience']),
+      customerGroup: serializer.fromJson<String?>(json['customerGroup']),
+      assignedCustomerId: serializer.fromJson<String?>(
+        json['assignedCustomerId'],
+      ),
+      scope: serializer.fromJson<String>(json['scope']),
+      productId: serializer.fromJson<String?>(json['productId']),
+      categoryId: serializer.fromJson<String?>(json['categoryId']),
+      discountType: serializer.fromJson<String>(json['discountType']),
+      amountSatang: serializer.fromJson<int?>(json['amountSatang']),
+      percent: serializer.fromJson<int?>(json['percent']),
+      maxDiscountSatang: serializer.fromJson<int?>(json['maxDiscountSatang']),
+      minSpendSatang: serializer.fromJson<int?>(json['minSpendSatang']),
+      maxUses: serializer.fromJson<int?>(json['maxUses']),
+      maxUsesPerCustomer: serializer.fromJson<int?>(json['maxUsesPerCustomer']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'isActive': serializer.toJson<bool>(isActive),
+      'startsAt': serializer.toJson<DateTime?>(startsAt),
+      'endsAt': serializer.toJson<DateTime?>(endsAt),
+      'codeMode': serializer.toJson<String>(codeMode),
+      'sharedCode': serializer.toJson<String?>(sharedCode),
+      'audience': serializer.toJson<String>(audience),
+      'customerGroup': serializer.toJson<String?>(customerGroup),
+      'assignedCustomerId': serializer.toJson<String?>(assignedCustomerId),
+      'scope': serializer.toJson<String>(scope),
+      'productId': serializer.toJson<String?>(productId),
+      'categoryId': serializer.toJson<String?>(categoryId),
+      'discountType': serializer.toJson<String>(discountType),
+      'amountSatang': serializer.toJson<int?>(amountSatang),
+      'percent': serializer.toJson<int?>(percent),
+      'maxDiscountSatang': serializer.toJson<int?>(maxDiscountSatang),
+      'minSpendSatang': serializer.toJson<int?>(minSpendSatang),
+      'maxUses': serializer.toJson<int?>(maxUses),
+      'maxUsesPerCustomer': serializer.toJson<int?>(maxUsesPerCustomer),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+    };
+  }
+
+  CouponCampaign copyWith({
+    String? id,
+    String? name,
+    bool? isActive,
+    Value<DateTime?> startsAt = const Value.absent(),
+    Value<DateTime?> endsAt = const Value.absent(),
+    String? codeMode,
+    Value<String?> sharedCode = const Value.absent(),
+    String? audience,
+    Value<String?> customerGroup = const Value.absent(),
+    Value<String?> assignedCustomerId = const Value.absent(),
+    String? scope,
+    Value<String?> productId = const Value.absent(),
+    Value<String?> categoryId = const Value.absent(),
+    String? discountType,
+    Value<int?> amountSatang = const Value.absent(),
+    Value<int?> percent = const Value.absent(),
+    Value<int?> maxDiscountSatang = const Value.absent(),
+    Value<int?> minSpendSatang = const Value.absent(),
+    Value<int?> maxUses = const Value.absent(),
+    Value<int?> maxUsesPerCustomer = const Value.absent(),
+    DateTime? updatedAt,
+    String? syncStatus,
+  }) => CouponCampaign(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    isActive: isActive ?? this.isActive,
+    startsAt: startsAt.present ? startsAt.value : this.startsAt,
+    endsAt: endsAt.present ? endsAt.value : this.endsAt,
+    codeMode: codeMode ?? this.codeMode,
+    sharedCode: sharedCode.present ? sharedCode.value : this.sharedCode,
+    audience: audience ?? this.audience,
+    customerGroup: customerGroup.present
+        ? customerGroup.value
+        : this.customerGroup,
+    assignedCustomerId: assignedCustomerId.present
+        ? assignedCustomerId.value
+        : this.assignedCustomerId,
+    scope: scope ?? this.scope,
+    productId: productId.present ? productId.value : this.productId,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
+    discountType: discountType ?? this.discountType,
+    amountSatang: amountSatang.present ? amountSatang.value : this.amountSatang,
+    percent: percent.present ? percent.value : this.percent,
+    maxDiscountSatang: maxDiscountSatang.present
+        ? maxDiscountSatang.value
+        : this.maxDiscountSatang,
+    minSpendSatang: minSpendSatang.present
+        ? minSpendSatang.value
+        : this.minSpendSatang,
+    maxUses: maxUses.present ? maxUses.value : this.maxUses,
+    maxUsesPerCustomer: maxUsesPerCustomer.present
+        ? maxUsesPerCustomer.value
+        : this.maxUsesPerCustomer,
+    updatedAt: updatedAt ?? this.updatedAt,
+    syncStatus: syncStatus ?? this.syncStatus,
+  );
+  CouponCampaign copyWithCompanion(CouponCampaignsCompanion data) {
+    return CouponCampaign(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      startsAt: data.startsAt.present ? data.startsAt.value : this.startsAt,
+      endsAt: data.endsAt.present ? data.endsAt.value : this.endsAt,
+      codeMode: data.codeMode.present ? data.codeMode.value : this.codeMode,
+      sharedCode: data.sharedCode.present
+          ? data.sharedCode.value
+          : this.sharedCode,
+      audience: data.audience.present ? data.audience.value : this.audience,
+      customerGroup: data.customerGroup.present
+          ? data.customerGroup.value
+          : this.customerGroup,
+      assignedCustomerId: data.assignedCustomerId.present
+          ? data.assignedCustomerId.value
+          : this.assignedCustomerId,
+      scope: data.scope.present ? data.scope.value : this.scope,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      discountType: data.discountType.present
+          ? data.discountType.value
+          : this.discountType,
+      amountSatang: data.amountSatang.present
+          ? data.amountSatang.value
+          : this.amountSatang,
+      percent: data.percent.present ? data.percent.value : this.percent,
+      maxDiscountSatang: data.maxDiscountSatang.present
+          ? data.maxDiscountSatang.value
+          : this.maxDiscountSatang,
+      minSpendSatang: data.minSpendSatang.present
+          ? data.minSpendSatang.value
+          : this.minSpendSatang,
+      maxUses: data.maxUses.present ? data.maxUses.value : this.maxUses,
+      maxUsesPerCustomer: data.maxUsesPerCustomer.present
+          ? data.maxUsesPerCustomer.value
+          : this.maxUsesPerCustomer,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CouponCampaign(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('isActive: $isActive, ')
+          ..write('startsAt: $startsAt, ')
+          ..write('endsAt: $endsAt, ')
+          ..write('codeMode: $codeMode, ')
+          ..write('sharedCode: $sharedCode, ')
+          ..write('audience: $audience, ')
+          ..write('customerGroup: $customerGroup, ')
+          ..write('assignedCustomerId: $assignedCustomerId, ')
+          ..write('scope: $scope, ')
+          ..write('productId: $productId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('discountType: $discountType, ')
+          ..write('amountSatang: $amountSatang, ')
+          ..write('percent: $percent, ')
+          ..write('maxDiscountSatang: $maxDiscountSatang, ')
+          ..write('minSpendSatang: $minSpendSatang, ')
+          ..write('maxUses: $maxUses, ')
+          ..write('maxUsesPerCustomer: $maxUsesPerCustomer, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncStatus: $syncStatus')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    name,
+    isActive,
+    startsAt,
+    endsAt,
+    codeMode,
+    sharedCode,
+    audience,
+    customerGroup,
+    assignedCustomerId,
+    scope,
+    productId,
+    categoryId,
+    discountType,
+    amountSatang,
+    percent,
+    maxDiscountSatang,
+    minSpendSatang,
+    maxUses,
+    maxUsesPerCustomer,
+    updatedAt,
+    syncStatus,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CouponCampaign &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.isActive == this.isActive &&
+          other.startsAt == this.startsAt &&
+          other.endsAt == this.endsAt &&
+          other.codeMode == this.codeMode &&
+          other.sharedCode == this.sharedCode &&
+          other.audience == this.audience &&
+          other.customerGroup == this.customerGroup &&
+          other.assignedCustomerId == this.assignedCustomerId &&
+          other.scope == this.scope &&
+          other.productId == this.productId &&
+          other.categoryId == this.categoryId &&
+          other.discountType == this.discountType &&
+          other.amountSatang == this.amountSatang &&
+          other.percent == this.percent &&
+          other.maxDiscountSatang == this.maxDiscountSatang &&
+          other.minSpendSatang == this.minSpendSatang &&
+          other.maxUses == this.maxUses &&
+          other.maxUsesPerCustomer == this.maxUsesPerCustomer &&
+          other.updatedAt == this.updatedAt &&
+          other.syncStatus == this.syncStatus);
+}
+
+class CouponCampaignsCompanion extends UpdateCompanion<CouponCampaign> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<bool> isActive;
+  final Value<DateTime?> startsAt;
+  final Value<DateTime?> endsAt;
+  final Value<String> codeMode;
+  final Value<String?> sharedCode;
+  final Value<String> audience;
+  final Value<String?> customerGroup;
+  final Value<String?> assignedCustomerId;
+  final Value<String> scope;
+  final Value<String?> productId;
+  final Value<String?> categoryId;
+  final Value<String> discountType;
+  final Value<int?> amountSatang;
+  final Value<int?> percent;
+  final Value<int?> maxDiscountSatang;
+  final Value<int?> minSpendSatang;
+  final Value<int?> maxUses;
+  final Value<int?> maxUsesPerCustomer;
+  final Value<DateTime> updatedAt;
+  final Value<String> syncStatus;
+  final Value<int> rowid;
+  const CouponCampaignsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.startsAt = const Value.absent(),
+    this.endsAt = const Value.absent(),
+    this.codeMode = const Value.absent(),
+    this.sharedCode = const Value.absent(),
+    this.audience = const Value.absent(),
+    this.customerGroup = const Value.absent(),
+    this.assignedCustomerId = const Value.absent(),
+    this.scope = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.discountType = const Value.absent(),
+    this.amountSatang = const Value.absent(),
+    this.percent = const Value.absent(),
+    this.maxDiscountSatang = const Value.absent(),
+    this.minSpendSatang = const Value.absent(),
+    this.maxUses = const Value.absent(),
+    this.maxUsesPerCustomer = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CouponCampaignsCompanion.insert({
+    required String id,
+    required String name,
+    this.isActive = const Value.absent(),
+    this.startsAt = const Value.absent(),
+    this.endsAt = const Value.absent(),
+    required String codeMode,
+    this.sharedCode = const Value.absent(),
+    required String audience,
+    this.customerGroup = const Value.absent(),
+    this.assignedCustomerId = const Value.absent(),
+    required String scope,
+    this.productId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    required String discountType,
+    this.amountSatang = const Value.absent(),
+    this.percent = const Value.absent(),
+    this.maxDiscountSatang = const Value.absent(),
+    this.minSpendSatang = const Value.absent(),
+    this.maxUses = const Value.absent(),
+    this.maxUsesPerCustomer = const Value.absent(),
+    required DateTime updatedAt,
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       codeMode = Value(codeMode),
+       audience = Value(audience),
+       scope = Value(scope),
+       discountType = Value(discountType),
+       updatedAt = Value(updatedAt);
+  static Insertable<CouponCampaign> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<bool>? isActive,
+    Expression<DateTime>? startsAt,
+    Expression<DateTime>? endsAt,
+    Expression<String>? codeMode,
+    Expression<String>? sharedCode,
+    Expression<String>? audience,
+    Expression<String>? customerGroup,
+    Expression<String>? assignedCustomerId,
+    Expression<String>? scope,
+    Expression<String>? productId,
+    Expression<String>? categoryId,
+    Expression<String>? discountType,
+    Expression<int>? amountSatang,
+    Expression<int>? percent,
+    Expression<int>? maxDiscountSatang,
+    Expression<int>? minSpendSatang,
+    Expression<int>? maxUses,
+    Expression<int>? maxUsesPerCustomer,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? syncStatus,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (isActive != null) 'is_active': isActive,
+      if (startsAt != null) 'starts_at': startsAt,
+      if (endsAt != null) 'ends_at': endsAt,
+      if (codeMode != null) 'code_mode': codeMode,
+      if (sharedCode != null) 'shared_code': sharedCode,
+      if (audience != null) 'audience': audience,
+      if (customerGroup != null) 'customer_group': customerGroup,
+      if (assignedCustomerId != null)
+        'assigned_customer_id': assignedCustomerId,
+      if (scope != null) 'scope': scope,
+      if (productId != null) 'product_id': productId,
+      if (categoryId != null) 'category_id': categoryId,
+      if (discountType != null) 'discount_type': discountType,
+      if (amountSatang != null) 'amount_satang': amountSatang,
+      if (percent != null) 'percent': percent,
+      if (maxDiscountSatang != null) 'max_discount_satang': maxDiscountSatang,
+      if (minSpendSatang != null) 'min_spend_satang': minSpendSatang,
+      if (maxUses != null) 'max_uses': maxUses,
+      if (maxUsesPerCustomer != null)
+        'max_uses_per_customer': maxUsesPerCustomer,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CouponCampaignsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<bool>? isActive,
+    Value<DateTime?>? startsAt,
+    Value<DateTime?>? endsAt,
+    Value<String>? codeMode,
+    Value<String?>? sharedCode,
+    Value<String>? audience,
+    Value<String?>? customerGroup,
+    Value<String?>? assignedCustomerId,
+    Value<String>? scope,
+    Value<String?>? productId,
+    Value<String?>? categoryId,
+    Value<String>? discountType,
+    Value<int?>? amountSatang,
+    Value<int?>? percent,
+    Value<int?>? maxDiscountSatang,
+    Value<int?>? minSpendSatang,
+    Value<int?>? maxUses,
+    Value<int?>? maxUsesPerCustomer,
+    Value<DateTime>? updatedAt,
+    Value<String>? syncStatus,
+    Value<int>? rowid,
+  }) {
+    return CouponCampaignsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      isActive: isActive ?? this.isActive,
+      startsAt: startsAt ?? this.startsAt,
+      endsAt: endsAt ?? this.endsAt,
+      codeMode: codeMode ?? this.codeMode,
+      sharedCode: sharedCode ?? this.sharedCode,
+      audience: audience ?? this.audience,
+      customerGroup: customerGroup ?? this.customerGroup,
+      assignedCustomerId: assignedCustomerId ?? this.assignedCustomerId,
+      scope: scope ?? this.scope,
+      productId: productId ?? this.productId,
+      categoryId: categoryId ?? this.categoryId,
+      discountType: discountType ?? this.discountType,
+      amountSatang: amountSatang ?? this.amountSatang,
+      percent: percent ?? this.percent,
+      maxDiscountSatang: maxDiscountSatang ?? this.maxDiscountSatang,
+      minSpendSatang: minSpendSatang ?? this.minSpendSatang,
+      maxUses: maxUses ?? this.maxUses,
+      maxUsesPerCustomer: maxUsesPerCustomer ?? this.maxUsesPerCustomer,
+      updatedAt: updatedAt ?? this.updatedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (startsAt.present) {
+      map['starts_at'] = Variable<DateTime>(startsAt.value);
+    }
+    if (endsAt.present) {
+      map['ends_at'] = Variable<DateTime>(endsAt.value);
+    }
+    if (codeMode.present) {
+      map['code_mode'] = Variable<String>(codeMode.value);
+    }
+    if (sharedCode.present) {
+      map['shared_code'] = Variable<String>(sharedCode.value);
+    }
+    if (audience.present) {
+      map['audience'] = Variable<String>(audience.value);
+    }
+    if (customerGroup.present) {
+      map['customer_group'] = Variable<String>(customerGroup.value);
+    }
+    if (assignedCustomerId.present) {
+      map['assigned_customer_id'] = Variable<String>(assignedCustomerId.value);
+    }
+    if (scope.present) {
+      map['scope'] = Variable<String>(scope.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (discountType.present) {
+      map['discount_type'] = Variable<String>(discountType.value);
+    }
+    if (amountSatang.present) {
+      map['amount_satang'] = Variable<int>(amountSatang.value);
+    }
+    if (percent.present) {
+      map['percent'] = Variable<int>(percent.value);
+    }
+    if (maxDiscountSatang.present) {
+      map['max_discount_satang'] = Variable<int>(maxDiscountSatang.value);
+    }
+    if (minSpendSatang.present) {
+      map['min_spend_satang'] = Variable<int>(minSpendSatang.value);
+    }
+    if (maxUses.present) {
+      map['max_uses'] = Variable<int>(maxUses.value);
+    }
+    if (maxUsesPerCustomer.present) {
+      map['max_uses_per_customer'] = Variable<int>(maxUsesPerCustomer.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CouponCampaignsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('isActive: $isActive, ')
+          ..write('startsAt: $startsAt, ')
+          ..write('endsAt: $endsAt, ')
+          ..write('codeMode: $codeMode, ')
+          ..write('sharedCode: $sharedCode, ')
+          ..write('audience: $audience, ')
+          ..write('customerGroup: $customerGroup, ')
+          ..write('assignedCustomerId: $assignedCustomerId, ')
+          ..write('scope: $scope, ')
+          ..write('productId: $productId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('discountType: $discountType, ')
+          ..write('amountSatang: $amountSatang, ')
+          ..write('percent: $percent, ')
+          ..write('maxDiscountSatang: $maxDiscountSatang, ')
+          ..write('minSpendSatang: $minSpendSatang, ')
+          ..write('maxUses: $maxUses, ')
+          ..write('maxUsesPerCustomer: $maxUsesPerCustomer, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CouponsTable extends Coupons with TableInfo<$CouponsTable, Coupon> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CouponsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  @override
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+    'code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _campaignIdMeta = const VerificationMeta(
+    'campaignId',
+  );
+  @override
+  late final GeneratedColumn<String> campaignId = GeneratedColumn<String>(
+    'campaign_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('unused'),
+  );
+  static const VerificationMeta _assignedCustomerIdMeta =
+      const VerificationMeta('assignedCustomerId');
+  @override
+  late final GeneratedColumn<String> assignedCustomerId =
+      GeneratedColumn<String>(
+        'assigned_customer_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _usedSaleIdMeta = const VerificationMeta(
+    'usedSaleId',
+  );
+  @override
+  late final GeneratedColumn<String> usedSaleId = GeneratedColumn<String>(
+    'used_sale_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _usedAtMeta = const VerificationMeta('usedAt');
+  @override
+  late final GeneratedColumn<DateTime> usedAt = GeneratedColumn<DateTime>(
+    'used_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _usedCountMeta = const VerificationMeta(
+    'usedCount',
+  );
+  @override
+  late final GeneratedColumn<int> usedCount = GeneratedColumn<int>(
+    'used_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('synced'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    code,
+    campaignId,
+    status,
+    assignedCustomerId,
+    usedSaleId,
+    usedAt,
+    usedCount,
+    updatedAt,
+    syncStatus,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'coupons';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Coupon> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('code')) {
+      context.handle(
+        _codeMeta,
+        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_codeMeta);
+    }
+    if (data.containsKey('campaign_id')) {
+      context.handle(
+        _campaignIdMeta,
+        campaignId.isAcceptableOrUnknown(data['campaign_id']!, _campaignIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_campaignIdMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('assigned_customer_id')) {
+      context.handle(
+        _assignedCustomerIdMeta,
+        assignedCustomerId.isAcceptableOrUnknown(
+          data['assigned_customer_id']!,
+          _assignedCustomerIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('used_sale_id')) {
+      context.handle(
+        _usedSaleIdMeta,
+        usedSaleId.isAcceptableOrUnknown(
+          data['used_sale_id']!,
+          _usedSaleIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('used_at')) {
+      context.handle(
+        _usedAtMeta,
+        usedAt.isAcceptableOrUnknown(data['used_at']!, _usedAtMeta),
+      );
+    }
+    if (data.containsKey('used_count')) {
+      context.handle(
+        _usedCountMeta,
+        usedCount.isAcceptableOrUnknown(data['used_count']!, _usedCountMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {code};
+  @override
+  Coupon map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Coupon(
+      code: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code'],
+      )!,
+      campaignId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}campaign_id'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      assignedCustomerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}assigned_customer_id'],
+      ),
+      usedSaleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}used_sale_id'],
+      ),
+      usedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}used_at'],
+      ),
+      usedCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}used_count'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+    );
+  }
+
+  @override
+  $CouponsTable createAlias(String alias) {
+    return $CouponsTable(attachedDatabase, alias);
+  }
+}
+
+class Coupon extends DataClass implements Insertable<Coupon> {
+  final String code;
+  final String campaignId;
+  final String status;
+  final String? assignedCustomerId;
+  final String? usedSaleId;
+  final DateTime? usedAt;
+  final int usedCount;
+  final DateTime updatedAt;
+  final String syncStatus;
+  const Coupon({
+    required this.code,
+    required this.campaignId,
+    required this.status,
+    this.assignedCustomerId,
+    this.usedSaleId,
+    this.usedAt,
+    required this.usedCount,
+    required this.updatedAt,
+    required this.syncStatus,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['code'] = Variable<String>(code);
+    map['campaign_id'] = Variable<String>(campaignId);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || assignedCustomerId != null) {
+      map['assigned_customer_id'] = Variable<String>(assignedCustomerId);
+    }
+    if (!nullToAbsent || usedSaleId != null) {
+      map['used_sale_id'] = Variable<String>(usedSaleId);
+    }
+    if (!nullToAbsent || usedAt != null) {
+      map['used_at'] = Variable<DateTime>(usedAt);
+    }
+    map['used_count'] = Variable<int>(usedCount);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['sync_status'] = Variable<String>(syncStatus);
+    return map;
+  }
+
+  CouponsCompanion toCompanion(bool nullToAbsent) {
+    return CouponsCompanion(
+      code: Value(code),
+      campaignId: Value(campaignId),
+      status: Value(status),
+      assignedCustomerId: assignedCustomerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(assignedCustomerId),
+      usedSaleId: usedSaleId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(usedSaleId),
+      usedAt: usedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(usedAt),
+      usedCount: Value(usedCount),
+      updatedAt: Value(updatedAt),
+      syncStatus: Value(syncStatus),
+    );
+  }
+
+  factory Coupon.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Coupon(
+      code: serializer.fromJson<String>(json['code']),
+      campaignId: serializer.fromJson<String>(json['campaignId']),
+      status: serializer.fromJson<String>(json['status']),
+      assignedCustomerId: serializer.fromJson<String?>(
+        json['assignedCustomerId'],
+      ),
+      usedSaleId: serializer.fromJson<String?>(json['usedSaleId']),
+      usedAt: serializer.fromJson<DateTime?>(json['usedAt']),
+      usedCount: serializer.fromJson<int>(json['usedCount']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'code': serializer.toJson<String>(code),
+      'campaignId': serializer.toJson<String>(campaignId),
+      'status': serializer.toJson<String>(status),
+      'assignedCustomerId': serializer.toJson<String?>(assignedCustomerId),
+      'usedSaleId': serializer.toJson<String?>(usedSaleId),
+      'usedAt': serializer.toJson<DateTime?>(usedAt),
+      'usedCount': serializer.toJson<int>(usedCount),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+    };
+  }
+
+  Coupon copyWith({
+    String? code,
+    String? campaignId,
+    String? status,
+    Value<String?> assignedCustomerId = const Value.absent(),
+    Value<String?> usedSaleId = const Value.absent(),
+    Value<DateTime?> usedAt = const Value.absent(),
+    int? usedCount,
+    DateTime? updatedAt,
+    String? syncStatus,
+  }) => Coupon(
+    code: code ?? this.code,
+    campaignId: campaignId ?? this.campaignId,
+    status: status ?? this.status,
+    assignedCustomerId: assignedCustomerId.present
+        ? assignedCustomerId.value
+        : this.assignedCustomerId,
+    usedSaleId: usedSaleId.present ? usedSaleId.value : this.usedSaleId,
+    usedAt: usedAt.present ? usedAt.value : this.usedAt,
+    usedCount: usedCount ?? this.usedCount,
+    updatedAt: updatedAt ?? this.updatedAt,
+    syncStatus: syncStatus ?? this.syncStatus,
+  );
+  Coupon copyWithCompanion(CouponsCompanion data) {
+    return Coupon(
+      code: data.code.present ? data.code.value : this.code,
+      campaignId: data.campaignId.present
+          ? data.campaignId.value
+          : this.campaignId,
+      status: data.status.present ? data.status.value : this.status,
+      assignedCustomerId: data.assignedCustomerId.present
+          ? data.assignedCustomerId.value
+          : this.assignedCustomerId,
+      usedSaleId: data.usedSaleId.present
+          ? data.usedSaleId.value
+          : this.usedSaleId,
+      usedAt: data.usedAt.present ? data.usedAt.value : this.usedAt,
+      usedCount: data.usedCount.present ? data.usedCount.value : this.usedCount,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Coupon(')
+          ..write('code: $code, ')
+          ..write('campaignId: $campaignId, ')
+          ..write('status: $status, ')
+          ..write('assignedCustomerId: $assignedCustomerId, ')
+          ..write('usedSaleId: $usedSaleId, ')
+          ..write('usedAt: $usedAt, ')
+          ..write('usedCount: $usedCount, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncStatus: $syncStatus')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    code,
+    campaignId,
+    status,
+    assignedCustomerId,
+    usedSaleId,
+    usedAt,
+    usedCount,
+    updatedAt,
+    syncStatus,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Coupon &&
+          other.code == this.code &&
+          other.campaignId == this.campaignId &&
+          other.status == this.status &&
+          other.assignedCustomerId == this.assignedCustomerId &&
+          other.usedSaleId == this.usedSaleId &&
+          other.usedAt == this.usedAt &&
+          other.usedCount == this.usedCount &&
+          other.updatedAt == this.updatedAt &&
+          other.syncStatus == this.syncStatus);
+}
+
+class CouponsCompanion extends UpdateCompanion<Coupon> {
+  final Value<String> code;
+  final Value<String> campaignId;
+  final Value<String> status;
+  final Value<String?> assignedCustomerId;
+  final Value<String?> usedSaleId;
+  final Value<DateTime?> usedAt;
+  final Value<int> usedCount;
+  final Value<DateTime> updatedAt;
+  final Value<String> syncStatus;
+  final Value<int> rowid;
+  const CouponsCompanion({
+    this.code = const Value.absent(),
+    this.campaignId = const Value.absent(),
+    this.status = const Value.absent(),
+    this.assignedCustomerId = const Value.absent(),
+    this.usedSaleId = const Value.absent(),
+    this.usedAt = const Value.absent(),
+    this.usedCount = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CouponsCompanion.insert({
+    required String code,
+    required String campaignId,
+    this.status = const Value.absent(),
+    this.assignedCustomerId = const Value.absent(),
+    this.usedSaleId = const Value.absent(),
+    this.usedAt = const Value.absent(),
+    this.usedCount = const Value.absent(),
+    required DateTime updatedAt,
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : code = Value(code),
+       campaignId = Value(campaignId),
+       updatedAt = Value(updatedAt);
+  static Insertable<Coupon> custom({
+    Expression<String>? code,
+    Expression<String>? campaignId,
+    Expression<String>? status,
+    Expression<String>? assignedCustomerId,
+    Expression<String>? usedSaleId,
+    Expression<DateTime>? usedAt,
+    Expression<int>? usedCount,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? syncStatus,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (code != null) 'code': code,
+      if (campaignId != null) 'campaign_id': campaignId,
+      if (status != null) 'status': status,
+      if (assignedCustomerId != null)
+        'assigned_customer_id': assignedCustomerId,
+      if (usedSaleId != null) 'used_sale_id': usedSaleId,
+      if (usedAt != null) 'used_at': usedAt,
+      if (usedCount != null) 'used_count': usedCount,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CouponsCompanion copyWith({
+    Value<String>? code,
+    Value<String>? campaignId,
+    Value<String>? status,
+    Value<String?>? assignedCustomerId,
+    Value<String?>? usedSaleId,
+    Value<DateTime?>? usedAt,
+    Value<int>? usedCount,
+    Value<DateTime>? updatedAt,
+    Value<String>? syncStatus,
+    Value<int>? rowid,
+  }) {
+    return CouponsCompanion(
+      code: code ?? this.code,
+      campaignId: campaignId ?? this.campaignId,
+      status: status ?? this.status,
+      assignedCustomerId: assignedCustomerId ?? this.assignedCustomerId,
+      usedSaleId: usedSaleId ?? this.usedSaleId,
+      usedAt: usedAt ?? this.usedAt,
+      usedCount: usedCount ?? this.usedCount,
+      updatedAt: updatedAt ?? this.updatedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (campaignId.present) {
+      map['campaign_id'] = Variable<String>(campaignId.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (assignedCustomerId.present) {
+      map['assigned_customer_id'] = Variable<String>(assignedCustomerId.value);
+    }
+    if (usedSaleId.present) {
+      map['used_sale_id'] = Variable<String>(usedSaleId.value);
+    }
+    if (usedAt.present) {
+      map['used_at'] = Variable<DateTime>(usedAt.value);
+    }
+    if (usedCount.present) {
+      map['used_count'] = Variable<int>(usedCount.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CouponsCompanion(')
+          ..write('code: $code, ')
+          ..write('campaignId: $campaignId, ')
+          ..write('status: $status, ')
+          ..write('assignedCustomerId: $assignedCustomerId, ')
+          ..write('usedSaleId: $usedSaleId, ')
+          ..write('usedAt: $usedAt, ')
+          ..write('usedCount: $usedCount, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CouponRedemptionsTable extends CouponRedemptions
+    with TableInfo<$CouponRedemptionsTable, CouponRedemption> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CouponRedemptionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _campaignIdMeta = const VerificationMeta(
+    'campaignId',
+  );
+  @override
+  late final GeneratedColumn<String> campaignId = GeneratedColumn<String>(
+    'campaign_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  @override
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+    'code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _customerIdMeta = const VerificationMeta(
+    'customerId',
+  );
+  @override
+  late final GeneratedColumn<String> customerId = GeneratedColumn<String>(
+    'customer_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _saleIdMeta = const VerificationMeta('saleId');
+  @override
+  late final GeneratedColumn<String> saleId = GeneratedColumn<String>(
+    'sale_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _discountSatangMeta = const VerificationMeta(
+    'discountSatang',
+  );
+  @override
+  late final GeneratedColumn<int> discountSatang = GeneratedColumn<int>(
+    'discount_satang',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    campaignId,
+    code,
+    customerId,
+    saleId,
+    discountSatang,
+    kind,
+    createdAt,
+    syncStatus,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'coupon_redemptions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CouponRedemption> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('campaign_id')) {
+      context.handle(
+        _campaignIdMeta,
+        campaignId.isAcceptableOrUnknown(data['campaign_id']!, _campaignIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_campaignIdMeta);
+    }
+    if (data.containsKey('code')) {
+      context.handle(
+        _codeMeta,
+        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_codeMeta);
+    }
+    if (data.containsKey('customer_id')) {
+      context.handle(
+        _customerIdMeta,
+        customerId.isAcceptableOrUnknown(data['customer_id']!, _customerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_customerIdMeta);
+    }
+    if (data.containsKey('sale_id')) {
+      context.handle(
+        _saleIdMeta,
+        saleId.isAcceptableOrUnknown(data['sale_id']!, _saleIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_saleIdMeta);
+    }
+    if (data.containsKey('discount_satang')) {
+      context.handle(
+        _discountSatangMeta,
+        discountSatang.isAcceptableOrUnknown(
+          data['discount_satang']!,
+          _discountSatangMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_discountSatangMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CouponRedemption map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CouponRedemption(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      campaignId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}campaign_id'],
+      )!,
+      code: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code'],
+      )!,
+      customerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_id'],
+      )!,
+      saleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sale_id'],
+      )!,
+      discountSatang: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}discount_satang'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+    );
+  }
+
+  @override
+  $CouponRedemptionsTable createAlias(String alias) {
+    return $CouponRedemptionsTable(attachedDatabase, alias);
+  }
+}
+
+class CouponRedemption extends DataClass
+    implements Insertable<CouponRedemption> {
+  final String id;
+  final String campaignId;
+  final String code;
+  final String customerId;
+  final String saleId;
+  final int discountSatang;
+  final String kind;
+  final DateTime createdAt;
+  final String syncStatus;
+  const CouponRedemption({
+    required this.id,
+    required this.campaignId,
+    required this.code,
+    required this.customerId,
+    required this.saleId,
+    required this.discountSatang,
+    required this.kind,
+    required this.createdAt,
+    required this.syncStatus,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['campaign_id'] = Variable<String>(campaignId);
+    map['code'] = Variable<String>(code);
+    map['customer_id'] = Variable<String>(customerId);
+    map['sale_id'] = Variable<String>(saleId);
+    map['discount_satang'] = Variable<int>(discountSatang);
+    map['kind'] = Variable<String>(kind);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['sync_status'] = Variable<String>(syncStatus);
+    return map;
+  }
+
+  CouponRedemptionsCompanion toCompanion(bool nullToAbsent) {
+    return CouponRedemptionsCompanion(
+      id: Value(id),
+      campaignId: Value(campaignId),
+      code: Value(code),
+      customerId: Value(customerId),
+      saleId: Value(saleId),
+      discountSatang: Value(discountSatang),
+      kind: Value(kind),
+      createdAt: Value(createdAt),
+      syncStatus: Value(syncStatus),
+    );
+  }
+
+  factory CouponRedemption.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CouponRedemption(
+      id: serializer.fromJson<String>(json['id']),
+      campaignId: serializer.fromJson<String>(json['campaignId']),
+      code: serializer.fromJson<String>(json['code']),
+      customerId: serializer.fromJson<String>(json['customerId']),
+      saleId: serializer.fromJson<String>(json['saleId']),
+      discountSatang: serializer.fromJson<int>(json['discountSatang']),
+      kind: serializer.fromJson<String>(json['kind']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'campaignId': serializer.toJson<String>(campaignId),
+      'code': serializer.toJson<String>(code),
+      'customerId': serializer.toJson<String>(customerId),
+      'saleId': serializer.toJson<String>(saleId),
+      'discountSatang': serializer.toJson<int>(discountSatang),
+      'kind': serializer.toJson<String>(kind),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+    };
+  }
+
+  CouponRedemption copyWith({
+    String? id,
+    String? campaignId,
+    String? code,
+    String? customerId,
+    String? saleId,
+    int? discountSatang,
+    String? kind,
+    DateTime? createdAt,
+    String? syncStatus,
+  }) => CouponRedemption(
+    id: id ?? this.id,
+    campaignId: campaignId ?? this.campaignId,
+    code: code ?? this.code,
+    customerId: customerId ?? this.customerId,
+    saleId: saleId ?? this.saleId,
+    discountSatang: discountSatang ?? this.discountSatang,
+    kind: kind ?? this.kind,
+    createdAt: createdAt ?? this.createdAt,
+    syncStatus: syncStatus ?? this.syncStatus,
+  );
+  CouponRedemption copyWithCompanion(CouponRedemptionsCompanion data) {
+    return CouponRedemption(
+      id: data.id.present ? data.id.value : this.id,
+      campaignId: data.campaignId.present
+          ? data.campaignId.value
+          : this.campaignId,
+      code: data.code.present ? data.code.value : this.code,
+      customerId: data.customerId.present
+          ? data.customerId.value
+          : this.customerId,
+      saleId: data.saleId.present ? data.saleId.value : this.saleId,
+      discountSatang: data.discountSatang.present
+          ? data.discountSatang.value
+          : this.discountSatang,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CouponRedemption(')
+          ..write('id: $id, ')
+          ..write('campaignId: $campaignId, ')
+          ..write('code: $code, ')
+          ..write('customerId: $customerId, ')
+          ..write('saleId: $saleId, ')
+          ..write('discountSatang: $discountSatang, ')
+          ..write('kind: $kind, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('syncStatus: $syncStatus')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    campaignId,
+    code,
+    customerId,
+    saleId,
+    discountSatang,
+    kind,
+    createdAt,
+    syncStatus,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CouponRedemption &&
+          other.id == this.id &&
+          other.campaignId == this.campaignId &&
+          other.code == this.code &&
+          other.customerId == this.customerId &&
+          other.saleId == this.saleId &&
+          other.discountSatang == this.discountSatang &&
+          other.kind == this.kind &&
+          other.createdAt == this.createdAt &&
+          other.syncStatus == this.syncStatus);
+}
+
+class CouponRedemptionsCompanion extends UpdateCompanion<CouponRedemption> {
+  final Value<String> id;
+  final Value<String> campaignId;
+  final Value<String> code;
+  final Value<String> customerId;
+  final Value<String> saleId;
+  final Value<int> discountSatang;
+  final Value<String> kind;
+  final Value<DateTime> createdAt;
+  final Value<String> syncStatus;
+  final Value<int> rowid;
+  const CouponRedemptionsCompanion({
+    this.id = const Value.absent(),
+    this.campaignId = const Value.absent(),
+    this.code = const Value.absent(),
+    this.customerId = const Value.absent(),
+    this.saleId = const Value.absent(),
+    this.discountSatang = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CouponRedemptionsCompanion.insert({
+    required String id,
+    required String campaignId,
+    required String code,
+    required String customerId,
+    required String saleId,
+    required int discountSatang,
+    required String kind,
+    required DateTime createdAt,
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       campaignId = Value(campaignId),
+       code = Value(code),
+       customerId = Value(customerId),
+       saleId = Value(saleId),
+       discountSatang = Value(discountSatang),
+       kind = Value(kind),
+       createdAt = Value(createdAt);
+  static Insertable<CouponRedemption> custom({
+    Expression<String>? id,
+    Expression<String>? campaignId,
+    Expression<String>? code,
+    Expression<String>? customerId,
+    Expression<String>? saleId,
+    Expression<int>? discountSatang,
+    Expression<String>? kind,
+    Expression<DateTime>? createdAt,
+    Expression<String>? syncStatus,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (campaignId != null) 'campaign_id': campaignId,
+      if (code != null) 'code': code,
+      if (customerId != null) 'customer_id': customerId,
+      if (saleId != null) 'sale_id': saleId,
+      if (discountSatang != null) 'discount_satang': discountSatang,
+      if (kind != null) 'kind': kind,
+      if (createdAt != null) 'created_at': createdAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CouponRedemptionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? campaignId,
+    Value<String>? code,
+    Value<String>? customerId,
+    Value<String>? saleId,
+    Value<int>? discountSatang,
+    Value<String>? kind,
+    Value<DateTime>? createdAt,
+    Value<String>? syncStatus,
+    Value<int>? rowid,
+  }) {
+    return CouponRedemptionsCompanion(
+      id: id ?? this.id,
+      campaignId: campaignId ?? this.campaignId,
+      code: code ?? this.code,
+      customerId: customerId ?? this.customerId,
+      saleId: saleId ?? this.saleId,
+      discountSatang: discountSatang ?? this.discountSatang,
+      kind: kind ?? this.kind,
+      createdAt: createdAt ?? this.createdAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (campaignId.present) {
+      map['campaign_id'] = Variable<String>(campaignId.value);
+    }
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (customerId.present) {
+      map['customer_id'] = Variable<String>(customerId.value);
+    }
+    if (saleId.present) {
+      map['sale_id'] = Variable<String>(saleId.value);
+    }
+    if (discountSatang.present) {
+      map['discount_satang'] = Variable<int>(discountSatang.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CouponRedemptionsCompanion(')
+          ..write('id: $id, ')
+          ..write('campaignId: $campaignId, ')
+          ..write('code: $code, ')
+          ..write('customerId: $customerId, ')
+          ..write('saleId: $saleId, ')
+          ..write('discountSatang: $discountSatang, ')
+          ..write('kind: $kind, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ReceiptCouponSettingsTable extends ReceiptCouponSettings
+    with TableInfo<$ReceiptCouponSettingsTable, ReceiptCouponSetting> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReceiptCouponSettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _enabledMeta = const VerificationMeta(
+    'enabled',
+  );
+  @override
+  late final GeneratedColumn<bool> enabled = GeneratedColumn<bool>(
+    'enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _campaignIdMeta = const VerificationMeta(
+    'campaignId',
+  );
+  @override
+  late final GeneratedColumn<String> campaignId = GeneratedColumn<String>(
+    'campaign_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _minSpendMeta = const VerificationMeta(
+    'minSpend',
+  );
+  @override
+  late final GeneratedColumn<double> minSpend = GeneratedColumn<double>(
+    'min_spend',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(300),
+  );
+  static const VerificationMeta _audienceMeta = const VerificationMeta(
+    'audience',
+  );
+  @override
+  late final GeneratedColumn<String> audience = GeneratedColumn<String>(
+    'audience',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('members'),
+  );
+  static const VerificationMeta _headerTextMeta = const VerificationMeta(
+    'headerText',
+  );
+  @override
+  late final GeneratedColumn<String> headerText = GeneratedColumn<String>(
+    'header_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    enabled,
+    campaignId,
+    minSpend,
+    audience,
+    headerText,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'receipt_coupon_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReceiptCouponSetting> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('enabled')) {
+      context.handle(
+        _enabledMeta,
+        enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta),
+      );
+    }
+    if (data.containsKey('campaign_id')) {
+      context.handle(
+        _campaignIdMeta,
+        campaignId.isAcceptableOrUnknown(data['campaign_id']!, _campaignIdMeta),
+      );
+    }
+    if (data.containsKey('min_spend')) {
+      context.handle(
+        _minSpendMeta,
+        minSpend.isAcceptableOrUnknown(data['min_spend']!, _minSpendMeta),
+      );
+    }
+    if (data.containsKey('audience')) {
+      context.handle(
+        _audienceMeta,
+        audience.isAcceptableOrUnknown(data['audience']!, _audienceMeta),
+      );
+    }
+    if (data.containsKey('header_text')) {
+      context.handle(
+        _headerTextMeta,
+        headerText.isAcceptableOrUnknown(data['header_text']!, _headerTextMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ReceiptCouponSetting map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReceiptCouponSetting(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      enabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}enabled'],
+      )!,
+      campaignId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}campaign_id'],
+      ),
+      minSpend: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}min_spend'],
+      )!,
+      audience: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}audience'],
+      )!,
+      headerText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}header_text'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+    );
+  }
+
+  @override
+  $ReceiptCouponSettingsTable createAlias(String alias) {
+    return $ReceiptCouponSettingsTable(attachedDatabase, alias);
+  }
+}
+
+class ReceiptCouponSetting extends DataClass
+    implements Insertable<ReceiptCouponSetting> {
+  final String id;
+  final bool enabled;
+  final String? campaignId;
+  final double minSpend;
+  final String audience;
+  final String headerText;
+  final DateTime? updatedAt;
+  const ReceiptCouponSetting({
+    required this.id,
+    required this.enabled,
+    this.campaignId,
+    required this.minSpend,
+    required this.audience,
+    required this.headerText,
+    this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['enabled'] = Variable<bool>(enabled);
+    if (!nullToAbsent || campaignId != null) {
+      map['campaign_id'] = Variable<String>(campaignId);
+    }
+    map['min_spend'] = Variable<double>(minSpend);
+    map['audience'] = Variable<String>(audience);
+    map['header_text'] = Variable<String>(headerText);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    return map;
+  }
+
+  ReceiptCouponSettingsCompanion toCompanion(bool nullToAbsent) {
+    return ReceiptCouponSettingsCompanion(
+      id: Value(id),
+      enabled: Value(enabled),
+      campaignId: campaignId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(campaignId),
+      minSpend: Value(minSpend),
+      audience: Value(audience),
+      headerText: Value(headerText),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+    );
+  }
+
+  factory ReceiptCouponSetting.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReceiptCouponSetting(
+      id: serializer.fromJson<String>(json['id']),
+      enabled: serializer.fromJson<bool>(json['enabled']),
+      campaignId: serializer.fromJson<String?>(json['campaignId']),
+      minSpend: serializer.fromJson<double>(json['minSpend']),
+      audience: serializer.fromJson<String>(json['audience']),
+      headerText: serializer.fromJson<String>(json['headerText']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'enabled': serializer.toJson<bool>(enabled),
+      'campaignId': serializer.toJson<String?>(campaignId),
+      'minSpend': serializer.toJson<double>(minSpend),
+      'audience': serializer.toJson<String>(audience),
+      'headerText': serializer.toJson<String>(headerText),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+    };
+  }
+
+  ReceiptCouponSetting copyWith({
+    String? id,
+    bool? enabled,
+    Value<String?> campaignId = const Value.absent(),
+    double? minSpend,
+    String? audience,
+    String? headerText,
+    Value<DateTime?> updatedAt = const Value.absent(),
+  }) => ReceiptCouponSetting(
+    id: id ?? this.id,
+    enabled: enabled ?? this.enabled,
+    campaignId: campaignId.present ? campaignId.value : this.campaignId,
+    minSpend: minSpend ?? this.minSpend,
+    audience: audience ?? this.audience,
+    headerText: headerText ?? this.headerText,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+  );
+  ReceiptCouponSetting copyWithCompanion(ReceiptCouponSettingsCompanion data) {
+    return ReceiptCouponSetting(
+      id: data.id.present ? data.id.value : this.id,
+      enabled: data.enabled.present ? data.enabled.value : this.enabled,
+      campaignId: data.campaignId.present
+          ? data.campaignId.value
+          : this.campaignId,
+      minSpend: data.minSpend.present ? data.minSpend.value : this.minSpend,
+      audience: data.audience.present ? data.audience.value : this.audience,
+      headerText: data.headerText.present
+          ? data.headerText.value
+          : this.headerText,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReceiptCouponSetting(')
+          ..write('id: $id, ')
+          ..write('enabled: $enabled, ')
+          ..write('campaignId: $campaignId, ')
+          ..write('minSpend: $minSpend, ')
+          ..write('audience: $audience, ')
+          ..write('headerText: $headerText, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    enabled,
+    campaignId,
+    minSpend,
+    audience,
+    headerText,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReceiptCouponSetting &&
+          other.id == this.id &&
+          other.enabled == this.enabled &&
+          other.campaignId == this.campaignId &&
+          other.minSpend == this.minSpend &&
+          other.audience == this.audience &&
+          other.headerText == this.headerText &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ReceiptCouponSettingsCompanion
+    extends UpdateCompanion<ReceiptCouponSetting> {
+  final Value<String> id;
+  final Value<bool> enabled;
+  final Value<String?> campaignId;
+  final Value<double> minSpend;
+  final Value<String> audience;
+  final Value<String> headerText;
+  final Value<DateTime?> updatedAt;
+  final Value<int> rowid;
+  const ReceiptCouponSettingsCompanion({
+    this.id = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.campaignId = const Value.absent(),
+    this.minSpend = const Value.absent(),
+    this.audience = const Value.absent(),
+    this.headerText = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReceiptCouponSettingsCompanion.insert({
+    required String id,
+    this.enabled = const Value.absent(),
+    this.campaignId = const Value.absent(),
+    this.minSpend = const Value.absent(),
+    this.audience = const Value.absent(),
+    this.headerText = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id);
+  static Insertable<ReceiptCouponSetting> custom({
+    Expression<String>? id,
+    Expression<bool>? enabled,
+    Expression<String>? campaignId,
+    Expression<double>? minSpend,
+    Expression<String>? audience,
+    Expression<String>? headerText,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (enabled != null) 'enabled': enabled,
+      if (campaignId != null) 'campaign_id': campaignId,
+      if (minSpend != null) 'min_spend': minSpend,
+      if (audience != null) 'audience': audience,
+      if (headerText != null) 'header_text': headerText,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReceiptCouponSettingsCompanion copyWith({
+    Value<String>? id,
+    Value<bool>? enabled,
+    Value<String?>? campaignId,
+    Value<double>? minSpend,
+    Value<String>? audience,
+    Value<String>? headerText,
+    Value<DateTime?>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return ReceiptCouponSettingsCompanion(
+      id: id ?? this.id,
+      enabled: enabled ?? this.enabled,
+      campaignId: campaignId ?? this.campaignId,
+      minSpend: minSpend ?? this.minSpend,
+      audience: audience ?? this.audience,
+      headerText: headerText ?? this.headerText,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (enabled.present) {
+      map['enabled'] = Variable<bool>(enabled.value);
+    }
+    if (campaignId.present) {
+      map['campaign_id'] = Variable<String>(campaignId.value);
+    }
+    if (minSpend.present) {
+      map['min_spend'] = Variable<double>(minSpend.value);
+    }
+    if (audience.present) {
+      map['audience'] = Variable<String>(audience.value);
+    }
+    if (headerText.present) {
+      map['header_text'] = Variable<String>(headerText.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReceiptCouponSettingsCompanion(')
+          ..write('id: $id, ')
+          ..write('enabled: $enabled, ')
+          ..write('campaignId: $campaignId, ')
+          ..write('minSpend: $minSpend, ')
+          ..write('audience: $audience, ')
+          ..write('headerText: $headerText, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -10173,15 +16178,29 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $StockMovementsTable stockMovements = $StockMovementsTable(this);
   late final $SyncOutboxTable syncOutbox = $SyncOutboxTable(this);
   late final $SyncLogsTable syncLogs = $SyncLogsTable(this);
+  late final $SyncHistoryItemsTable syncHistoryItems = $SyncHistoryItemsTable(
+    this,
+  );
   late final $StaffTable staff = $StaffTable(this);
   late final $CustomersTable customers = $CustomersTable(this);
   late final $LoyaltySettingsTable loyaltySettings = $LoyaltySettingsTable(
     this,
   );
+  late final $ManualDiscountSettingsTable manualDiscountSettings =
+      $ManualDiscountSettingsTable(this);
   late final $MoneyServiceSettingsTable moneyServiceSettings =
       $MoneyServiceSettingsTable(this);
   late final $MoneyServiceOrdersTable moneyServiceOrders =
       $MoneyServiceOrdersTable(this);
+  late final $PromotionsTable promotions = $PromotionsTable(this);
+  late final $CouponCampaignsTable couponCampaigns = $CouponCampaignsTable(
+    this,
+  );
+  late final $CouponsTable coupons = $CouponsTable(this);
+  late final $CouponRedemptionsTable couponRedemptions =
+      $CouponRedemptionsTable(this);
+  late final $ReceiptCouponSettingsTable receiptCouponSettings =
+      $ReceiptCouponSettingsTable(this);
   late final Index idxStorageLocationsCode = Index(
     'idx_storage_locations_code',
     'CREATE UNIQUE INDEX idx_storage_locations_code ON storage_locations (code)',
@@ -10242,6 +16261,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_sync_logs_finished_at',
     'CREATE INDEX idx_sync_logs_finished_at ON sync_logs (finished_at)',
   );
+  late final Index idxSyncHistoryItemsBucketSyncedAt = Index(
+    'idx_sync_history_items_bucket_synced_at',
+    'CREATE INDEX idx_sync_history_items_bucket_synced_at ON sync_history_items (bucket_id, synced_at)',
+  );
   late final CategoryDao categoryDao = CategoryDao(this as AppDatabase);
   late final StorageLocationDao storageLocationDao = StorageLocationDao(
     this as AppDatabase,
@@ -10260,9 +16283,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final SaleDao saleDao = SaleDao(this as AppDatabase);
   late final StaffDao staffDao = StaffDao(this as AppDatabase);
   late final CustomerDao customerDao = CustomerDao(this as AppDatabase);
+  late final ManualDiscountSettingsDao manualDiscountSettingsDao =
+      ManualDiscountSettingsDao(this as AppDatabase);
   late final MoneyServiceDao moneyServiceDao = MoneyServiceDao(
     this as AppDatabase,
   );
+  late final PromotionDao promotionDao = PromotionDao(this as AppDatabase);
+  late final CouponDao couponDao = CouponDao(this as AppDatabase);
   late final SyncOutboxDao syncOutboxDao = SyncOutboxDao(this as AppDatabase);
   late final SyncLogDao syncLogDao = SyncLogDao(this as AppDatabase);
   late final SyncEntityDao syncEntityDao = SyncEntityDao(this as AppDatabase);
@@ -10282,11 +16309,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     stockMovements,
     syncOutbox,
     syncLogs,
+    syncHistoryItems,
     staff,
     customers,
     loyaltySettings,
+    manualDiscountSettings,
     moneyServiceSettings,
     moneyServiceOrders,
+    promotions,
+    couponCampaigns,
+    coupons,
+    couponRedemptions,
+    receiptCouponSettings,
     idxStorageLocationsCode,
     idxProductsBarcode,
     idxProductsSku,
@@ -10302,6 +16336,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxStockMovementsReference,
     idxSyncOutboxEntity,
     idxSyncLogsFinishedAt,
+    idxSyncHistoryItemsBucketSyncedAt,
   ];
 }
 
@@ -14188,6 +20223,20 @@ typedef $$SalesTableCreateCompanionBuilder =
       Value<double> pointsDiscount,
       Value<int?> earnBahtPerPoint,
       Value<int?> redeemBahtPerPoint,
+      Value<String?> customerGroup,
+      Value<double> promoDiscount,
+      Value<String> appliedPromotionsJson,
+      Value<double> subtotalAmount,
+      Value<double> lineManualDiscount,
+      Value<double> billManualDiscount,
+      Value<double> manualDiscount,
+      Value<String?> billManualDiscountReason,
+      Value<String?> manualDiscountApprovedByUid,
+      Value<String?> manualDiscountApprovedByName,
+      Value<String?> couponCode,
+      Value<String?> couponCampaignId,
+      Value<String?> couponName,
+      Value<double> couponDiscount,
       Value<String> status,
       required DateTime createdAt,
       Value<String> syncStatus,
@@ -14215,6 +20264,20 @@ typedef $$SalesTableUpdateCompanionBuilder =
       Value<double> pointsDiscount,
       Value<int?> earnBahtPerPoint,
       Value<int?> redeemBahtPerPoint,
+      Value<String?> customerGroup,
+      Value<double> promoDiscount,
+      Value<String> appliedPromotionsJson,
+      Value<double> subtotalAmount,
+      Value<double> lineManualDiscount,
+      Value<double> billManualDiscount,
+      Value<double> manualDiscount,
+      Value<String?> billManualDiscountReason,
+      Value<String?> manualDiscountApprovedByUid,
+      Value<String?> manualDiscountApprovedByName,
+      Value<String?> couponCode,
+      Value<String?> couponCampaignId,
+      Value<String?> couponName,
+      Value<double> couponDiscount,
       Value<String> status,
       Value<DateTime> createdAt,
       Value<String> syncStatus,
@@ -14345,6 +20408,76 @@ class $$SalesTableFilterComposer extends Composer<_$AppDatabase, $SalesTable> {
 
   ColumnFilters<int> get redeemBahtPerPoint => $composableBuilder(
     column: $table.redeemBahtPerPoint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customerGroup => $composableBuilder(
+    column: $table.customerGroup,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get promoDiscount => $composableBuilder(
+    column: $table.promoDiscount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get appliedPromotionsJson => $composableBuilder(
+    column: $table.appliedPromotionsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get subtotalAmount => $composableBuilder(
+    column: $table.subtotalAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get lineManualDiscount => $composableBuilder(
+    column: $table.lineManualDiscount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get billManualDiscount => $composableBuilder(
+    column: $table.billManualDiscount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get manualDiscount => $composableBuilder(
+    column: $table.manualDiscount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get billManualDiscountReason => $composableBuilder(
+    column: $table.billManualDiscountReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get manualDiscountApprovedByUid => $composableBuilder(
+    column: $table.manualDiscountApprovedByUid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get manualDiscountApprovedByName => $composableBuilder(
+    column: $table.manualDiscountApprovedByName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get couponCode => $composableBuilder(
+    column: $table.couponCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get couponCampaignId => $composableBuilder(
+    column: $table.couponCampaignId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get couponName => $composableBuilder(
+    column: $table.couponName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get couponDiscount => $composableBuilder(
+    column: $table.couponDiscount,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14498,6 +20631,77 @@ class $$SalesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get customerGroup => $composableBuilder(
+    column: $table.customerGroup,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get promoDiscount => $composableBuilder(
+    column: $table.promoDiscount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get appliedPromotionsJson => $composableBuilder(
+    column: $table.appliedPromotionsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get subtotalAmount => $composableBuilder(
+    column: $table.subtotalAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get lineManualDiscount => $composableBuilder(
+    column: $table.lineManualDiscount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get billManualDiscount => $composableBuilder(
+    column: $table.billManualDiscount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get manualDiscount => $composableBuilder(
+    column: $table.manualDiscount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get billManualDiscountReason => $composableBuilder(
+    column: $table.billManualDiscountReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get manualDiscountApprovedByUid => $composableBuilder(
+    column: $table.manualDiscountApprovedByUid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get manualDiscountApprovedByName =>
+      $composableBuilder(
+        column: $table.manualDiscountApprovedByName,
+        builder: (column) => ColumnOrderings(column),
+      );
+
+  ColumnOrderings<String> get couponCode => $composableBuilder(
+    column: $table.couponCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get couponCampaignId => $composableBuilder(
+    column: $table.couponCampaignId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get couponName => $composableBuilder(
+    column: $table.couponName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get couponDiscount => $composableBuilder(
+    column: $table.couponDiscount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
@@ -14615,6 +20819,77 @@ class $$SalesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get customerGroup => $composableBuilder(
+    column: $table.customerGroup,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get promoDiscount => $composableBuilder(
+    column: $table.promoDiscount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get appliedPromotionsJson => $composableBuilder(
+    column: $table.appliedPromotionsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get subtotalAmount => $composableBuilder(
+    column: $table.subtotalAmount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get lineManualDiscount => $composableBuilder(
+    column: $table.lineManualDiscount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get billManualDiscount => $composableBuilder(
+    column: $table.billManualDiscount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get manualDiscount => $composableBuilder(
+    column: $table.manualDiscount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get billManualDiscountReason => $composableBuilder(
+    column: $table.billManualDiscountReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get manualDiscountApprovedByUid => $composableBuilder(
+    column: $table.manualDiscountApprovedByUid,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get manualDiscountApprovedByName =>
+      $composableBuilder(
+        column: $table.manualDiscountApprovedByName,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get couponCode => $composableBuilder(
+    column: $table.couponCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get couponCampaignId => $composableBuilder(
+    column: $table.couponCampaignId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get couponName => $composableBuilder(
+    column: $table.couponName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get couponDiscount => $composableBuilder(
+    column: $table.couponDiscount,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
@@ -14702,6 +20977,22 @@ class $$SalesTableTableManager
                 Value<double> pointsDiscount = const Value.absent(),
                 Value<int?> earnBahtPerPoint = const Value.absent(),
                 Value<int?> redeemBahtPerPoint = const Value.absent(),
+                Value<String?> customerGroup = const Value.absent(),
+                Value<double> promoDiscount = const Value.absent(),
+                Value<String> appliedPromotionsJson = const Value.absent(),
+                Value<double> subtotalAmount = const Value.absent(),
+                Value<double> lineManualDiscount = const Value.absent(),
+                Value<double> billManualDiscount = const Value.absent(),
+                Value<double> manualDiscount = const Value.absent(),
+                Value<String?> billManualDiscountReason = const Value.absent(),
+                Value<String?> manualDiscountApprovedByUid =
+                    const Value.absent(),
+                Value<String?> manualDiscountApprovedByName =
+                    const Value.absent(),
+                Value<String?> couponCode = const Value.absent(),
+                Value<String?> couponCampaignId = const Value.absent(),
+                Value<String?> couponName = const Value.absent(),
+                Value<double> couponDiscount = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
@@ -14727,6 +21018,20 @@ class $$SalesTableTableManager
                 pointsDiscount: pointsDiscount,
                 earnBahtPerPoint: earnBahtPerPoint,
                 redeemBahtPerPoint: redeemBahtPerPoint,
+                customerGroup: customerGroup,
+                promoDiscount: promoDiscount,
+                appliedPromotionsJson: appliedPromotionsJson,
+                subtotalAmount: subtotalAmount,
+                lineManualDiscount: lineManualDiscount,
+                billManualDiscount: billManualDiscount,
+                manualDiscount: manualDiscount,
+                billManualDiscountReason: billManualDiscountReason,
+                manualDiscountApprovedByUid: manualDiscountApprovedByUid,
+                manualDiscountApprovedByName: manualDiscountApprovedByName,
+                couponCode: couponCode,
+                couponCampaignId: couponCampaignId,
+                couponName: couponName,
+                couponDiscount: couponDiscount,
                 status: status,
                 createdAt: createdAt,
                 syncStatus: syncStatus,
@@ -14754,6 +21059,22 @@ class $$SalesTableTableManager
                 Value<double> pointsDiscount = const Value.absent(),
                 Value<int?> earnBahtPerPoint = const Value.absent(),
                 Value<int?> redeemBahtPerPoint = const Value.absent(),
+                Value<String?> customerGroup = const Value.absent(),
+                Value<double> promoDiscount = const Value.absent(),
+                Value<String> appliedPromotionsJson = const Value.absent(),
+                Value<double> subtotalAmount = const Value.absent(),
+                Value<double> lineManualDiscount = const Value.absent(),
+                Value<double> billManualDiscount = const Value.absent(),
+                Value<double> manualDiscount = const Value.absent(),
+                Value<String?> billManualDiscountReason = const Value.absent(),
+                Value<String?> manualDiscountApprovedByUid =
+                    const Value.absent(),
+                Value<String?> manualDiscountApprovedByName =
+                    const Value.absent(),
+                Value<String?> couponCode = const Value.absent(),
+                Value<String?> couponCampaignId = const Value.absent(),
+                Value<String?> couponName = const Value.absent(),
+                Value<double> couponDiscount = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 required DateTime createdAt,
                 Value<String> syncStatus = const Value.absent(),
@@ -14779,6 +21100,20 @@ class $$SalesTableTableManager
                 pointsDiscount: pointsDiscount,
                 earnBahtPerPoint: earnBahtPerPoint,
                 redeemBahtPerPoint: redeemBahtPerPoint,
+                customerGroup: customerGroup,
+                promoDiscount: promoDiscount,
+                appliedPromotionsJson: appliedPromotionsJson,
+                subtotalAmount: subtotalAmount,
+                lineManualDiscount: lineManualDiscount,
+                billManualDiscount: billManualDiscount,
+                manualDiscount: manualDiscount,
+                billManualDiscountReason: billManualDiscountReason,
+                manualDiscountApprovedByUid: manualDiscountApprovedByUid,
+                manualDiscountApprovedByName: manualDiscountApprovedByName,
+                couponCode: couponCode,
+                couponCampaignId: couponCampaignId,
+                couponName: couponName,
+                couponDiscount: couponDiscount,
                 status: status,
                 createdAt: createdAt,
                 syncStatus: syncStatus,
@@ -14841,6 +21176,10 @@ typedef $$SaleItemsTableCreateCompanionBuilder =
       required double unitPrice,
       required int quantity,
       required double subtotal,
+      Value<double> manualDiscount,
+      Value<String?> manualDiscountReason,
+      Value<String?> manualDiscountKind,
+      Value<double> manualDiscountValue,
       Value<bool> isVatable,
       Value<int> rowid,
     });
@@ -14854,6 +21193,10 @@ typedef $$SaleItemsTableUpdateCompanionBuilder =
       Value<double> unitPrice,
       Value<int> quantity,
       Value<double> subtotal,
+      Value<double> manualDiscount,
+      Value<String?> manualDiscountReason,
+      Value<String?> manualDiscountKind,
+      Value<double> manualDiscountValue,
       Value<bool> isVatable,
       Value<int> rowid,
     });
@@ -14933,6 +21276,26 @@ class $$SaleItemsTableFilterComposer
 
   ColumnFilters<double> get subtotal => $composableBuilder(
     column: $table.subtotal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get manualDiscount => $composableBuilder(
+    column: $table.manualDiscount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get manualDiscountReason => $composableBuilder(
+    column: $table.manualDiscountReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get manualDiscountKind => $composableBuilder(
+    column: $table.manualDiscountKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get manualDiscountValue => $composableBuilder(
+    column: $table.manualDiscountValue,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15027,6 +21390,26 @@ class $$SaleItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get manualDiscount => $composableBuilder(
+    column: $table.manualDiscount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get manualDiscountReason => $composableBuilder(
+    column: $table.manualDiscountReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get manualDiscountKind => $composableBuilder(
+    column: $table.manualDiscountKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get manualDiscountValue => $composableBuilder(
+    column: $table.manualDiscountValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isVatable => $composableBuilder(
     column: $table.isVatable,
     builder: (column) => ColumnOrderings(column),
@@ -15107,6 +21490,26 @@ class $$SaleItemsTableAnnotationComposer
 
   GeneratedColumn<double> get subtotal =>
       $composableBuilder(column: $table.subtotal, builder: (column) => column);
+
+  GeneratedColumn<double> get manualDiscount => $composableBuilder(
+    column: $table.manualDiscount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get manualDiscountReason => $composableBuilder(
+    column: $table.manualDiscountReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get manualDiscountKind => $composableBuilder(
+    column: $table.manualDiscountKind,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get manualDiscountValue => $composableBuilder(
+    column: $table.manualDiscountValue,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get isVatable =>
       $composableBuilder(column: $table.isVatable, builder: (column) => column);
@@ -15194,6 +21597,10 @@ class $$SaleItemsTableTableManager
                 Value<double> unitPrice = const Value.absent(),
                 Value<int> quantity = const Value.absent(),
                 Value<double> subtotal = const Value.absent(),
+                Value<double> manualDiscount = const Value.absent(),
+                Value<String?> manualDiscountReason = const Value.absent(),
+                Value<String?> manualDiscountKind = const Value.absent(),
+                Value<double> manualDiscountValue = const Value.absent(),
                 Value<bool> isVatable = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SaleItemsCompanion(
@@ -15205,6 +21612,10 @@ class $$SaleItemsTableTableManager
                 unitPrice: unitPrice,
                 quantity: quantity,
                 subtotal: subtotal,
+                manualDiscount: manualDiscount,
+                manualDiscountReason: manualDiscountReason,
+                manualDiscountKind: manualDiscountKind,
+                manualDiscountValue: manualDiscountValue,
                 isVatable: isVatable,
                 rowid: rowid,
               ),
@@ -15218,6 +21629,10 @@ class $$SaleItemsTableTableManager
                 required double unitPrice,
                 required int quantity,
                 required double subtotal,
+                Value<double> manualDiscount = const Value.absent(),
+                Value<String?> manualDiscountReason = const Value.absent(),
+                Value<String?> manualDiscountKind = const Value.absent(),
+                Value<double> manualDiscountValue = const Value.absent(),
                 Value<bool> isVatable = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SaleItemsCompanion.insert(
@@ -15229,6 +21644,10 @@ class $$SaleItemsTableTableManager
                 unitPrice: unitPrice,
                 quantity: quantity,
                 subtotal: subtotal,
+                manualDiscount: manualDiscount,
+                manualDiscountReason: manualDiscountReason,
+                manualDiscountKind: manualDiscountKind,
+                manualDiscountValue: manualDiscountValue,
                 isVatable: isVatable,
                 rowid: rowid,
               ),
@@ -16422,6 +22841,311 @@ typedef $$SyncLogsTableProcessedTableManager =
       SyncLog,
       PrefetchHooks Function()
     >;
+typedef $$SyncHistoryItemsTableCreateCompanionBuilder =
+    SyncHistoryItemsCompanion Function({
+      required String id,
+      required String bucketId,
+      required String entityType,
+      required String entityId,
+      required String title,
+      Value<String?> subtitle,
+      required String direction,
+      required String status,
+      Value<String?> errorMessage,
+      required DateTime syncedAt,
+      Value<int> rowid,
+    });
+typedef $$SyncHistoryItemsTableUpdateCompanionBuilder =
+    SyncHistoryItemsCompanion Function({
+      Value<String> id,
+      Value<String> bucketId,
+      Value<String> entityType,
+      Value<String> entityId,
+      Value<String> title,
+      Value<String?> subtitle,
+      Value<String> direction,
+      Value<String> status,
+      Value<String?> errorMessage,
+      Value<DateTime> syncedAt,
+      Value<int> rowid,
+    });
+
+class $$SyncHistoryItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncHistoryItemsTable> {
+  $$SyncHistoryItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bucketId => $composableBuilder(
+    column: $table.bucketId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subtitle => $composableBuilder(
+    column: $table.subtitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get direction => $composableBuilder(
+    column: $table.direction,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get errorMessage => $composableBuilder(
+    column: $table.errorMessage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncHistoryItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncHistoryItemsTable> {
+  $$SyncHistoryItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bucketId => $composableBuilder(
+    column: $table.bucketId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subtitle => $composableBuilder(
+    column: $table.subtitle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get direction => $composableBuilder(
+    column: $table.direction,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get errorMessage => $composableBuilder(
+    column: $table.errorMessage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncHistoryItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncHistoryItemsTable> {
+  $$SyncHistoryItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get bucketId =>
+      $composableBuilder(column: $table.bucketId, builder: (column) => column);
+
+  GeneratedColumn<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get entityId =>
+      $composableBuilder(column: $table.entityId, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get subtitle =>
+      $composableBuilder(column: $table.subtitle, builder: (column) => column);
+
+  GeneratedColumn<String> get direction =>
+      $composableBuilder(column: $table.direction, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get errorMessage => $composableBuilder(
+    column: $table.errorMessage,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get syncedAt =>
+      $composableBuilder(column: $table.syncedAt, builder: (column) => column);
+}
+
+class $$SyncHistoryItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncHistoryItemsTable,
+          SyncHistoryItem,
+          $$SyncHistoryItemsTableFilterComposer,
+          $$SyncHistoryItemsTableOrderingComposer,
+          $$SyncHistoryItemsTableAnnotationComposer,
+          $$SyncHistoryItemsTableCreateCompanionBuilder,
+          $$SyncHistoryItemsTableUpdateCompanionBuilder,
+          (
+            SyncHistoryItem,
+            BaseReferences<
+              _$AppDatabase,
+              $SyncHistoryItemsTable,
+              SyncHistoryItem
+            >,
+          ),
+          SyncHistoryItem,
+          PrefetchHooks Function()
+        > {
+  $$SyncHistoryItemsTableTableManager(
+    _$AppDatabase db,
+    $SyncHistoryItemsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncHistoryItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncHistoryItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncHistoryItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> bucketId = const Value.absent(),
+                Value<String> entityType = const Value.absent(),
+                Value<String> entityId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> subtitle = const Value.absent(),
+                Value<String> direction = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> errorMessage = const Value.absent(),
+                Value<DateTime> syncedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncHistoryItemsCompanion(
+                id: id,
+                bucketId: bucketId,
+                entityType: entityType,
+                entityId: entityId,
+                title: title,
+                subtitle: subtitle,
+                direction: direction,
+                status: status,
+                errorMessage: errorMessage,
+                syncedAt: syncedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String bucketId,
+                required String entityType,
+                required String entityId,
+                required String title,
+                Value<String?> subtitle = const Value.absent(),
+                required String direction,
+                required String status,
+                Value<String?> errorMessage = const Value.absent(),
+                required DateTime syncedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SyncHistoryItemsCompanion.insert(
+                id: id,
+                bucketId: bucketId,
+                entityType: entityType,
+                entityId: entityId,
+                title: title,
+                subtitle: subtitle,
+                direction: direction,
+                status: status,
+                errorMessage: errorMessage,
+                syncedAt: syncedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncHistoryItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncHistoryItemsTable,
+      SyncHistoryItem,
+      $$SyncHistoryItemsTableFilterComposer,
+      $$SyncHistoryItemsTableOrderingComposer,
+      $$SyncHistoryItemsTableAnnotationComposer,
+      $$SyncHistoryItemsTableCreateCompanionBuilder,
+      $$SyncHistoryItemsTableUpdateCompanionBuilder,
+      (
+        SyncHistoryItem,
+        BaseReferences<_$AppDatabase, $SyncHistoryItemsTable, SyncHistoryItem>,
+      ),
+      SyncHistoryItem,
+      PrefetchHooks Function()
+    >;
 typedef $$StaffTableCreateCompanionBuilder =
     StaffCompanion Function({
       required String id,
@@ -16644,6 +23368,7 @@ typedef $$CustomersTableCreateCompanionBuilder =
       Value<String> note,
       Value<bool> isActive,
       Value<int> pointsBalance,
+      Value<String> customerGroup,
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<String> syncStatus,
@@ -16659,6 +23384,7 @@ typedef $$CustomersTableUpdateCompanionBuilder =
       Value<String> note,
       Value<bool> isActive,
       Value<int> pointsBalance,
+      Value<String> customerGroup,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<String> syncStatus,
@@ -16711,6 +23437,11 @@ class $$CustomersTableFilterComposer
 
   ColumnFilters<int> get pointsBalance => $composableBuilder(
     column: $table.pointsBalance,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customerGroup => $composableBuilder(
+    column: $table.customerGroup,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -16779,6 +23510,11 @@ class $$CustomersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get customerGroup => $composableBuilder(
+    column: $table.customerGroup,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -16830,6 +23566,11 @@ class $$CustomersTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get customerGroup => $composableBuilder(
+    column: $table.customerGroup,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -16878,6 +23619,7 @@ class $$CustomersTableTableManager
                 Value<String> note = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<int> pointsBalance = const Value.absent(),
+                Value<String> customerGroup = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
@@ -16891,6 +23633,7 @@ class $$CustomersTableTableManager
                 note: note,
                 isActive: isActive,
                 pointsBalance: pointsBalance,
+                customerGroup: customerGroup,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 syncStatus: syncStatus,
@@ -16906,6 +23649,7 @@ class $$CustomersTableTableManager
                 Value<String> note = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<int> pointsBalance = const Value.absent(),
+                Value<String> customerGroup = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<String> syncStatus = const Value.absent(),
@@ -16919,6 +23663,7 @@ class $$CustomersTableTableManager
                 note: note,
                 isActive: isActive,
                 pointsBalance: pointsBalance,
+                customerGroup: customerGroup,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 syncStatus: syncStatus,
@@ -17198,6 +23943,292 @@ typedef $$LoyaltySettingsTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $LoyaltySettingsTable, LoyaltySetting>,
       ),
       LoyaltySetting,
+      PrefetchHooks Function()
+    >;
+typedef $$ManualDiscountSettingsTableCreateCompanionBuilder =
+    ManualDiscountSettingsCompanion Function({
+      required String id,
+      Value<bool> enabled,
+      Value<bool> requireReason,
+      Value<double> cashierMaxLine,
+      Value<double> cashierMaxBill,
+      Value<double> cashierMaxTotal,
+      Value<DateTime?> updatedAt,
+      Value<String> syncStatus,
+      Value<int> rowid,
+    });
+typedef $$ManualDiscountSettingsTableUpdateCompanionBuilder =
+    ManualDiscountSettingsCompanion Function({
+      Value<String> id,
+      Value<bool> enabled,
+      Value<bool> requireReason,
+      Value<double> cashierMaxLine,
+      Value<double> cashierMaxBill,
+      Value<double> cashierMaxTotal,
+      Value<DateTime?> updatedAt,
+      Value<String> syncStatus,
+      Value<int> rowid,
+    });
+
+class $$ManualDiscountSettingsTableFilterComposer
+    extends Composer<_$AppDatabase, $ManualDiscountSettingsTable> {
+  $$ManualDiscountSettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get requireReason => $composableBuilder(
+    column: $table.requireReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get cashierMaxLine => $composableBuilder(
+    column: $table.cashierMaxLine,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get cashierMaxBill => $composableBuilder(
+    column: $table.cashierMaxBill,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get cashierMaxTotal => $composableBuilder(
+    column: $table.cashierMaxTotal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ManualDiscountSettingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ManualDiscountSettingsTable> {
+  $$ManualDiscountSettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get requireReason => $composableBuilder(
+    column: $table.requireReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get cashierMaxLine => $composableBuilder(
+    column: $table.cashierMaxLine,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get cashierMaxBill => $composableBuilder(
+    column: $table.cashierMaxBill,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get cashierMaxTotal => $composableBuilder(
+    column: $table.cashierMaxTotal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ManualDiscountSettingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ManualDiscountSettingsTable> {
+  $$ManualDiscountSettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<bool> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<bool> get requireReason => $composableBuilder(
+    column: $table.requireReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get cashierMaxLine => $composableBuilder(
+    column: $table.cashierMaxLine,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get cashierMaxBill => $composableBuilder(
+    column: $table.cashierMaxBill,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get cashierMaxTotal => $composableBuilder(
+    column: $table.cashierMaxTotal,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+}
+
+class $$ManualDiscountSettingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ManualDiscountSettingsTable,
+          ManualDiscountSetting,
+          $$ManualDiscountSettingsTableFilterComposer,
+          $$ManualDiscountSettingsTableOrderingComposer,
+          $$ManualDiscountSettingsTableAnnotationComposer,
+          $$ManualDiscountSettingsTableCreateCompanionBuilder,
+          $$ManualDiscountSettingsTableUpdateCompanionBuilder,
+          (
+            ManualDiscountSetting,
+            BaseReferences<
+              _$AppDatabase,
+              $ManualDiscountSettingsTable,
+              ManualDiscountSetting
+            >,
+          ),
+          ManualDiscountSetting,
+          PrefetchHooks Function()
+        > {
+  $$ManualDiscountSettingsTableTableManager(
+    _$AppDatabase db,
+    $ManualDiscountSettingsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ManualDiscountSettingsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$ManualDiscountSettingsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ManualDiscountSettingsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<bool> enabled = const Value.absent(),
+                Value<bool> requireReason = const Value.absent(),
+                Value<double> cashierMaxLine = const Value.absent(),
+                Value<double> cashierMaxBill = const Value.absent(),
+                Value<double> cashierMaxTotal = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ManualDiscountSettingsCompanion(
+                id: id,
+                enabled: enabled,
+                requireReason: requireReason,
+                cashierMaxLine: cashierMaxLine,
+                cashierMaxBill: cashierMaxBill,
+                cashierMaxTotal: cashierMaxTotal,
+                updatedAt: updatedAt,
+                syncStatus: syncStatus,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<bool> enabled = const Value.absent(),
+                Value<bool> requireReason = const Value.absent(),
+                Value<double> cashierMaxLine = const Value.absent(),
+                Value<double> cashierMaxBill = const Value.absent(),
+                Value<double> cashierMaxTotal = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ManualDiscountSettingsCompanion.insert(
+                id: id,
+                enabled: enabled,
+                requireReason: requireReason,
+                cashierMaxLine: cashierMaxLine,
+                cashierMaxBill: cashierMaxBill,
+                cashierMaxTotal: cashierMaxTotal,
+                updatedAt: updatedAt,
+                syncStatus: syncStatus,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ManualDiscountSettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ManualDiscountSettingsTable,
+      ManualDiscountSetting,
+      $$ManualDiscountSettingsTableFilterComposer,
+      $$ManualDiscountSettingsTableOrderingComposer,
+      $$ManualDiscountSettingsTableAnnotationComposer,
+      $$ManualDiscountSettingsTableCreateCompanionBuilder,
+      $$ManualDiscountSettingsTableUpdateCompanionBuilder,
+      (
+        ManualDiscountSetting,
+        BaseReferences<
+          _$AppDatabase,
+          $ManualDiscountSettingsTable,
+          ManualDiscountSetting
+        >,
+      ),
+      ManualDiscountSetting,
       PrefetchHooks Function()
     >;
 typedef $$MoneyServiceSettingsTableCreateCompanionBuilder =
@@ -17936,6 +24967,1811 @@ typedef $$MoneyServiceOrdersTableProcessedTableManager =
       MoneyServiceOrder,
       PrefetchHooks Function()
     >;
+typedef $$PromotionsTableCreateCompanionBuilder =
+    PromotionsCompanion Function({
+      required String id,
+      required String name,
+      Value<bool> isActive,
+      Value<DateTime?> startsAt,
+      Value<DateTime?> endsAt,
+      required String kind,
+      Value<String?> customerGroup,
+      Value<String?> productId,
+      Value<String?> categoryId,
+      required String discountType,
+      Value<int?> amountSatang,
+      Value<int?> percent,
+      Value<int?> specialPriceSatang,
+      Value<int?> minSpendSatang,
+      required DateTime updatedAt,
+      Value<String> syncStatus,
+      Value<int> rowid,
+    });
+typedef $$PromotionsTableUpdateCompanionBuilder =
+    PromotionsCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<bool> isActive,
+      Value<DateTime?> startsAt,
+      Value<DateTime?> endsAt,
+      Value<String> kind,
+      Value<String?> customerGroup,
+      Value<String?> productId,
+      Value<String?> categoryId,
+      Value<String> discountType,
+      Value<int?> amountSatang,
+      Value<int?> percent,
+      Value<int?> specialPriceSatang,
+      Value<int?> minSpendSatang,
+      Value<DateTime> updatedAt,
+      Value<String> syncStatus,
+      Value<int> rowid,
+    });
+
+class $$PromotionsTableFilterComposer
+    extends Composer<_$AppDatabase, $PromotionsTable> {
+  $$PromotionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startsAt => $composableBuilder(
+    column: $table.startsAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endsAt => $composableBuilder(
+    column: $table.endsAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customerGroup => $composableBuilder(
+    column: $table.customerGroup,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get discountType => $composableBuilder(
+    column: $table.discountType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountSatang => $composableBuilder(
+    column: $table.amountSatang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get percent => $composableBuilder(
+    column: $table.percent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get specialPriceSatang => $composableBuilder(
+    column: $table.specialPriceSatang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minSpendSatang => $composableBuilder(
+    column: $table.minSpendSatang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PromotionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PromotionsTable> {
+  $$PromotionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startsAt => $composableBuilder(
+    column: $table.startsAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endsAt => $composableBuilder(
+    column: $table.endsAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get customerGroup => $composableBuilder(
+    column: $table.customerGroup,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get discountType => $composableBuilder(
+    column: $table.discountType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountSatang => $composableBuilder(
+    column: $table.amountSatang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get percent => $composableBuilder(
+    column: $table.percent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get specialPriceSatang => $composableBuilder(
+    column: $table.specialPriceSatang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minSpendSatang => $composableBuilder(
+    column: $table.minSpendSatang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PromotionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PromotionsTable> {
+  $$PromotionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startsAt =>
+      $composableBuilder(column: $table.startsAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get endsAt =>
+      $composableBuilder(column: $table.endsAt, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get customerGroup => $composableBuilder(
+    column: $table.customerGroup,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get discountType => $composableBuilder(
+    column: $table.discountType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get amountSatang => $composableBuilder(
+    column: $table.amountSatang,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get percent =>
+      $composableBuilder(column: $table.percent, builder: (column) => column);
+
+  GeneratedColumn<int> get specialPriceSatang => $composableBuilder(
+    column: $table.specialPriceSatang,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get minSpendSatang => $composableBuilder(
+    column: $table.minSpendSatang,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+}
+
+class $$PromotionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PromotionsTable,
+          Promotion,
+          $$PromotionsTableFilterComposer,
+          $$PromotionsTableOrderingComposer,
+          $$PromotionsTableAnnotationComposer,
+          $$PromotionsTableCreateCompanionBuilder,
+          $$PromotionsTableUpdateCompanionBuilder,
+          (
+            Promotion,
+            BaseReferences<_$AppDatabase, $PromotionsTable, Promotion>,
+          ),
+          Promotion,
+          PrefetchHooks Function()
+        > {
+  $$PromotionsTableTableManager(_$AppDatabase db, $PromotionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PromotionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PromotionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PromotionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<DateTime?> startsAt = const Value.absent(),
+                Value<DateTime?> endsAt = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String?> customerGroup = const Value.absent(),
+                Value<String?> productId = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<String> discountType = const Value.absent(),
+                Value<int?> amountSatang = const Value.absent(),
+                Value<int?> percent = const Value.absent(),
+                Value<int?> specialPriceSatang = const Value.absent(),
+                Value<int?> minSpendSatang = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PromotionsCompanion(
+                id: id,
+                name: name,
+                isActive: isActive,
+                startsAt: startsAt,
+                endsAt: endsAt,
+                kind: kind,
+                customerGroup: customerGroup,
+                productId: productId,
+                categoryId: categoryId,
+                discountType: discountType,
+                amountSatang: amountSatang,
+                percent: percent,
+                specialPriceSatang: specialPriceSatang,
+                minSpendSatang: minSpendSatang,
+                updatedAt: updatedAt,
+                syncStatus: syncStatus,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<bool> isActive = const Value.absent(),
+                Value<DateTime?> startsAt = const Value.absent(),
+                Value<DateTime?> endsAt = const Value.absent(),
+                required String kind,
+                Value<String?> customerGroup = const Value.absent(),
+                Value<String?> productId = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                required String discountType,
+                Value<int?> amountSatang = const Value.absent(),
+                Value<int?> percent = const Value.absent(),
+                Value<int?> specialPriceSatang = const Value.absent(),
+                Value<int?> minSpendSatang = const Value.absent(),
+                required DateTime updatedAt,
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PromotionsCompanion.insert(
+                id: id,
+                name: name,
+                isActive: isActive,
+                startsAt: startsAt,
+                endsAt: endsAt,
+                kind: kind,
+                customerGroup: customerGroup,
+                productId: productId,
+                categoryId: categoryId,
+                discountType: discountType,
+                amountSatang: amountSatang,
+                percent: percent,
+                specialPriceSatang: specialPriceSatang,
+                minSpendSatang: minSpendSatang,
+                updatedAt: updatedAt,
+                syncStatus: syncStatus,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PromotionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PromotionsTable,
+      Promotion,
+      $$PromotionsTableFilterComposer,
+      $$PromotionsTableOrderingComposer,
+      $$PromotionsTableAnnotationComposer,
+      $$PromotionsTableCreateCompanionBuilder,
+      $$PromotionsTableUpdateCompanionBuilder,
+      (Promotion, BaseReferences<_$AppDatabase, $PromotionsTable, Promotion>),
+      Promotion,
+      PrefetchHooks Function()
+    >;
+typedef $$CouponCampaignsTableCreateCompanionBuilder =
+    CouponCampaignsCompanion Function({
+      required String id,
+      required String name,
+      Value<bool> isActive,
+      Value<DateTime?> startsAt,
+      Value<DateTime?> endsAt,
+      required String codeMode,
+      Value<String?> sharedCode,
+      required String audience,
+      Value<String?> customerGroup,
+      Value<String?> assignedCustomerId,
+      required String scope,
+      Value<String?> productId,
+      Value<String?> categoryId,
+      required String discountType,
+      Value<int?> amountSatang,
+      Value<int?> percent,
+      Value<int?> maxDiscountSatang,
+      Value<int?> minSpendSatang,
+      Value<int?> maxUses,
+      Value<int?> maxUsesPerCustomer,
+      required DateTime updatedAt,
+      Value<String> syncStatus,
+      Value<int> rowid,
+    });
+typedef $$CouponCampaignsTableUpdateCompanionBuilder =
+    CouponCampaignsCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<bool> isActive,
+      Value<DateTime?> startsAt,
+      Value<DateTime?> endsAt,
+      Value<String> codeMode,
+      Value<String?> sharedCode,
+      Value<String> audience,
+      Value<String?> customerGroup,
+      Value<String?> assignedCustomerId,
+      Value<String> scope,
+      Value<String?> productId,
+      Value<String?> categoryId,
+      Value<String> discountType,
+      Value<int?> amountSatang,
+      Value<int?> percent,
+      Value<int?> maxDiscountSatang,
+      Value<int?> minSpendSatang,
+      Value<int?> maxUses,
+      Value<int?> maxUsesPerCustomer,
+      Value<DateTime> updatedAt,
+      Value<String> syncStatus,
+      Value<int> rowid,
+    });
+
+class $$CouponCampaignsTableFilterComposer
+    extends Composer<_$AppDatabase, $CouponCampaignsTable> {
+  $$CouponCampaignsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startsAt => $composableBuilder(
+    column: $table.startsAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endsAt => $composableBuilder(
+    column: $table.endsAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get codeMode => $composableBuilder(
+    column: $table.codeMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sharedCode => $composableBuilder(
+    column: $table.sharedCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get audience => $composableBuilder(
+    column: $table.audience,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customerGroup => $composableBuilder(
+    column: $table.customerGroup,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get assignedCustomerId => $composableBuilder(
+    column: $table.assignedCustomerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get discountType => $composableBuilder(
+    column: $table.discountType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountSatang => $composableBuilder(
+    column: $table.amountSatang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get percent => $composableBuilder(
+    column: $table.percent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get maxDiscountSatang => $composableBuilder(
+    column: $table.maxDiscountSatang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minSpendSatang => $composableBuilder(
+    column: $table.minSpendSatang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get maxUses => $composableBuilder(
+    column: $table.maxUses,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get maxUsesPerCustomer => $composableBuilder(
+    column: $table.maxUsesPerCustomer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CouponCampaignsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CouponCampaignsTable> {
+  $$CouponCampaignsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startsAt => $composableBuilder(
+    column: $table.startsAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endsAt => $composableBuilder(
+    column: $table.endsAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get codeMode => $composableBuilder(
+    column: $table.codeMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sharedCode => $composableBuilder(
+    column: $table.sharedCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get audience => $composableBuilder(
+    column: $table.audience,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get customerGroup => $composableBuilder(
+    column: $table.customerGroup,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get assignedCustomerId => $composableBuilder(
+    column: $table.assignedCustomerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get discountType => $composableBuilder(
+    column: $table.discountType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountSatang => $composableBuilder(
+    column: $table.amountSatang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get percent => $composableBuilder(
+    column: $table.percent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get maxDiscountSatang => $composableBuilder(
+    column: $table.maxDiscountSatang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minSpendSatang => $composableBuilder(
+    column: $table.minSpendSatang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get maxUses => $composableBuilder(
+    column: $table.maxUses,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get maxUsesPerCustomer => $composableBuilder(
+    column: $table.maxUsesPerCustomer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CouponCampaignsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CouponCampaignsTable> {
+  $$CouponCampaignsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startsAt =>
+      $composableBuilder(column: $table.startsAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get endsAt =>
+      $composableBuilder(column: $table.endsAt, builder: (column) => column);
+
+  GeneratedColumn<String> get codeMode =>
+      $composableBuilder(column: $table.codeMode, builder: (column) => column);
+
+  GeneratedColumn<String> get sharedCode => $composableBuilder(
+    column: $table.sharedCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get audience =>
+      $composableBuilder(column: $table.audience, builder: (column) => column);
+
+  GeneratedColumn<String> get customerGroup => $composableBuilder(
+    column: $table.customerGroup,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get assignedCustomerId => $composableBuilder(
+    column: $table.assignedCustomerId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get scope =>
+      $composableBuilder(column: $table.scope, builder: (column) => column);
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get discountType => $composableBuilder(
+    column: $table.discountType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get amountSatang => $composableBuilder(
+    column: $table.amountSatang,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get percent =>
+      $composableBuilder(column: $table.percent, builder: (column) => column);
+
+  GeneratedColumn<int> get maxDiscountSatang => $composableBuilder(
+    column: $table.maxDiscountSatang,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get minSpendSatang => $composableBuilder(
+    column: $table.minSpendSatang,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get maxUses =>
+      $composableBuilder(column: $table.maxUses, builder: (column) => column);
+
+  GeneratedColumn<int> get maxUsesPerCustomer => $composableBuilder(
+    column: $table.maxUsesPerCustomer,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+}
+
+class $$CouponCampaignsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CouponCampaignsTable,
+          CouponCampaign,
+          $$CouponCampaignsTableFilterComposer,
+          $$CouponCampaignsTableOrderingComposer,
+          $$CouponCampaignsTableAnnotationComposer,
+          $$CouponCampaignsTableCreateCompanionBuilder,
+          $$CouponCampaignsTableUpdateCompanionBuilder,
+          (
+            CouponCampaign,
+            BaseReferences<
+              _$AppDatabase,
+              $CouponCampaignsTable,
+              CouponCampaign
+            >,
+          ),
+          CouponCampaign,
+          PrefetchHooks Function()
+        > {
+  $$CouponCampaignsTableTableManager(
+    _$AppDatabase db,
+    $CouponCampaignsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CouponCampaignsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CouponCampaignsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CouponCampaignsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<DateTime?> startsAt = const Value.absent(),
+                Value<DateTime?> endsAt = const Value.absent(),
+                Value<String> codeMode = const Value.absent(),
+                Value<String?> sharedCode = const Value.absent(),
+                Value<String> audience = const Value.absent(),
+                Value<String?> customerGroup = const Value.absent(),
+                Value<String?> assignedCustomerId = const Value.absent(),
+                Value<String> scope = const Value.absent(),
+                Value<String?> productId = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<String> discountType = const Value.absent(),
+                Value<int?> amountSatang = const Value.absent(),
+                Value<int?> percent = const Value.absent(),
+                Value<int?> maxDiscountSatang = const Value.absent(),
+                Value<int?> minSpendSatang = const Value.absent(),
+                Value<int?> maxUses = const Value.absent(),
+                Value<int?> maxUsesPerCustomer = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CouponCampaignsCompanion(
+                id: id,
+                name: name,
+                isActive: isActive,
+                startsAt: startsAt,
+                endsAt: endsAt,
+                codeMode: codeMode,
+                sharedCode: sharedCode,
+                audience: audience,
+                customerGroup: customerGroup,
+                assignedCustomerId: assignedCustomerId,
+                scope: scope,
+                productId: productId,
+                categoryId: categoryId,
+                discountType: discountType,
+                amountSatang: amountSatang,
+                percent: percent,
+                maxDiscountSatang: maxDiscountSatang,
+                minSpendSatang: minSpendSatang,
+                maxUses: maxUses,
+                maxUsesPerCustomer: maxUsesPerCustomer,
+                updatedAt: updatedAt,
+                syncStatus: syncStatus,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<bool> isActive = const Value.absent(),
+                Value<DateTime?> startsAt = const Value.absent(),
+                Value<DateTime?> endsAt = const Value.absent(),
+                required String codeMode,
+                Value<String?> sharedCode = const Value.absent(),
+                required String audience,
+                Value<String?> customerGroup = const Value.absent(),
+                Value<String?> assignedCustomerId = const Value.absent(),
+                required String scope,
+                Value<String?> productId = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                required String discountType,
+                Value<int?> amountSatang = const Value.absent(),
+                Value<int?> percent = const Value.absent(),
+                Value<int?> maxDiscountSatang = const Value.absent(),
+                Value<int?> minSpendSatang = const Value.absent(),
+                Value<int?> maxUses = const Value.absent(),
+                Value<int?> maxUsesPerCustomer = const Value.absent(),
+                required DateTime updatedAt,
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CouponCampaignsCompanion.insert(
+                id: id,
+                name: name,
+                isActive: isActive,
+                startsAt: startsAt,
+                endsAt: endsAt,
+                codeMode: codeMode,
+                sharedCode: sharedCode,
+                audience: audience,
+                customerGroup: customerGroup,
+                assignedCustomerId: assignedCustomerId,
+                scope: scope,
+                productId: productId,
+                categoryId: categoryId,
+                discountType: discountType,
+                amountSatang: amountSatang,
+                percent: percent,
+                maxDiscountSatang: maxDiscountSatang,
+                minSpendSatang: minSpendSatang,
+                maxUses: maxUses,
+                maxUsesPerCustomer: maxUsesPerCustomer,
+                updatedAt: updatedAt,
+                syncStatus: syncStatus,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CouponCampaignsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CouponCampaignsTable,
+      CouponCampaign,
+      $$CouponCampaignsTableFilterComposer,
+      $$CouponCampaignsTableOrderingComposer,
+      $$CouponCampaignsTableAnnotationComposer,
+      $$CouponCampaignsTableCreateCompanionBuilder,
+      $$CouponCampaignsTableUpdateCompanionBuilder,
+      (
+        CouponCampaign,
+        BaseReferences<_$AppDatabase, $CouponCampaignsTable, CouponCampaign>,
+      ),
+      CouponCampaign,
+      PrefetchHooks Function()
+    >;
+typedef $$CouponsTableCreateCompanionBuilder =
+    CouponsCompanion Function({
+      required String code,
+      required String campaignId,
+      Value<String> status,
+      Value<String?> assignedCustomerId,
+      Value<String?> usedSaleId,
+      Value<DateTime?> usedAt,
+      Value<int> usedCount,
+      required DateTime updatedAt,
+      Value<String> syncStatus,
+      Value<int> rowid,
+    });
+typedef $$CouponsTableUpdateCompanionBuilder =
+    CouponsCompanion Function({
+      Value<String> code,
+      Value<String> campaignId,
+      Value<String> status,
+      Value<String?> assignedCustomerId,
+      Value<String?> usedSaleId,
+      Value<DateTime?> usedAt,
+      Value<int> usedCount,
+      Value<DateTime> updatedAt,
+      Value<String> syncStatus,
+      Value<int> rowid,
+    });
+
+class $$CouponsTableFilterComposer
+    extends Composer<_$AppDatabase, $CouponsTable> {
+  $$CouponsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get campaignId => $composableBuilder(
+    column: $table.campaignId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get assignedCustomerId => $composableBuilder(
+    column: $table.assignedCustomerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get usedSaleId => $composableBuilder(
+    column: $table.usedSaleId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get usedAt => $composableBuilder(
+    column: $table.usedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get usedCount => $composableBuilder(
+    column: $table.usedCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CouponsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CouponsTable> {
+  $$CouponsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get campaignId => $composableBuilder(
+    column: $table.campaignId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get assignedCustomerId => $composableBuilder(
+    column: $table.assignedCustomerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get usedSaleId => $composableBuilder(
+    column: $table.usedSaleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get usedAt => $composableBuilder(
+    column: $table.usedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get usedCount => $composableBuilder(
+    column: $table.usedCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CouponsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CouponsTable> {
+  $$CouponsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumn<String> get campaignId => $composableBuilder(
+    column: $table.campaignId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get assignedCustomerId => $composableBuilder(
+    column: $table.assignedCustomerId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get usedSaleId => $composableBuilder(
+    column: $table.usedSaleId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get usedAt =>
+      $composableBuilder(column: $table.usedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get usedCount =>
+      $composableBuilder(column: $table.usedCount, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+}
+
+class $$CouponsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CouponsTable,
+          Coupon,
+          $$CouponsTableFilterComposer,
+          $$CouponsTableOrderingComposer,
+          $$CouponsTableAnnotationComposer,
+          $$CouponsTableCreateCompanionBuilder,
+          $$CouponsTableUpdateCompanionBuilder,
+          (Coupon, BaseReferences<_$AppDatabase, $CouponsTable, Coupon>),
+          Coupon,
+          PrefetchHooks Function()
+        > {
+  $$CouponsTableTableManager(_$AppDatabase db, $CouponsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CouponsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CouponsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CouponsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> code = const Value.absent(),
+                Value<String> campaignId = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> assignedCustomerId = const Value.absent(),
+                Value<String?> usedSaleId = const Value.absent(),
+                Value<DateTime?> usedAt = const Value.absent(),
+                Value<int> usedCount = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CouponsCompanion(
+                code: code,
+                campaignId: campaignId,
+                status: status,
+                assignedCustomerId: assignedCustomerId,
+                usedSaleId: usedSaleId,
+                usedAt: usedAt,
+                usedCount: usedCount,
+                updatedAt: updatedAt,
+                syncStatus: syncStatus,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String code,
+                required String campaignId,
+                Value<String> status = const Value.absent(),
+                Value<String?> assignedCustomerId = const Value.absent(),
+                Value<String?> usedSaleId = const Value.absent(),
+                Value<DateTime?> usedAt = const Value.absent(),
+                Value<int> usedCount = const Value.absent(),
+                required DateTime updatedAt,
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CouponsCompanion.insert(
+                code: code,
+                campaignId: campaignId,
+                status: status,
+                assignedCustomerId: assignedCustomerId,
+                usedSaleId: usedSaleId,
+                usedAt: usedAt,
+                usedCount: usedCount,
+                updatedAt: updatedAt,
+                syncStatus: syncStatus,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CouponsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CouponsTable,
+      Coupon,
+      $$CouponsTableFilterComposer,
+      $$CouponsTableOrderingComposer,
+      $$CouponsTableAnnotationComposer,
+      $$CouponsTableCreateCompanionBuilder,
+      $$CouponsTableUpdateCompanionBuilder,
+      (Coupon, BaseReferences<_$AppDatabase, $CouponsTable, Coupon>),
+      Coupon,
+      PrefetchHooks Function()
+    >;
+typedef $$CouponRedemptionsTableCreateCompanionBuilder =
+    CouponRedemptionsCompanion Function({
+      required String id,
+      required String campaignId,
+      required String code,
+      required String customerId,
+      required String saleId,
+      required int discountSatang,
+      required String kind,
+      required DateTime createdAt,
+      Value<String> syncStatus,
+      Value<int> rowid,
+    });
+typedef $$CouponRedemptionsTableUpdateCompanionBuilder =
+    CouponRedemptionsCompanion Function({
+      Value<String> id,
+      Value<String> campaignId,
+      Value<String> code,
+      Value<String> customerId,
+      Value<String> saleId,
+      Value<int> discountSatang,
+      Value<String> kind,
+      Value<DateTime> createdAt,
+      Value<String> syncStatus,
+      Value<int> rowid,
+    });
+
+class $$CouponRedemptionsTableFilterComposer
+    extends Composer<_$AppDatabase, $CouponRedemptionsTable> {
+  $$CouponRedemptionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get campaignId => $composableBuilder(
+    column: $table.campaignId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customerId => $composableBuilder(
+    column: $table.customerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get saleId => $composableBuilder(
+    column: $table.saleId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get discountSatang => $composableBuilder(
+    column: $table.discountSatang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CouponRedemptionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CouponRedemptionsTable> {
+  $$CouponRedemptionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get campaignId => $composableBuilder(
+    column: $table.campaignId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get customerId => $composableBuilder(
+    column: $table.customerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get saleId => $composableBuilder(
+    column: $table.saleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get discountSatang => $composableBuilder(
+    column: $table.discountSatang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CouponRedemptionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CouponRedemptionsTable> {
+  $$CouponRedemptionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get campaignId => $composableBuilder(
+    column: $table.campaignId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumn<String> get customerId => $composableBuilder(
+    column: $table.customerId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get saleId =>
+      $composableBuilder(column: $table.saleId, builder: (column) => column);
+
+  GeneratedColumn<int> get discountSatang => $composableBuilder(
+    column: $table.discountSatang,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+}
+
+class $$CouponRedemptionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CouponRedemptionsTable,
+          CouponRedemption,
+          $$CouponRedemptionsTableFilterComposer,
+          $$CouponRedemptionsTableOrderingComposer,
+          $$CouponRedemptionsTableAnnotationComposer,
+          $$CouponRedemptionsTableCreateCompanionBuilder,
+          $$CouponRedemptionsTableUpdateCompanionBuilder,
+          (
+            CouponRedemption,
+            BaseReferences<
+              _$AppDatabase,
+              $CouponRedemptionsTable,
+              CouponRedemption
+            >,
+          ),
+          CouponRedemption,
+          PrefetchHooks Function()
+        > {
+  $$CouponRedemptionsTableTableManager(
+    _$AppDatabase db,
+    $CouponRedemptionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CouponRedemptionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CouponRedemptionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CouponRedemptionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> campaignId = const Value.absent(),
+                Value<String> code = const Value.absent(),
+                Value<String> customerId = const Value.absent(),
+                Value<String> saleId = const Value.absent(),
+                Value<int> discountSatang = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CouponRedemptionsCompanion(
+                id: id,
+                campaignId: campaignId,
+                code: code,
+                customerId: customerId,
+                saleId: saleId,
+                discountSatang: discountSatang,
+                kind: kind,
+                createdAt: createdAt,
+                syncStatus: syncStatus,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String campaignId,
+                required String code,
+                required String customerId,
+                required String saleId,
+                required int discountSatang,
+                required String kind,
+                required DateTime createdAt,
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CouponRedemptionsCompanion.insert(
+                id: id,
+                campaignId: campaignId,
+                code: code,
+                customerId: customerId,
+                saleId: saleId,
+                discountSatang: discountSatang,
+                kind: kind,
+                createdAt: createdAt,
+                syncStatus: syncStatus,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CouponRedemptionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CouponRedemptionsTable,
+      CouponRedemption,
+      $$CouponRedemptionsTableFilterComposer,
+      $$CouponRedemptionsTableOrderingComposer,
+      $$CouponRedemptionsTableAnnotationComposer,
+      $$CouponRedemptionsTableCreateCompanionBuilder,
+      $$CouponRedemptionsTableUpdateCompanionBuilder,
+      (
+        CouponRedemption,
+        BaseReferences<
+          _$AppDatabase,
+          $CouponRedemptionsTable,
+          CouponRedemption
+        >,
+      ),
+      CouponRedemption,
+      PrefetchHooks Function()
+    >;
+typedef $$ReceiptCouponSettingsTableCreateCompanionBuilder =
+    ReceiptCouponSettingsCompanion Function({
+      required String id,
+      Value<bool> enabled,
+      Value<String?> campaignId,
+      Value<double> minSpend,
+      Value<String> audience,
+      Value<String> headerText,
+      Value<DateTime?> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$ReceiptCouponSettingsTableUpdateCompanionBuilder =
+    ReceiptCouponSettingsCompanion Function({
+      Value<String> id,
+      Value<bool> enabled,
+      Value<String?> campaignId,
+      Value<double> minSpend,
+      Value<String> audience,
+      Value<String> headerText,
+      Value<DateTime?> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$ReceiptCouponSettingsTableFilterComposer
+    extends Composer<_$AppDatabase, $ReceiptCouponSettingsTable> {
+  $$ReceiptCouponSettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get campaignId => $composableBuilder(
+    column: $table.campaignId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get minSpend => $composableBuilder(
+    column: $table.minSpend,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get audience => $composableBuilder(
+    column: $table.audience,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get headerText => $composableBuilder(
+    column: $table.headerText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ReceiptCouponSettingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReceiptCouponSettingsTable> {
+  $$ReceiptCouponSettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get campaignId => $composableBuilder(
+    column: $table.campaignId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get minSpend => $composableBuilder(
+    column: $table.minSpend,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get audience => $composableBuilder(
+    column: $table.audience,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get headerText => $composableBuilder(
+    column: $table.headerText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ReceiptCouponSettingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReceiptCouponSettingsTable> {
+  $$ReceiptCouponSettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<bool> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<String> get campaignId => $composableBuilder(
+    column: $table.campaignId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get minSpend =>
+      $composableBuilder(column: $table.minSpend, builder: (column) => column);
+
+  GeneratedColumn<String> get audience =>
+      $composableBuilder(column: $table.audience, builder: (column) => column);
+
+  GeneratedColumn<String> get headerText => $composableBuilder(
+    column: $table.headerText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$ReceiptCouponSettingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ReceiptCouponSettingsTable,
+          ReceiptCouponSetting,
+          $$ReceiptCouponSettingsTableFilterComposer,
+          $$ReceiptCouponSettingsTableOrderingComposer,
+          $$ReceiptCouponSettingsTableAnnotationComposer,
+          $$ReceiptCouponSettingsTableCreateCompanionBuilder,
+          $$ReceiptCouponSettingsTableUpdateCompanionBuilder,
+          (
+            ReceiptCouponSetting,
+            BaseReferences<
+              _$AppDatabase,
+              $ReceiptCouponSettingsTable,
+              ReceiptCouponSetting
+            >,
+          ),
+          ReceiptCouponSetting,
+          PrefetchHooks Function()
+        > {
+  $$ReceiptCouponSettingsTableTableManager(
+    _$AppDatabase db,
+    $ReceiptCouponSettingsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReceiptCouponSettingsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$ReceiptCouponSettingsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ReceiptCouponSettingsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<bool> enabled = const Value.absent(),
+                Value<String?> campaignId = const Value.absent(),
+                Value<double> minSpend = const Value.absent(),
+                Value<String> audience = const Value.absent(),
+                Value<String> headerText = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReceiptCouponSettingsCompanion(
+                id: id,
+                enabled: enabled,
+                campaignId: campaignId,
+                minSpend: minSpend,
+                audience: audience,
+                headerText: headerText,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<bool> enabled = const Value.absent(),
+                Value<String?> campaignId = const Value.absent(),
+                Value<double> minSpend = const Value.absent(),
+                Value<String> audience = const Value.absent(),
+                Value<String> headerText = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReceiptCouponSettingsCompanion.insert(
+                id: id,
+                enabled: enabled,
+                campaignId: campaignId,
+                minSpend: minSpend,
+                audience: audience,
+                headerText: headerText,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ReceiptCouponSettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ReceiptCouponSettingsTable,
+      ReceiptCouponSetting,
+      $$ReceiptCouponSettingsTableFilterComposer,
+      $$ReceiptCouponSettingsTableOrderingComposer,
+      $$ReceiptCouponSettingsTableAnnotationComposer,
+      $$ReceiptCouponSettingsTableCreateCompanionBuilder,
+      $$ReceiptCouponSettingsTableUpdateCompanionBuilder,
+      (
+        ReceiptCouponSetting,
+        BaseReferences<
+          _$AppDatabase,
+          $ReceiptCouponSettingsTable,
+          ReceiptCouponSetting
+        >,
+      ),
+      ReceiptCouponSetting,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -17969,14 +26805,31 @@ class $AppDatabaseManager {
       $$SyncOutboxTableTableManager(_db, _db.syncOutbox);
   $$SyncLogsTableTableManager get syncLogs =>
       $$SyncLogsTableTableManager(_db, _db.syncLogs);
+  $$SyncHistoryItemsTableTableManager get syncHistoryItems =>
+      $$SyncHistoryItemsTableTableManager(_db, _db.syncHistoryItems);
   $$StaffTableTableManager get staff =>
       $$StaffTableTableManager(_db, _db.staff);
   $$CustomersTableTableManager get customers =>
       $$CustomersTableTableManager(_db, _db.customers);
   $$LoyaltySettingsTableTableManager get loyaltySettings =>
       $$LoyaltySettingsTableTableManager(_db, _db.loyaltySettings);
+  $$ManualDiscountSettingsTableTableManager get manualDiscountSettings =>
+      $$ManualDiscountSettingsTableTableManager(
+        _db,
+        _db.manualDiscountSettings,
+      );
   $$MoneyServiceSettingsTableTableManager get moneyServiceSettings =>
       $$MoneyServiceSettingsTableTableManager(_db, _db.moneyServiceSettings);
   $$MoneyServiceOrdersTableTableManager get moneyServiceOrders =>
       $$MoneyServiceOrdersTableTableManager(_db, _db.moneyServiceOrders);
+  $$PromotionsTableTableManager get promotions =>
+      $$PromotionsTableTableManager(_db, _db.promotions);
+  $$CouponCampaignsTableTableManager get couponCampaigns =>
+      $$CouponCampaignsTableTableManager(_db, _db.couponCampaigns);
+  $$CouponsTableTableManager get coupons =>
+      $$CouponsTableTableManager(_db, _db.coupons);
+  $$CouponRedemptionsTableTableManager get couponRedemptions =>
+      $$CouponRedemptionsTableTableManager(_db, _db.couponRedemptions);
+  $$ReceiptCouponSettingsTableTableManager get receiptCouponSettings =>
+      $$ReceiptCouponSettingsTableTableManager(_db, _db.receiptCouponSettings);
 }

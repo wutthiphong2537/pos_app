@@ -62,10 +62,7 @@ class SettingsSectionCard extends StatelessWidget {
               ],
             ],
           ),
-          if (child != null) ...[
-            SizedBox(height: AppSpacing.lg.h),
-            child!,
-          ],
+          if (child != null) ...[SizedBox(height: AppSpacing.lg.h), child!],
         ],
       ),
     );

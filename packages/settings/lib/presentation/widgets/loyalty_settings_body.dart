@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app_design_system/app_design_system.dart';
+import 'package:app_sync/app_sync.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:sales/sales.dart';
@@ -19,15 +20,21 @@ class _LoyaltySettingsBodyState extends State<LoyaltySettingsBody> {
   final _redeemController = TextEditingController(text: '1');
   var _loading = true;
   var _saving = false;
+  StreamSubscription<void>? _settingsSub;
 
   @override
   void initState() {
     super.initState();
     unawaited(_load());
+    _settingsSub = GetIt.I<SyncService>().settingsChangedStream.listen((_) {
+      if (_saving) return;
+      unawaited(_load());
+    });
   }
 
   @override
   void dispose() {
+    unawaited(_settingsSub?.cancel());
     _earnController.dispose();
     _redeemController.dispose();
     super.dispose();
@@ -64,9 +71,9 @@ class _LoyaltySettingsBodyState extends State<LoyaltySettingsBody> {
       );
     } on Object catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.toString())));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

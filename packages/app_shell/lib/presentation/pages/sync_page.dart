@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
 import '../widgets/sync_dashboard.dart';
+import 'sync_bucket_history_page.dart';
 
 class SyncPage extends StatefulWidget {
   const SyncPage({super.key});
@@ -53,11 +54,16 @@ class _SyncPageState extends State<SyncPage> {
                       bucketId: bucket.id,
                     ),
                   ),
+                  onTapBucket: (bucket) => unawaited(
+                    SyncBucketHistoryPage.open(context, bucket: bucket),
+                  ),
                 ),
-                if (overview.lastErrorMessage != null || !overview.isOnline) ...[
+                if (overview.lastErrorMessage != null ||
+                    !overview.isOnline) ...[
                   SizedBox(height: AppSpacing.md.h),
                   _HintCard(
-                    message: overview.lastErrorMessage ??
+                    message:
+                        overview.lastErrorMessage ??
                         'ออฟไลน์ — ขายได้ตามปกติ ข้อมูลจะส่งเมื่อมีเน็ต',
                     isError: overview.status == SyncStatus.error,
                   ),
@@ -100,10 +106,7 @@ class _SyncPageState extends State<SyncPage> {
 }
 
 class _HintCard extends StatelessWidget {
-  const _HintCard({
-    required this.message,
-    required this.isError,
-  });
+  const _HintCard({required this.message, required this.isError});
 
   final String message;
   final bool isError;
@@ -129,9 +132,7 @@ class _HintCard extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: AppTypography.bodyM.copyWith(
-                color: AppColors.onSurface,
-              ),
+              style: AppTypography.bodyM.copyWith(color: AppColors.onSurface),
             ),
           ),
         ],

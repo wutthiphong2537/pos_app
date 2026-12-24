@@ -8,10 +8,8 @@ import 'payment_settings_state.dart';
 @injectable
 class PaymentSettingsBloc
     extends Bloc<PaymentSettingsEvent, PaymentSettingsState> {
-  PaymentSettingsBloc(
-    this._getPromptPayIdUseCase,
-    this._savePromptPayIdUseCase,
-  ) : super(const PaymentSettingsInitial()) {
+  PaymentSettingsBloc(this._getPromptPayIdUseCase, this._savePromptPayIdUseCase)
+    : super(const PaymentSettingsInitial()) {
     on<PaymentSettingsStarted>(_onStarted);
     on<PaymentSettingsPromptPayChanged>(_onPromptPayChanged);
     on<PaymentSettingsSaved>(_onSaved);
@@ -55,19 +53,9 @@ class PaymentSettingsBloc
     emit(current.copyWith(isSaving: true, clearMessage: true));
     try {
       await _savePromptPayIdUseCase(current.promptPayId);
-      emit(
-        current.copyWith(
-          isSaving: false,
-          message: 'บันทึก PromptPay แล้ว',
-        ),
-      );
+      emit(current.copyWith(isSaving: false, message: 'บันทึก PromptPay แล้ว'));
     } on Object catch (error) {
-      emit(
-        current.copyWith(
-          isSaving: false,
-          message: error.toString(),
-        ),
-      );
+      emit(current.copyWith(isSaving: false, message: error.toString()));
     }
   }
 }

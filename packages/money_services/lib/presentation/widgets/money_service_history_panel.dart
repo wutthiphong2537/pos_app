@@ -1,4 +1,5 @@
 import 'package:app_design_system/app_design_system.dart';
+import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -26,21 +27,37 @@ class MoneyServiceHistoryPanel extends StatelessWidget {
           MoneyServiceHistoryFailure(:final message) => Center(
               child: Text(message),
             ),
-          MoneyServiceHistoryReady(:final orders, :final isPrinting) => Column(
+          MoneyServiceHistoryReady(
+            :final orders,
+            :final day,
+            :final isPrinting,
+          ) =>
+            Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  'รายการวันนี้ · ${orders.length} ใบ',
-                  style: AppTypography.bodyM.copyWith(
-                    color: AppColors.onSurfaceVariant,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${day.toThaiFullDate()} · ${orders.length} ใบ',
+                        style: AppTypography.bodyM.copyWith(
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => _pickDay(context, day),
+                      icon: Icon(Icons.calendar_today, size: 18.w),
+                      label: const Text('เลือกวัน'),
+                    ),
+                  ],
                 ),
                 SizedBox(height: AppSpacing.sm.h),
                 Expanded(
                   child: orders.isEmpty
                       ? Center(
                           child: Text(
-                            'ยังไม่มีรายการวันนี้',
+                            'ยังไม่มีรายการในวันนี้',
                             style: AppTypography.bodyM.copyWith(
                               color: AppColors.onSurfaceVariant,
                             ),
@@ -66,6 +83,19 @@ class MoneyServiceHistoryPanel extends StatelessWidget {
         };
       },
     );
+  }
+
+  Future<void> _pickDay(BuildContext context, DateTime day) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: day,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+    );
+    if (picked == null || !context.mounted) return;
+    context.read<MoneyServiceHistoryBloc>().add(
+          MoneyServiceHistoryDaySelected(picked),
+        );
   }
 
   Future<void> _showDetail(
@@ -129,6 +159,14 @@ class MoneyServiceHistoryPanel extends StatelessWidget {
                 if (order.note.trim().isNotEmpty)
                   _DetailRow(label: 'หมายเหตุ', value: order.note),
                 _DetailRow(label: 'พนักงาน', value: order.cashierName),
+                _DetailRow(
+                  label: 'สถานะ',
+                  value: switch (order.status) {
+                    'settled' => 'ทำรายการแล้ว',
+                    'voided' => 'ยกเลิก',
+                    _ => 'ยืนยันแล้ว',
+                  },
+                ),
               ],
             ),
           ),

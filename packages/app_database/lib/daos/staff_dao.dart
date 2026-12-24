@@ -14,8 +14,9 @@ class StaffDao extends DatabaseAccessor<AppDatabase> with _$StaffDaoMixin {
   Future<StaffData?> findById(String id) =>
       (select(staff)..where((row) => row.id.equals(id))).getSingleOrNull();
 
-  Future<List<StaffData>> getAllActive() => (select(staff)
-        ..where((row) => row.isActive.equals(true))
-        ..orderBy([(row) => OrderingTerm.asc(row.name)]))
-      .get();
+  Future<List<StaffData>> getAllActive() =>
+      (select(staff)
+            ..where((row) => row.isActive.equals(true))
+            ..orderBy([(row) => OrderingTerm.asc(row.name)]))
+          .get();
 }

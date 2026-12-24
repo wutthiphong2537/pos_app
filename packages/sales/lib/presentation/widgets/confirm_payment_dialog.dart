@@ -18,10 +18,8 @@ class ConfirmPaymentDialog extends StatelessWidget {
   }) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => ConfirmPaymentDialog(
-        title: title,
-        totalAmount: totalAmount,
-      ),
+      builder: (context) =>
+          ConfirmPaymentDialog(title: title, totalAmount: totalAmount),
     );
     return confirmed == true;
   }
@@ -49,10 +47,7 @@ class ConfirmPaymentDialog extends StatelessWidget {
             ),
           ),
           SizedBox(height: AppSpacing.md.h),
-          Text(
-            'กดยืนยันเมื่อรับชำระครบแล้ว',
-            style: AppTypography.bodyM,
-          ),
+          Text('กดยืนยันเมื่อรับชำระครบแล้ว', style: AppTypography.bodyM),
         ],
       ),
       actions: [

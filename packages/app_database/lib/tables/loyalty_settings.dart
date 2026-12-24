@@ -4,10 +4,8 @@ import 'package:drift/drift.dart';
 class LoyaltySettings extends Table {
   TextColumn get id => text()();
   BoolColumn get earnEnabled => boolean().withDefault(const Constant(true))();
-  IntColumn get earnBahtPerPoint =>
-      integer().withDefault(const Constant(25))();
-  BoolColumn get redeemEnabled =>
-      boolean().withDefault(const Constant(true))();
+  IntColumn get earnBahtPerPoint => integer().withDefault(const Constant(25))();
+  BoolColumn get redeemEnabled => boolean().withDefault(const Constant(true))();
   IntColumn get redeemBahtPerPoint =>
       integer().withDefault(const Constant(1))();
   DateTimeColumn get updatedAt => dateTime().nullable()();

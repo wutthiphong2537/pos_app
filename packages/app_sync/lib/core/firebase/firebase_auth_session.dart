@@ -15,7 +15,7 @@ class FirebaseAuthSessionResult {
   const FirebaseAuthSessionResult.ok() : this._(isSignedIn: true);
 
   const FirebaseAuthSessionResult.failed(Object error)
-      : this._(isSignedIn: false, error: error);
+    : this._(isSignedIn: false, error: error);
 
   final bool isSignedIn;
   final Object? error;

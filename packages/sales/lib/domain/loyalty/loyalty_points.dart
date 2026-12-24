@@ -20,10 +20,7 @@ class LoyaltyRules {
 }
 
 class RedeemResult {
-  const RedeemResult({
-    required this.points,
-    required this.discountBaht,
-  });
+  const RedeemResult({required this.points, required this.discountBaht});
 
   final int points;
   final double discountBaht;
@@ -48,11 +45,15 @@ RedeemResult calculateRedeemDiscount({
     return const RedeemResult(points: 0, discountBaht: 0);
   }
   final maxBySubtotal = subtotalBaht.floor() ~/ rules.redeemBahtPerPoint;
-  final points = pointsRedeemed
-      .clamp(0, pointsBalance)
-      .clamp(0, maxBySubtotal);
+  final points = pointsRedeemed.clamp(0, pointsBalance).clamp(0, maxBySubtotal);
   return RedeemResult(
     points: points,
     discountBaht: (points * rules.redeemBahtPerPoint).toDouble(),
   );
 }
+
+/// Reverse checkout delta (`earned − redeemed`) using snapshot on the sale row.
+int calculateVoidPointsDelta({
+  required int pointsEarned,
+  required int pointsRedeemed,
+}) => pointsRedeemed - pointsEarned;

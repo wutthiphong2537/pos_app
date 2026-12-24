@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:app_design_system/app_design_system.dart';
+import 'package:app_sync/app_sync.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../domain/customer_group.dart';
 import '../../domain/entities/cart_customer_entity.dart';
 import '../../domain/repositories/customer_repository.dart';
 
@@ -28,29 +30,35 @@ class _CustomerPickerDialogState extends State<CustomerPickerDialog> {
   List<CartCustomerEntity> _results = const [];
   var _loading = false;
   String? _error;
+  StreamSubscription<void>? _customersSub;
 
   @override
   void initState() {
     super.initState();
     unawaited(_search(''));
+    _customersSub = GetIt.I<SyncService>().customersChangedStream.listen((_) {
+      unawaited(_search(_searchController.text, showLoading: false));
+    });
   }
 
   @override
   void dispose() {
+    unawaited(_customersSub?.cancel());
     _searchController.dispose();
     _nameController.dispose();
     _phoneController.dispose();
     super.dispose();
   }
 
-  Future<void> _search(String query) async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+  Future<void> _search(String query, {bool showLoading = true}) async {
+    if (showLoading) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
-      final rows =
-          await GetIt.I<CustomerRepository>().searchActive(query);
+      final rows = await GetIt.I<CustomerRepository>().searchActive(query);
       if (!mounted) return;
       setState(() {
         _results = rows;
@@ -92,11 +100,14 @@ class _CustomerPickerDialogState extends State<CustomerPickerDialog> {
             CommonTextField(
               controller: _searchController,
               hintText: 'ค้นหาชื่อ / เบอร์ / รหัส',
-              onChanged: _search,
+              onChanged: (value) => unawaited(_search(value)),
             ),
             SizedBox(height: AppSpacing.sm.h),
             if (_error != null)
-              Text(_error!, style: AppTypography.bodyS.copyWith(color: AppColors.error)),
+              Text(
+                _error!,
+                style: AppTypography.bodyS.copyWith(color: AppColors.error),
+              ),
             if (_loading)
               const Padding(
                 padding: EdgeInsets.all(16),
@@ -112,7 +123,9 @@ class _CustomerPickerDialogState extends State<CustomerPickerDialog> {
                     return ListTile(
                       dense: true,
                       title: Text('${row.code} · ${row.name}'),
-                      subtitle: Text('${row.phone} · แต้ม ${row.pointsBalance}'),
+                      subtitle: Text(
+                        '${row.phone} · ${customerGroupLabel(row.customerGroup)} · แต้ม ${row.pointsBalance}',
+                      ),
                       onTap: () => Navigator.of(context).pop(row),
                     );
                   },
@@ -124,10 +137,7 @@ class _CustomerPickerDialogState extends State<CustomerPickerDialog> {
               child: Text('สร้างเร็ว', style: AppTypography.actionM),
             ),
             SizedBox(height: AppSpacing.xs.h),
-            CommonTextField(
-              controller: _nameController,
-              hintText: 'ชื่อ *',
-            ),
+            CommonTextField(controller: _nameController, hintText: 'ชื่อ *'),
             SizedBox(height: AppSpacing.xs.h),
             CommonTextField(
               controller: _phoneController,
@@ -142,10 +152,7 @@ class _CustomerPickerDialogState extends State<CustomerPickerDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('ปิด'),
         ),
-        TextButton(
-          onPressed: _createQuick,
-          child: const Text('สร้างและเลือก'),
-        ),
+        TextButton(onPressed: _createQuick, child: const Text('สร้างและเลือก')),
       ],
     );
   }

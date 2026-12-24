@@ -19,13 +19,7 @@ class ReplaceProductLocationAssignmentsResult {
   final List<String> deletedIds;
 }
 
-@DriftAccessor(
-  tables: [
-    ProductLocationAssignments,
-    Products,
-    StorageLocations,
-  ],
-)
+@DriftAccessor(tables: [ProductLocationAssignments, Products, StorageLocations])
 class ProductLocationAssignmentDao extends DatabaseAccessor<AppDatabase>
     with _$ProductLocationAssignmentDaoMixin {
   ProductLocationAssignmentDao(super.db);
@@ -46,18 +40,19 @@ class ProductLocationAssignmentDao extends DatabaseAccessor<AppDatabase>
   Future<List<AssignedProductAtLocation>> listAssignedProducts(
     String locationId,
   ) async {
-    final rows = await (select(productLocationAssignments).join([
-      innerJoin(
-        products,
-        products.id.equalsExp(productLocationAssignments.productId),
-      ),
-    ])
-          ..where(
-            productLocationAssignments.locationId.equals(locationId) &
-                products.isActive.equals(true),
-          )
-          ..orderBy([OrderingTerm.asc(products.name)]))
-        .get();
+    final rows =
+        await (select(productLocationAssignments).join([
+                innerJoin(
+                  products,
+                  products.id.equalsExp(productLocationAssignments.productId),
+                ),
+              ])
+              ..where(
+                productLocationAssignments.locationId.equals(locationId) &
+                    products.isActive.equals(true),
+              )
+              ..orderBy([OrderingTerm.asc(products.name)]))
+            .get();
 
     return rows.map((row) {
       final product = row.readTable(products);
@@ -75,12 +70,11 @@ class ProductLocationAssignmentDao extends DatabaseAccessor<AppDatabase>
     required String productId,
     required String locationId,
   }) =>
-      (select(productLocationAssignments)
-            ..where(
-              (row) =>
-                  row.productId.equals(productId) &
-                  row.locationId.equals(locationId),
-            ))
+      (select(productLocationAssignments)..where(
+            (row) =>
+                row.productId.equals(productId) &
+                row.locationId.equals(locationId),
+          ))
           .getSingleOrNull();
 
   /// Returns assignment id. If already exists, returns existing id without insert.
@@ -123,18 +117,18 @@ class ProductLocationAssignmentDao extends DatabaseAccessor<AppDatabase>
       return null;
     }
 
-    await (delete(productLocationAssignments)
-          ..where((row) => row.id.equals(existing.id)))
-        .go();
+    await (delete(
+      productLocationAssignments,
+    )..where((row) => row.id.equals(existing.id))).go();
     return existing.id;
   }
 
   Future<List<ProductLocationAssignment>> getAllForPull() =>
       select(productLocationAssignments).get();
 
-  Future<ProductLocationAssignment?> findById(String id) =>
-      (select(productLocationAssignments)..where((row) => row.id.equals(id)))
-          .getSingleOrNull();
+  Future<ProductLocationAssignment?> findById(String id) => (select(
+    productLocationAssignments,
+  )..where((row) => row.id.equals(id))).getSingleOrNull();
 
   Future<ReplaceProductLocationAssignmentsResult> replaceForProduct({
     required String productId,
@@ -160,9 +154,9 @@ class ProductLocationAssignmentDao extends DatabaseAccessor<AppDatabase>
     for (final locationId in uniqueLocationIds) {
       final existingRow = existingByLocation.remove(locationId);
       if (existingRow != null) {
-        await (update(productLocationAssignments)
-              ..where((row) => row.id.equals(existingRow.id)))
-            .write(
+        await (update(
+          productLocationAssignments,
+        )..where((row) => row.id.equals(existingRow.id))).write(
           ProductLocationAssignmentsCompanion(
             updatedAt: Value(now),
             syncStatus: const Value('pending'),
@@ -185,9 +179,9 @@ class ProductLocationAssignmentDao extends DatabaseAccessor<AppDatabase>
     }
 
     for (final removed in existingByLocation.values) {
-      await (delete(productLocationAssignments)
-            ..where((row) => row.id.equals(removed.id)))
-          .go();
+      await (delete(
+        productLocationAssignments,
+      )..where((row) => row.id.equals(removed.id))).go();
       deletedIds.add(removed.id);
     }
 
@@ -200,13 +194,14 @@ class ProductLocationAssignmentDao extends DatabaseAccessor<AppDatabase>
   Future<void> upsertFromRemote(ProductLocationAssignmentsCompanion row) =>
       into(productLocationAssignments).insertOnConflictUpdate(row);
 
-  Future<void> deleteById(String id) =>
-      (delete(productLocationAssignments)..where((row) => row.id.equals(id)))
-          .go();
+  Future<void> deleteById(String id) => (delete(
+    productLocationAssignments,
+  )..where((row) => row.id.equals(id))).go();
 
   Future<void> markSynced(String id) async {
-    await (update(productLocationAssignments)..where((row) => row.id.equals(id)))
-        .write(
+    await (update(
+      productLocationAssignments,
+    )..where((row) => row.id.equals(id))).write(
       ProductLocationAssignmentsCompanion(
         syncStatus: const Value('synced'),
         updatedAt: Value(DateTime.now()),

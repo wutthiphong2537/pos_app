@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:products/products.dart';
 
 class LowStockNotificationsDialog extends StatelessWidget {
-  const LowStockNotificationsDialog({
-    super.key,
-    required this.products,
-  });
+  const LowStockNotificationsDialog({super.key, required this.products});
 
   final List<ProductEntity> products;
 
@@ -45,10 +42,7 @@ class LowStockNotificationsDialog extends StatelessWidget {
                     color: AppColors.primary,
                   ),
                   SizedBox(width: AppSpacing.sm.w),
-                  Text(
-                    'แจ้งเตือนสต็อกใกล้หมด',
-                    style: AppTypography.headingH3,
-                  ),
+                  Text('แจ้งเตือนสต็อกใกล้หมด', style: AppTypography.headingH3),
                   const Spacer(),
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),

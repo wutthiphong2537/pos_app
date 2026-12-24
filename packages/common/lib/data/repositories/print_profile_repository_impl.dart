@@ -79,11 +79,13 @@ class PrintProfileRepositoryImpl implements PrintProfileRepository {
   Future<PrintProfile> applyRemoteReceiptLayout({
     required ReceiptLayout layout,
     required DateTime updatedAt,
+    String? profileName,
   }) async {
     return _applyRemoteLayout(
       kind: PrintDocumentKind.receipt,
       layout: layout,
       updatedAt: updatedAt,
+      profileName: profileName,
     );
   }
 
@@ -91,11 +93,13 @@ class PrintProfileRepositoryImpl implements PrintProfileRepository {
   Future<PrintProfile> applyRemoteMoneyServiceReceiptLayout({
     required ReceiptLayout layout,
     required DateTime updatedAt,
+    String? profileName,
   }) async {
     return _applyRemoteLayout(
       kind: PrintDocumentKind.moneyServiceSlip,
       layout: layout,
       updatedAt: updatedAt,
+      profileName: profileName,
     );
   }
 
@@ -103,11 +107,13 @@ class PrintProfileRepositoryImpl implements PrintProfileRepository {
   Future<PrintProfile> applyRemoteTransferReceiptLayout({
     required ReceiptLayout layout,
     required DateTime updatedAt,
+    String? profileName,
   }) async {
     return _applyRemoteLayout(
       kind: PrintDocumentKind.transferSlip,
       layout: layout,
       updatedAt: updatedAt,
+      profileName: profileName,
     );
   }
 
@@ -115,12 +121,14 @@ class PrintProfileRepositoryImpl implements PrintProfileRepository {
     required PrintDocumentKind kind,
     required ReceiptLayout layout,
     required DateTime updatedAt,
+    String? profileName,
   }) async {
     final profiles = await _ensureSeeded(kind);
     final activeIndex = profiles.indexWhere((p) => p.isActive);
     final index = activeIndex >= 0 ? activeIndex : 0;
     final current = profiles[index];
     final updated = current.copyWith(
+      name: profileName?.trim().isNotEmpty == true ? profileName!.trim() : null,
       receiptLayout: layout,
       updatedAt: updatedAt.toUtc(),
       syncStatus: 'synced',

@@ -13,6 +13,15 @@ final class MoneyServiceHistoryStarted extends MoneyServiceHistoryEvent {
   const MoneyServiceHistoryStarted();
 }
 
+final class MoneyServiceHistoryDaySelected extends MoneyServiceHistoryEvent {
+  const MoneyServiceHistoryDaySelected(this.day);
+
+  final DateTime day;
+
+  @override
+  List<Object?> get props => [day];
+}
+
 final class MoneyServiceHistoryReprintRequested
     extends MoneyServiceHistoryEvent {
   const MoneyServiceHistoryReprintRequested(this.order);

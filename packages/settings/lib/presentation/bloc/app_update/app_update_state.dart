@@ -51,18 +51,11 @@ final class AppUpdateDownloading extends AppUpdateState {
   final int? percent;
 
   @override
-  List<Object?> get props => [
-        currentLabel,
-        remote.versionCode,
-        percent,
-      ];
+  List<Object?> get props => [currentLabel, remote.versionCode, percent];
 }
 
 final class AppUpdateInstalling extends AppUpdateState {
-  const AppUpdateInstalling({
-    required this.currentLabel,
-    required this.remote,
-  });
+  const AppUpdateInstalling({required this.currentLabel, required this.remote});
 
   final String currentLabel;
   final AppUpdateInfo remote;

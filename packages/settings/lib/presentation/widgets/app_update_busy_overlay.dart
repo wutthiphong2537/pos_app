@@ -29,10 +29,7 @@ class AppUpdateBusyOverlay extends StatelessWidget {
           children: [
             child,
             if (busy) ...[
-              const ModalBarrier(
-                dismissible: false,
-                color: Color(0x99000000),
-              ),
+              const ModalBarrier(dismissible: false, color: Color(0x99000000)),
               Center(child: _BusyCard(state: state)),
             ],
           ],

@@ -1,16 +1,19 @@
 import 'package:injectable/injectable.dart';
 
 import '../../daos/category_dao.dart';
+import '../../daos/coupon_dao.dart';
 import '../../daos/customer_dao.dart';
-import '../../daos/money_service_dao.dart';
 import '../../daos/location_count_dao.dart';
+import '../../daos/manual_discount_settings_dao.dart';
+import '../../daos/money_service_dao.dart';
 import '../../daos/product_batch_dao.dart';
+import '../../daos/product_dao.dart';
 import '../../daos/product_location_assignment_dao.dart';
 import '../../daos/product_stock_by_location_dao.dart';
-import '../../daos/storage_location_dao.dart';
-import '../../daos/product_dao.dart';
+import '../../daos/promotion_dao.dart';
 import '../../daos/sale_dao.dart';
 import '../../daos/staff_dao.dart';
+import '../../daos/storage_location_dao.dart';
 import '../../daos/sync_entity_dao.dart';
 import '../../daos/sync_log_dao.dart';
 import '../../daos/sync_outbox_dao.dart';
@@ -41,8 +44,7 @@ abstract class AppDatabaseRegisterModule {
   @lazySingleton
   ProductLocationAssignmentDao productLocationAssignmentDao(
     AppDatabase database,
-  ) =>
-      database.productLocationAssignmentDao;
+  ) => database.productLocationAssignmentDao;
 
   @lazySingleton
   ProductBatchDao productBatchDao(AppDatabase database) =>
@@ -60,6 +62,16 @@ abstract class AppDatabaseRegisterModule {
   @lazySingleton
   MoneyServiceDao moneyServiceDao(AppDatabase database) =>
       database.moneyServiceDao;
+
+  @lazySingleton
+  PromotionDao promotionDao(AppDatabase database) => database.promotionDao;
+
+  @lazySingleton
+  CouponDao couponDao(AppDatabase database) => database.couponDao;
+
+  @lazySingleton
+  ManualDiscountSettingsDao manualDiscountSettingsDao(AppDatabase database) =>
+      database.manualDiscountSettingsDao;
 
   @lazySingleton
   SyncOutboxDao syncOutboxDao(AppDatabase database) => database.syncOutboxDao;

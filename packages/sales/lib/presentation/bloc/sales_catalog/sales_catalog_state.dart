@@ -65,7 +65,8 @@ final class SalesCatalogReady extends SalesCatalogState {
       if (pinnedIds.contains(product.id)) {
         return true;
       }
-      final matchesCategory = selectedCategoryId == null ||
+      final matchesCategory =
+          selectedCategoryId == null ||
           product.categoryId == selectedCategoryId;
       if (!matchesCategory) {
         return false;
@@ -121,12 +122,12 @@ final class SalesCatalogReady extends SalesCatalogState {
 
   @override
   List<Object?> get props => [
-        products,
-        categories,
-        searchQuery,
-        selectedCategoryId,
-        quickKeyOrder,
-      ];
+    products,
+    categories,
+    searchQuery,
+    selectedCategoryId,
+    quickKeyOrder,
+  ];
 }
 
 final class SalesCatalogFailure extends SalesCatalogState {

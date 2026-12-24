@@ -11,8 +11,7 @@ class Products extends Table {
   TextColumn get barcode => text().nullable()();
   TextColumn get sku => text().nullable()();
   TextColumn get name => text()();
-  TextColumn get categoryId =>
-      text().nullable().references(Categories, #id)();
+  TextColumn get categoryId => text().nullable().references(Categories, #id)();
   TextColumn get unit => text().withDefault(const Constant('ชิ้น'))();
   RealColumn get price => real()();
   RealColumn get cost => real().nullable()();

@@ -166,7 +166,8 @@ class PrinterSettingsBloc
       emit(
         current.copyWith(
           isPrintingTest: false,
-          message: current.builtInPrinterReady &&
+          message:
+              current.builtInPrinterReady &&
                   (current.selectedMacAddress == null ||
                       current.selectedMacAddress!.isEmpty)
               ? 'ส่งใบเสร็จทดสอบไปเครื่องพิมพ์ในตัวแล้ว'
@@ -175,10 +176,7 @@ class PrinterSettingsBloc
       );
     } on Object catch (error) {
       emit(
-        current.copyWith(
-          isPrintingTest: false,
-          message: _shortError(error),
-        ),
+        current.copyWith(isPrintingTest: false, message: _shortError(error)),
       );
     }
   }
@@ -187,9 +185,9 @@ class PrinterSettingsBloc
 
   Future<BuiltInPrinterStatus> _safeBuiltInStatus() async {
     try {
-      return await _printReceiptUseCase
-          .builtInPrinterStatus()
-          .timeout(_probeTimeout);
+      return await _printReceiptUseCase.builtInPrinterStatus().timeout(
+        _probeTimeout,
+      );
     } on Object {
       return const BuiltInPrinterStatus.absent();
     }
@@ -203,8 +201,9 @@ class PrinterSettingsBloc
         return const [];
       }
 
-      final devices = await PrintBluetoothThermal.pairedBluetooths
-          .timeout(_probeTimeout);
+      final devices = await PrintBluetoothThermal.pairedBluetooths.timeout(
+        _probeTimeout,
+      );
       return devices
           .map(
             (device) => PrinterDeviceOption(

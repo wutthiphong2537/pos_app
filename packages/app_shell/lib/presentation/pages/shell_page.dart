@@ -132,6 +132,7 @@ class _ShellPageState extends State<ShellPage> {
       message: 'ต้องการออกจากแอปหรือไม่',
       cancelLabel: 'ยกเลิก',
       confirmLabel: 'ปิดแอป',
+      icon: Icons.logout_rounded,
     );
     if (confirmed == true && mounted) {
       await SystemNavigator.pop();

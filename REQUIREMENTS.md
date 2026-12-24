@@ -1,7 +1,7 @@
 # POS Mini Mart — Requirements
 
 > เอกสารเก็บ requirement ก่อนเริ่มพัฒนา `pos_app`  
-> อัปเดตล่าสุด: 2026-12-10 (บริการเงิน: แท็บประวัติวันนี้บนแท็บเล็ต + เมนูเว็บประวัติบริการเงิน)
+> อัปเดตล่าสุด: 2026-12-23 (ใบเสร็จพิมพ์ตามบล็อกที่ออกแบบ: พนักงาน รหัสสินค้า หน่วย และ QR กึ่งกลาง)
 
 ---
 
@@ -36,7 +36,7 @@
 └──────────────────────┴──────────────────────────────┘
 ```
 
-- UI ใกล้ POSPOS: การ์ดสินค้าพื้นเข้ม + แถบราคา; กริด **5 คอลัมน์**; แผงตะกร้าแสดงสรุปส่วนลด/VAT เป็น `0` จนกว่าจะมีฟีเจอร์จริง; โมดัลเงินสดเป็น keypad + ปุ่มทางลัด
+- UI ใกล้ POSPOS: การ์ดสินค้าพื้นเข้ม + แถบราคา; กริด **5 คอลัมน์**; แผงตะกร้าแสดงส่วนลดโปรจริง (VAT ยังเป็น `0`); โมดัลเงินสดเป็น keypad + ปุ่มทางลัด
 - สวิตช์ **แสดงรูปในตะกร้า** (ค่าเริ่มต้นเปิด) — สลับได้ที่แผงตะกร้าหรือตั้งค่าด่วน; บันทึกใน SharedPreferences
 
 ### Design guidelines
@@ -195,10 +195,10 @@ DesignSystemTheme.light()  // Material ThemeData + extensions
 - [x] ตะกร้าสินค้า — เพิ่ม/ลดจำนวน, ลบรายการ (`CartBloc`)
 - [x] ชำระเงินเงินสด + คำนวณเงินทอน — เปิดลิ้นชัก RJ11 ของเครื่อง iMin เมื่อรับเงินสด
 - [x] ชำระหลายช่องทาง — **เงินสด / โอน / QR PromptPay / บัตร** (หน้าขาย; F12 = เงินสด)
-- [x] พิมพ์ใบเสร็จ — เครื่องในตัว iMin ใช้ **`printText` Unicode** (ภาษาไทยผ่านฟอนต์เครื่อง; ESC/POS CP874 บน D4 เพี้ยนเป็นอักษรแปลก); buffer `enter`/`commit`/`exit`; Bluetooth ยังใช้ ESC/POS CP874; **fix 2026-12-09:** แก้ plugin raw no-op บน SDK 1.x + สลับ built-in จาก raw เป็น printText; กระดาษ 80 mm ถ้ายังไม่ได้ตั้งค่า; เนื้อหาจาก `StoreSettings` + `ReceiptLayout`
+- [x] พิมพ์ใบเสร็จ — เครื่องในตัว iMin ใช้ **`printText` Unicode** (ภาษาไทยผ่านฟอนต์เครื่อง; ESC/POS CP874 บน D4 เพี้ยนเป็นอักษรแปลก); buffer `enter`/`commit`/`exit`; Bluetooth ยังใช้ ESC/POS CP874; **fix 2026-12-09:** แก้ plugin raw no-op บน SDK 1.x + สลับ built-in จาก raw เป็น printText; กระดาษ 80 mm ถ้ายังไม่ได้ตั้งค่า; เนื้อหาจาก `StoreSettings` + `ReceiptLayout` ตามบล็อกที่เว็บออกแบบ รวมพนักงาน รหัสสินค้า หน่วย และ QR กึ่งกลาง
 - [x] **Settings hub** — หน้าหลักมี **บัญชี** + **อัปเดตแอป** ตรงๆ; submenu 3 หมวด (**ร้านค้า** / **การขายและการชำระ** / **พิมพ์และเอกสาร**); Bloc ของหมวดย่อยโหลดเมื่อเปิดหน้า
-- [x] **ตั้งค่าใบเสร็จ (สไตล์ POSPOS)** — Settings › พิมพ์และเอกสาร › ออกแบบใบเสร็จ: แท็บทั่วไป (ติ๊กแสดง / auto-print / สำเนา / หัว-ท้าย / QR) + ข้อความป้าย + สเกลขนาด + พรีวิวขวา + พิมพ์ทดสอบ; บันทึก print profile local + **sync** `stores/default/settings/receipt` (push ทันทีตอนบันทึก / pull ตอน sync); เว็บ `/app/settings/receipt` มีแท็บ **บิลขาย** / **เติมเงิน** / **โอนเงิน** (`sale` + `moneyService` + `transfer`; แท็บเล็ตพิมพ์ topup→moneyService, โอน/ฝาก/ถอน/จ่ายบิล→transfer)
-- [x] **ข้อมูลร้าน** — Settings › ร้านค้า › ชื่อ/สาขา/ที่อยู่/เบอร์/เลขผู้เสียภาษี (`StoreSettings`) ใช้บนใบเสร็จและป้าย
+- [x] **ตั้งค่าใบเสร็จ (สไตล์ POSPOS)** — Settings › พิมพ์และเอกสาร › ออกแบบใบเสร็จ: แท็บทั่วไป (ติ๊กแสดง / auto-print / สำเนา / หัว-ท้าย / QR) + ข้อความป้าย + สเกลขนาด + พรีวิวขวา + พิมพ์ทดสอบ; บันทึก print profile local + **sync** `stores/default/settings/receipt` (push ทันทีตอนบันทึก / pull ทันทีเมื่อเอกสารถูกแก้ และตอนซิงค์); เว็บ `/app/settings/receipt` มีแท็บ **บิลขาย** / **เติมเงิน** / **โอนเงิน** (`sale` + `moneyService` + `transfer`; แท็บเล็ตพิมพ์ topup→moneyService, โอน/ฝาก/ถอน/จ่ายบิล→transfer)
+- [x] **ข้อมูลร้าน** — Settings › ร้านค้า › ชื่อ/สาขา/ที่อยู่/เบอร์/เลขผู้เสียภาษี (`StoreSettings`) ใช้บนใบเสร็จและป้าย; ผู้จัดการตั้งวงเงินลดมือได้ในหน้าเดียวกัน (`settings/manual_discount`); แท็บเล็ตใส่ส่วนลดเกินวงเงินไม่ได้ทุกระดับผู้ใช้
 - [x] **ป้ายราคา / ป้ายชั้นวาง** — Settings › พิมพ์และเอกสาร › โปรไฟล์เลย์เอาต์ PDF A4 + พรีวิวสด (การ์ดป้าย + ตาราง A4); พิมพ์จากหน้า Products (รายการที่แสดง) ผ่าน `printing.sharePdf`
 - [x] จัดการสินค้าพื้นฐาน (ชื่อ, บาร์โค้ด, ราคา, หมวดหมู่, รูปภาพ) — ดู §4.1.1, §4.1.2
 - [x] จัดการหมวดหมู่พื้นฐาน (เลือก/สร้างหมวดตอนเพิ่มสินค้า) — ดู §4.2.2
@@ -233,7 +233,7 @@ DesignSystemTheme.light()  // Material ThemeData + extensions
 - [x] ฟอร์มสินค้า — ถ่ายจาก **กล้อง** (tablet) — ปุ่ม "ถ่ายรูป" (`ImageSource.camera`, กล้องหลัง)
 - [x] แสดง preview รูปก่อนบันทึก; ปุ่ม **ลบรูป** (ลบ local + enqueue ลบ Storage ผ่าน outbox)
 - [x] รายการสินค้า — thumbnail ขนาดเล็ก (placeholder icon ถ้าไม่มีรูป)
-- [x] Grid หน้าขาย — แสดงรูปสินค้า (โหลดจาก local cache ก่อนเมื่อ offline)
+- [x] Grid หน้าขาย — แสดงรูปสินค้า (ไฟล์ local ถ้ามี; ถ้าไม่มีให้โหลดจาก `imageUrl` เมื่อมีเน็ต)
 - [x] บีบอัด/resize ก่อนเลือกไฟล์ (`maxWidth: 1024`, `imageQuality: 80` ผ่าน `image_picker`)
 
 #### ที่เก็บข้อมูล
@@ -270,7 +270,7 @@ stores/{storeId}/products/{productId}/image.{ext}
 3. **Enqueue** งานอัปโหลดรูปใน outbox (`app_sync`) — ไม่ block UI — **ทำแล้ว** (`entityType: product_image`)
 4. เมื่อมีเน็ต → อัปโหลดไป Firebase Storage → อัปเดต `image_url` ใน local DB + metadata บน Firestore — **ทำแล้ว** (`FirebaseSyncService`)
 5. **ซิงค์「รูปสินค้า」** — **push only** (อัปโหลด/ลบจาก outbox) ไม่ pull และไม่ download รูปลงเครื่อง
-6. ตอนซิงค์สินค้า (product pull) ยังโหลดเฉพาะรูปที่ metadata เปลี่ยนในรอบนั้นได้ (ขนาน ≤4) — แยกจากปุ่มซิงค์รูป
+6. ตอนซิงค์สินค้า (product pull) ดึงแค่ metadata (`image_storage_path`, `image_url`, `image_updated_at`) — **ไม่ดาวน์โหลดไฟล์รูป**; UI ใช้ `imageUrl` เมื่อไม่มีไฟล์ local; ถ้ารูปบนคลาวด์เปลี่ยน/ถูกลบ จะล้างไฟล์ local เดิม; เทียบ `updatedAt` / `imageUpdatedAt` ระดับวินาที เพราะ SQLite ไม่เก็บเศษวินาที และ pull รูปไม่ขยับ `products.updatedAt`
 7. ลบรูป → ลบ cache local ทันที + enqueue ลบไฟล์บน Storage
 
 #### กฎและข้อจำกัด
@@ -393,6 +393,7 @@ Master ตำแหน่ง + สต็อกแยกตามตำแหน�
 - [x] ยกเลิกบิล — คืนสต็อกเข้าตำแหน่งเดิม (จาก `stock_movements.location_id`)
 - [x] Migrate v5 — สร้างตำแหน่ง `MAIN` / คลังหลัก + ย้ายสต็อกเดิม
 - [x] Sync Firestore — `storage_locations`, `product_stock_by_location`, `primaryLocationId`, `locationId` บน batch
+- [x] Pull สต็อกตามตำแหน่งและ assignment — ถ้าคลาวด์มีหลาย doc คู่ `productId`+`locationId` เดียวกัน เก็บแถวที่ `updatedAt` ใหม่สุด แล้วลบ doc ซ้ำ เพื่อไม่ให้ unique index ทำให้ซิงค์สินค้าล้ม
 
 #### ข้อจำกัด MVP
 
@@ -434,7 +435,7 @@ Master ตำแหน่ง + สต็อกแยกตามตำแหน�
 
 ### 4.2 Phase 2
 
-- [x] ยกเลิกบิล / คืนสินค้า (ต้องมีสิทธิ์ผู้จัดการ) — `VoidSaleUseCase` + บิลล่าสุดใน Settings › การขายและการชำระ
+- [x] ยกเลิกบิล / คืนสินค้า (ต้องมีสิทธิ์ผู้จัดการ) — `VoidSaleUseCase` + บิลล่าสุดใน Settings › การขายและการชำระ; **ย้อนแต้ม** จาก snapshot บนบิล + outbox `customer_points`; ตอน push `sale_void` **ลบ JV** `sale_{id}` ใน Firestore ด้วย (ไม่ค้างรายได้/COGS ในสมุดรายวัน); **เว็บ** `/app/sales` ผู้จัดการกดยกเลิกบิล → `status=voided` + ลบ JV; แท็บเล็ต pull บิล voided แล้วคืนสต็อก/แต้มในเครื่อง (ซิงค์เงียบทุก 5 นาที รวม pull บิลที่ยกเลิก)
 - [x] Login เข้าแอป — อีเมล/รหัสผ่านพนักงาน (`cashier` หรือ `manager` จาก Firebase `users/{uid}`) ครั้งแรก แล้วตั้ง PIN 4 หลักบนเครื่อง; เปิดแอปครั้งถัดไปกรอกแค่ PIN (`authentication`); session ใช้ `displayName` + `role` จากโปรไฟล์คลาวด์ — **เลิก** seed user จำลองใน Drift (`staff-manager-default` / `staff-cashier-default`) และ PIN พนักงาน `1234` / `0000`
 - [x] **Remember me (จดจำอีเมล)** — checkbox บนหน้า login; เก็บอีเมลใน SharedPreferences เมื่อล็อกอินสำเร็จ (ไม่เก็บรหัสผ่าน); เปิดหน้า login ครั้งถัดไปเติมอีเมลอัตโนมัติ
 - [x] Role-based access (แคชเชียร์ vs ผู้จัดการ) — `StaffPermissions`; ซ่อน Inventory / Excel / หมวดหมู่ CRUD สำหรับแคชเชียร์; แท็บเล็ต login ได้ทั้ง cashier และ manager (เว็บยังรับเฉพาะ manager)
@@ -606,18 +607,23 @@ Master ตำแหน่ง + สต็อกแยกตามตำแหน�
 ### 4.3 Phase 3
 
 - [x] ชำระเงินหลายช่องทาง — โอน, QR PromptPay, บัตร (บิลเก็บ `payment_method`; QR ใช้ PromptPay ID จากหน้าตั้งค่า; โอน/บัตร/QR = ยืนยันรับเงินแล้ว ไม่คิดทอน)
-- [ ] โปรโมชัน & ส่วนลด (รายการ/ทั้งบิล, ซื้อ X แถม Y)
-- [x] สมาชิก / สะสมแต้ม — เว็บ `/app/customers` (CRUD + รหัส `CU######`) + ตั้งค่า `stores/default/settings/loyalty`; แท็บเล็ตเลือก/สร้างเร็วตอนขาย, redeem ก่อนชำระ, earn ตาม settings; sync pull/push `customer` / `customer_points` / `loyalty_settings` (**บันทึกตั้งค่าแต้มบนแท็บเล็ต → push Firebase ทันที**); **void ยังไม่ย้อนแต้ม** (TBD)
-- [ ] Pull ข้อมูลจาก Firebase (สินค้า/ราคา/โปรโมชันจากส่วนกลาง)
+- [x] โปรโมชัน & ส่วนลด รอบแรก — กลุ่มสมาชิก `farmer`/`villager`/`student`/`general`; เว็บ `/app/promotions` ตั้ง `group_price` (สมาชิกกลุ่มตรง + สินค้าหรือหมวด) และ `bill_threshold` (ทุกบิล); แท็บเล็ตคิดโปรอัตโนมัติหลังเลือกสมาชิก ลำดับ ราคาปกติ → โปรกลุ่มที่ดีสุดต่อรายการ → โปรครบบิลที่ดีสุด → ใช้แต้ม → ได้แต้มจากยอดจ่าย; บิลเก็บ snapshot `customerGroup` / `promoDiscount` / `appliedPromotions`; ซื้อ X แถม Y / ลดใกล้หมดอายุ ยังไม่ทำ
+- [x] แคชเชียร์ลดมือ — ลดรายชิ้นหรือท้ายบิล (บาทหรือ %) พร้อมเหตุผล; ลำดับ ราคาปกติ → โปร → คูปอง → ลดมือรายชิ้น → ลดท้ายบิล → ใช้แต้ม; วงเงินจาก `stores/default/settings/manual_discount` (ค่าเริ่มต้น รายชิ้น ฿20 / ท้ายบิล ฿50 / รวมต่อบิล ฿50); **ห้ามใส่ส่วนลดเกินวงเงินทุกระดับ** ทั้งแคชเชียร์และผู้จัดการ — ไม่มีทางอนุมัติข้ามเพดาน; คูปองไม่นับในวงเงินลดมือ; บิลเก็บ `manualDiscount` + เหตุผล; เว็บ `/app/settings/manual-discount` และแท็บเล็ต Settings › ร้านค้า
+- [x] คูปองส่วนลด — เว็บ `/app/coupons` สร้างแคมเปญ (`shared` รหัสร่วมพิมพ์เองหรือสร้างอัตโนมัติ / `unique` แคมเปญ 1 แถว ออกคูปองย่อยรหัสไม่ซ้ำตอนพิมพ์) ตั้งผู้ใช้ ขอบเขต บาทหรือ % ยอดขั้นต่ำหลังโปร ช่วงวัน โควตา; พิมพ์ PDF Code 128 `POSCP:{code}`; เครื่องพิมพ์ใบเสร็จส่ง Code 128 พร้อม `{B` เพื่อไม่ให้ตัวอักษรหน้าของ `POSCP:` หาย; สแกนรับทั้ง `POSCP:` และคำนำหน้าที่ถูกตัด เช่น `SCP:`; แท็บเล็ตใช้ได้เฉพาะสมาชิก พิมพ์หรือสแกนรหัส หนึ่งบิลหนึ่งคูปอง; คิดหลังโปร ก่อนลดมือและแต้ม; พิมพ์คูปองออกเครื่องพิมพ์ใบเสร็จรายใบ ใบที่ยังไม่ใช้พิมพ์ซ้ำได้เนื้อหาเดิม และตัดกระดาษหลังแต่ละใบ แล้วรอเครื่องพิมพ์ในตัวพร้อมก่อนใบถัดไป (unique ออกคูปองย่อยตอนพิมพ์เมื่อออนไลน์); ยกเลิกบิลคืนสิทธิ์; Drift schema 19; ซื้อ X แถม Y / หลายคูปองต่อบิล / ขายบนเว็บ ยังไม่ทำ
+- [x] คูปองท้ายใบเสร็จ — เว็บ `/app/settings/receipt-coupon` เขียน `stores/default/settings/receipt_coupon` (`enabled`, `campaignId`, `minSpend` บาท, `audience` `members`/`all`, `headerText`); แท็บเล็ต live-pull หลังล็อกอิน (pull-only, cache ตาราง `ReceiptCouponSettings` Drift schema 21); หลังชำระเงิน ถ้ายอดสุทธิ ≥ ขั้นต่ำและแคมเปญใช้งานได้ พิมพ์คูปอง 1 ใบต่อบิลแยกจากใบเสร็จแล้วตัดกระดาษ (`PrintReceiptCouponUseCase`); `shared` ใช้รหัสร่วมได้ทั้งออนไลน์/ออฟไลน์; `unique` ออกรหัสใหม่ต้องออนไลน์ — ออฟไลน์หรือพิมพ์ไม่สำเร็จจะข้ามและแจ้งแคชเชียร์ (SnackBar) ไม่พิมพ์ย้อนหลัง
+- [x] Receipt Profiles + ตัวออกแบบใบเสร็จแบบ Drag & Drop — เว็บ `/app/settings/receipt` จัดการโปรไฟล์ใน `stores/default/receipt_profiles/{id}` (สร้างโปรไฟล์ใหม่จะรีเซ็ตค่าเริ่มต้นใบเสร็จทุกประเภท, เปลี่ยนชื่อ, ลบ, กดเปิดใช้งานจะ mirror ลง `stores/default/settings/receipt` พร้อม `activeProfileId`/`activeProfileName` และ `blocks` ครบทั้ง 3 ประเภท `sale`/`moneyService`/`transfer`); ใช้ Drag & Drop แยกบล็อก 3 คอลัมน์ (`@dnd-kit`) ทั้ง 3 แท็บ; แท็บเล็ต live-pull อย่างเดียว (อ่านอย่างเดียวไม่ push กลับ) และพิมพ์ตามลำดับบล็อกผ่าน `ReceiptBlockRenderer` / `MoneyServiceSlipFormatter.renderLines` (iMin + ESC/POS Bluetooth)
+- [x] สมาชิก / สะสมแต้ม — เว็บ `/app/customers` (CRUD + รหัส `CU######`) + ตั้งค่า `stores/default/settings/loyalty` + พิมพ์บัตร PDF (`POSCU:`); แท็บเล็ตเลือก/สร้างเร็ว/`สแกนบัตร` ตอนขาย, redeem ก่อนชำระ, earn ตาม settings; sync pull/push `customer` / `customer_points` / `loyalty_settings` (**บันทึกตั้งค่าแต้มบนแท็บเล็ต → push Firebase ทันที**; เว็บแก้แล้วแท็บเล็ตดึงทันที); **ข้อมูลสมาชิก live sync** หลัง staff login — ฟัง `stores/default/customers` แล้วเขียน Drift ทันที (ข้ามถ้า local ยัง `pending`); หน้าเลือกสมาชิกและสมาชิกในตะกร้ารีเฟรชตาม; **ยกเลิกบิลย้อนแต้ม** จาก `pointsEarned`/`pointsRedeemed` บนบิล (`Δ = redeemed − earned`) + outbox `customer_points` (reason `sale_void`); **ประวัติแต้ม** ที่ `stores/default/customer_point_ledger/{id}` (แท็บเล็ตเขียนตอน push `customer_points`, เว็บเขียนตอนปรับแต้ม/แต้มเริ่มต้น) แสดงในรายละเอียดสมาชิก
+- [x] Pull โปรโมชันจาก Firebase (`stores/default/promotions` — แท็บเล็ตดึงอย่างเดียว) คู่กับสินค้า/สมาชิก; สินค้า/ราคายัง pull ตามรอบซิงค์เดิม
+- [x] Pull คูปองจาก Firebase (`coupon_campaigns` / `coupons` / `coupon_redemptions`) คู่โปรโมชัน; แท็บเล็ต push การใช้/คืนคูปองกับบิล; การ์ด **คูปอง** บน `/sync` ซิงค์เฉพาะชนิดนี้; **live pull** หลัง staff login
 - [x] แจ้งเตือนสินค้าใกล้หมด / หมดอายุ — หน้า `/inventory/alerts` (แท็บใกล้หมด + หมดอายุ); หน้าขายยังมี dialog/SnackBar เดิม
 - [ ] Multi-branch (หลายสาขา)
 
 ### 4.4 มินิมาร์ทเฉพาะ (Optional)
 
 - [ ] สินค้าชั่งน้ำหนัก (ผัก/ผลไม้ ราคาต่อ กก.)
-- [x] บริการเติมเงิน / จ่ายบิล — แท็บเล็ต `packages/money_services`: แท็บ **สร้างใบ** / **ประวัติ** (วันนี้ local + พิมพ์ซ้ำ); ประเภท `topup` / `transfer` / `deposit` / `withdraw` / `billpay`; อ่านค่าบริการจาก Drift (**เปิดฟอร์มแล้ว pull `settings/money_services` จาก Firebase** — เว็บเป็น source of truth สำหรับ enabled/ค่าธรรมเนียม); ยืนยัน → บันทึก local + outbox `money_service_order` + พิมพ์สลิปสั้น + push `money_service_orders` / `counters/money_service_orders` (เลขที่ `MS######`); ชำระเงินสด (principal + fee); **ลดค่าบริการ** กรอกบาทได้ (clamp ไม่เกินค่าบริการตามตาราง → เก็บ `feeDiscountSatang` + `feeSatang` สุทธิ); **โอน** เลือกธนาคารจาก Dialog (โลโก้+ชื่อ) + กรอก `bankAccountNumber` (พิมพ์บนสลิป); **ไม่เชื่อม API ค่าย/ธนาคาร** (พนักงานไปทำในแอปหลังพิมพ์)
+- [x] บริการเติมเงิน / จ่ายบิล — แท็บเล็ต `packages/money_services`: แท็บ **สร้างใบ** / **ประวัติ** (เลือกวันได้ ไม่จำกัดแค่วันนี้ + พิมพ์ซ้ำ); ประเภท `topup` / `transfer` / `deposit` / `withdraw` / `billpay`; อ่านค่าบริการจาก Drift (**เปิดฟอร์มแล้ว pull `settings/money_services` จาก Firebase** และฟังเอกสารนี้ต่อเนื่อง — เว็บเป็น source of truth สำหรับ enabled/ค่าธรรมเนียม); ยืนยัน → บันทึก local + outbox `money_service_order` + พิมพ์สลิปสั้น + push `money_service_orders` / `counters/money_service_orders` (เลขที่ `MS######`); ชำระเงินสด (principal + fee); **ลดค่าบริการ** กรอกบาทได้ (clamp ไม่เกินค่าบริการตามตาราง → เก็บ `feeDiscountSatang` + `feeSatang` สุทธิ); **โอน** เลือกธนาคารจาก Dialog (โลโก้+ชื่อ) + กรอก `bankAccountNumber` (พิมพ์บนสลิป); **ไม่เชื่อม API ค่าย/ธนาคาร** (พนักงานไปทำในแอปหลังพิมพ์)
 - [x] **ค่าบริการเริ่มต้นตามป้ายร้าน** — เติมเงินขั้นบันได 20–50→3 / 51–200→5 / 201–500→10 บาท; ฝาก-ถอน-โอน 1–1k→15 / … / 5k–10k→50 บาท และ**เกิน 10,000 บาท คิดหมื่นละ 50** (`perPrincipalSatang`); จ่ายบิลค่าน้ำ-ค่าไฟ คงที่ 15 บาท/บิล (เว็บมีปุ่ม «ใช้ตารางป้ายร้าน»)
-- [x] **บริการเงินบนเว็บ** — `/app/settings/money-services` (ค่าบริการคงที่ / เปอร์เซ็นต์ / **ขั้นบันได** + ค่าย) + sidebar **ประวัติบริการเงิน** `/app/money-services` (อ่านอย่างเดียว); ดึงเข้าสมุดรายวันได้ (JV: รับเงิน / รายได้ค่าบริการ 4200 / พักเงินต้น 1190)
+- [x] **บริการเงินบนเว็บ** — `/app/settings/money-services` (ค่าบริการคงที่ / เปอร์เซ็นต์ / **ขั้นบันได** + ค่าย) + sidebar **ประวัติบริการเงิน** `/app/money-services`; หลังทำในแอปภายนอกกด **ทำรายการแล้ว** → `status=settled` + JV `money_service_settle_{id}` ตัด 1190 / ตัดเงินที่จ่าย; ดึงเข้าสมุดรายวันได้ (JV รับเงิน: รายได้ค่าบริการ 4200 / พักเงินต้น 1190; ใบ settled ยังคง JV รับเงิน)
 - [ ] Supplier management
 
 ### 4.5 In-app APK update (Android)
@@ -666,7 +672,7 @@ Master ตำแหน่ง + สต็อกแยกตามตำแหน�
 ### ข้อมูลที่เก็บ local (source of truth ขณะใช้งานหน้าร้าน)
 
 - สินค้า, หมวดหมู่, ราคา, **metadata รูปสินค้า** (`image_storage_path`, `image_url`)
-- **Cache รูปสินค้า** (thumbnail บนเครื่อง) — แสดง offline ได้
+- **Cache รูปสินค้า** — เฉพาะรูปที่เลือก/ถ่ายบนเครื่องนี้; รูปจากซิงค์ใช้ `imageUrl` ไม่เก็บไฟล์ลงเครื่อง
 - สต็อกคงเหลือ
 - บิลขาย / รายการในบิล
 - คิว sync (outbox) — รายการที่ยังไม่ได้ push ไป Firebase
@@ -688,7 +694,8 @@ Master ตำแหน่ง + สต็อกแยกตามตำแหน�
 | หลังชำระเงินสำเร็จ          | Local → outbox               | enqueue ทันที — push แบบ silent ตามรอบด้านล่าง           |
 | หลังแก้สต็อก / รับของเข้า   | Local → outbox               | enqueue — push เมื่อผู้ใช้กดซิงค์ (silent **ไม่** ดัน)   |
 | หลังบันทึก/แก้ไขรูปสินค้า   | Local → outbox               | enqueue อัปโหลด/ลบ — flush ตอนกดซิงค์                    |
-| เปิดแอป                     | —                            | อัปเดตสถานะ online + นับค้าง — ไม่ auto pull             |
+| เปิดแอป                     | —                            | อัปเดตสถานะ online + นับค้าง — ไม่ auto pull สินค้า/บิล   |
+| ล็อกอิน staff               | Remote → Local               | ฟัง `settings/loyalty` `manual_discount` `receipt` `money_services` `receipt_coupon` และ `customers` `coupon_campaigns` `coupons` `coupon_redemptions` แล้วดึงเข้าเครื่องทันทีเมื่อเอกสารถูกแก้ |
 | เน็ตกลับมา                  | Push บิล                     | debounce ~45 วินาที แล้ว silent push `sale`/`sale_void`  |
 | Periodic (foreground)       | Push บิล                     | ทุก 5 นาที — เฉพาะบิลค้าง; **ไม่** pull / ไม่ดันสต็อก    |
 | Manual `/sync`              | สองทาง                       | ปุ่มซิงค์ทั้งหมด / ซิงค์ต่อชนิด = push outbox + pull     |
@@ -712,7 +719,10 @@ Master ตำแหน่ง + สต็อกแยกตามตำแหน�
 - Security rules: `firebase/firestore.rules` + `firebase/storage.rules` (สำเนาจาก `pos_web/firebase/`) — sync เขียน `stores/{storeId}/…` ได้เมื่อ login ด้วย **staff ที่ active** (`users/{uid}` `role: cashier|manager`, `active: true`) ตั้งแต่หน้าเข้าแอป (`CloudAccountService`) — ไม่ใช้ Anonymous Auth แล้ว; ยังไม่ login → sync แจ้ง error — ดู `docs/firebase-rules.md`
   - Custom claims ผูก `storeId` ต่อร้านยัง TBD (multi-branch)
   - Firebase จำอีเมลไว้บนเครื่อง — เปิดแอปครั้งถัดไปกรอก PIN ที่ตั้งไว้หลังล็อกอิน; กดใช้บัญชีอื่น (หน้า unlock/setup PIN) หรือออกจากระบบที่ **ตั้งค่า → บัญชี** แล้วต้องใส่อีเมลใหม่ (PIN เดิมของบัญชีนั้นยังใช้ได้)
-- Trigger: กดซิงค์ที่ `/sync` (สองทาง) **หรือ** silent push บิล (`sales_silent`) ทุก 5 นาที / หลังเน็ตกลับ (debounce) — ไม่ auto pull; ไม่ silent ดัน `product_stock`
+- Trigger: กดซิงค์ที่ `/sync` (สองทาง) **หรือ** silent push บิล (`sales_silent`) ทุก 5 นาที / หลังเน็ตกลับ (debounce) — ไม่ auto pull สินค้า/หมวด; **สมาชิกและคูปอง live sync** หลังล็อกอิน; ไม่ silent ดัน `product_stock`
+- **ตั้งค่าร้านฟังแบบทันที:** หลัง staff login แท็บเล็ต subscribe `stores/default/settings/{loyalty,manual_discount,receipt,money_services,receipt_coupon}` — เว็บหรือเครื่องอื่นบันทึกแล้วดึงเข้า Drift ทันที (ข้ามถ้า local ยัง `pending`); หน้าขายคิดวงเงินลดมือ/แต้มใหม่, ฟอร์มบริการเงินอัปเดตค่าบริการโดยไม่ล้างที่กรอก, หน้าตั้งค่าที่เปิดอยู่โหลดค่าใหม่ถ้ายังไม่แก้ค้าง
+- **สมาชิกฟังแบบทันที:** หลัง staff login แท็บเล็ต subscribe `stores/default/customers` — สร้าง/แก้/ปิดใช้/ปรับแต้ม/กลุ่มจากเว็บหรือเครื่องอื่นเข้า Drift ทันที (ข้ามถ้า local ยัง `pending`); หน้าเลือกสมาชิกอัปเดตรายการ, ถ้าสมาชิกในตะกร้าถูกปิดใช้จะเอาออก
+- **คูปองฟังแบบทันที:** หลัง staff login แท็บเล็ต subscribe `coupon_campaigns` / `coupons` / `coupon_redemptions` — แคมเปญและรหัสจากเว็บเข้า Drift ทันที (ข้ามรหัสที่ local ยัง `pending`); หน้าพิมพ์คูปองรีเฟรช, ตะกร้าคิดคูปองใหม่; การ์ดซิงค์ **คูปอง** ดันคิว `coupon`/`coupon_redemption` แล้ว pull
 - UI:
   - `SyncStatusIndicator` ที่ท้าย `AppSidebar` — กดเปิดหน้า `/sync` + badge จำนวนค้าง (ไม่ sync ทันที)
   - หน้า `SyncPage` (`packages/app_shell`) — **Dashboard ภาพรวมซิงค์ร้าน** (สไตล์ DreamsPOS KPI): การ์ดสีค้างทั้งหมด / เครือข่าย / สถานะซิงค์ / ซิงค์ล่าสุด + การ์ดขาวคิวต่อชนิดพร้อมปุ่มซิงค์; ข้อมูลจาก `SyncOverview` local **ไม่ดึง Firebase Console Usage**; ปุ่ม **ซิงค์ทั้งหมด**; ประวัติ `sync_logs`; **ไม่แสดงการ์ดบัญชี** (ดูที่ตั้งค่า); Firebase โปรเจกต์ `pos-app-3f0c4`
@@ -738,17 +748,20 @@ Master ตำแหน่ง + สต็อกแยกตามตำแหน�
 - [x] **ตำแหน่งจัดเก็บ**: เพิ่ม/แก้/เปิด-ปิดใช้ (`code` ห้ามซ้ำ ตาม unique index แท็บเล็ต) — ไม่มีลบ
 - [x] **สต็อก**: ดูสต็อกตามตำแหน่ง + ล็อตวันหมดอายุ (อ่านอย่างเดียว) — รับเข้า/ปรับ/นับ ยังทำที่แท็บเล็ต
 - [x] **แจ้งเตือนคลังบนเว็บ** — `/app/alerts` แท็บใกล้หมด (`stock` ≤ 5) + ล็อตใกล้หมดอายุ/หมดอายุตาม `expiryAlertDays`; การ์ดสรุปบนภาพรวมกดเข้าหน้าแจ้งเตือนได้; ปุ่มดูสินค้าเปิด `/app/products?search=…`
-- [x] ประวัติการขาย + สรุปวันนี้ (อ่านอย่างเดียว)
+- [x] ประวัติการขาย + สรุปวันนี้; ผู้จัดการ**ยกเลิกบิลจากเว็บ**ได้ (สถานะ voided + ลบ JV; แท็บเล็ตคืนสต็อก/แต้มตอนซิงค์)
 - [x] **รายงานบนเว็บ** — `/app/reports` กรองวันนี้/7 วัน/เดือนนี้/กำหนดเอง; สรุปยอด บิล ส่วนลด ต้นทุนโดยประมาณ (จาก `cost` ปัจจุบัน) กำไรหยาบ; สินค้าขายดี Top 20; แยกช่องทางชำระ (`paymentMethod`); ส่งออก CSV สรุปรายวัน + รายบิล (ดึงสูงสุด 3,000 บิลล่าสุดต่อช่วง)
 - [x] **Excel สินค้าบนเว็บ** — หน้า Products: ส่งออก `.xlsx` ตาม filter, Template, นำเข้าพร้อม preview (โหมดเพิ่ม/อัปเดต/upsert); สร้างหมวดจากชื่ออัตโนมัติ; เขียน Firestore + `updatedAt`; **ไม่แตะ `stock`** (คอลัมน์สต็อกในไฟล์ถูกข้าม — ปรับที่แท็บเล็ต); คอลัมน์สอดคล้อง §4.2.3 + `tracks_expiry` / `expiry_alert_days` / `default_shelf_life_days`
 - [x] **พนักงานบนเว็บ** — `/app/staff` รายชื่อจาก `users/{uid}`; ผู้จัดการสร้างพนักงาน (อีเมล+รหัสผ่าน) และตั้งรหัสผ่านใหม่ผ่าน Cloud Functions (`createStaffUser` / `setStaffPassword`); แก้ `displayName` / `role` / `active` ของบัญชีอื่น (rules กันแก้ตัวเอง); สคริปต์ `pos_web/scripts/create-staff-user.mjs` เป็นทางสำรอง — **ต้อง deploy functions** (`docs/staff-cloud-functions.md`)
 - [x] **ค่าใช้จ่ายบนเว็บ** — `/app/expenses` CRUD (`spentAt`, `category`, `amountSatang`, `note`) ที่ `stores/default/expenses/{id}`; รายงานหักค่าใช้จ่ายเป็นกำไรสุทธิโดยประมาณ; ภาพรวมโชว์ยอดวันนี้/เดือนนี้ — ยังไม่โชว์บนแท็บเล็ต
 - [x] **ซื้อของเข้าร้าน P1** — `/app/suppliers` + `/app/purchases` (`purchase_bills`, counter `PB……`, แนบรูป/PDF, draft/posted/void); สรุปเงินซื้อบน home/reports **ไม่หักจากกำไร** (คนละประเภทกับ expenses); รับเข้าสต็อกยังที่แท็บเล็ต — ดู `pos_web/docs/purchase-accounting-design.md`
-- [x] **ซื้อของเข้าร้าน P2** — ตอนยืนยันใบซื้อ (`posted`) อัปเดต `products.cost` จากทุน/หน่วยล่าสุดต่อ `productId` ในใบ (+ `updatedAt`); ยกเลิกใบไม่ย้อนทุนอัตโนมัติ
+- [x] **ซื้อของเข้าร้าน P2** — ตอนยืนยันใบซื้อ (`posted`) อัปเดต `products.cost` จากทุน/หน่วยล่าสุดต่อ `productId` ในใบ (+ `updatedAt`); ยกเลิกใบไม่ย้อนทุนอัตโนมัติ แต่**ลบ JV** `purchase_{id}`
 - [ ] **ซื้อของเข้าร้าน P3** — ผูก `tabletMovementId` / รับเข้าอ้างอิงใบซื้อจากแท็บเล็ต
-- [x] **สมาชิกบนเว็บ** — `/app/customers` CRUD + counter `CU######` + ตั้งค่า `settings/loyalty` (earn/redeem); แท็บเล็ตเลือกสมาชิก/ใช้แต้มตอนขาย
-- [x] **ตั้งค่าใบเสร็จบนเว็บ** — `/app/settings/receipt` แท็บแยกบิลขาย / เติมเงิน / โอนเงิน; sync `settings/receipt` (`sale`, `moneyService`, `transfer`)
-- [x] **สมุดรายวัน (เว็บ)** — ผังบัญชี + JV; auto-post ขายเว็บ/ค่าใช้จ่าย/ใบซื้อ; **ดึงที่พบใหม่** / **ดึงเอกสารทั้งหมด** (+ บริการเงิน) + progress; JV ลิงก์ไปบิลขาย/ค่าใช้จ่าย/ใบซื้อ/บริการเงิน
+- [x] **สมาชิกบนเว็บ** — `/app/customers` CRUD + counter `CU######` + กลุ่ม `customerGroup` (`farmer`/`villager`/`student`/`general`, ค่าเริ่มต้นทั่วไป) + ตั้งค่า `settings/loyalty` (earn/redeem); **กดรายการ** เปิดรายละเอียด + QR `POSCU:{code}` พร้อมไอคอนพิมพ์บัตร PDF + **ประวัติแต้ม**; **พิมพ์บัตร Active** ทั้งชุด A4 กริด 2×2; แท็บเล็ตเลือกสมาชิก/ใช้แต้มตอนขาย + **สแกนบัตร `POSCU:`** บนหน้าขายแล้วเลือกสมาชิกทันที
+- [x] **โปรโมชันบนเว็บ** — `/app/promotions` CRUD ที่ `stores/default/promotions/{id}` (เงินสตางค์); ผู้จัดการเปิด/ปิดและตั้งช่วงวัน; แท็บเล็ตดึงอย่างเดียว; รายละเอียดบิลแยกส่วนลดโปรกับแต้ม
+- [x] **คูปองบนเว็บ** — `/app/coupons` สร้าง/แก้แคมเปญ รหัสร่วมพิมพ์เองหรือกดสร้างรหัสอัตโนมัติ รหัสไม่ซ้ำเป็นแคมเปญเดียวแล้วออกคูปองย่อยตอนพิมพ์; รายละเอียดมีปุ่มพิมพ์รายใบ PDF บาร์โค้ด `POSCP:` แบบใบเสร็จหนึ่งคูปองต่อหน้า พิมพ์ซ้ำใบที่ยังไม่ใช้ได้ใบเดิม และดูประวัติใช้/คืน; รายละเอียดบิลแยกบรรทัดคูปอง
+- [x] **ตั้งค่าลดมือแคชเชียร์บนเว็บ** — `/app/settings/manual-discount` เปิด/ปิด บังคับเหตุผล วงเงินรายชิ้น/ท้ายบิล/รวมต่อบิล ที่ `settings/manual_discount` (เอกสารเก็บบาท); แท็บเล็ตฟังเอกสารนี้ทันที + ผู้จัดการแก้จาก Settings › ร้านค้า แล้ว push; รายละเอียดบิลโชว์ลดมือ; แท็บเล็ตกันส่วนลดเกินวงเงินรายชิ้น/ท้ายบิล/รวมต่อบิล
+- [x] **ตั้งค่าใบเสร็จบนเว็บ** — `/app/settings/receipt` แท็บแยกบิลขาย / เติมเงิน / โอนเงิน; sync `settings/receipt` (`sale`, `moneyService`, `transfer`); แท็บเล็ตดึงทันทีเมื่อเอกสารถูกแก้
+- [x] **สมุดรายวัน (เว็บ)** — ผังบัญชี + JV; auto-post ขายเว็บ/ค่าใช้จ่าย/ใบซื้อ; **ดึงที่พบใหม่** / **ดึงเอกสารทั้งหมด** (+ บริการเงิน) + progress; ตอนดึงจะ**ลบ JV ของเอกสารที่ยกเลิกแล้ว** (บิลขาย voided / ใบซื้อ void / บริการเงิน voided); JV ลิงก์ไปบิลขาย/ค่าใช้จ่าย/ใบซื้อ/บริการเงิน; ลบค่าใช้จ่าย → ลบ JV; แท็บเล็ตยกเลิกบิล/ใบบริการเงิน (เมื่อ status=voided) ลบ JV ตอน push
 - [x] **บัญชีแยกประเภท (เว็บ)** — `/app/accounting/ledger` สรุป Debit/Credit/คงเหลือต่อบัญชีจาก JV ตามช่วงวัน + drill-down เคลื่อนไหว
 - [x] **ภาพรวมบัญชี (เว็บ)** — `/app/accounting` KPI + กำไรขาดทุน + บัญชีสำคัญจาก GL จริง มีคำอธิบายแต่ละส่วน + dialog วงจรชีวิต (เอกสาร → JV → GL → ภาพรวม / ขาย·ค่าใช้จ่าย·ใบซื้อ); งบทดลอง/ปิดงวด/VAT ยังไม่ทำ
 - [ ] **ขายบนเว็บ** — โค้ด `features/sell` + rules `counters/sales` ยังอยู่ แต่ซ่อน route ไว้ (ยังไม่เปิดใช้)
@@ -855,7 +868,7 @@ Repository (interface — domain)
 - [x] Phase 2 เศษค้าง — เลือกคอลัมน์ export; `sort_order` หมวด; export error log import
 - [ ] Phase 3 — ดู §4.3
 - [ ] ตรวจสอบบน iMin D4-503 จริง (พิมพ์ใบเสร็จเครื่องในตัว + ตัดกระดาษ + ลิ้นชักเงินสด + สแกน USB HID) — โค้ดพร้อม ยังไม่ได้ลองบนเครื่อง
-- [ ] Sync บน device จริงเสถียร — **โค้ดพร้อม**: pull สินค้าแบบ paginate + ดึงรูปจาก `imageUrl` ลง local; ต้องทดสอบบนแท็บเล็ต (บัญชีผู้จัดการ + rules + เน็ต)
+- [ ] Sync บน device จริงเสถียร — **โค้ดพร้อม**: pull สินค้าแบบ paginate + metadata รูปอย่างเดียว (ไม่ดาวน์โหลดไฟล์); ต้องทดสอบบนแท็บเล็ต (บัญชีผู้จัดการ + rules + เน็ต)
 - [ ] WMS / ขยายคลังหลังร้าน — **เลื่อนไว้** (นอก scope ปัจจุบัน)
 
 ---

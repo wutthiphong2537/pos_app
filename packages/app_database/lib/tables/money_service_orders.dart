@@ -7,9 +7,9 @@ class MoneyServiceOrders extends Table {
   TextColumn get type => text()();
   IntColumn get principalSatang => integer()();
   IntColumn get feeSatang => integer()();
+
   /// Amount subtracted from the rule-based fee (satang). Final fee is [feeSatang].
-  IntColumn get feeDiscountSatang =>
-      integer().withDefault(const Constant(0))();
+  IntColumn get feeDiscountSatang => integer().withDefault(const Constant(0))();
   IntColumn get totalSatang => integer()();
   TextColumn get paymentMethod => text().withDefault(const Constant('cash'))();
   TextColumn get phone => text().nullable()();

@@ -7,6 +7,7 @@ import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../domain/customer_group.dart';
 import '../../domain/entities/cart_customer_entity.dart';
 import '../../domain/loyalty/loyalty_points.dart';
 import '../../domain/repositories/customer_repository.dart';
@@ -27,18 +28,32 @@ class CustomerRepositoryImpl implements CustomerRepository {
   @override
   Future<List<CartCustomerEntity>> searchActive(String query) async {
     final rows = await _customerDao.searchActive(query: query);
-    return rows
-        .map(
-          (row) => CartCustomerEntity(
-            id: row.id,
-            code: row.code,
-            name: row.name,
-            phone: row.phone,
-            pointsBalance: row.pointsBalance,
-          ),
-        )
-        .toList();
+    return rows.map(_toEntity).toList();
   }
+
+  @override
+  Future<CartCustomerEntity?> findActiveByCode(String code) async {
+    final row = await _customerDao.findActiveByCode(code);
+    return row == null ? null : _toEntity(row);
+  }
+
+  @override
+  Future<CartCustomerEntity?> findActiveById(String id) async {
+    final row = await _customerDao.findById(id);
+    if (row == null || !row.isActive) {
+      return null;
+    }
+    return _toEntity(row);
+  }
+
+  CartCustomerEntity _toEntity(db.Customer row) => CartCustomerEntity(
+    id: row.id,
+    code: row.code,
+    name: row.name,
+    phone: row.phone,
+    pointsBalance: row.pointsBalance,
+    customerGroup: parseCustomerGroup(row.customerGroup),
+  );
 
   @override
   Future<CartCustomerEntity> createQuick({
@@ -77,6 +92,7 @@ class CustomerRepositoryImpl implements CustomerRepository {
       name: trimmedName,
       phone: trimmedPhone,
       pointsBalance: 0,
+      customerGroup: 'general',
     );
   }
 
@@ -115,10 +131,9 @@ class CustomerRepositoryImpl implements CustomerRepository {
     // Push to Firebase immediately so web picks up tablet settings without
     // waiting for a manual sync.
     unawaited(
-      _syncService.syncEntityTypes(
-        const ['loyalty_settings'],
-        bucketId: 'customers',
-      ),
+      _syncService.syncEntityTypes(const [
+        'loyalty_settings',
+      ], bucketId: 'customers'),
     );
   }
 }

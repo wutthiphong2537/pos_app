@@ -10,8 +10,9 @@ import 'money_service_form_state.dart';
 class MoneyServiceFormBloc
     extends Bloc<MoneyServiceFormEvent, MoneyServiceFormState> {
   MoneyServiceFormBloc(this._getSettingsUseCase)
-      : super(const MoneyServiceFormLoading()) {
+    : super(const MoneyServiceFormLoading()) {
     on<MoneyServiceFormStarted>(_onStarted);
+    on<MoneyServiceFormSettingsRefreshRequested>(_onSettingsRefresh);
     on<MoneyServiceTypeChanged>(_onTypeChanged);
     on<MoneyServicePrincipalChanged>(_onPrincipalChanged);
     on<MoneyServiceFeeDiscountChanged>(_onFeeDiscountChanged);
@@ -52,6 +53,40 @@ class MoneyServiceFormBloc
       );
     } on Object catch (error) {
       emit(MoneyServiceFormFailure(error.toString()));
+    }
+  }
+
+  Future<void> _onSettingsRefresh(
+    MoneyServiceFormSettingsRefreshRequested event,
+    Emitter<MoneyServiceFormState> emit,
+  ) async {
+    final current = state;
+    if (current is! MoneyServiceFormReady) return;
+    try {
+      final settings = await _getSettingsUseCase();
+      final enabled = settings.enabledServices;
+      final selectedStillEnabled = enabled.any(
+        (service) => service.type == current.selectedType,
+      );
+      final selectedType = selectedStillEnabled
+          ? current.selectedType
+          : (enabled.isNotEmpty ? enabled.first.type : current.selectedType);
+      final carriers = settings.enabledCarriers;
+      final carrierStillEnabled =
+          current.carrierId != null &&
+          carriers.any((carrier) => carrier.id == current.carrierId);
+      emit(
+        current.copyWith(
+          settings: settings,
+          selectedType: selectedType,
+          carrierId: carrierStillEnabled
+              ? current.carrierId
+              : (carriers.isNotEmpty ? carriers.first.id : null),
+          clearCarrier: !carrierStillEnabled && carriers.isEmpty,
+        ),
+      );
+    } on Object {
+      // Keep the in-progress form if the local cache cannot be read.
     }
   }
 

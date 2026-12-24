@@ -47,3 +47,7 @@ final class ReceiptSettingsSyncFromFirebaseRequested
     extends ReceiptSettingsEvent {
   const ReceiptSettingsSyncFromFirebaseRequested();
 }
+
+final class ReceiptSettingsRemoteApplied extends ReceiptSettingsEvent {
+  const ReceiptSettingsRemoteApplied();
+}

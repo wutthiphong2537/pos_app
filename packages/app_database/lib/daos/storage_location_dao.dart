@@ -9,11 +9,7 @@ import '../tables/storage_locations.dart';
 part 'storage_location_dao.g.dart';
 
 @DriftAccessor(
-  tables: [
-    StorageLocations,
-    ProductStockByLocation,
-    ProductBatches,
-  ],
+  tables: [StorageLocations, ProductStockByLocation, ProductBatches],
 )
 class StorageLocationDao extends DatabaseAccessor<AppDatabase>
     with _$StorageLocationDaoMixin {
@@ -22,52 +18,54 @@ class StorageLocationDao extends DatabaseAccessor<AppDatabase>
   static const _uuid = Uuid();
   static const defaultLocationCode = 'MAIN';
 
-  Future<List<StorageLocation>> getAllActive() => (select(storageLocations)
-        ..where((row) => row.isActive.equals(true))
-        ..orderBy([
-          (row) => OrderingTerm.asc(row.sortOrder),
-          (row) => OrderingTerm.asc(row.code),
-        ]))
-      .get();
+  Future<List<StorageLocation>> getAllActive() =>
+      (select(storageLocations)
+            ..where((row) => row.isActive.equals(true))
+            ..orderBy([
+              (row) => OrderingTerm.asc(row.sortOrder),
+              (row) => OrderingTerm.asc(row.code),
+            ]))
+          .get();
 
-  Future<List<StorageLocation>> getAll() => (select(storageLocations)
-        ..orderBy([
-          (row) => OrderingTerm.asc(row.sortOrder),
-          (row) => OrderingTerm.asc(row.code),
-        ]))
-      .get();
+  Future<List<StorageLocation>> getAll() =>
+      (select(storageLocations)..orderBy([
+            (row) => OrderingTerm.asc(row.sortOrder),
+            (row) => OrderingTerm.asc(row.code),
+          ]))
+          .get();
 
-  Stream<List<StorageLocation>> watchAllActive() => (select(storageLocations)
-        ..where((row) => row.isActive.equals(true))
-        ..orderBy([
-          (row) => OrderingTerm.asc(row.sortOrder),
-          (row) => OrderingTerm.asc(row.code),
-        ]))
-      .watch();
+  Stream<List<StorageLocation>> watchAllActive() =>
+      (select(storageLocations)
+            ..where((row) => row.isActive.equals(true))
+            ..orderBy([
+              (row) => OrderingTerm.asc(row.sortOrder),
+              (row) => OrderingTerm.asc(row.code),
+            ]))
+          .watch();
 
-  Stream<List<StorageLocation>> watchAll() => (select(storageLocations)
-        ..orderBy([
-          (row) => OrderingTerm.asc(row.sortOrder),
-          (row) => OrderingTerm.asc(row.code),
-        ]))
-      .watch();
+  Stream<List<StorageLocation>> watchAll() =>
+      (select(storageLocations)..orderBy([
+            (row) => OrderingTerm.asc(row.sortOrder),
+            (row) => OrderingTerm.asc(row.code),
+          ]))
+          .watch();
 
-  Future<StorageLocation?> findById(String id) =>
-      (select(storageLocations)..where((row) => row.id.equals(id)))
-          .getSingleOrNull();
+  Future<StorageLocation?> findById(String id) => (select(
+    storageLocations,
+  )..where((row) => row.id.equals(id))).getSingleOrNull();
 
   Future<StorageLocation?> findByCode(String code) {
     final normalized = code.trim().toUpperCase();
-    return (select(storageLocations)
-          ..where((row) => row.code.upper().equals(normalized)))
-        .getSingleOrNull();
+    return (select(
+      storageLocations,
+    )..where((row) => row.code.upper().equals(normalized))).getSingleOrNull();
   }
 
   Future<StorageLocation?> findByCodeIgnoreCase(String code) {
     final normalized = code.trim().toUpperCase();
-    return (select(storageLocations)
-          ..where((row) => row.code.upper().equals(normalized)))
-        .getSingleOrNull();
+    return (select(
+      storageLocations,
+    )..where((row) => row.code.upper().equals(normalized))).getSingleOrNull();
   }
 
   Future<int> insertLocation(StorageLocationsCompanion location) =>
@@ -103,14 +101,16 @@ class StorageLocationDao extends DatabaseAccessor<AppDatabase>
   Future<int> deleteLocation(String id) =>
       (delete(storageLocations)..where((row) => row.id.equals(id))).go();
 
-  Future<List<StorageLocation>> getAllForPull() => select(storageLocations).get();
+  Future<List<StorageLocation>> getAllForPull() =>
+      select(storageLocations).get();
 
   Future<void> upsertFromRemote(StorageLocationsCompanion location) =>
       into(storageLocations).insertOnConflictUpdate(location);
 
   Future<void> markSynced(String locationId) async {
-    await (update(storageLocations)..where((row) => row.id.equals(locationId)))
-        .write(
+    await (update(
+      storageLocations,
+    )..where((row) => row.id.equals(locationId))).write(
       StorageLocationsCompanion(
         syncStatus: const Value('synced'),
         updatedAt: Value(DateTime.now()),

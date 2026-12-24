@@ -17,6 +17,21 @@ class SyncEntityBucket {
   bool get hasPending => pendingCount > 0;
 }
 
+class SyncBucketProgress {
+  const SyncBucketProgress({
+    required this.bucketId,
+    required this.processed,
+    required this.total,
+  });
+
+  final String bucketId;
+  final int processed;
+  final int total;
+
+  double? get fraction =>
+      total > 0 ? (processed / total).clamp(0.0, 1.0) : null;
+}
+
 class SyncOverview {
   const SyncOverview({
     required this.status,
@@ -27,6 +42,7 @@ class SyncOverview {
     this.lastSyncedAt,
     this.lastErrorMessage,
     this.syncingBucketId,
+    this.progress,
   });
 
   final SyncStatus status;
@@ -39,6 +55,9 @@ class SyncOverview {
 
   /// When a single-bucket sync is running.
   final String? syncingBucketId;
+
+  /// Live item-level progress for the currently syncing bucket.
+  final SyncBucketProgress? progress;
 
   bool get isSyncing => status == SyncStatus.syncing;
 
@@ -76,7 +95,19 @@ class SyncOverview {
     SyncEntityBucket(
       id: 'customers',
       label: 'สมาชิก/แต้ม',
-      entityTypes: ['customer', 'customer_points', 'loyalty_settings'],
+      entityTypes: [
+        'customer',
+        'customer_points',
+        'loyalty_settings',
+        'manual_discount_settings',
+        'promotion',
+      ],
+      pendingCount: 0,
+    ),
+    SyncEntityBucket(
+      id: 'coupons',
+      label: 'คูปอง',
+      entityTypes: ['coupon', 'coupon_redemption'],
       pendingCount: 0,
     ),
     SyncEntityBucket(
@@ -93,9 +124,7 @@ class SyncOverview {
     ),
   ];
 
-  factory SyncOverview.initial({
-    bool isFirebaseAvailable = false,
-  }) {
+  factory SyncOverview.initial({bool isFirebaseAvailable = false}) {
     return SyncOverview(
       status: SyncStatus.idle,
       isOnline: true,
@@ -114,8 +143,10 @@ class SyncOverview {
     DateTime? lastSyncedAt,
     String? lastErrorMessage,
     String? syncingBucketId,
+    SyncBucketProgress? progress,
     bool clearError = false,
     bool clearSyncingBucket = false,
+    bool clearProgress = false,
   }) {
     return SyncOverview(
       status: status ?? this.status,
@@ -124,11 +155,13 @@ class SyncOverview {
       totalPending: totalPending ?? this.totalPending,
       buckets: buckets ?? this.buckets,
       lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
-      lastErrorMessage:
-          clearError ? null : lastErrorMessage ?? this.lastErrorMessage,
+      lastErrorMessage: clearError
+          ? null
+          : lastErrorMessage ?? this.lastErrorMessage,
       syncingBucketId: clearSyncingBucket
           ? null
           : syncingBucketId ?? this.syncingBucketId,
+      progress: clearProgress ? null : progress ?? this.progress,
     );
   }
 }

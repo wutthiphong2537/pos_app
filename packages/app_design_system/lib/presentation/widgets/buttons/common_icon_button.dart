@@ -17,6 +17,7 @@ class CommonIconButton extends StatelessWidget {
     this.size = CommonIconButtonSize.m,
     this.tooltip,
     this.foregroundColor,
+    this.borderWidth = 1.5,
   });
 
   final IconData icon;
@@ -25,6 +26,7 @@ class CommonIconButton extends StatelessWidget {
   final CommonIconButtonSize size;
   final String? tooltip;
   final Color? foregroundColor;
+  final double borderWidth;
 
   double get _box => switch (size) {
         CommonIconButtonSize.s => 26.w,
@@ -71,7 +73,7 @@ class CommonIconButton extends StatelessWidget {
           style: OutlinedButton.styleFrom(
             foregroundColor: _fg,
             backgroundColor: AppColors.selectedSurface,
-            side: BorderSide(color: AppColors.brand, width: 1.5.w),
+            side: BorderSide(color: AppColors.brand, width: borderWidth.w),
             padding: EdgeInsets.zero,
             minimumSize: Size(_box, _box),
             maximumSize: Size(_box, _box),

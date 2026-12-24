@@ -25,10 +25,8 @@ class PaymentChangeDialog extends StatefulWidget {
     return showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => PaymentChangeDialog(
-        sale: sale,
-        onPrintReceipt: onPrintReceipt,
-      ),
+      builder: (context) =>
+          PaymentChangeDialog(sale: sale, onPrintReceipt: onPrintReceipt),
     );
   }
 
@@ -123,10 +121,7 @@ class _PaymentChangeDialogState extends State<PaymentChangeDialog> {
                     ),
                   ),
                   SizedBox(height: AppSpacing.md.h),
-                  _SummaryRow(
-                    label: 'ยอดชำระ',
-                    value: widget.sale.totalAmount,
-                  ),
+                  _SummaryRow(label: 'ยอดชำระ', value: widget.sale.totalAmount),
                   SizedBox(height: AppSpacing.xs.h),
                   _SummaryRow(
                     label: 'ช่องทาง',
@@ -178,11 +173,7 @@ class _PaymentChangeDialogState extends State<PaymentChangeDialog> {
 }
 
 class _SummaryRow extends StatelessWidget {
-  const _SummaryRow({
-    required this.label,
-    this.value,
-    this.textValue,
-  });
+  const _SummaryRow({required this.label, this.value, this.textValue});
 
   final String label;
   final double? value;

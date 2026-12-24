@@ -21,10 +21,8 @@ class PromptPayQrDialog extends StatelessWidget {
   }) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => PromptPayQrDialog(
-        totalAmount: totalAmount,
-        promptPayId: promptPayId,
-      ),
+      builder: (context) =>
+          PromptPayQrDialog(totalAmount: totalAmount, promptPayId: promptPayId),
     );
     return confirmed == true;
   }

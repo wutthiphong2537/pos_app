@@ -9,19 +9,14 @@ import '../bloc/app_update/app_update_state.dart';
 bool appUpdateAvailableListenWhen(
   AppUpdateState previous,
   AppUpdateState current,
-) =>
-    current is AppUpdateAvailableState && previous is! AppUpdateAvailableState;
+) => current is AppUpdateAvailableState && previous is! AppUpdateAvailableState;
 
 bool appUpdateFailureListenWhen(
   AppUpdateState previous,
   AppUpdateState current,
-) =>
-    current is AppUpdateFailure && previous is! AppUpdateFailure;
+) => current is AppUpdateFailure && previous is! AppUpdateFailure;
 
-Future<void> showAppUpdateFailureDialog(
-  BuildContext context,
-  String message,
-) {
+Future<void> showAppUpdateFailureDialog(BuildContext context, String message) {
   return showDialog<void>(
     context: context,
     builder: (dialogContext) {
@@ -61,15 +56,15 @@ Future<void> showAppUpdateDialog(BuildContext context) {
           builder: (context, state) {
             return switch (state) {
               AppUpdateFailure(:final message) => AlertDialog(
-                  title: const Text('อัปเดตไม่สำเร็จ'),
-                  content: Text(message, style: AppTypography.bodyM),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(dialogContext).pop(),
-                      child: const Text('ปิด'),
-                    ),
-                  ],
-                ),
+                title: const Text('อัปเดตไม่สำเร็จ'),
+                content: Text(message, style: AppTypography.bodyM),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(dialogContext).pop(),
+                    child: const Text('ปิด'),
+                  ),
+                ],
+              ),
               AppUpdateAvailableState(:final currentLabel, :final remote) =>
                 AlertDialog(
                   title: const Text('มีเวอร์ชันใหม่'),
@@ -83,8 +78,8 @@ Future<void> showAppUpdateDialog(BuildContext context) {
                     TextButton(
                       onPressed: () {
                         context.read<AppUpdateBloc>().add(
-                              const AppUpdateDismissed(),
-                            );
+                          const AppUpdateDismissed(),
+                        );
                       },
                       child: const Text('ภายหลัง'),
                     ),
@@ -93,18 +88,18 @@ Future<void> showAppUpdateDialog(BuildContext context) {
                       expand: false,
                       onPressed: () {
                         context.read<AppUpdateBloc>().add(
-                              const AppUpdateInstallRequested(),
-                            );
+                          const AppUpdateInstallRequested(),
+                        );
                       },
                     ),
                   ],
                 ),
               _ => const AlertDialog(
-                  content: SizedBox(
-                    height: 72,
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
+                content: SizedBox(
+                  height: 72,
+                  child: Center(child: CircularProgressIndicator()),
                 ),
+              ),
             };
           },
         ),

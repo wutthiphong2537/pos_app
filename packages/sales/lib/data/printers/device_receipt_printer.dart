@@ -7,6 +7,7 @@ import '../../domain/entities/cart_item_entity.dart';
 import '../../domain/receipt_print_exception.dart';
 import '../../domain/repositories/receipt_printer.dart';
 import 'bluetooth_receipt_printer.dart';
+import 'esc_pos_receipt_builder.dart';
 import 'imin_built_in_printer.dart';
 
 @LazySingleton(as: ReceiptPrinter)
@@ -38,7 +39,7 @@ class DeviceReceiptPrinter implements ReceiptPrinter {
     final macAddress = await _printerSettings.getPrinterMacAddress();
     final hasBluetooth = macAddress != null && macAddress.isNotEmpty;
 
-    final status = await _builtIn.status();
+    final status = await _builtIn.waitUntilReady();
     if (status.ready) {
       try {
         final width = await _paperWidthMm();
@@ -59,6 +60,47 @@ class DeviceReceiptPrinter implements ReceiptPrinter {
     }
 
     await _bluetooth.print(sale, store: store, layout: layout);
+  }
+
+  @override
+  Future<void> printCoupon({
+    required String storeName,
+    required String body,
+    required String barcodePayload,
+  }) async {
+    final layout = await _printProfiles.getActiveReceiptLayout();
+    final macAddress = await _printerSettings.getPrinterMacAddress();
+    final hasBluetooth = macAddress != null && macAddress.isNotEmpty;
+    final status = await _builtIn.waitUntilReady();
+    if (status.ready) {
+      try {
+        await _builtIn.printCouponSlip(
+          body: body,
+          barcodePayload: barcodePayload,
+          layout: layout,
+        );
+        return;
+      } on Object catch (error) {
+        if (!hasBluetooth) {
+          throw _asPrintException(error);
+        }
+      }
+    } else if (status.present && !hasBluetooth) {
+      throw ReceiptPrintException(status.message);
+    } else if (!hasBluetooth) {
+      throw ReceiptPrintException(status.message);
+    }
+
+    final width = await _paperWidthMm();
+    final bytes = await EscPosReceiptBuilder.buildCoupon(
+      storeName: storeName,
+      body: body,
+      barcodePayload: barcodePayload,
+      paperWidthMm: width,
+      cutPaper: true,
+      bottomFeedPx: layout.bottomFeedPx,
+    );
+    await _bluetooth.printBytes(bytes);
   }
 
   Future<int> _paperWidthMm() async {

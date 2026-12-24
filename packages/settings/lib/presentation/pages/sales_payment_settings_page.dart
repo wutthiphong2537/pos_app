@@ -20,8 +20,9 @@ class SalesPaymentSettingsPage extends StatelessWidget {
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider(
-          create: (_) => GetIt.I<PaymentSettingsBloc>()
-            ..add(const PaymentSettingsStarted()),
+          create: (_) =>
+              GetIt.I<PaymentSettingsBloc>()
+                ..add(const PaymentSettingsStarted()),
           child: const SalesPaymentSettingsPage(),
         ),
       ),
@@ -68,8 +69,8 @@ class _SalesPaymentSettingsBodyState extends State<_SalesPaymentSettingsBody> {
 
   @override
   Widget build(BuildContext context) {
-    final isManager = _session != null &&
-        StaffPermissions.isManager(_session!.role);
+    final isManager =
+        _session != null && StaffPermissions.isManager(_session!.role);
 
     return ListView(
       padding: EdgeInsets.all(AppSpacing.xl.w),

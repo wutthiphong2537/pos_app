@@ -5,6 +5,8 @@ part of 'sync_log_dao.dart';
 // ignore_for_file: type=lint
 mixin _$SyncLogDaoMixin on DatabaseAccessor<AppDatabase> {
   $SyncLogsTable get syncLogs => attachedDatabase.syncLogs;
+  $SyncHistoryItemsTable get syncHistoryItems =>
+      attachedDatabase.syncHistoryItems;
   SyncLogDaoManager get managers => SyncLogDaoManager(this);
 }
 
@@ -13,4 +15,9 @@ class SyncLogDaoManager {
   SyncLogDaoManager(this._db);
   $$SyncLogsTableTableManager get syncLogs =>
       $$SyncLogsTableTableManager(_db.attachedDatabase, _db.syncLogs);
+  $$SyncHistoryItemsTableTableManager get syncHistoryItems =>
+      $$SyncHistoryItemsTableTableManager(
+        _db.attachedDatabase,
+        _db.syncHistoryItems,
+      );
 }

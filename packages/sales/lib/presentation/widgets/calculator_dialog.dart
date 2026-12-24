@@ -73,7 +73,9 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
   void _setOperator(String operator) {
     setState(() {
       final current = double.tryParse(_display) ?? 0;
-      if (_accumulator != null && _pendingOperator != null && !_resetOnNextDigit) {
+      if (_accumulator != null &&
+          _pendingOperator != null &&
+          !_resetOnNextDigit) {
         _accumulator = _apply(_accumulator!, current, _pendingOperator!);
         _display = _formatValue(_accumulator!);
       } else {
@@ -157,10 +159,7 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
 }
 
 class _CalculatorDisplay extends StatelessWidget {
-  const _CalculatorDisplay({
-    required this.value,
-    this.expression,
-  });
+  const _CalculatorDisplay({required this.value, this.expression});
 
   final String value;
   final String? expression;
@@ -261,24 +260,15 @@ class _CalculatorKeypad extends StatelessWidget {
   TableRow _row(List<Widget> cells) {
     return TableRow(
       children: cells
-          .map(
-            (cell) => SizedBox(
-              height: 56.h,
-              child: cell,
-            ),
-          )
+          .map((cell) => SizedBox(height: 56.h, child: cell))
           .toList(),
     );
   }
 }
 
 class _CalcCell extends StatelessWidget {
-  const _CalcCell({
-    this.label,
-    this.icon,
-    this.accent = false,
-    this.onTap,
-  }) : assert(label != null || icon != null);
+  const _CalcCell({this.label, this.icon, this.accent = false, this.onTap})
+    : assert(label != null || icon != null);
 
   final String? label;
   final IconData? icon;
@@ -293,11 +283,7 @@ class _CalcCell extends StatelessWidget {
         onTap: onTap,
         child: Center(
           child: icon != null
-              ? Icon(
-                  icon,
-                  size: 22.sp,
-                  color: AppColors.onSurfaceVariant,
-                )
+              ? Icon(icon, size: 22.sp, color: AppColors.onSurfaceVariant)
               : Text(
                   label!,
                   style: AppTypography.headingH4.copyWith(

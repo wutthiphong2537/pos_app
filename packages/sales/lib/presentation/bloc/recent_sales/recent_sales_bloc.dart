@@ -8,10 +8,8 @@ import 'recent_sales_state.dart';
 
 @injectable
 class RecentSalesBloc extends Bloc<RecentSalesEvent, RecentSalesState> {
-  RecentSalesBloc(
-    this._getRecentSalesUseCase,
-    this._voidSaleUseCase,
-  ) : super(const RecentSalesInitial()) {
+  RecentSalesBloc(this._getRecentSalesUseCase, this._voidSaleUseCase)
+    : super(const RecentSalesInitial()) {
     on<RecentSalesStarted>(_onStarted);
     on<RecentSaleVoidRequested>(_onVoidRequested);
   }
@@ -45,22 +43,11 @@ class RecentSalesBloc extends Bloc<RecentSalesEvent, RecentSalesState> {
     try {
       await _voidSaleUseCase(event.saleId);
       final sales = await _getRecentSalesUseCase();
-      emit(
-        RecentSalesReady(
-          sales: sales,
-          message: 'ยกเลิกบิลสำเร็จ',
-        ),
-      );
+      emit(RecentSalesReady(sales: sales, message: 'ยกเลิกบิลสำเร็จ'));
     } on UnknownException catch (e) {
-      emit(current.copyWith(
-        clearVoiding: true,
-        message: e.message,
-      ));
+      emit(current.copyWith(clearVoiding: true, message: e.message));
     } catch (e) {
-      emit(current.copyWith(
-        clearVoiding: true,
-        message: e.toString(),
-      ));
+      emit(current.copyWith(clearVoiding: true, message: e.toString()));
     }
   }
 }

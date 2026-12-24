@@ -12,9 +12,7 @@ class LabelPrintSettingsPage extends StatefulWidget {
 
   static Future<void> open(BuildContext context) {
     return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const LabelPrintSettingsPage(),
-      ),
+      MaterialPageRoute<void>(builder: (_) => const LabelPrintSettingsPage()),
     );
   }
 
@@ -124,13 +122,15 @@ class _LabelPrintSettingsPageState extends State<LabelPrintSettingsPage>
                     controller: _tabs,
                     children: [
                       _PriceTagEditor(
-                        layout: _priceProfile?.priceTagLayout ??
+                        layout:
+                            _priceProfile?.priceTagLayout ??
                             PriceTagLayout.defaults(),
                         store: _store,
                         onSave: _savePrice,
                       ),
                       _ShelfTagEditor(
-                        layout: _shelfProfile?.shelfTagLayout ??
+                        layout:
+                            _shelfProfile?.shelfTagLayout ??
                             ShelfTagLayout.defaults(),
                         store: _store,
                         onSave: _saveShelf,

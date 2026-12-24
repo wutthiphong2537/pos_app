@@ -32,6 +32,7 @@ class ReceiptSettingsBloc
     on<ReceiptSettingsTestPrintRequested>(_onTestPrint);
     on<ReceiptSettingsResetDefaults>(_onReset);
     on<ReceiptSettingsSyncFromFirebaseRequested>(_onSyncFromFirebase);
+    on<ReceiptSettingsRemoteApplied>(_onRemoteApplied);
   }
 
   static const _receiptSettingsEntityId = 'receipt';
@@ -76,7 +77,9 @@ class ReceiptSettingsBloc
     if (current is! ReceiptSettingsReady) {
       return;
     }
-    emit(current.copyWith(layout: event.layout, dirty: true, clearMessage: true));
+    emit(
+      current.copyWith(layout: event.layout, dirty: true, clearMessage: true),
+    );
   }
 
   void _onLabelChanged(
@@ -127,10 +130,7 @@ class ReceiptSettingsBloc
       );
     } on Object catch (error) {
       emit(
-        current.copyWith(
-          isSaving: false,
-          message: 'บันทึกไม่สำเร็จ: $error',
-        ),
+        current.copyWith(isSaving: false, message: 'บันทึกไม่สำเร็จ: $error'),
       );
     }
   }
@@ -202,10 +202,9 @@ class ReceiptSettingsBloc
     }
     emit(current.copyWith(isSyncing: true, clearMessage: true));
     try {
-      await _syncService.syncEntityTypes(
-        const ['receipt_settings'],
-        bucketId: 'settings',
-      );
+      await _syncService.syncEntityTypes(const [
+        'receipt_settings',
+      ], bucketId: 'settings');
       final profile = await _getActiveProfile(PrintDocumentKind.receipt);
       final store = await _getStore();
       emit(
@@ -228,6 +227,28 @@ class ReceiptSettingsBloc
     }
   }
 
+  Future<void> _onRemoteApplied(
+    ReceiptSettingsRemoteApplied event,
+    Emitter<ReceiptSettingsState> emit,
+  ) async {
+    final current = state;
+    if (current is! ReceiptSettingsReady) return;
+    if (current.dirty ||
+        current.isSaving ||
+        current.isPrinting ||
+        current.isSyncing) {
+      return;
+    }
+    final profile = await _getActiveProfile(PrintDocumentKind.receipt);
+    emit(
+      current.copyWith(
+        profile: profile,
+        layout: profile.receiptLayout ?? ReceiptLayout.defaults(),
+        dirty: false,
+      ),
+    );
+  }
+
   Future<void> _enqueueReceiptSettingsSync() async {
     await _syncOutboxDao.enqueueUpsert(
       id: _uuid.v4(),
@@ -236,10 +257,9 @@ class ReceiptSettingsBloc
       payload: jsonEncode({'id': _receiptSettingsEntityId}),
     );
     unawaited(
-      _syncService.syncEntityTypes(
-        const ['receipt_settings'],
-        bucketId: 'settings',
-      ),
+      _syncService.syncEntityTypes(const [
+        'receipt_settings',
+      ], bucketId: 'settings'),
     );
   }
 }

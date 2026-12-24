@@ -10,6 +10,8 @@ abstract interface class SaleRepository {
     required PaymentMethod paymentMethod,
     CartCustomerEntity? customer,
     int pointsToRedeem = 0,
+    ManualDiscountCheckout manualDiscount = const ManualDiscountCheckout(),
+    String? couponCode,
   });
 
   Future<List<SaleSummaryEntity>> getRecentSales({int limit = 50});

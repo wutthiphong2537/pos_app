@@ -411,6 +411,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
       message: 'สินค้าจะไม่แสดงในหน้าขาย แต่ข้อมูลยังคงอยู่ในระบบ',
       cancelLabel: 'ยกเลิก',
       confirmLabel: 'ปิดการขาย',
+      icon: Icons.visibility_off_outlined,
     );
 
     if (confirmed == true && context.mounted) {

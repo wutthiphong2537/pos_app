@@ -207,10 +207,7 @@ class _ShelfTagCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           if (layout.showPrice)
-            Text(
-              '${sample.price.toStringAsFixed(2)} ฿',
-              style: priceStyle,
-            ),
+            Text('${sample.price.toStringAsFixed(2)} ฿', style: priceStyle),
           if (layout.showSku)
             Text('SKU: ${sample.sku}', style: AppTypography.captionM),
           if (layout.showBarcode && code.isNotEmpty) ...[
@@ -224,10 +221,7 @@ class _ShelfTagCard extends StatelessWidget {
 }
 
 class _TagCardFrame extends StatelessWidget {
-  const _TagCardFrame({
-    required this.child,
-    this.borderWidth = 1,
-  });
+  const _TagCardFrame({required this.child, this.borderWidth = 1});
 
   final Widget child;
   final double borderWidth;

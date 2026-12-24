@@ -115,10 +115,7 @@ class _CartQuantityDialogState extends State<CartQuantityDialog> {
                   ),
                   SizedBox(width: AppSpacing.sm.w),
                   Expanded(
-                    child: CommonButton(
-                      label: 'ยืนยัน',
-                      onPressed: _submit,
-                    ),
+                    child: CommonButton(label: 'ยืนยัน', onPressed: _submit),
                   ),
                 ],
               ),

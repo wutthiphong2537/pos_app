@@ -39,12 +39,15 @@ class SyncOutboxDao extends DatabaseAccessor<AppDatabase>
     required String entityType,
     required String entityId,
   }) async {
-    final row = await (select(syncOutbox)
-          ..where(
-            (r) => r.entityType.equals(entityType) & r.entityId.equals(entityId),
-          )
-          ..limit(1))
-        .getSingleOrNull();
+    final row =
+        await (select(syncOutbox)
+              ..where(
+                (r) =>
+                    r.entityType.equals(entityType) &
+                    r.entityId.equals(entityId),
+              )
+              ..limit(1))
+            .getSingleOrNull();
     return row != null;
   }
 
@@ -62,8 +65,9 @@ class SyncOutboxDao extends DatabaseAccessor<AppDatabase>
   }
 
   Future<void> recordFailure(String id, String error) async {
-    final row = await (select(syncOutbox)..where((r) => r.id.equals(id)))
-        .getSingleOrNull();
+    final row = await (select(
+      syncOutbox,
+    )..where((r) => r.id.equals(id))).getSingleOrNull();
     if (row == null) {
       return;
     }
@@ -84,12 +88,11 @@ class SyncOutboxDao extends DatabaseAccessor<AppDatabase>
   }) async {
     final now = DateTime.now();
     await transaction(() async {
-      await (delete(syncOutbox)
-            ..where(
-              (row) =>
-                  row.entityType.equals(entityType) &
-                  row.entityId.equals(entityId),
-            ))
+      await (delete(syncOutbox)..where(
+            (row) =>
+                row.entityType.equals(entityType) &
+                row.entityId.equals(entityId),
+          ))
           .go();
       await into(syncOutbox).insert(
         SyncOutboxCompanion.insert(

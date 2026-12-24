@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app_design_system/app_design_system.dart';
+import 'package:app_sync/app_sync.dart';
 import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,11 +10,15 @@ import 'package:get_it/get_it.dart';
 import 'package:products/products.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../domain/coupons/coupon_code.dart';
 import '../../domain/entities/cart_item_entity.dart';
 import '../../domain/entities/payment_method.dart';
 import '../../domain/loyalty/loyalty_points.dart';
+import '../../domain/loyalty/member_card_scan.dart';
+import '../../domain/manual_discount/manual_discount_engine.dart';
 import '../../domain/repositories/customer_repository.dart';
 import '../../domain/repositories/sales_display_preferences.dart';
+import '../../domain/usecases/print_receipt_coupon_usecase.dart';
 import '../../domain/usecases/print_receipt_usecase.dart';
 import '../bloc/cart/cart_bloc.dart';
 import '../bloc/cart/cart_event.dart';
@@ -29,10 +34,11 @@ import '../widgets/calculator_dialog.dart';
 import '../widgets/cart_panel.dart';
 import '../widgets/cart_quantity_dialog.dart';
 import '../widgets/cash_payment_dialog.dart';
-import '../widgets/confirm_payment_dialog.dart';
+import '../widgets/coupon_code_dialog.dart';
 import '../widgets/customer_picker_dialog.dart';
 import '../widgets/low_stock_notifications_dialog.dart';
 import '../widgets/manage_quick_keys_dialog.dart';
+import '../widgets/manual_discount_dialog.dart';
 import '../widgets/payment_change_dialog.dart';
 import '../widgets/product_grid_tile.dart';
 import '../widgets/product_not_found_dialog.dart';
@@ -97,6 +103,9 @@ class _SalesView extends StatefulWidget {
 
 class _SalesViewState extends State<_SalesView> {
   Timer? _searchDebounce;
+  StreamSubscription<void>? _settingsSub;
+  StreamSubscription<void>? _customersSub;
+  StreamSubscription<void>? _couponsSub;
   var _showCartImages = true;
 
   TextEditingController get searchController => widget.searchController;
@@ -106,6 +115,43 @@ class _SalesViewState extends State<_SalesView> {
   void initState() {
     super.initState();
     unawaited(_loadDisplayPreferences());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<CartBloc>().add(const CartPromosRequested());
+    });
+    _settingsSub = GetIt.I<SyncService>().settingsChangedStream.listen((_) {
+      if (!mounted) return;
+      context.read<CartBloc>().add(const CartPromosRequested());
+    });
+    _customersSub = GetIt.I<SyncService>().customersChangedStream.listen((_) {
+      unawaited(_refreshCartCustomer());
+    });
+    _couponsSub = GetIt.I<SyncService>().couponsChangedStream.listen((_) {
+      if (!mounted) return;
+      context.read<CartBloc>().add(const CartPromosRequested());
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    unawaited(_settingsSub?.cancel());
+    unawaited(_customersSub?.cancel());
+    unawaited(_couponsSub?.cancel());
+    super.dispose();
+  }
+
+  Future<void> _refreshCartCustomer() async {
+    if (!mounted) return;
+    final cartState = context.read<CartBloc>().state;
+    if (cartState is! CartReady || cartState.customer == null) {
+      return;
+    }
+    final fresh = await GetIt.I<CustomerRepository>().findActiveById(
+      cartState.customer!.id,
+    );
+    if (!mounted) return;
+    context.read<CartBloc>().add(CartCustomerSet(fresh));
   }
 
   Future<void> _loadDisplayPreferences() async {
@@ -141,12 +187,6 @@ class _SalesViewState extends State<_SalesView> {
     );
   }
 
-  @override
-  void dispose() {
-    _searchDebounce?.cancel();
-    super.dispose();
-  }
-
   void _onSearchTextChanged(BuildContext context, String value) {
     // Debounce so a HID burst into the search field does not filter the grid
     // (and hide other in-cart tiles) on every keystroke.
@@ -171,6 +211,37 @@ class _SalesViewState extends State<_SalesView> {
     }
 
     try {
+      final memberCode = parseMemberCardCode(trimmed);
+      if (memberCode != null) {
+        final customer = await GetIt.I<CustomerRepository>().findActiveByCode(
+          memberCode,
+        );
+        if (!context.mounted) {
+          return;
+        }
+        if (customer == null) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('ไม่พบสมาชิก $memberCode')));
+          return;
+        }
+        context.read<CartBloc>().add(CartCustomerSet(customer));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'เลือกสมาชิก ${customer.name} · แต้ม ${customer.pointsBalance}',
+            ),
+          ),
+        );
+        return;
+      }
+
+      final couponCode = parseCouponScan(trimmed);
+      if (couponCode != null) {
+        context.read<CartBloc>().add(CartCouponApplied(couponCode));
+        return;
+      }
+
       final product = await GetIt.I<FindProductForSaleUseCase>()(trimmed);
       if (!context.mounted) {
         return;
@@ -198,8 +269,199 @@ class _SalesViewState extends State<_SalesView> {
     }
   }
 
-  Future<void> _onCheckout(BuildContext context, PaymentMethod method) async {
+  double _lineDiscountCap(CartReady cart, CartItemEntity item) {
+    final otherLines = cart.manualDiscountResult.lines
+        .where((line) => line.productId != item.productId)
+        .fold<double>(0, (sum, line) => sum + line.discountBaht);
+    final remainingTotal =
+        (cart.manualDiscountRules.cashierMaxTotalBaht -
+                otherLines -
+                cart.manualDiscountResult.billDiscountBaht)
+            .clamp(0, cart.manualDiscountRules.cashierMaxTotalBaht);
+    return [
+      item.subtotal,
+      cart.manualDiscountRules.cashierMaxLineBaht,
+      remainingTotal.toDouble(),
+    ].reduce((a, b) => a < b ? a : b);
+  }
+
+  double _billDiscountCap(CartReady cart, double baseBaht) {
+    final remainingTotal =
+        (cart.manualDiscountRules.cashierMaxTotalBaht -
+                cart.manualDiscountResult.lineDiscountBaht)
+            .clamp(0, cart.manualDiscountRules.cashierMaxTotalBaht);
+    return [
+      baseBaht,
+      cart.manualDiscountRules.cashierMaxBillBaht,
+      remainingTotal.toDouble(),
+    ].reduce((a, b) => a < b ? a : b);
+  }
+
+  ManualDiscountApplyResult _previewManual({
+    required CartReady cart,
+    String? productId,
+    ManualDiscountKind? lineKind,
+    double? lineValue,
+    String? lineReason,
+    ManualDiscountKind? billKind,
+    double? billValue,
+    String? billReason,
+  }) {
+    return applyManualDiscounts(
+      lines: [
+        for (final item in cart.items)
+          ManualDiscountLineInput(
+            productId: item.productId,
+            lineBaht: item.subtotal,
+            kind: item.productId == productId
+                ? (lineKind ?? item.manualDiscountKind)
+                : item.manualDiscountKind,
+            value: item.productId == productId
+                ? (lineValue ?? item.manualDiscountValue)
+                : item.manualDiscountValue,
+            reason: item.productId == productId
+                ? (lineReason ?? item.manualDiscountReason)
+                : item.manualDiscountReason,
+          ),
+      ],
+      afterPromoBaht: cart.afterCouponAmount,
+      billKind: billKind ?? cart.billManualDiscountKind,
+      billValue: billValue ?? cart.billManualDiscountValue,
+      billReason: billReason ?? cart.billManualDiscountReason,
+    );
+  }
+
+  Future<void> _onLineDiscount(
+    BuildContext context,
+    CartItemEntity item,
+  ) async {
+    final cart = context.read<CartBloc>().state as CartReady;
+    if (!cart.manualDiscountRules.enabled) return;
+    final maxBaht = _lineDiscountCap(cart, item);
+    if (maxBaht <= 0 && item.manualDiscountKind == ManualDiscountKind.none) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('วงเงินส่วนลดของบิลนี้เต็มแล้ว')),
+      );
+      return;
+    }
+    final draft = await ManualDiscountDialog.show(
+      context: context,
+      title: 'ลดรายชิ้น · ${item.productName}',
+      baseBaht: item.subtotal,
+      maxBaht: maxBaht,
+      requireReason: cart.manualDiscountRules.requireReason,
+      initialKind: item.manualDiscountKind,
+      initialValue: item.manualDiscountValue,
+      initialReason: item.manualDiscountReason,
+    );
+    if (!context.mounted || draft == null) return;
+    final preview = _previewManual(
+      cart: cart,
+      productId: item.productId,
+      lineKind: draft.kind,
+      lineValue: draft.value,
+      lineReason: draft.reason,
+    );
+    final limitError = manualDiscountLimitError(
+      rules: cart.manualDiscountRules,
+      applied: preview,
+    );
+    if (limitError != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(limitError)));
+      return;
+    }
+    context.read<CartBloc>().add(
+      CartLineDiscountSet(
+        productId: item.productId,
+        kind: draft.kind,
+        value: draft.value,
+        reason: draft.reason,
+      ),
+    );
+  }
+
+  Future<void> _onBillDiscount(BuildContext context) async {
+    final cart = context.read<CartBloc>().state as CartReady;
+    if (!cart.manualDiscountRules.enabled || cart.items.isEmpty) return;
+    final remaining =
+        cart.manualDiscountResult.afterManualBaht(cart.afterCouponAmount) +
+        cart.manualDiscountResult.billDiscountBaht;
+    final maxBaht = _billDiscountCap(cart, remaining);
+    if (maxBaht <= 0 &&
+        cart.billManualDiscountKind == ManualDiscountKind.none) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('วงเงินส่วนลดของบิลนี้เต็มแล้ว')),
+      );
+      return;
+    }
+    final draft = await ManualDiscountDialog.show(
+      context: context,
+      title: 'ลดท้ายบิล',
+      baseBaht: remaining,
+      maxBaht: maxBaht,
+      requireReason: cart.manualDiscountRules.requireReason,
+      initialKind: cart.billManualDiscountKind,
+      initialValue: cart.billManualDiscountValue,
+      initialReason: cart.billManualDiscountReason,
+    );
+    if (!context.mounted || draft == null) return;
+    final preview = _previewManual(
+      cart: cart,
+      billKind: draft.kind,
+      billValue: draft.value,
+      billReason: draft.reason,
+    );
+    final limitError = manualDiscountLimitError(
+      rules: cart.manualDiscountRules,
+      applied: preview,
+    );
+    if (limitError != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(limitError)));
+      return;
+    }
+    context.read<CartBloc>().add(
+      CartBillDiscountSet(
+        kind: draft.kind,
+        value: draft.value,
+        reason: draft.reason,
+      ),
+    );
+  }
+
+  Future<void> _onApplyCoupon(BuildContext context) async {
+    final cart = context.read<CartBloc>().state as CartReady;
+    if (cart.customer == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('ใช้คูปองได้เมื่อเลือกสมาชิกแล้วเท่านั้น'),
+        ),
+      );
+      return;
+    }
+    final code = await CouponCodeDialog.show(
+      context: context,
+      initialCode: cart.couponResult.code,
+    );
+    if (!context.mounted || code == null) return;
+    context.read<CartBloc>().add(CartCouponApplied(code));
+  }
+
+  Future<void> _onCheckout(BuildContext context) async {
     final cartState = context.read<CartBloc>().state as CartReady;
+    final limitError = manualDiscountLimitError(
+      rules: cartState.manualDiscountRules,
+      applied: cartState.manualDiscountResult,
+    );
+    if (limitError != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(limitError)));
+      return;
+    }
     final subtotal = cartState.totalAmount;
     final customer = cartState.customer;
     var pointsToRedeem = 0;
@@ -225,49 +487,37 @@ class _SalesViewState extends State<_SalesView> {
       payable = subtotal - preview.discountBaht;
     }
 
-    double? amountReceived;
-
-    switch (method) {
-      case PaymentMethod.cash:
-        amountReceived = await CashPaymentDialog.show(
-          context: context,
-          totalAmount: payable,
-        );
-      case PaymentMethod.transfer:
-      case PaymentMethod.card:
-        final confirmed = await ConfirmPaymentDialog.show(
-          context: context,
-          title: method.label,
-          totalAmount: payable,
-        );
-        if (confirmed) {
-          amountReceived = payable;
-        }
-      case PaymentMethod.promptPay:
-        final promptPayId = await GetIt.I<GetPromptPayIdUseCase>()();
-        if (!context.mounted) {
-          return;
-        }
-        if (promptPayId == null || promptPayId.isEmpty) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('ตั้งค่า PromptPay ในหน้าตั้งค่าก่อน'),
-            ),
-          );
-          return;
-        }
-        final confirmed = await PromptPayQrDialog.show(
-          context: context,
-          totalAmount: payable,
-          promptPayId: promptPayId,
-        );
-        if (confirmed) {
-          amountReceived = payable;
-        }
+    final result = await CashPaymentDialog.show(
+      context: context,
+      totalAmount: payable,
+    );
+    if (!context.mounted || result == null) {
+      return;
     }
 
-    if (!context.mounted || amountReceived == null) {
-      return;
+    final method = result.paymentMethod;
+    var amountReceived = result.amountReceived;
+
+    if (method == PaymentMethod.promptPay) {
+      final promptPayId = await GetIt.I<GetPromptPayIdUseCase>()();
+      if (!context.mounted) {
+        return;
+      }
+      if (promptPayId == null || promptPayId.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('ตั้งค่า PromptPay ในหน้าตั้งค่าก่อน')),
+        );
+        return;
+      }
+      final confirmed = await PromptPayQrDialog.show(
+        context: context,
+        totalAmount: payable,
+        promptPayId: promptPayId,
+      );
+      if (!context.mounted || !confirmed) {
+        return;
+      }
+      amountReceived = payable;
     }
 
     context.read<CheckoutBloc>().add(
@@ -277,6 +527,10 @@ class _SalesViewState extends State<_SalesView> {
         paymentMethod: method,
         customer: customer,
         pointsToRedeem: pointsToRedeem,
+        manualDiscount: cartState.checkoutManualDiscount,
+        couponCode: cartState.couponResult.isApplied
+            ? cartState.couponResult.code
+            : null,
       ),
     );
   }
@@ -320,6 +574,42 @@ class _SalesViewState extends State<_SalesView> {
     }
   }
 
+  Future<void> _printAfterCheckout(
+    BuildContext context,
+    CompletedSaleEntity sale, {
+    required bool autoPrint,
+    required bool hasCustomer,
+  }) async {
+    if (autoPrint) {
+      await _onPrintReceipt(context, sale);
+    }
+    final outcome = await GetIt.I<PrintReceiptCouponUseCase>()(
+      PrintReceiptCouponParams(
+        totalAmount: sale.totalAmount,
+        hasCustomer: hasCustomer,
+      ),
+    );
+    if (!context.mounted) {
+      return;
+    }
+    final message = switch (outcome) {
+      ReceiptCouponPrinted(:final code) => 'พิมพ์คูปองท้ายใบเสร็จแล้ว ($code)',
+      ReceiptCouponSkipped(:final message) => message,
+      ReceiptCouponNotEligible() => null,
+    };
+    if (message == null) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: outcome is ReceiptCouponSkipped
+            ? AppColors.warningDark
+            : null,
+      ),
+    );
+  }
+
   String _categoryLabel(SalesCatalogState state) {
     if (state is! SalesCatalogReady || state.selectedCategoryId == null) {
       return 'ทั้งหมด';
@@ -360,14 +650,20 @@ class _SalesViewState extends State<_SalesView> {
                   if (state is CheckoutSuccess) {
                     final sale = state.sale;
                     final autoPrint = state.autoPrint;
+                    final hasCustomer = state.hasCustomer;
                     context.read<CartBloc>().add(const CartCleared());
                     context.read<CheckoutBloc>().add(const CheckoutReset());
                     if (!context.mounted) {
                       return;
                     }
-                    if (autoPrint) {
-                      unawaited(_onPrintReceipt(context, sale));
-                    }
+                    unawaited(
+                      _printAfterCheckout(
+                        context,
+                        sale,
+                        autoPrint: autoPrint,
+                        hasCustomer: hasCustomer,
+                      ),
+                    );
                     await PaymentChangeDialog.show(
                       context: context,
                       sale: sale,
@@ -481,6 +777,27 @@ class _SalesViewState extends State<_SalesView> {
                         return CartPanel(
                           items: cart.items,
                           totalAmount: cart.totalAmount,
+                          listSubtotal: cart.listSubtotal,
+                          promoDiscount: cart.promoDiscount,
+                          couponDiscount: cart.couponDiscount,
+                          couponName: cart.couponResult.isApplied
+                              ? cart.couponResult.name
+                              : null,
+                          couponCode: cart.couponResult.isApplied
+                              ? cart.couponResult.code
+                              : null,
+                          appliedPromotions: cart.promoResult.applied,
+                          manualDiscount: cart.manualDiscount,
+                          lineManualDiscount:
+                              cart.manualDiscountResult.lineDiscountBaht,
+                          billManualDiscount:
+                              cart.manualDiscountResult.billDiscountBaht,
+                          manualDiscountEnabled:
+                              cart.manualDiscountRules.enabled,
+                          lineDiscountByProductId: {
+                            for (final line in cart.manualDiscountResult.lines)
+                              line.productId: line.discountBaht,
+                          },
                           customer: cart.customer,
                           isCheckoutLoading: isLoading,
                           showImages: _showCartImages,
@@ -495,20 +812,30 @@ class _SalesViewState extends State<_SalesView> {
                               .read<CartBloc>()
                               .add(CartQuantityDecreased(productId)),
                           onEdit: (item) => _onEditCartItem(context, item),
-                          onPay: (method) => _onCheckout(context, method),
+                          onLineDiscount: (item) =>
+                              unawaited(_onLineDiscount(context, item)),
+                          onBillDiscount: () =>
+                              unawaited(_onBillDiscount(context)),
+                          onApplyCoupon: () =>
+                              unawaited(_onApplyCoupon(context)),
+                          onClearCoupon: () => context.read<CartBloc>().add(
+                            const CartCouponCleared(),
+                          ),
+                          onPay: () => _onCheckout(context),
                           onSelectCustomer: () async {
-                            final selected =
-                                await CustomerPickerDialog.show(context);
+                            final selected = await CustomerPickerDialog.show(
+                              context,
+                            );
                             if (!context.mounted || selected == null) {
                               return;
                             }
-                            context
-                                .read<CartBloc>()
-                                .add(CartCustomerSet(selected));
+                            context.read<CartBloc>().add(
+                              CartCustomerSet(selected),
+                            );
                           },
-                          onClearCustomer: () => context
-                              .read<CartBloc>()
-                              .add(const CartCustomerSet(null)),
+                          onClearCustomer: () => context.read<CartBloc>().add(
+                            const CartCustomerSet(null),
+                          ),
                         );
                       },
                     ),

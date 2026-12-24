@@ -13,6 +13,11 @@ final class MoneyServiceFormStarted extends MoneyServiceFormEvent {
   const MoneyServiceFormStarted();
 }
 
+final class MoneyServiceFormSettingsRefreshRequested
+    extends MoneyServiceFormEvent {
+  const MoneyServiceFormSettingsRefreshRequested();
+}
+
 final class MoneyServiceTypeChanged extends MoneyServiceFormEvent {
   const MoneyServiceTypeChanged(this.type);
 

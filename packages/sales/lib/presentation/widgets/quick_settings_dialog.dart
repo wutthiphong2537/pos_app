@@ -59,10 +59,7 @@ class _QuickSettingsDialogState extends State<QuickSettingsDialog> {
                     color: AppColors.primary,
                   ),
                   SizedBox(width: AppSpacing.sm.w),
-                  Text(
-                    'ตั้งค่าด่วน',
-                    style: AppTypography.headingH3,
-                  ),
+                  Text('ตั้งค่าด่วน', style: AppTypography.headingH3),
                   const Spacer(),
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
@@ -152,9 +149,7 @@ class _SettingToggle extends StatelessWidget {
       children: [
         Icon(icon, size: 20.sp, color: AppColors.onSurface),
         SizedBox(width: AppSpacing.md.w),
-        Expanded(
-          child: Text(label, style: AppTypography.bodyM),
-        ),
+        Expanded(child: Text(label, style: AppTypography.bodyM)),
         CommonSwitch(
           value: value,
           onChanged: onChanged,

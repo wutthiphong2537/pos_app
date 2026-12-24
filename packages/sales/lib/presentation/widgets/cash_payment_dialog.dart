@@ -1,22 +1,40 @@
 import 'package:app_design_system/app_design_system.dart';
 import 'package:flutter/material.dart';
 
+import '../../domain/entities/payment_method.dart';
+
+class CashPaymentResult {
+  const CashPaymentResult({
+    required this.paymentMethod,
+    required this.amountReceived,
+  });
+
+  final PaymentMethod paymentMethod;
+  final double amountReceived;
+}
+
 class CashPaymentDialog extends StatefulWidget {
   const CashPaymentDialog({
     super.key,
     required this.totalAmount,
+    this.initialMethod = PaymentMethod.cash,
   });
 
   final double totalAmount;
+  final PaymentMethod initialMethod;
 
-  static Future<double?> show({
+  static Future<CashPaymentResult?> show({
     required BuildContext context,
     required double totalAmount,
+    PaymentMethod initialMethod = PaymentMethod.cash,
   }) {
-    return showDialog<double>(
+    return showDialog<CashPaymentResult>(
       context: context,
       barrierDismissible: true,
-      builder: (context) => CashPaymentDialog(totalAmount: totalAmount),
+      builder: (context) => CashPaymentDialog(
+        totalAmount: totalAmount,
+        initialMethod: initialMethod,
+      ),
     );
   }
 
@@ -25,6 +43,7 @@ class CashPaymentDialog extends StatefulWidget {
 }
 
 class _CashPaymentDialogState extends State<CashPaymentDialog> {
+  late PaymentMethod _method = widget.initialMethod;
   String _input = '';
   String? _errorMessage;
 
@@ -36,6 +55,9 @@ class _CashPaymentDialogState extends State<CashPaymentDialog> {
   }
 
   bool get _canSubmit {
+    if (_method != PaymentMethod.cash) {
+      return true;
+    }
     final received = _cashReceived;
     return received != null && received >= widget.totalAmount;
   }
@@ -94,6 +116,15 @@ class _CashPaymentDialogState extends State<CashPaymentDialog> {
   }
 
   void _submit() {
+    if (_method != PaymentMethod.cash) {
+      Navigator.of(context).pop(
+        CashPaymentResult(
+          paymentMethod: _method,
+          amountReceived: widget.totalAmount,
+        ),
+      );
+      return;
+    }
     final received = _cashReceived;
     if (received == null) {
       setState(() => _errorMessage = 'กรุณาระบุจำนวนเงิน');
@@ -103,7 +134,12 @@ class _CashPaymentDialogState extends State<CashPaymentDialog> {
       setState(() => _errorMessage = 'เงินที่รับน้อยกว่ายอดชำระ');
       return;
     }
-    Navigator.of(context).pop(received);
+    Navigator.of(context).pop(
+      CashPaymentResult(
+        paymentMethod: PaymentMethod.cash,
+        amountReceived: received,
+      ),
+    );
   }
 
   @override
@@ -115,45 +151,61 @@ class _CashPaymentDialogState extends State<CashPaymentDialog> {
         borderRadius: BorderRadius.circular(AppRadius.lg.r),
       ),
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 420.w),
+        constraints: BoxConstraints(maxWidth: 440.w),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(AppRadius.lg.r),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _DialogHeader(totalAmount: widget.totalAmount),
-              _AmountDisplay(
-                value: _displayText,
-                errorMessage: _errorMessage,
+              _DialogHeader(method: _method, totalAmount: widget.totalAmount),
+              _PaymentMethodSelector(
+                selected: _method,
+                onChanged: (method) => setState(() {
+                  _method = method;
+                  _errorMessage = null;
+                }),
               ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  AppSpacing.md.w,
-                  AppSpacing.sm.h,
-                  AppSpacing.md.w,
-                  AppSpacing.md.h,
+              if (_method == PaymentMethod.cash) ...[
+                _AmountDisplay(
+                  value: _displayText,
+                  errorMessage: _errorMessage,
                 ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: _NumberPad(
-                        onDigit: _appendDigit,
-                        onBackspace: _backspace,
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.md.w,
+                    AppSpacing.sm.h,
+                    AppSpacing.md.w,
+                    AppSpacing.md.h,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: _NumberPad(
+                          onDigit: _appendDigit,
+                          onBackspace: _backspace,
+                        ),
                       ),
-                    ),
-                    SizedBox(width: AppSpacing.sm.w),
-                    Expanded(
-                      child: _QuickAmounts(
-                        onQuickAmount: _addQuickAmount,
-                        onFullAmount: _setFullAmount,
+                      SizedBox(width: AppSpacing.sm.w),
+                      Expanded(
+                        child: _QuickAmounts(
+                          onQuickAmount: _addQuickAmount,
+                          onFullAmount: _setFullAmount,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+              ] else
+                _NonCashSummary(
+                  method: _method,
+                  totalAmount: widget.totalAmount,
+                ),
               _FooterBar(
+                label: _method == PaymentMethod.promptPay
+                    ? 'แสดง QR รับเงิน'
+                    : 'ตกลง',
                 canSubmit: _canSubmit,
                 onSubmit: _submit,
               ),
@@ -165,9 +217,24 @@ class _CashPaymentDialogState extends State<CashPaymentDialog> {
   }
 }
 
-class _DialogHeader extends StatelessWidget {
-  const _DialogHeader({required this.totalAmount});
+IconData _methodIcon(PaymentMethod method) => switch (method) {
+  PaymentMethod.cash => Icons.payments_outlined,
+  PaymentMethod.transfer => Icons.account_balance_outlined,
+  PaymentMethod.promptPay => Icons.qr_code_2_outlined,
+  PaymentMethod.card => Icons.credit_card_outlined,
+};
 
+String _methodShortLabel(PaymentMethod method) => switch (method) {
+  PaymentMethod.cash => 'เงินสด',
+  PaymentMethod.transfer => 'โอน',
+  PaymentMethod.promptPay => 'QR',
+  PaymentMethod.card => 'บัตร',
+};
+
+class _DialogHeader extends StatelessWidget {
+  const _DialogHeader({required this.method, required this.totalAmount});
+
+  final PaymentMethod method;
   final double totalAmount;
 
   @override
@@ -185,9 +252,9 @@ class _DialogHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.payments_outlined, color: AppColors.primary, size: 22.w),
+          Icon(_methodIcon(method), color: AppColors.primary, size: 22.w),
           SizedBox(width: AppSpacing.sm.w),
-          Text('เงินสด', style: AppTypography.headingH3),
+          Text(method.label, style: AppTypography.headingH3),
           const Spacer(),
           Text(
             'ยอด ${totalAmount.toStringAsFixed(2)} ฿',
@@ -201,11 +268,149 @@ class _DialogHeader extends StatelessWidget {
   }
 }
 
-class _AmountDisplay extends StatelessWidget {
-  const _AmountDisplay({
-    required this.value,
-    this.errorMessage,
+class _PaymentMethodSelector extends StatelessWidget {
+  const _PaymentMethodSelector({
+    required this.selected,
+    required this.onChanged,
   });
+
+  final PaymentMethod selected;
+  final ValueChanged<PaymentMethod> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.md.w,
+        AppSpacing.md.h,
+        AppSpacing.md.w,
+        0,
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < PaymentMethod.values.length; i++) ...[
+            if (i > 0) SizedBox(width: AppSpacing.xs.w),
+            Expanded(
+              child: _MethodChip(
+                method: PaymentMethod.values[i],
+                selected: PaymentMethod.values[i] == selected,
+                onTap: () => onChanged(PaymentMethod.values[i]),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _MethodChip extends StatelessWidget {
+  const _MethodChip({
+    required this.method,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final PaymentMethod method;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppRadius.sm.r);
+    return Material(
+      color: selected ? AppColors.selectedSurface : AppColors.neutralLightLight,
+      borderRadius: radius,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: Container(
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.sm.h),
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border: Border.all(
+              color: selected ? AppColors.brand : AppColors.outline,
+              width: selected ? 1.5 : 1,
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                _methodIcon(method),
+                size: 18.sp,
+                color: selected ? AppColors.brand : AppColors.onSurfaceVariant,
+              ),
+              SizedBox(height: 2.h),
+              Text(
+                _methodShortLabel(method),
+                style: AppTypography.captionM.copyWith(
+                  color: selected ? AppColors.brand : AppColors.onSurface,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NonCashSummary extends StatelessWidget {
+  const _NonCashSummary({required this.method, required this.totalAmount});
+
+  final PaymentMethod method;
+  final double totalAmount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg.w,
+        vertical: AppSpacing.xl.h,
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 56.w,
+            height: 56.w,
+            decoration: BoxDecoration(
+              color: AppColors.selectedSurface,
+              borderRadius: BorderRadius.circular(AppRadius.md.r),
+            ),
+            child: Icon(
+              _methodIcon(method),
+              size: 28.sp,
+              color: AppColors.brand,
+            ),
+          ),
+          SizedBox(height: AppSpacing.md.h),
+          Text(
+            'ยอดชำระ ${totalAmount.toStringAsFixed(2)} ฿',
+            style: AppTypography.headingH3.copyWith(
+              color: AppColors.onSurface,
+              fontSize: 22.sp,
+            ),
+          ),
+          SizedBox(height: AppSpacing.xs.h),
+          Text(
+            method == PaymentMethod.promptPay
+                ? 'กดปุ่มด้านล่างเพื่อแสดง QR รับเงิน'
+                : 'ยืนยันรับชำระด้วย${method.label}เต็มจำนวน',
+            style: AppTypography.bodyS.copyWith(
+              color: AppColors.onSurfaceVariant,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AmountDisplay extends StatelessWidget {
+  const _AmountDisplay({required this.value, this.errorMessage});
 
   final String value;
   final String? errorMessage;
@@ -244,10 +449,7 @@ class _AmountDisplay extends StatelessWidget {
 }
 
 class _NumberPad extends StatelessWidget {
-  const _NumberPad({
-    required this.onDigit,
-    required this.onBackspace,
-  });
+  const _NumberPad({required this.onDigit, required this.onBackspace});
 
   final ValueChanged<String> onDigit;
   final VoidCallback onBackspace;
@@ -275,10 +477,7 @@ class _NumberPad extends StatelessWidget {
                             icon: Icons.backspace_outlined,
                             onTap: onBackspace,
                           )
-                        : _PadButton(
-                            label: key,
-                            onTap: () => onDigit(key),
-                          ),
+                        : _PadButton(label: key, onTap: () => onDigit(key)),
                   ),
                 ),
             ],
@@ -316,11 +515,7 @@ class _QuickAmounts extends StatelessWidget {
               onTap: () => onQuickAmount(entry.$2),
             ),
           ),
-        _PadButton(
-          label: 'เต็ม',
-          accent: true,
-          onTap: onFullAmount,
-        ),
+        _PadButton(label: 'เต็ม', accent: true, onTap: onFullAmount),
       ],
     );
   }
@@ -353,11 +548,7 @@ class _PadButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.sm.r),
           child: Center(
             child: icon != null
-                ? Icon(
-                    icon,
-                    size: 22.sp,
-                    color: AppColors.onSurfaceVariant,
-                  )
+                ? Icon(icon, size: 22.sp, color: AppColors.onSurfaceVariant)
                 : Text(
                     label!,
                     style: AppTypography.headingH4.copyWith(
@@ -375,10 +566,12 @@ class _PadButton extends StatelessWidget {
 
 class _FooterBar extends StatelessWidget {
   const _FooterBar({
+    required this.label,
     required this.canSubmit,
     required this.onSubmit,
   });
 
+  final String label;
   final bool canSubmit;
   final VoidCallback onSubmit;
 
@@ -404,7 +597,7 @@ class _FooterBar extends StatelessWidget {
             ),
           ),
           child: Text(
-            'ตกลง',
+            label,
             style: AppTypography.actionM.copyWith(
               color: AppColors.onPrimary,
               fontSize: 16.sp,

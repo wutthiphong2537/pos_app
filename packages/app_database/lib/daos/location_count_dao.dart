@@ -8,13 +8,7 @@ import '../tables/products.dart';
 
 part 'location_count_dao.g.dart';
 
-@DriftAccessor(
-  tables: [
-    Products,
-    ProductStockByLocation,
-    ProductBatches,
-  ],
-)
+@DriftAccessor(tables: [Products, ProductStockByLocation, ProductBatches])
 class LocationCountDao extends DatabaseAccessor<AppDatabase>
     with _$LocationCountDaoMixin {
   LocationCountDao(super.db);
@@ -24,19 +18,20 @@ class LocationCountDao extends DatabaseAccessor<AppDatabase>
   ) async {
     final byProductId = <String, LocationStockProduct>{};
 
-    final locationStockRows = await (select(productStockByLocation).join([
-      innerJoin(
-        products,
-        products.id.equalsExp(productStockByLocation.productId),
-      ),
-    ])
-          ..where(
-            productStockByLocation.locationId.equals(locationId) &
-                productStockByLocation.quantity.isBiggerThanValue(0) &
-                products.tracksExpiry.equals(false),
-          )
-          ..orderBy([OrderingTerm.asc(products.name)]))
-        .get();
+    final locationStockRows =
+        await (select(productStockByLocation).join([
+                innerJoin(
+                  products,
+                  products.id.equalsExp(productStockByLocation.productId),
+                ),
+              ])
+              ..where(
+                productStockByLocation.locationId.equals(locationId) &
+                    productStockByLocation.quantity.isBiggerThanValue(0) &
+                    products.tracksExpiry.equals(false),
+              )
+              ..orderBy([OrderingTerm.asc(products.name)]))
+            .get();
 
     for (final row in locationStockRows) {
       final product = row.readTable(products);
@@ -49,18 +44,18 @@ class LocationCountDao extends DatabaseAccessor<AppDatabase>
       );
     }
 
-    final batchRows = await (select(productBatches).join([
-      innerJoin(
-        products,
-        products.id.equalsExp(productBatches.productId),
-      ),
-    ])
-          ..where(
-            productBatches.locationId.equals(locationId) &
-                productBatches.quantity.isBiggerThanValue(0) &
-                products.tracksExpiry.equals(true),
-          ))
-        .get();
+    final batchRows =
+        await (select(productBatches).join([
+              innerJoin(
+                products,
+                products.id.equalsExp(productBatches.productId),
+              ),
+            ])..where(
+              productBatches.locationId.equals(locationId) &
+                  productBatches.quantity.isBiggerThanValue(0) &
+                  products.tracksExpiry.equals(true),
+            ))
+            .get();
 
     final batchQtyByProduct = <String, int>{};
     final productById = <String, Product>{};

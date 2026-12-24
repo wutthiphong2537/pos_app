@@ -20,6 +20,8 @@ class SaleRepositoryImpl implements SaleRepository {
     required PaymentMethod paymentMethod,
     CartCustomerEntity? customer,
     int pointsToRedeem = 0,
+    ManualDiscountCheckout manualDiscount = const ManualDiscountCheckout(),
+    String? couponCode,
   }) {
     return _localDataSource.completeSale(
       items: items,
@@ -27,6 +29,8 @@ class SaleRepositoryImpl implements SaleRepository {
       paymentMethod: paymentMethod,
       customer: customer,
       pointsToRedeem: pointsToRedeem,
+      manualDiscount: manualDiscount,
+      couponCode: couponCode,
     );
   }
 

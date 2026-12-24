@@ -1,8 +1,10 @@
-/// Receipt layout options inspired by POSPOS “ตั้งค่าใบเสร็จ”
-/// (ข้อความ / ทั่วไป / ขนาด) — not a free-form drag canvas.
+import 'receipt_block.dart';
+
+/// Receipt layout options synced from web `settings/receipt`.
 class ReceiptLayout {
   const ReceiptLayout({
     this.labels = const {},
+    this.blocks = const [],
     this.showQueueNumber = false,
     this.showBillBarcode = false,
     this.autoPrintOnSale = false,
@@ -29,6 +31,18 @@ class ReceiptLayout {
 
   /// Editable label strings keyed like POSPOS text tab (subset).
   final Map<String, String> labels;
+  final List<ReceiptBlock> blocks;
+
+  List<ReceiptBlock> get effectiveSaleBlocks =>
+      blocks.isNotEmpty ? blocks : blocksFromLegacyReceiptLayout(this);
+
+  List<ReceiptBlock> get effectiveMoneyServiceBlocks => blocks.isNotEmpty
+      ? blocks
+      : blocksFromLegacyMoneyServiceLayout(this, isTransfer: false);
+
+  List<ReceiptBlock> get effectiveTransferBlocks => blocks.isNotEmpty
+      ? blocks
+      : blocksFromLegacyMoneyServiceLayout(this, isTransfer: true);
 
   final bool showQueueNumber;
   final bool showBillBarcode;
@@ -155,8 +169,21 @@ class ReceiptLayout {
         labels['${entry.key}'] = '${entry.value}';
       }
     }
+    final rawBlocks = json['blocks'];
+    final blocks = <ReceiptBlock>[];
+    if (rawBlocks is List) {
+      for (var i = 0; i < rawBlocks.length; i++) {
+        final item = rawBlocks[i];
+        if (item is Map) {
+          blocks.add(
+            ReceiptBlock.fromJson(Map<String, dynamic>.from(item), index: i),
+          );
+        }
+      }
+    }
     return ReceiptLayout(
       labels: labels,
+      blocks: blocks,
       showQueueNumber: json['showQueueNumber'] as bool? ?? false,
       showBillBarcode: json['showBillBarcode'] as bool? ?? false,
       autoPrintOnSale: json['autoPrintOnSale'] as bool? ?? false,
@@ -184,6 +211,8 @@ class ReceiptLayout {
 
   Map<String, dynamic> toJson() => {
         'labels': labels,
+        if (blocks.isNotEmpty)
+          'blocks': blocks.map((b) => b.toJson()).toList(growable: false),
         'showQueueNumber': showQueueNumber,
         'showBillBarcode': showBillBarcode,
         'autoPrintOnSale': autoPrintOnSale,
@@ -210,6 +239,7 @@ class ReceiptLayout {
 
   ReceiptLayout copyWith({
     Map<String, String>? labels,
+    List<ReceiptBlock>? blocks,
     bool? showQueueNumber,
     bool? showBillBarcode,
     bool? autoPrintOnSale,
@@ -235,6 +265,7 @@ class ReceiptLayout {
   }) {
     return ReceiptLayout(
       labels: labels ?? this.labels,
+      blocks: blocks ?? this.blocks,
       showQueueNumber: showQueueNumber ?? this.showQueueNumber,
       showBillBarcode: showBillBarcode ?? this.showBillBarcode,
       autoPrintOnSale: autoPrintOnSale ?? this.autoPrintOnSale,

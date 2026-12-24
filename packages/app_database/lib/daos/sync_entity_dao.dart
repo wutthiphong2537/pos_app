@@ -60,43 +60,36 @@ class SyncEntityDao extends DatabaseAccessor<AppDatabase>
     String? imageUrl,
     DateTime? imageUpdatedAt,
     String? imageLocalPath,
+    bool clearLocalPath = false,
   }) async {
     await (update(products)..where((row) => row.id.equals(productId))).write(
       ProductsCompanion(
         imageStoragePath: Value(imageStoragePath),
         imageUrl: Value(imageUrl),
         imageUpdatedAt: Value(imageUpdatedAt),
-        imageLocalPath: imageLocalPath == null
+        imageLocalPath: clearLocalPath
+            ? const Value(null)
+            : imageLocalPath == null
             ? const Value.absent()
             : Value(imageLocalPath),
         syncStatus: const Value('synced'),
-        updatedAt: Value(DateTime.now()),
       ),
     );
   }
 
   Future<void> clearProductImageFields(String productId) async {
     await (update(products)..where((row) => row.id.equals(productId))).write(
-      ProductsCompanion(
-        imageLocalPath: const Value(null),
-        imageStoragePath: const Value(null),
-        imageUrl: const Value(null),
-        imageUpdatedAt: const Value(null),
-        syncStatus: const Value('synced'),
-        updatedAt: Value(DateTime.now()),
+      const ProductsCompanion(
+        imageLocalPath: Value(null),
+        imageStoragePath: Value(null),
+        imageUrl: Value(null),
+        imageUpdatedAt: Value(null),
+        syncStatus: Value('synced'),
       ),
     );
   }
 
   Future<List<Product>> getProductsEligibleForPull() => select(products).get();
-
-  Future<List<Product>> getProductsNeedingImageDownload() =>
-      (select(products)..where(
-            (row) =>
-                row.imageUrl.isNotNull() &
-                (row.imageLocalPath.isNull() | row.imageLocalPath.equals('')),
-          ))
-          .get();
 
   Future<List<Category>> getAllCategories() => select(categories).get();
 
@@ -108,12 +101,14 @@ class SyncEntityDao extends DatabaseAccessor<AppDatabase>
     await into(categories).insertOnConflictUpdate(category);
   }
 
-  Future<ProductBatch?> findProductBatch(String id) =>
-      (select(productBatches)..where((row) => row.id.equals(id)))
-          .getSingleOrNull();
+  Future<ProductBatch?> findProductBatch(String id) => (select(
+    productBatches,
+  )..where((row) => row.id.equals(id))).getSingleOrNull();
 
   Future<void> markProductBatchSynced(String batchId) async {
-    await (update(productBatches)..where((row) => row.id.equals(batchId))).write(
+    await (update(
+      productBatches,
+    )..where((row) => row.id.equals(batchId))).write(
       ProductBatchesCompanion(
         syncStatus: const Value('synced'),
         updatedAt: Value(DateTime.now()),
@@ -130,14 +125,14 @@ class SyncEntityDao extends DatabaseAccessor<AppDatabase>
     await into(productBatches).insertOnConflictUpdate(batch);
   }
 
-  Future<StorageLocation?> findStorageLocation(String id) =>
-      (select(storageLocations)..where((row) => row.id.equals(id)))
-          .getSingleOrNull();
+  Future<StorageLocation?> findStorageLocation(String id) => (select(
+    storageLocations,
+  )..where((row) => row.id.equals(id))).getSingleOrNull();
 
   Future<void> markStorageLocationSynced(String locationId) async {
-    await (update(storageLocations)
-          ..where((row) => row.id.equals(locationId)))
-        .write(
+    await (update(
+      storageLocations,
+    )..where((row) => row.id.equals(locationId))).write(
       StorageLocationsCompanion(
         syncStatus: const Value('synced'),
         updatedAt: Value(DateTime.now()),
@@ -154,13 +149,14 @@ class SyncEntityDao extends DatabaseAccessor<AppDatabase>
     await into(storageLocations).insertOnConflictUpdate(location);
   }
 
-  Future<ProductLocationStock?> findProductLocationStock(String id) =>
-      (select(productStockByLocation)..where((row) => row.id.equals(id)))
-          .getSingleOrNull();
+  Future<ProductLocationStock?> findProductLocationStock(String id) => (select(
+    productStockByLocation,
+  )..where((row) => row.id.equals(id))).getSingleOrNull();
 
   Future<void> markProductLocationStockSynced(String id) async {
-    await (update(productStockByLocation)..where((row) => row.id.equals(id)))
-        .write(
+    await (update(
+      productStockByLocation,
+    )..where((row) => row.id.equals(id))).write(
       ProductStockByLocationCompanion(
         syncStatus: const Value('synced'),
         updatedAt: Value(DateTime.now()),
@@ -177,13 +173,18 @@ class SyncEntityDao extends DatabaseAccessor<AppDatabase>
     await into(productStockByLocation).insertOnConflictUpdate(row);
   }
 
+  Future<void> deleteProductLocationStock(String id) =>
+      (delete(productStockByLocation)..where((row) => row.id.equals(id))).go();
+
   Future<ProductLocationAssignment?> findProductLocationAssignment(String id) =>
-      (select(productLocationAssignments)..where((row) => row.id.equals(id)))
-          .getSingleOrNull();
+      (select(
+        productLocationAssignments,
+      )..where((row) => row.id.equals(id))).getSingleOrNull();
 
   Future<void> markProductLocationAssignmentSynced(String id) async {
-    await (update(productLocationAssignments)..where((row) => row.id.equals(id)))
-        .write(
+    await (update(
+      productLocationAssignments,
+    )..where((row) => row.id.equals(id))).write(
       ProductLocationAssignmentsCompanion(
         syncStatus: const Value('synced'),
         updatedAt: Value(DateTime.now()),
@@ -192,8 +193,8 @@ class SyncEntityDao extends DatabaseAccessor<AppDatabase>
   }
 
   Future<List<ProductLocationAssignment>>
-      getProductLocationAssignmentsEligibleForPull() =>
-          select(productLocationAssignments).get();
+  getProductLocationAssignmentsEligibleForPull() =>
+      select(productLocationAssignments).get();
 
   Future<void> upsertProductLocationAssignmentFromRemote(
     ProductLocationAssignmentsCompanion row,
@@ -201,7 +202,7 @@ class SyncEntityDao extends DatabaseAccessor<AppDatabase>
     await into(productLocationAssignments).insertOnConflictUpdate(row);
   }
 
-  Future<void> deleteProductLocationAssignment(String id) =>
-      (delete(productLocationAssignments)..where((row) => row.id.equals(id)))
-          .go();
+  Future<void> deleteProductLocationAssignment(String id) => (delete(
+    productLocationAssignments,
+  )..where((row) => row.id.equals(id))).go();
 }

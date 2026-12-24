@@ -172,6 +172,14 @@ class _FakeCloud implements CloudAccountService {
   }
 
   @override
+  Future<CloudAccount> verifyManagerCredentials({
+    required String email,
+    required String password,
+  }) {
+    return signIn(email: email, password: password);
+  }
+
+  @override
   Future<void> signOut() async => account = null;
 }
 

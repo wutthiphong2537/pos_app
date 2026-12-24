@@ -346,8 +346,7 @@ class ProductStockByLocationDao extends DatabaseAccessor<AppDatabase>
         throw StateError('สต็อกไม่พอ');
       }
 
-      final fallbackLocationId =
-          await _tryResolveLocationId(primaryLocationId);
+      final fallbackLocationId = await _tryResolveLocationId(primaryLocationId);
       if (fallbackLocationId != null) {
         await adjustQuantity(
           productId: productId,

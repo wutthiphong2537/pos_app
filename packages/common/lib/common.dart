@@ -9,6 +9,7 @@ export 'data/repositories/store_settings_repository_impl.dart';
 export 'domain/entities/price_tag_layout.dart';
 export 'domain/entities/print_document_kind.dart';
 export 'domain/entities/print_profile.dart';
+export 'domain/entities/receipt_block.dart';
 export 'domain/entities/receipt_layout.dart';
 export 'domain/entities/shelf_tag_layout.dart';
 export 'domain/entities/staff_role.dart';

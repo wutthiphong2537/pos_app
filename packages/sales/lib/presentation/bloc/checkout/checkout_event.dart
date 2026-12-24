@@ -18,6 +18,8 @@ final class CheckoutSubmitted extends CheckoutEvent {
     required this.paymentMethod,
     this.customer,
     this.pointsToRedeem = 0,
+    this.manualDiscount = const ManualDiscountCheckout(),
+    this.couponCode,
   });
 
   final List<CartItemEntity> items;
@@ -25,15 +27,21 @@ final class CheckoutSubmitted extends CheckoutEvent {
   final PaymentMethod paymentMethod;
   final CartCustomerEntity? customer;
   final int pointsToRedeem;
+  final ManualDiscountCheckout manualDiscount;
+  final String? couponCode;
 
   @override
   List<Object?> get props => [
-        items,
-        amountReceived,
-        paymentMethod,
-        customer,
-        pointsToRedeem,
-      ];
+    items,
+    amountReceived,
+    paymentMethod,
+    customer,
+    pointsToRedeem,
+    manualDiscount.billKind,
+    manualDiscount.billValue,
+    manualDiscount.approvedByUid,
+    couponCode,
+  ];
 }
 
 final class CheckoutReset extends CheckoutEvent {

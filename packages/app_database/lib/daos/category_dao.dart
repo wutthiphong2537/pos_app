@@ -11,33 +11,32 @@ class CategoryDao extends DatabaseAccessor<AppDatabase>
     with _$CategoryDaoMixin {
   CategoryDao(super.db);
 
-  Future<List<Category>> getAll() => (select(categories)
-        ..orderBy([
-          (row) => OrderingTerm.asc(row.sortOrder),
-          (row) => OrderingTerm.asc(row.name),
-        ]))
-      .get();
+  Future<List<Category>> getAll() =>
+      (select(categories)..orderBy([
+            (row) => OrderingTerm.asc(row.sortOrder),
+            (row) => OrderingTerm.asc(row.name),
+          ]))
+          .get();
 
-  Stream<List<Category>> watchAll() => (select(categories)
-        ..orderBy([
-          (row) => OrderingTerm.asc(row.sortOrder),
-          (row) => OrderingTerm.asc(row.name),
-        ]))
-      .watch();
+  Stream<List<Category>> watchAll() =>
+      (select(categories)..orderBy([
+            (row) => OrderingTerm.asc(row.sortOrder),
+            (row) => OrderingTerm.asc(row.name),
+          ]))
+          .watch();
 
   Future<Category?> findById(String id) =>
-      (select(categories)..where((row) => row.id.equals(id)))
-          .getSingleOrNull();
+      (select(categories)..where((row) => row.id.equals(id))).getSingleOrNull();
 
-  Future<Category?> findByName(String name) =>
-      (select(categories)..where((row) => row.name.equals(name)))
-          .getSingleOrNull();
+  Future<Category?> findByName(String name) => (select(
+    categories,
+  )..where((row) => row.name.equals(name))).getSingleOrNull();
 
   Future<Category?> findByNameIgnoreCase(String name) {
     final normalized = name.trim().toLowerCase();
-    return (select(categories)
-          ..where((row) => row.name.lower().equals(normalized)))
-        .getSingleOrNull();
+    return (select(
+      categories,
+    )..where((row) => row.name.lower().equals(normalized))).getSingleOrNull();
   }
 
   Future<int> countProducts(String categoryId) async {

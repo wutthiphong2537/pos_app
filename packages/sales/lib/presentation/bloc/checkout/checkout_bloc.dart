@@ -35,6 +35,8 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
         paymentMethod: event.paymentMethod,
         customer: event.customer,
         pointsToRedeem: event.pointsToRedeem,
+        manualDiscount: event.manualDiscount,
+        couponCode: event.couponCode,
       ),
     );
 
@@ -48,7 +50,13 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
             // ลิ้นชักเป็นอุปกรณ์เสริม การขายยังสำเร็จ
           }
         }
-        emit(CheckoutSuccess(sale, autoPrint: layout.autoPrintOnSale));
+        emit(
+          CheckoutSuccess(
+            sale,
+            autoPrint: layout.autoPrintOnSale,
+            hasCustomer: event.customer != null,
+          ),
+        );
       },
       failure: (error) => emit(CheckoutFailure(error.message)),
     );

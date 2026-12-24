@@ -38,6 +38,19 @@ class CustomerDao extends DatabaseAccessor<AppDatabase>
   Future<Customer?> findById(String id) =>
       (select(customers)..where((row) => row.id.equals(id))).getSingleOrNull();
 
+  Future<Customer?> findActiveByCode(String code) {
+    final normalized = code.trim();
+    if (normalized.isEmpty) {
+      return Future<Customer?>.value();
+    }
+    return (select(customers)
+          ..where(
+            (row) => row.isActive.equals(true) & row.code.equals(normalized),
+          )
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
   Future<void> upsert(CustomersCompanion row) =>
       into(customers).insertOnConflictUpdate(row);
 

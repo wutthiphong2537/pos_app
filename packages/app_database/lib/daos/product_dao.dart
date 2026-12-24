@@ -10,46 +10,42 @@ part 'product_dao.g.dart';
 class ProductDao extends DatabaseAccessor<AppDatabase> with _$ProductDaoMixin {
   ProductDao(super.db);
 
-  Future<List<Product>> getAllActive() => (select(products)
-        ..where((row) => row.isActive.equals(true))
-        ..orderBy([(row) => OrderingTerm.asc(row.name)]))
-      .get();
+  Future<List<Product>> getAllActive() =>
+      (select(products)
+            ..where((row) => row.isActive.equals(true))
+            ..orderBy([(row) => OrderingTerm.asc(row.name)]))
+          .get();
 
-  Stream<List<Product>> watchAllActive() => (select(products)
-        ..where((row) => row.isActive.equals(true))
-        ..orderBy([(row) => OrderingTerm.asc(row.name)]))
-      .watch();
+  Stream<List<Product>> watchAllActive() =>
+      (select(products)
+            ..where((row) => row.isActive.equals(true))
+            ..orderBy([(row) => OrderingTerm.asc(row.name)]))
+          .watch();
 
   Future<Product?> findById(String id) =>
-      (select(products)..where((row) => row.id.equals(id)))
-          .getSingleOrNull();
+      (select(products)..where((row) => row.id.equals(id))).getSingleOrNull();
 
-  Future<Product?> findByBarcode(String barcode) => (select(products)
-        ..where((row) => row.barcode.equals(barcode)))
-      .getSingleOrNull();
+  Future<Product?> findByBarcode(String barcode) => (select(
+    products,
+  )..where((row) => row.barcode.equals(barcode))).getSingleOrNull();
 
   Future<Product?> findBySku(String sku) =>
-      (select(products)..where((row) => row.sku.equals(sku)))
-          .getSingleOrNull();
+      (select(products)..where((row) => row.sku.equals(sku))).getSingleOrNull();
 
   Future<List<Product>> searchByName(String query) {
     final pattern = '%$query%';
     return (select(products)
-          ..where(
-            (row) =>
-                row.isActive.equals(true) & row.name.like(pattern),
-          )
+          ..where((row) => row.isActive.equals(true) & row.name.like(pattern))
           ..orderBy([(row) => OrderingTerm.asc(row.name)]))
         .get();
   }
 
-  Stream<List<Product>> watchAll() => (select(products)
-        ..orderBy([(row) => OrderingTerm.asc(row.name)]))
-      .watch();
+  Stream<List<Product>> watchAll() => (select(
+    products,
+  )..orderBy([(row) => OrderingTerm.asc(row.name)])).watch();
 
-  Future<List<Product>> getAll() => (select(products)
-        ..orderBy([(row) => OrderingTerm.asc(row.name)]))
-      .get();
+  Future<List<Product>> getAll() =>
+      (select(products)..orderBy([(row) => OrderingTerm.asc(row.name)])).get();
 
   Future<int> setActive(String id, {required bool isActive}) =>
       (update(products)..where((row) => row.id.equals(id))).write(
@@ -83,12 +79,11 @@ class ProductDao extends DatabaseAccessor<AppDatabase> with _$ProductDaoMixin {
   Future<int> setPrimaryLocationId({
     required String productId,
     required String? locationId,
-  }) =>
-      (update(products)..where((row) => row.id.equals(productId))).write(
-        ProductsCompanion(
-          primaryLocationId: Value(locationId),
-          updatedAt: Value(DateTime.now()),
-          syncStatus: const Value('pending'),
-        ),
-      );
+  }) => (update(products)..where((row) => row.id.equals(productId))).write(
+    ProductsCompanion(
+      primaryLocationId: Value(locationId),
+      updatedAt: Value(DateTime.now()),
+      syncStatus: const Value('pending'),
+    ),
+  );
 }

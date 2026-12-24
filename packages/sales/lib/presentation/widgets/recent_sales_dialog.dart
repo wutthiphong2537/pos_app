@@ -32,15 +32,15 @@ class RecentSalesDialog extends StatelessWidget {
         child: BlocConsumer<RecentSalesBloc, RecentSalesState>(
           listener: (context, state) {
             if (state is RecentSalesReady && state.message != null) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(state.message!)),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(state.message!)));
             }
           },
           builder: (context, state) => switch (state) {
             RecentSalesInitial() || RecentSalesLoading() => const Center(
-                child: CircularProgressIndicator(),
-              ),
+              child: CircularProgressIndicator(),
+            ),
             RecentSalesFailure(:final message) => Center(child: Text(message)),
             RecentSalesReady(:final sales, :final voidingSaleId) =>
               sales.isEmpty

@@ -180,8 +180,9 @@ class _ManageQuickKeysDialogState extends State<ManageQuickKeysDialog> {
                             ),
                             trailing: IconButton(
                               tooltip: 'ลบออกจากสินค้าลัด',
-                              onPressed:
-                                  _isSaving ? null : () => _removeAt(index),
+                              onPressed: _isSaving
+                                  ? null
+                                  : () => _removeAt(index),
                               icon: const Icon(Icons.close),
                             ),
                           );

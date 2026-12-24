@@ -22,6 +22,12 @@ class SaleSummaryEntity extends Equatable {
   bool get isCompleted => status == 'completed';
 
   @override
-  List<Object?> get props =>
-      [id, totalAmount, status, createdAt, itemCount, paymentMethod];
+  List<Object?> get props => [
+    id,
+    totalAmount,
+    status,
+    createdAt,
+    itemCount,
+    paymentMethod,
+  ];
 }

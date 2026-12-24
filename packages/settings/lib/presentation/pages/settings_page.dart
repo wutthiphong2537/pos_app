@@ -7,6 +7,7 @@ import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:sales/sales.dart';
 
 import '../bloc/app_update/app_update_bloc.dart';
 import '../bloc/app_update/app_update_event.dart';
@@ -25,8 +26,9 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => GetIt.I<AppUpdateBloc>()
-        ..add(const AppUpdateCheckRequested(silent: true)),
+      create: (_) =>
+          GetIt.I<AppUpdateBloc>()
+            ..add(const AppUpdateCheckRequested(silent: true)),
       child: BlocListener<AppUpdateBloc, AppUpdateState>(
         listenWhen: appUpdateFailureListenWhen,
         listener: (context, state) {
@@ -154,6 +156,18 @@ class _SettingsHubViewState extends State<_SettingsHubView> {
                 size: 24.w,
               ),
               onTap: () => unawaited(PrintSettingsPage.open(context)),
+            ),
+            SizedBox(height: AppSpacing.lg.h),
+            SettingsSectionCard(
+              icon: Icons.confirmation_number_outlined,
+              title: 'คูปอง',
+              description: 'พิมพ์คูปองเป็นบาร์โค้ดออกเครื่องพิมพ์ใบเสร็จ',
+              trailing: Icon(
+                Icons.chevron_right,
+                color: AppColors.onSurfaceVariant,
+                size: 24.w,
+              ),
+              onTap: () => unawaited(CouponsPrintPage.open(context)),
             ),
           ],
         ),
