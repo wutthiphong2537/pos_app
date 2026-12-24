@@ -36,6 +36,8 @@ void main() {
     changeAmount: 0,
     createdAt: DateTime(2026, 12, 23, 11, 3),
     cashierName: 'สมชาย',
+    customerCode: 'CU000001',
+    customerName: 'สมหญิง',
     items: const [
       SaleReceiptItemEntity(
         productName: 'น้ำดื่ม',
@@ -58,6 +60,8 @@ void main() {
     final texts = lines.map((line) => line.text).toList();
 
     expect(texts, contains('พนักงาน: สมชาย'));
+    expect(texts, contains('สมาชิก: สมหญิง'));
+    expect(texts, contains('รหัสสมาชิก: CU000001'));
     expect(texts, contains('8850001 น้ำดื่ม'));
     expect(texts, contains('  1 ขวด x 65.00 = 65.00'));
   });

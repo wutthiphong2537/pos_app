@@ -40,6 +40,16 @@ service cloud.firestore {
       allow read, write: if isStaff();
     }
 
+    // Web manager prep for ภ.ง.ด.94 / ภ.ง.ด.90. Tablet does not use this.
+    match /stores/{storeId}/personal_tax_profiles/{taxYear} {
+      allow read, write: if isManager();
+    }
+
+    // Old POS daily sales totals for tax/reports. Tablet does not use this.
+    match /stores/{storeId}/legacy_daily_sales/{dayKey} {
+      allow read, write: if isManager();
+    }
+
     // ---------------------------------------------------------------------
     // POS web — staff profiles. Staff may edit own displayName. Managers
     // list/edit role+active+displayName for *other* users. Creating Auth
@@ -103,6 +113,10 @@ service cloud.firestore {
     // Accounting: stores/{storeId}/ledger_accounts/{id},
     //            stores/{storeId}/journal_entries/{id},
     //            stores/{storeId}/counters/journal_entries
+    // Personal tax: stores/{storeId}/personal_tax_profiles/{taxYear}
+    //            (web manager only; tablet does not read or write)
+    // Legacy daily sales: stores/{storeId}/legacy_daily_sales/{yyyy-MM-dd}
+    //            (web manager only; tablet does not read or write)
     // Sales void: web manager sets sales/{id}.status = voided;
     //            tablet pulls voided bills and restores stock/points
     // ---------------------------------------------------------------------

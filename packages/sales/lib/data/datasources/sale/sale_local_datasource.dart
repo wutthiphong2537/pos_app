@@ -498,6 +498,8 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
       billManualDiscountReason: manualDiscount.billReason,
       manualDiscountApprovedByName: manualDiscount.approvedByName,
       cashierName: cashier?.displayName.trim() ?? '',
+      customerCode: attached?.code,
+      customerName: attached?.name,
     );
   }
 

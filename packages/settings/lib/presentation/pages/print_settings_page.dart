@@ -63,8 +63,8 @@ class PrintSettingsPage extends StatelessWidget {
           SizedBox(height: AppSpacing.lg.h),
           SettingsSectionCard(
             icon: Icons.receipt_outlined,
-            title: 'ออกแบบใบเสร็จ',
-            description: 'ข้อความ / ทั่วไป / ขนาด + พรีวิว (สไตล์ POSPOS)',
+            title: 'รูปแบบใบเสร็จ',
+            description: 'ดูโปรไฟล์ที่ออกแบบบนเว็บ พรีวิวอย่างเดียว',
             trailing: CommonButton(
               label: 'เปิด',
               expand: false,

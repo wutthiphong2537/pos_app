@@ -112,6 +112,8 @@ List<ReceiptBlock> blocksFromLegacyReceiptLayout(ReceiptLayout layout) => [
           'showSaleNo': true,
           'showDate': true,
           'showCashier': layout.showCashier,
+          'showMember': true,
+          'showMemberCode': true,
           'showQueue': layout.showQueueNumber,
         },
       ),

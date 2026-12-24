@@ -50,6 +50,7 @@ class PrintProfileRepositoryImpl implements PrintProfileRepository {
 
   @override
   Future<PrintProfile> saveProfile(PrintProfile profile) async {
+    _rejectReceiptDesign(profile.kind);
     final profiles = await _ensureSeeded(profile.kind);
     final updated = profile.copyWith(
       updatedAt: DateTime.now().toUtc(),
@@ -161,6 +162,7 @@ class PrintProfileRepositoryImpl implements PrintProfileRepository {
     required PrintDocumentKind kind,
     required String profileId,
   }) async {
+    _rejectReceiptDesign(kind);
     final profiles = await _ensureSeeded(kind);
     final next = [
       for (final profile in profiles)
@@ -180,6 +182,7 @@ class PrintProfileRepositoryImpl implements PrintProfileRepository {
     required PrintDocumentKind kind,
     required String profileId,
   }) async {
+    _rejectReceiptDesign(kind);
     final profiles = await _ensureSeeded(kind);
     if (profiles.length <= 1) {
       return;
@@ -189,6 +192,12 @@ class PrintProfileRepositoryImpl implements PrintProfileRepository {
       next[0] = next[0].copyWith(isActive: true);
     }
     await _write(kind, next);
+  }
+
+  void _rejectReceiptDesign(PrintDocumentKind kind) {
+    if (kind.usesReceiptLayout) {
+      throw UnsupportedError('ออกแบบใบเสร็จได้ที่เว็บเท่านั้น');
+    }
   }
 
   Future<List<PrintProfile>> _ensureSeeded(PrintDocumentKind kind) async {

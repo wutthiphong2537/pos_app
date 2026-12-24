@@ -37,7 +37,9 @@ class ReceiptBlockRenderer {
     String applyVars(String raw) => raw
         .replaceAll('{{storeName}}', store.storeName)
         .replaceAll('{{saleNo}}', saleNo)
-        .replaceAll('{{cashier}}', sale.cashierName.trim());
+        .replaceAll('{{cashier}}', sale.cashierName.trim())
+        .replaceAll('{{customer}}', sale.customerName?.trim() ?? '')
+        .replaceAll('{{customerCode}}', sale.customerCode?.trim() ?? '');
 
     for (final block in layout.effectiveSaleBlocks) {
       if (!block.visible) continue;
@@ -106,6 +108,14 @@ class ReceiptBlockRenderer {
           final cashier = sale.cashierName.trim();
           if (block.boolProp('showCashier') && cashier.isNotEmpty) {
             lines.add(line('${layout.label('cashier')}: $cashier'));
+          }
+          final memberName = sale.customerName?.trim() ?? '';
+          final memberCode = sale.customerCode?.trim() ?? '';
+          if (block.boolProp('showMember') && memberName.isNotEmpty) {
+            lines.add(line('${layout.label('member')}: $memberName'));
+          }
+          if (block.boolProp('showMemberCode') && memberCode.isNotEmpty) {
+            lines.add(line('${layout.label('memberCode')}: $memberCode'));
           }
 
         case 'items':

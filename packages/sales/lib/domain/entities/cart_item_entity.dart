@@ -126,6 +126,8 @@ class CompletedSaleEntity {
     this.billManualDiscountReason,
     this.manualDiscountApprovedByName,
     this.cashierName = '',
+    this.customerCode,
+    this.customerName,
   });
 
   final String saleId;
@@ -148,6 +150,8 @@ class CompletedSaleEntity {
   final String? billManualDiscountReason;
   final String? manualDiscountApprovedByName;
   final String cashierName;
+  final String? customerCode;
+  final String? customerName;
 
   static CompletedSaleEntity sample() {
     return CompletedSaleEntity(
@@ -158,6 +162,8 @@ class CompletedSaleEntity {
       paymentMethod: PaymentMethod.cash,
       createdAt: DateTime.now(),
       cashierName: 'แคชเชียร์',
+      customerCode: 'CU000001',
+      customerName: 'สมหญิง',
       items: const [
         SaleReceiptItemEntity(
           productName: 'ทดสอบพิมพ์ใบเสร็จ',

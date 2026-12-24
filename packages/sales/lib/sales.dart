@@ -1,4 +1,5 @@
 export 'core/di/injection.module.dart';
+export 'data/printers/receipt_block_renderer.dart';
 export 'data/printers/receipt_formatter.dart';
 export 'domain/entities/cart_item_entity.dart';
 export 'domain/entities/payment_method.dart';
