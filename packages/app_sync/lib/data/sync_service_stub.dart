@@ -72,6 +72,10 @@ class SyncServiceStub implements SyncService {
   }
 
   @override
+  Future<void> pushPending(List<String> entityTypes) =>
+      syncEntityTypes(entityTypes);
+
+  @override
   Future<void> syncEntityTypes(
     List<String> entityTypes, {
     String? bucketId,

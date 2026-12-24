@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:app_database/app_database.dart' as db;
 import 'package:app_sync/app_sync.dart';
 import 'package:injectable/injectable.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../domain/coupons/coupon_code.dart';
 import '../../domain/coupons/coupon_engine.dart';
@@ -8,10 +11,12 @@ import '../../domain/repositories/coupon_repository.dart';
 
 @LazySingleton(as: CouponRepository)
 class CouponRepositoryImpl implements CouponRepository {
-  CouponRepositoryImpl(this._couponDao, this._syncService);
+  CouponRepositoryImpl(this._couponDao, this._syncOutboxDao, this._syncService);
 
   final db.CouponDao _couponDao;
+  final db.SyncOutboxDao _syncOutboxDao;
   final SyncService _syncService;
+  final Uuid _uuid = const Uuid();
 
   @override
   Future<CouponLookup> lookup({
@@ -109,6 +114,18 @@ class CouponRepositoryImpl implements CouponRepository {
       for (final coupon in printable)
         if (issuedSet.contains(coupon.code)) coupon,
     ];
+  }
+
+  @override
+  Future<void> voidUnusedCoupon(String code) async {
+    await _couponDao.voidUnused(code: code, voidedAt: DateTime.now());
+    await _syncOutboxDao.enqueueUpsert(
+      id: _uuid.v4(),
+      entityType: 'coupon',
+      entityId: code,
+      payload: jsonEncode({'code': code}),
+    );
+    await _syncService.pushPending(const ['coupon']);
   }
 
   CouponCampaignRule _toRule(db.CouponCampaign row) {

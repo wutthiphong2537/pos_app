@@ -97,7 +97,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 21;
+  int get schemaVersion => 22;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -237,6 +237,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 21) {
         await m.createTable(receiptCouponSettings);
+      }
+      if (from < 22) {
+        await m.addColumn(sales, sales.receiptCouponCode);
       }
     },
   );

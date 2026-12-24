@@ -35,6 +35,11 @@ abstract interface class SaleLocalDataSource {
   Future<List<SaleSummaryEntity>> getRecentSales({int limit = 50});
 
   Future<void> voidSale(String saleId);
+
+  Future<void> attachReceiptCoupon({
+    required String saleId,
+    required String code,
+  });
 }
 
 @LazySingleton(as: SaleLocalDataSource)
@@ -544,6 +549,7 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
     await _saleDao.voidSale(saleId: saleId, outboxEntry: outboxEntry);
 
     await _restoreCoupon(sale, now);
+    await _voidReceiptCoupon(sale, now);
 
     final customerId = sale.customerId;
     if (customerId != null && customerId.isNotEmpty) {
@@ -617,6 +623,38 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
         payload: jsonEncode({'rowId': stockRow.id}),
       );
     }
+  }
+
+  @override
+  Future<void> attachReceiptCoupon({
+    required String saleId,
+    required String code,
+  }) async {
+    await _saleDao.attachReceiptCouponCode(saleId: saleId, code: code);
+    await _syncOutboxDao.enqueueUpsert(
+      id: _uuid.v4(),
+      entityType: 'sale',
+      entityId: saleId,
+      payload: jsonEncode({'saleId': saleId, 'receiptCouponCode': code}),
+    );
+    await _syncOutboxDao.enqueueUpsert(
+      id: _uuid.v4(),
+      entityType: 'coupon',
+      entityId: code,
+      payload: jsonEncode({'code': code}),
+    );
+  }
+
+  Future<void> _voidReceiptCoupon(db.Sale sale, DateTime now) async {
+    final code = sale.receiptCouponCode;
+    if (code == null || code.isEmpty) return;
+    await _couponDao.voidUnused(code: code, voidedAt: now);
+    await _syncOutboxDao.enqueueUpsert(
+      id: _uuid.v4(),
+      entityType: 'coupon',
+      entityId: code,
+      payload: jsonEncode({'code': code}),
+    );
   }
 
   Future<void> _restoreCoupon(db.Sale sale, DateTime now) async {

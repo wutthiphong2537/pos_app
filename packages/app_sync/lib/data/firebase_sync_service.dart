@@ -99,12 +99,14 @@ class FirebaseSyncService implements SyncService {
   final List<StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>>
   _settingsSubs = [];
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _customersSub;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _voidedSalesSub;
   final List<StreamSubscription<QuerySnapshot<Map<String, dynamic>>>>
   _couponSubs = [];
   Timer? _salesSilentTimer;
   Timer? _connectivityFlushTimer;
   bool _wasOnline = false;
   bool _isFlushing = false;
+  bool _restorePushQueued = false;
   bool _settingsApplyRunning = false;
   bool _customersApplyRunning = false;
   bool _customersPullQueued = false;
@@ -203,6 +205,31 @@ class FirebaseSyncService implements SyncService {
     await _runSync(entityTypes: null, bucketId: null, pull: true);
   }
 
+  static const _saleRestoreEntityTypes = [
+    'sale',
+    'sale_void',
+    'customer_points',
+    'product_stock',
+    'product_batch',
+    'product_stock_by_location',
+    'coupon',
+    'coupon_redemption',
+  ];
+
+  @override
+  Future<void> pushPending(List<String> entityTypes) async {
+    if (_isFlushing) {
+      _restorePushQueued = true;
+      return;
+    }
+    await _runSync(
+      entityTypes: entityTypes,
+      bucketId: 'sales',
+      pull: false,
+      trigger: 'sale_void',
+    );
+  }
+
   @override
   Future<void> syncEntityTypes(
     List<String> entityTypes, {
@@ -291,6 +318,9 @@ class FirebaseSyncService implements SyncService {
     String? trigger,
   }) async {
     if (_isFlushing || !FirebaseInitializer.isAvailable) {
+      if (_isFlushing && trigger == 'sale_void') {
+        _restorePushQueued = true;
+      }
       await refreshOverview();
       return;
     }
@@ -346,13 +376,7 @@ class FirebaseSyncService implements SyncService {
       await _applyRemoteSaleVoids(entityTypes: entityTypes);
       await _applyRemoteMoneyServiceStatuses(entityTypes: entityTypes);
       final restorePush = await _pushOutbox(
-        entityTypes: const [
-          'sale_void',
-          'customer_points',
-          'product_stock',
-          'product_batch',
-          'product_stock_by_location',
-        ],
+        entityTypes: _saleRestoreEntityTypes,
       );
       pushedByType = {...pushedByType, ...restorePush.pushedByType};
       failedCount += restorePush.failedCount;
@@ -410,6 +434,10 @@ class FirebaseSyncService implements SyncService {
     } finally {
       await _flushPendingHistory();
       _isFlushing = false;
+      if (_restorePushQueued) {
+        _restorePushQueued = false;
+        unawaited(pushPending(_saleRestoreEntityTypes));
+      }
       // Safety net: never leave the UI stuck on "syncing".
       if (_overview.status == SyncStatus.syncing) {
         final counts = await _syncOutboxDao.countGroupedByEntityType();
@@ -825,6 +853,7 @@ class FirebaseSyncService implements SyncService {
       'couponCampaignId': sale.couponCampaignId,
       'couponName': sale.couponName,
       'couponDiscount': sale.couponDiscount,
+      'receiptCouponCode': sale.receiptCouponCode,
       'subtotalAmount': sale.subtotalAmount > 0
           ? sale.subtotalAmount
           : sale.totalAmount +
@@ -1428,26 +1457,28 @@ class FirebaseSyncService implements SyncService {
     }
   }
 
-  Future<void> _applyRemoteSaleVoids({List<String>? entityTypes}) async {
+  Future<bool> _applyRemoteSaleVoids({List<String>? entityTypes}) async {
     final types = entityTypes?.toSet();
     if (types != null &&
         !types.contains('sale') &&
         !types.contains('sale_void')) {
-      return;
+      return false;
     }
     final snapshot = await _firestore
         .collection(_paths.salesCollection())
         .where('status', isEqualTo: 'voided')
         .get();
+    var restored = false;
     for (final doc in snapshot.docs) {
-      await _applyLocalVoidFromRemote(doc.id);
+      restored = await _applyLocalVoidFromRemote(doc.id) || restored;
     }
+    return restored;
   }
 
-  Future<void> _applyLocalVoidFromRemote(String saleId) async {
+  Future<bool> _applyLocalVoidFromRemote(String saleId) async {
     final sale = await _saleDao.findById(saleId);
     if (sale == null || sale.status != 'completed') {
-      return;
+      return false;
     }
 
     final items = await _saleDao.getItemsForSale(saleId);
@@ -1468,6 +1499,7 @@ class FirebaseSyncService implements SyncService {
     );
 
     await _restoreCouponAfterVoid(sale);
+    await _voidReceiptCouponAfterVoid(sale);
 
     final customerId = sale.customerId;
     if (customerId != null && customerId.isNotEmpty) {
@@ -1539,6 +1571,19 @@ class FirebaseSyncService implements SyncService {
         payload: jsonEncode({'rowId': stockRow.id}),
       );
     }
+    return true;
+  }
+
+  Future<void> _voidReceiptCouponAfterVoid(Sale sale) async {
+    final code = sale.receiptCouponCode;
+    if (code == null || code.isEmpty) return;
+    await _couponDao.voidUnused(code: code, voidedAt: DateTime.now());
+    await _syncOutboxDao.enqueueUpsert(
+      id: 'remote-void-receipt-coupon-$code-${sale.id}',
+      entityType: 'coupon',
+      entityId: code,
+      payload: jsonEncode({'code': code}),
+    );
   }
 
   Future<void> _restoreCouponAfterVoid(Sale sale) async {
@@ -2047,6 +2092,28 @@ class FirebaseSyncService implements SyncService {
     listenCoupons(_paths.couponCampaignsCollection());
     listenCoupons(_paths.couponsCollection());
     listenCoupons(_paths.couponRedemptionsCollection());
+
+    _voidedSalesSub = _firestore
+        .collection(_paths.salesCollection())
+        .where('status', isEqualTo: 'voided')
+        .snapshots()
+        .listen((_) {
+          unawaited(_applyLiveSaleVoids());
+        }, onError: (_) {});
+  }
+
+  Future<void> _applyLiveSaleVoids() async {
+    try {
+      final restored = await _applyRemoteSaleVoids();
+      if (restored) {
+        await pushPending(_saleRestoreEntityTypes);
+      }
+    } on Object {
+      _restorePushQueued = true;
+      if (!_isFlushing) {
+        unawaited(pushPending(_saleRestoreEntityTypes));
+      }
+    }
   }
 
   Future<void> _stopLiveListeners() async {
@@ -2057,6 +2124,8 @@ class FirebaseSyncService implements SyncService {
     }
     await _customersSub?.cancel();
     _customersSub = null;
+    await _voidedSalesSub?.cancel();
+    _voidedSalesSub = null;
     final couponSubs = List.of(_couponSubs);
     _couponSubs.clear();
     for (final sub in couponSubs) {

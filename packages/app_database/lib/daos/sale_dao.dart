@@ -34,6 +34,16 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
   Future<Sale?> findById(String id) =>
       (select(sales)..where((row) => row.id.equals(id))).getSingleOrNull();
 
+  Future<void> attachReceiptCouponCode({
+    required String saleId,
+    required String code,
+  }) => (update(sales)..where((row) => row.id.equals(saleId))).write(
+    SalesCompanion(
+      receiptCouponCode: Value(code),
+      syncStatus: const Value('pending'),
+    ),
+  );
+
   Future<List<SaleItem>> getItemsForSale(String saleId) =>
       (select(saleItems)..where((row) => row.saleId.equals(saleId))).get();
 
@@ -125,7 +135,7 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
       final stockReversals = items
           .map(
             (item) => StockMovementsCompanion.insert(
-              id: '${saleId}-void-${item.id}',
+              id: '$saleId-void-${item.id}',
               productId: item.productId ?? '',
               quantityDelta: item.quantity,
               referenceType: 'void',
@@ -137,15 +147,16 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
           .toList();
 
       await (update(sales)..where((row) => row.id.equals(saleId))).write(
-        SalesCompanion(
-          status: const Value('voided'),
-          syncStatus: const Value('pending'),
+        const SalesCompanion(
+          status: Value('voided'),
+          syncStatus: Value('pending'),
         ),
       );
 
       await batch((batch) {
-        batch.insertAll(stockMovements, stockReversals);
-        batch.insert(syncOutbox, outboxEntry);
+        batch
+          ..insertAll(stockMovements, stockReversals)
+          ..insert(syncOutbox, outboxEntry);
       });
 
       final originalMovements =
@@ -183,7 +194,7 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
           } else {
             await into(productStockByLocation).insert(
               ProductStockByLocationCompanion.insert(
-                id: '${saleId}-loc-${movement.id}',
+                id: '$saleId-loc-${movement.id}',
                 productId: movement.productId,
                 locationId: locationId,
                 quantity: Value(restoreQty),

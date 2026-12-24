@@ -91,6 +91,22 @@ class CouponDao extends DatabaseAccessor<AppDatabase> with _$CouponDaoMixin {
     );
   }
 
+  Future<void> voidUnused({
+    required String code,
+    required DateTime voidedAt,
+  }) async {
+    final current = await findCoupon(code);
+    if (current == null) return;
+    if (current.status == 'used' || current.status == 'void') return;
+    await (update(coupons)..where((row) => row.code.equals(code))).write(
+      CouponsCompanion(
+        status: const Value('void'),
+        updatedAt: Value(voidedAt),
+        syncStatus: const Value('pending'),
+      ),
+    );
+  }
+
   Future<void> restoreUse({
     required String code,
     required DateTime restoredAt,

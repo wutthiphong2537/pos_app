@@ -47,7 +47,7 @@ class RecentSalesDialog extends StatelessWidget {
                   ? const Center(child: Text('ยังไม่มีบิล'))
                   : ListView.separated(
                       itemCount: sales.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
+                      separatorBuilder: (_, _) => const Divider(height: 1),
                       itemBuilder: (context, index) {
                         final sale = sales[index];
                         final isVoiding = voidingSaleId == sale.id;
@@ -101,7 +101,9 @@ class RecentSalesDialog extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('ยกเลิกบิล'),
-        content: const Text('ยืนยันการยกเลิกบิลนี้? สต็อกจะถูกคืน'),
+        content: const Text(
+          'ยืนยันการยกเลิกบิลนี้? สต็อก แต้ม คูปองที่ใช้ และคูปองท้ายใบเสร็จจะถูกคืน แล้วส่งขึ้นระบบทันที',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),

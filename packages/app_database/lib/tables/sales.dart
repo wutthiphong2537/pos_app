@@ -35,6 +35,7 @@ class Sales extends Table {
   TextColumn get couponCampaignId => text().nullable()();
   TextColumn get couponName => text().nullable()();
   RealColumn get couponDiscount => real().withDefault(const Constant(0))();
+  TextColumn get receiptCouponCode => text().nullable()();
   TextColumn get status => text().withDefault(const Constant('completed'))();
   DateTimeColumn get createdAt => dateTime()();
   TextColumn get syncStatus => text().withDefault(const Constant('pending'))();

@@ -86,7 +86,7 @@ class _SalesPaymentSettingsBodyState extends State<_SalesPaymentSettingsBody> {
           SettingsSectionCard(
             icon: Icons.receipt_long_outlined,
             title: 'การขาย',
-            description: 'ดูและยกเลิกบิล (คืนสต็อก)',
+            description: 'ดูและยกเลิกบิล (คืนสต็อก แต้ม และคูปอง)',
             trailing: CommonButton(
               label: 'บิลล่าสุด',
               expand: false,

@@ -4003,6 +4003,18 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _receiptCouponCodeMeta = const VerificationMeta(
+    'receiptCouponCode',
+  );
+  @override
+  late final GeneratedColumn<String> receiptCouponCode =
+      GeneratedColumn<String>(
+        'receipt_coupon_code',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
   late final GeneratedColumn<String> status = GeneratedColumn<String>(
@@ -4082,6 +4094,7 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
     couponCampaignId,
     couponName,
     couponDiscount,
+    receiptCouponCode,
     status,
     createdAt,
     syncStatus,
@@ -4373,6 +4386,15 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
         ),
       );
     }
+    if (data.containsKey('receipt_coupon_code')) {
+      context.handle(
+        _receiptCouponCodeMeta,
+        receiptCouponCode.isAcceptableOrUnknown(
+          data['receipt_coupon_code']!,
+          _receiptCouponCodeMeta,
+        ),
+      );
+    }
     if (data.containsKey('status')) {
       context.handle(
         _statusMeta,
@@ -4540,6 +4562,10 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
         DriftSqlType.double,
         data['${effectivePrefix}coupon_discount'],
       )!,
+      receiptCouponCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}receipt_coupon_code'],
+      ),
       status: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}status'],
@@ -4599,6 +4625,7 @@ class Sale extends DataClass implements Insertable<Sale> {
   final String? couponCampaignId;
   final String? couponName;
   final double couponDiscount;
+  final String? receiptCouponCode;
   final String status;
   final DateTime createdAt;
   final String syncStatus;
@@ -4637,6 +4664,7 @@ class Sale extends DataClass implements Insertable<Sale> {
     this.couponCampaignId,
     this.couponName,
     required this.couponDiscount,
+    this.receiptCouponCode,
     required this.status,
     required this.createdAt,
     required this.syncStatus,
@@ -4718,6 +4746,9 @@ class Sale extends DataClass implements Insertable<Sale> {
       map['coupon_name'] = Variable<String>(couponName);
     }
     map['coupon_discount'] = Variable<double>(couponDiscount);
+    if (!nullToAbsent || receiptCouponCode != null) {
+      map['receipt_coupon_code'] = Variable<String>(receiptCouponCode);
+    }
     map['status'] = Variable<String>(status);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['sync_status'] = Variable<String>(syncStatus);
@@ -4798,6 +4829,9 @@ class Sale extends DataClass implements Insertable<Sale> {
           ? const Value.absent()
           : Value(couponName),
       couponDiscount: Value(couponDiscount),
+      receiptCouponCode: receiptCouponCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(receiptCouponCode),
       status: Value(status),
       createdAt: Value(createdAt),
       syncStatus: Value(syncStatus),
@@ -4858,6 +4892,9 @@ class Sale extends DataClass implements Insertable<Sale> {
       couponCampaignId: serializer.fromJson<String?>(json['couponCampaignId']),
       couponName: serializer.fromJson<String?>(json['couponName']),
       couponDiscount: serializer.fromJson<double>(json['couponDiscount']),
+      receiptCouponCode: serializer.fromJson<String?>(
+        json['receiptCouponCode'],
+      ),
       status: serializer.fromJson<String>(json['status']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
@@ -4907,6 +4944,7 @@ class Sale extends DataClass implements Insertable<Sale> {
       'couponCampaignId': serializer.toJson<String?>(couponCampaignId),
       'couponName': serializer.toJson<String?>(couponName),
       'couponDiscount': serializer.toJson<double>(couponDiscount),
+      'receiptCouponCode': serializer.toJson<String?>(receiptCouponCode),
       'status': serializer.toJson<String>(status),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'syncStatus': serializer.toJson<String>(syncStatus),
@@ -4948,6 +4986,7 @@ class Sale extends DataClass implements Insertable<Sale> {
     Value<String?> couponCampaignId = const Value.absent(),
     Value<String?> couponName = const Value.absent(),
     double? couponDiscount,
+    Value<String?> receiptCouponCode = const Value.absent(),
     String? status,
     DateTime? createdAt,
     String? syncStatus,
@@ -5000,6 +5039,9 @@ class Sale extends DataClass implements Insertable<Sale> {
         : this.couponCampaignId,
     couponName: couponName.present ? couponName.value : this.couponName,
     couponDiscount: couponDiscount ?? this.couponDiscount,
+    receiptCouponCode: receiptCouponCode.present
+        ? receiptCouponCode.value
+        : this.receiptCouponCode,
     status: status ?? this.status,
     createdAt: createdAt ?? this.createdAt,
     syncStatus: syncStatus ?? this.syncStatus,
@@ -5098,6 +5140,9 @@ class Sale extends DataClass implements Insertable<Sale> {
       couponDiscount: data.couponDiscount.present
           ? data.couponDiscount.value
           : this.couponDiscount,
+      receiptCouponCode: data.receiptCouponCode.present
+          ? data.receiptCouponCode.value
+          : this.receiptCouponCode,
       status: data.status.present ? data.status.value : this.status,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       syncStatus: data.syncStatus.present
@@ -5145,6 +5190,7 @@ class Sale extends DataClass implements Insertable<Sale> {
           ..write('couponCampaignId: $couponCampaignId, ')
           ..write('couponName: $couponName, ')
           ..write('couponDiscount: $couponDiscount, ')
+          ..write('receiptCouponCode: $receiptCouponCode, ')
           ..write('status: $status, ')
           ..write('createdAt: $createdAt, ')
           ..write('syncStatus: $syncStatus, ')
@@ -5188,6 +5234,7 @@ class Sale extends DataClass implements Insertable<Sale> {
     couponCampaignId,
     couponName,
     couponDiscount,
+    receiptCouponCode,
     status,
     createdAt,
     syncStatus,
@@ -5232,6 +5279,7 @@ class Sale extends DataClass implements Insertable<Sale> {
           other.couponCampaignId == this.couponCampaignId &&
           other.couponName == this.couponName &&
           other.couponDiscount == this.couponDiscount &&
+          other.receiptCouponCode == this.receiptCouponCode &&
           other.status == this.status &&
           other.createdAt == this.createdAt &&
           other.syncStatus == this.syncStatus &&
@@ -5272,6 +5320,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
   final Value<String?> couponCampaignId;
   final Value<String?> couponName;
   final Value<double> couponDiscount;
+  final Value<String?> receiptCouponCode;
   final Value<String> status;
   final Value<DateTime> createdAt;
   final Value<String> syncStatus;
@@ -5311,6 +5360,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     this.couponCampaignId = const Value.absent(),
     this.couponName = const Value.absent(),
     this.couponDiscount = const Value.absent(),
+    this.receiptCouponCode = const Value.absent(),
     this.status = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.syncStatus = const Value.absent(),
@@ -5351,6 +5401,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     this.couponCampaignId = const Value.absent(),
     this.couponName = const Value.absent(),
     this.couponDiscount = const Value.absent(),
+    this.receiptCouponCode = const Value.absent(),
     this.status = const Value.absent(),
     required DateTime createdAt,
     this.syncStatus = const Value.absent(),
@@ -5393,6 +5444,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     Expression<String>? couponCampaignId,
     Expression<String>? couponName,
     Expression<double>? couponDiscount,
+    Expression<String>? receiptCouponCode,
     Expression<String>? status,
     Expression<DateTime>? createdAt,
     Expression<String>? syncStatus,
@@ -5440,6 +5492,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
       if (couponCampaignId != null) 'coupon_campaign_id': couponCampaignId,
       if (couponName != null) 'coupon_name': couponName,
       if (couponDiscount != null) 'coupon_discount': couponDiscount,
+      if (receiptCouponCode != null) 'receipt_coupon_code': receiptCouponCode,
       if (status != null) 'status': status,
       if (createdAt != null) 'created_at': createdAt,
       if (syncStatus != null) 'sync_status': syncStatus,
@@ -5482,6 +5535,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     Value<String?>? couponCampaignId,
     Value<String?>? couponName,
     Value<double>? couponDiscount,
+    Value<String?>? receiptCouponCode,
     Value<String>? status,
     Value<DateTime>? createdAt,
     Value<String>? syncStatus,
@@ -5526,6 +5580,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
       couponCampaignId: couponCampaignId ?? this.couponCampaignId,
       couponName: couponName ?? this.couponName,
       couponDiscount: couponDiscount ?? this.couponDiscount,
+      receiptCouponCode: receiptCouponCode ?? this.receiptCouponCode,
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
       syncStatus: syncStatus ?? this.syncStatus,
@@ -5644,6 +5699,9 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     if (couponDiscount.present) {
       map['coupon_discount'] = Variable<double>(couponDiscount.value);
     }
+    if (receiptCouponCode.present) {
+      map['receipt_coupon_code'] = Variable<String>(receiptCouponCode.value);
+    }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
@@ -5700,6 +5758,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
           ..write('couponCampaignId: $couponCampaignId, ')
           ..write('couponName: $couponName, ')
           ..write('couponDiscount: $couponDiscount, ')
+          ..write('receiptCouponCode: $receiptCouponCode, ')
           ..write('status: $status, ')
           ..write('createdAt: $createdAt, ')
           ..write('syncStatus: $syncStatus, ')
@@ -20237,6 +20296,7 @@ typedef $$SalesTableCreateCompanionBuilder =
       Value<String?> couponCampaignId,
       Value<String?> couponName,
       Value<double> couponDiscount,
+      Value<String?> receiptCouponCode,
       Value<String> status,
       required DateTime createdAt,
       Value<String> syncStatus,
@@ -20278,6 +20338,7 @@ typedef $$SalesTableUpdateCompanionBuilder =
       Value<String?> couponCampaignId,
       Value<String?> couponName,
       Value<double> couponDiscount,
+      Value<String?> receiptCouponCode,
       Value<String> status,
       Value<DateTime> createdAt,
       Value<String> syncStatus,
@@ -20478,6 +20539,11 @@ class $$SalesTableFilterComposer extends Composer<_$AppDatabase, $SalesTable> {
 
   ColumnFilters<double> get couponDiscount => $composableBuilder(
     column: $table.couponDiscount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get receiptCouponCode => $composableBuilder(
+    column: $table.receiptCouponCode,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -20702,6 +20768,11 @@ class $$SalesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get receiptCouponCode => $composableBuilder(
+    column: $table.receiptCouponCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
@@ -20890,6 +20961,11 @@ class $$SalesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get receiptCouponCode => $composableBuilder(
+    column: $table.receiptCouponCode,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
@@ -20993,6 +21069,7 @@ class $$SalesTableTableManager
                 Value<String?> couponCampaignId = const Value.absent(),
                 Value<String?> couponName = const Value.absent(),
                 Value<double> couponDiscount = const Value.absent(),
+                Value<String?> receiptCouponCode = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
@@ -21032,6 +21109,7 @@ class $$SalesTableTableManager
                 couponCampaignId: couponCampaignId,
                 couponName: couponName,
                 couponDiscount: couponDiscount,
+                receiptCouponCode: receiptCouponCode,
                 status: status,
                 createdAt: createdAt,
                 syncStatus: syncStatus,
@@ -21075,6 +21153,7 @@ class $$SalesTableTableManager
                 Value<String?> couponCampaignId = const Value.absent(),
                 Value<String?> couponName = const Value.absent(),
                 Value<double> couponDiscount = const Value.absent(),
+                Value<String?> receiptCouponCode = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 required DateTime createdAt,
                 Value<String> syncStatus = const Value.absent(),
@@ -21114,6 +21193,7 @@ class $$SalesTableTableManager
                 couponCampaignId: couponCampaignId,
                 couponName: couponName,
                 couponDiscount: couponDiscount,
+                receiptCouponCode: receiptCouponCode,
                 status: status,
                 createdAt: createdAt,
                 syncStatus: syncStatus,

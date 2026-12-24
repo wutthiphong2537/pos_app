@@ -69,4 +69,7 @@ abstract interface class CouponRepository {
     required String campaignId,
     required int count,
   });
+
+  /// Marks an unused issued code as void so it cannot be redeemed.
+  Future<void> voidUnusedCoupon(String code);
 }

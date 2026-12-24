@@ -49,123 +49,98 @@ import 'package:sales/presentation/bloc/sales_catalog/sales_catalog_bloc.dart'
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
 class SalesPackageModule extends _i526.MicroPackageModule {
-  // initializes the registration of main-scope dependencies inside of GetIt
+// initializes the registration of main-scope dependencies inside of GetIt
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
     gh.lazySingleton<_i267.IminBuiltInPrinter>(
-      () => _i267.IminBuiltInPrinter(),
-    );
+        () => _i267.IminBuiltInPrinter());
+    gh.lazySingleton<_i338.CouponRepository>(() => _i945.CouponRepositoryImpl(
+          gh<_i524.CouponDao>(),
+          gh<_i524.SyncOutboxDao>(),
+          gh<_i453.SyncService>(),
+        ));
     gh.lazySingleton<_i809.ManualDiscountRepository>(
-      () => _i980.ManualDiscountRepositoryImpl(
-        gh<_i524.ManualDiscountSettingsDao>(),
-        gh<_i524.SyncOutboxDao>(),
-        gh<_i453.SyncService>(),
-        gh<_i453.CloudAccountService>(),
-      ),
-    );
-    gh.lazySingleton<_i475.BluetoothReceiptPrinter>(
-      () =>
-          _i475.BluetoothReceiptPrinter(gh<_i107.PrinterSettingsRepository>()),
-    );
-    gh.lazySingleton<_i338.CouponRepository>(
-      () => _i945.CouponRepositoryImpl(
-        gh<_i524.CouponDao>(),
-        gh<_i453.SyncService>(),
-      ),
-    );
+        () => _i980.ManualDiscountRepositoryImpl(
+              gh<_i524.ManualDiscountSettingsDao>(),
+              gh<_i524.SyncOutboxDao>(),
+              gh<_i453.SyncService>(),
+              gh<_i453.CloudAccountService>(),
+            ));
+    gh.lazySingleton<_i475.BluetoothReceiptPrinter>(() =>
+        _i475.BluetoothReceiptPrinter(gh<_i107.PrinterSettingsRepository>()));
     gh.lazySingleton<_i521.SalesDisplayPreferences>(
-      () => _i178.SalesDisplayPreferencesImpl(gh<_i460.SharedPreferences>()),
-    );
-    gh.factory<_i769.SalesCatalogBloc>(
-      () => _i769.SalesCatalogBloc(
-        gh<_i561.WatchActiveProductsUseCase>(),
-        gh<_i561.GetCategoriesUseCase>(),
-        gh<_i521.SalesDisplayPreferences>(),
-      ),
-    );
+        () => _i178.SalesDisplayPreferencesImpl(gh<_i460.SharedPreferences>()));
+    gh.factory<_i769.SalesCatalogBloc>(() => _i769.SalesCatalogBloc(
+          gh<_i561.WatchActiveProductsUseCase>(),
+          gh<_i561.GetCategoriesUseCase>(),
+          gh<_i521.SalesDisplayPreferences>(),
+        ));
     gh.lazySingleton<_i296.PromotionRepository>(
-      () => _i303.PromotionRepositoryImpl(gh<_i524.PromotionDao>()),
-    );
+        () => _i303.PromotionRepositoryImpl(gh<_i524.PromotionDao>()));
     gh.lazySingleton<_i639.CustomerRepository>(
-      () => _i40.CustomerRepositoryImpl(
-        gh<_i524.CustomerDao>(),
-        gh<_i524.SyncOutboxDao>(),
-        gh<_i453.SyncService>(),
-      ),
-    );
-    gh.lazySingleton<_i798.ReceiptPrinter>(
-      () => _i445.DeviceReceiptPrinter(
-        gh<_i267.IminBuiltInPrinter>(),
-        gh<_i475.BluetoothReceiptPrinter>(),
-        gh<_i107.PrinterSettingsRepository>(),
-        gh<_i107.StoreSettingsRepository>(),
-        gh<_i107.PrintProfileRepository>(),
-      ),
-    );
+        () => _i40.CustomerRepositoryImpl(
+              gh<_i524.CustomerDao>(),
+              gh<_i524.SyncOutboxDao>(),
+              gh<_i453.SyncService>(),
+            ));
+    gh.lazySingleton<_i798.ReceiptPrinter>(() => _i445.DeviceReceiptPrinter(
+          gh<_i267.IminBuiltInPrinter>(),
+          gh<_i475.BluetoothReceiptPrinter>(),
+          gh<_i107.PrinterSettingsRepository>(),
+          gh<_i107.StoreSettingsRepository>(),
+          gh<_i107.PrintProfileRepository>(),
+        ));
     gh.lazySingleton<_i751.SaleLocalDataSource>(
-      () => _i751.SaleLocalDataSourceImpl(
-        gh<_i524.SaleDao>(),
-        gh<_i524.ProductDao>(),
-        gh<_i524.SyncOutboxDao>(),
-        gh<_i524.ProductBatchDao>(),
-        gh<_i524.ProductStockByLocationDao>(),
-        gh<_i524.CustomerDao>(),
-        gh<_i296.PromotionRepository>(),
-        gh<_i809.ManualDiscountRepository>(),
-        gh<_i338.CouponRepository>(),
-        gh<_i524.CouponDao>(),
-        gh<_i453.CloudAccountService>(),
-      ),
-    );
-    gh.factory<_i386.CartBloc>(
-      () => _i386.CartBloc(
-        gh<_i296.PromotionRepository>(),
-        gh<_i809.ManualDiscountRepository>(),
-        gh<_i338.CouponRepository>(),
-      ),
-    );
-    gh.factory<_i888.PrintCouponUseCase>(
-      () => _i888.PrintCouponUseCase(
-        gh<_i798.ReceiptPrinter>(),
-        gh<_i107.StoreSettingsRepository>(),
-      ),
-    );
-    gh.factory<_i839.PrintReceiptCouponUseCase>(
-      () => _i839.PrintReceiptCouponUseCase(
-        gh<_i338.CouponRepository>(),
-        gh<_i888.PrintCouponUseCase>(),
-      ),
-    );
+        () => _i751.SaleLocalDataSourceImpl(
+              gh<_i524.SaleDao>(),
+              gh<_i524.ProductDao>(),
+              gh<_i524.SyncOutboxDao>(),
+              gh<_i524.ProductBatchDao>(),
+              gh<_i524.ProductStockByLocationDao>(),
+              gh<_i524.CustomerDao>(),
+              gh<_i296.PromotionRepository>(),
+              gh<_i809.ManualDiscountRepository>(),
+              gh<_i338.CouponRepository>(),
+              gh<_i524.CouponDao>(),
+              gh<_i453.CloudAccountService>(),
+            ));
+    gh.factory<_i386.CartBloc>(() => _i386.CartBloc(
+          gh<_i296.PromotionRepository>(),
+          gh<_i809.ManualDiscountRepository>(),
+          gh<_i338.CouponRepository>(),
+        ));
+    gh.factory<_i888.PrintCouponUseCase>(() => _i888.PrintCouponUseCase(
+          gh<_i798.ReceiptPrinter>(),
+          gh<_i107.StoreSettingsRepository>(),
+        ));
+    gh.lazySingleton<_i44.SaleRepository>(() => _i999.SaleRepositoryImpl(
+          gh<_i751.SaleLocalDataSource>(),
+          gh<_i453.SyncService>(),
+        ));
     gh.factory<_i331.OpenCashDrawerUseCase>(
-      () => _i331.OpenCashDrawerUseCase(gh<_i798.ReceiptPrinter>()),
-    );
+        () => _i331.OpenCashDrawerUseCase(gh<_i798.ReceiptPrinter>()));
     gh.factory<_i478.PrintReceiptUseCase>(
-      () => _i478.PrintReceiptUseCase(gh<_i798.ReceiptPrinter>()),
-    );
-    gh.lazySingleton<_i44.SaleRepository>(
-      () => _i999.SaleRepositoryImpl(gh<_i751.SaleLocalDataSource>()),
-    );
+        () => _i478.PrintReceiptUseCase(gh<_i798.ReceiptPrinter>()));
+    gh.factory<_i839.PrintReceiptCouponUseCase>(
+        () => _i839.PrintReceiptCouponUseCase(
+              gh<_i338.CouponRepository>(),
+              gh<_i44.SaleRepository>(),
+              gh<_i888.PrintCouponUseCase>(),
+            ));
     gh.factory<_i310.CompleteSaleUseCase>(
-      () => _i310.CompleteSaleUseCase(gh<_i44.SaleRepository>()),
-    );
+        () => _i310.CompleteSaleUseCase(gh<_i44.SaleRepository>()));
     gh.factory<_i242.GetRecentSalesUseCase>(
-      () => _i242.GetRecentSalesUseCase(gh<_i44.SaleRepository>()),
-    );
+        () => _i242.GetRecentSalesUseCase(gh<_i44.SaleRepository>()));
     gh.factory<_i242.VoidSaleUseCase>(
-      () => _i242.VoidSaleUseCase(gh<_i44.SaleRepository>()),
-    );
-    gh.factory<_i726.RecentSalesBloc>(
-      () => _i726.RecentSalesBloc(
-        gh<_i242.GetRecentSalesUseCase>(),
-        gh<_i242.VoidSaleUseCase>(),
-      ),
-    );
-    gh.factory<_i784.CheckoutBloc>(
-      () => _i784.CheckoutBloc(
-        gh<_i310.CompleteSaleUseCase>(),
-        gh<_i331.OpenCashDrawerUseCase>(),
-        gh<_i107.PrintProfileRepository>(),
-      ),
-    );
+        () => _i242.VoidSaleUseCase(gh<_i44.SaleRepository>()));
+    gh.factory<_i726.RecentSalesBloc>(() => _i726.RecentSalesBloc(
+          gh<_i242.GetRecentSalesUseCase>(),
+          gh<_i242.VoidSaleUseCase>(),
+        ));
+    gh.factory<_i784.CheckoutBloc>(() => _i784.CheckoutBloc(
+          gh<_i310.CompleteSaleUseCase>(),
+          gh<_i331.OpenCashDrawerUseCase>(),
+          gh<_i107.PrintProfileRepository>(),
+        ));
   }
 }

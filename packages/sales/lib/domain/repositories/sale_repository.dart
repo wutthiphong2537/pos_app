@@ -17,4 +17,9 @@ abstract interface class SaleRepository {
   Future<List<SaleSummaryEntity>> getRecentSales({int limit = 50});
 
   Future<void> voidSale(String saleId);
+
+  Future<void> attachReceiptCoupon({
+    required String saleId,
+    required String code,
+  });
 }

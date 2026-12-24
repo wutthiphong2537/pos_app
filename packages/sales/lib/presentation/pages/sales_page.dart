@@ -585,6 +585,7 @@ class _SalesViewState extends State<_SalesView> {
     }
     final outcome = await GetIt.I<PrintReceiptCouponUseCase>()(
       PrintReceiptCouponParams(
+        saleId: sale.saleId,
         totalAmount: sale.totalAmount,
         hasCustomer: hasCustomer,
       ),
