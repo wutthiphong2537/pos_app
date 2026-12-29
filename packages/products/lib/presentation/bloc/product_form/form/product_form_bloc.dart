@@ -29,6 +29,7 @@ class ProductFormBloc extends Bloc<ProductFormEvent, ProductFormState> {
     on<ProductFormImagePicked>(_onImagePicked);
     on<ProductFormImageRemoved>(_onImageRemoved);
     on<ProductFormQuickKeyChanged>(_onQuickKeyChanged);
+    on<ProductFormEarnsPointsChanged>(_onEarnsPointsChanged);
     on<ProductFormTracksExpiryChanged>(_onTracksExpiryChanged);
     on<ProductFormExpiryAlertDaysChanged>(_onExpiryAlertDaysChanged);
     on<ProductFormDefaultShelfLifeDaysChanged>(_onDefaultShelfLifeDaysChanged);
@@ -110,6 +111,7 @@ class ProductFormBloc extends Bloc<ProductFormEvent, ProductFormState> {
           imageLocalPath: product.imageLocalPath,
           imageUrl: product.imageUrl,
           isQuickKey: product.isQuickKey,
+          earnsPoints: product.earnsPoints,
           tracksExpiry: product.tracksExpiry,
           expiryAlertDays: (product.expiryAlertDays ?? 7).toString(),
           defaultShelfLifeDays: product.defaultShelfLifeDays?.toString() ?? '',
@@ -224,6 +226,17 @@ class ProductFormBloc extends Bloc<ProductFormEvent, ProductFormState> {
     _updateReady(
       emit,
       (state) => state.copyWith(isQuickKey: event.isQuickKey, clearFieldError: true),
+    );
+  }
+
+  void _onEarnsPointsChanged(
+    ProductFormEarnsPointsChanged event,
+    Emitter<ProductFormState> emit,
+  ) {
+    _updateReady(
+      emit,
+      (state) =>
+          state.copyWith(earnsPoints: event.earnsPoints, clearFieldError: true),
     );
   }
 

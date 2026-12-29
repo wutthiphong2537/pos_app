@@ -342,6 +342,20 @@ class _ProductFormPageState extends State<ProductFormPage> {
               ),
             ),
           ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: state.earnsPoints,
+            onChanged: (value) => context
+                .read<ProductFormBloc>()
+                .add(ProductFormEarnsPointsChanged(value)),
+            title: Text('ร่วมสะสมแต้ม', style: AppTypography.bodyM),
+            subtitle: Text(
+              'ปิดสำหรับสินค้าที่ไม่ให้แต้ม เช่น แอลกอฮอล์',
+              style: AppTypography.captionM.copyWith(
+                color: AppColors.onSurfaceVariant,
+              ),
+            ),
+          ),
           if (state.fieldError != null) ...[
             SizedBox(height: AppSpacing.md.h),
             Text(

@@ -35,6 +35,18 @@ int calculateEarnedPoints({
   return netBahtAfterDiscount.floor() ~/ rules.earnBahtPerPoint;
 }
 
+/// Bill discounts apply to the whole ticket, so excluded products keep their
+/// share of [payable] out of the earn base.
+double eligibleEarnBaseBaht({
+  required double payable,
+  required double eligibleLineNet,
+  required double totalLineNet,
+}) {
+  if (payable <= 0 || eligibleLineNet <= 0 || totalLineNet <= 0) return 0;
+  if (eligibleLineNet >= totalLineNet) return payable;
+  return payable * (eligibleLineNet / totalLineNet);
+}
+
 RedeemResult calculateRedeemDiscount({
   required int pointsRedeemed,
   required int pointsBalance,

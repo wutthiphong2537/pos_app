@@ -47,6 +47,7 @@ final class ProductFormReady extends ProductFormState {
     this.pendingImagePath,
     this.removeImage = false,
     this.isQuickKey = false,
+    this.earnsPoints = true,
     this.tracksExpiry = false,
     this.expiryAlertDays = '7',
     this.defaultShelfLifeDays = '',
@@ -72,6 +73,7 @@ final class ProductFormReady extends ProductFormState {
   final String? pendingImagePath;
   final bool removeImage;
   final bool isQuickKey;
+  final bool earnsPoints;
   final bool tracksExpiry;
   final String expiryAlertDays;
   final String defaultShelfLifeDays;
@@ -121,6 +123,7 @@ final class ProductFormReady extends ProductFormState {
     bool clearPendingImage = false,
     bool? removeImage,
     bool? isQuickKey,
+    bool? earnsPoints,
     bool? tracksExpiry,
     String? expiryAlertDays,
     String? defaultShelfLifeDays,
@@ -150,6 +153,7 @@ final class ProductFormReady extends ProductFormState {
           clearPendingImage ? null : pendingImagePath ?? this.pendingImagePath,
       removeImage: removeImage ?? this.removeImage,
       isQuickKey: isQuickKey ?? this.isQuickKey,
+      earnsPoints: earnsPoints ?? this.earnsPoints,
       tracksExpiry: tracksExpiry ?? this.tracksExpiry,
       expiryAlertDays: expiryAlertDays ?? this.expiryAlertDays,
       defaultShelfLifeDays:
@@ -206,6 +210,7 @@ final class ProductFormReady extends ProductFormState {
       stock: parsedStock,
       isActive: true,
       isQuickKey: isQuickKey,
+      earnsPoints: earnsPoints,
       tracksExpiry: tracksExpiry,
       expiryAlertDays: parsedExpiryAlertDays,
       defaultShelfLifeDays: parsedShelfLife,
@@ -235,6 +240,7 @@ final class ProductFormReady extends ProductFormState {
         pendingImagePath,
         removeImage,
         isQuickKey,
+        earnsPoints,
         tracksExpiry,
         expiryAlertDays,
         defaultShelfLifeDays,

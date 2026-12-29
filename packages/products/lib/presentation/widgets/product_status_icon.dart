@@ -48,12 +48,14 @@ class ProductStatusIconRow extends StatelessWidget {
     required this.isActive,
     required this.isQuickKey,
     required this.isVatable,
+    required this.earnsPoints,
     required this.tracksExpiry,
   });
 
   final bool isActive;
   final bool isQuickKey;
   final bool isVatable;
+  final bool earnsPoints;
   final bool tracksExpiry;
 
   @override
@@ -80,6 +82,13 @@ class ProductStatusIconRow extends StatelessWidget {
           label: 'มี VAT',
           inactiveLabel: 'ไม่มี VAT',
           icon: Icons.receipt_long_outlined,
+        ),
+        const SizedBox(width: 4),
+        ProductStatusIcon(
+          active: earnsPoints,
+          label: 'ร่วมสะสมแต้ม',
+          inactiveLabel: 'ไม่ร่วมสะสมแต้ม',
+          icon: Icons.loyalty_outlined,
         ),
         const SizedBox(width: 4),
         ProductStatusIcon(

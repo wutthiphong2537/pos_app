@@ -48,4 +48,39 @@ void main() {
       0,
     );
   });
+
+  test('earn base keeps excluded products out of payable', () {
+    expect(
+      eligibleEarnBaseBaht(
+        payable: 150,
+        eligibleLineNet: 150,
+        totalLineNet: 150,
+      ),
+      150,
+    );
+    expect(
+      eligibleEarnBaseBaht(
+        payable: 150,
+        eligibleLineNet: 30,
+        totalLineNet: 150,
+      ),
+      30,
+    );
+    expect(
+      eligibleEarnBaseBaht(
+        payable: 135,
+        eligibleLineNet: 30,
+        totalLineNet: 150,
+      ),
+      27,
+    );
+    expect(
+      eligibleEarnBaseBaht(
+        payable: 120,
+        eligibleLineNet: 0,
+        totalLineNet: 120,
+      ),
+      0,
+    );
+  });
 }

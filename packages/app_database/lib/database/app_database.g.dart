@@ -1053,6 +1053,21 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _earnsPointsMeta = const VerificationMeta(
+    'earnsPoints',
+  );
+  @override
+  late final GeneratedColumn<bool> earnsPoints = GeneratedColumn<bool>(
+    'earns_points',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("earns_points" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   static const VerificationMeta _tracksExpiryMeta = const VerificationMeta(
     'tracksExpiry',
   );
@@ -1197,6 +1212,7 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     isActive,
     isQuickKey,
     isVatable,
+    earnsPoints,
     tracksExpiry,
     expiryAlertDays,
     defaultShelfLifeDays,
@@ -1297,6 +1313,15 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
       context.handle(
         _isVatableMeta,
         isVatable.isAcceptableOrUnknown(data['is_vatable']!, _isVatableMeta),
+      );
+    }
+    if (data.containsKey('earns_points')) {
+      context.handle(
+        _earnsPointsMeta,
+        earnsPoints.isAcceptableOrUnknown(
+          data['earns_points']!,
+          _earnsPointsMeta,
+        ),
       );
     }
     if (data.containsKey('tracks_expiry')) {
@@ -1447,6 +1472,10 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         DriftSqlType.bool,
         data['${effectivePrefix}is_vatable'],
       )!,
+      earnsPoints: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}earns_points'],
+      )!,
       tracksExpiry: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}tracks_expiry'],
@@ -1513,6 +1542,7 @@ class Product extends DataClass implements Insertable<Product> {
   final bool isActive;
   final bool isQuickKey;
   final bool isVatable;
+  final bool earnsPoints;
   final bool tracksExpiry;
   final int? expiryAlertDays;
   final int? defaultShelfLifeDays;
@@ -1537,6 +1567,7 @@ class Product extends DataClass implements Insertable<Product> {
     required this.isActive,
     required this.isQuickKey,
     required this.isVatable,
+    required this.earnsPoints,
     required this.tracksExpiry,
     this.expiryAlertDays,
     this.defaultShelfLifeDays,
@@ -1572,6 +1603,7 @@ class Product extends DataClass implements Insertable<Product> {
     map['is_active'] = Variable<bool>(isActive);
     map['is_quick_key'] = Variable<bool>(isQuickKey);
     map['is_vatable'] = Variable<bool>(isVatable);
+    map['earns_points'] = Variable<bool>(earnsPoints);
     map['tracks_expiry'] = Variable<bool>(tracksExpiry);
     if (!nullToAbsent || expiryAlertDays != null) {
       map['expiry_alert_days'] = Variable<int>(expiryAlertDays);
@@ -1618,6 +1650,7 @@ class Product extends DataClass implements Insertable<Product> {
       isActive: Value(isActive),
       isQuickKey: Value(isQuickKey),
       isVatable: Value(isVatable),
+      earnsPoints: Value(earnsPoints),
       tracksExpiry: Value(tracksExpiry),
       expiryAlertDays: expiryAlertDays == null && nullToAbsent
           ? const Value.absent()
@@ -1664,6 +1697,7 @@ class Product extends DataClass implements Insertable<Product> {
       isActive: serializer.fromJson<bool>(json['isActive']),
       isQuickKey: serializer.fromJson<bool>(json['isQuickKey']),
       isVatable: serializer.fromJson<bool>(json['isVatable']),
+      earnsPoints: serializer.fromJson<bool>(json['earnsPoints']),
       tracksExpiry: serializer.fromJson<bool>(json['tracksExpiry']),
       expiryAlertDays: serializer.fromJson<int?>(json['expiryAlertDays']),
       defaultShelfLifeDays: serializer.fromJson<int?>(
@@ -1697,6 +1731,7 @@ class Product extends DataClass implements Insertable<Product> {
       'isActive': serializer.toJson<bool>(isActive),
       'isQuickKey': serializer.toJson<bool>(isQuickKey),
       'isVatable': serializer.toJson<bool>(isVatable),
+      'earnsPoints': serializer.toJson<bool>(earnsPoints),
       'tracksExpiry': serializer.toJson<bool>(tracksExpiry),
       'expiryAlertDays': serializer.toJson<int?>(expiryAlertDays),
       'defaultShelfLifeDays': serializer.toJson<int?>(defaultShelfLifeDays),
@@ -1724,6 +1759,7 @@ class Product extends DataClass implements Insertable<Product> {
     bool? isActive,
     bool? isQuickKey,
     bool? isVatable,
+    bool? earnsPoints,
     bool? tracksExpiry,
     Value<int?> expiryAlertDays = const Value.absent(),
     Value<int?> defaultShelfLifeDays = const Value.absent(),
@@ -1748,6 +1784,7 @@ class Product extends DataClass implements Insertable<Product> {
     isActive: isActive ?? this.isActive,
     isQuickKey: isQuickKey ?? this.isQuickKey,
     isVatable: isVatable ?? this.isVatable,
+    earnsPoints: earnsPoints ?? this.earnsPoints,
     tracksExpiry: tracksExpiry ?? this.tracksExpiry,
     expiryAlertDays: expiryAlertDays.present
         ? expiryAlertDays.value
@@ -1790,6 +1827,9 @@ class Product extends DataClass implements Insertable<Product> {
           ? data.isQuickKey.value
           : this.isQuickKey,
       isVatable: data.isVatable.present ? data.isVatable.value : this.isVatable,
+      earnsPoints: data.earnsPoints.present
+          ? data.earnsPoints.value
+          : this.earnsPoints,
       tracksExpiry: data.tracksExpiry.present
           ? data.tracksExpiry.value
           : this.tracksExpiry,
@@ -1835,6 +1875,7 @@ class Product extends DataClass implements Insertable<Product> {
           ..write('isActive: $isActive, ')
           ..write('isQuickKey: $isQuickKey, ')
           ..write('isVatable: $isVatable, ')
+          ..write('earnsPoints: $earnsPoints, ')
           ..write('tracksExpiry: $tracksExpiry, ')
           ..write('expiryAlertDays: $expiryAlertDays, ')
           ..write('defaultShelfLifeDays: $defaultShelfLifeDays, ')
@@ -1864,6 +1905,7 @@ class Product extends DataClass implements Insertable<Product> {
     isActive,
     isQuickKey,
     isVatable,
+    earnsPoints,
     tracksExpiry,
     expiryAlertDays,
     defaultShelfLifeDays,
@@ -1892,6 +1934,7 @@ class Product extends DataClass implements Insertable<Product> {
           other.isActive == this.isActive &&
           other.isQuickKey == this.isQuickKey &&
           other.isVatable == this.isVatable &&
+          other.earnsPoints == this.earnsPoints &&
           other.tracksExpiry == this.tracksExpiry &&
           other.expiryAlertDays == this.expiryAlertDays &&
           other.defaultShelfLifeDays == this.defaultShelfLifeDays &&
@@ -1918,6 +1961,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   final Value<bool> isActive;
   final Value<bool> isQuickKey;
   final Value<bool> isVatable;
+  final Value<bool> earnsPoints;
   final Value<bool> tracksExpiry;
   final Value<int?> expiryAlertDays;
   final Value<int?> defaultShelfLifeDays;
@@ -1943,6 +1987,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.isActive = const Value.absent(),
     this.isQuickKey = const Value.absent(),
     this.isVatable = const Value.absent(),
+    this.earnsPoints = const Value.absent(),
     this.tracksExpiry = const Value.absent(),
     this.expiryAlertDays = const Value.absent(),
     this.defaultShelfLifeDays = const Value.absent(),
@@ -1969,6 +2014,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.isActive = const Value.absent(),
     this.isQuickKey = const Value.absent(),
     this.isVatable = const Value.absent(),
+    this.earnsPoints = const Value.absent(),
     this.tracksExpiry = const Value.absent(),
     this.expiryAlertDays = const Value.absent(),
     this.defaultShelfLifeDays = const Value.absent(),
@@ -1999,6 +2045,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Expression<bool>? isActive,
     Expression<bool>? isQuickKey,
     Expression<bool>? isVatable,
+    Expression<bool>? earnsPoints,
     Expression<bool>? tracksExpiry,
     Expression<int>? expiryAlertDays,
     Expression<int>? defaultShelfLifeDays,
@@ -2025,6 +2072,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       if (isActive != null) 'is_active': isActive,
       if (isQuickKey != null) 'is_quick_key': isQuickKey,
       if (isVatable != null) 'is_vatable': isVatable,
+      if (earnsPoints != null) 'earns_points': earnsPoints,
       if (tracksExpiry != null) 'tracks_expiry': tracksExpiry,
       if (expiryAlertDays != null) 'expiry_alert_days': expiryAlertDays,
       if (defaultShelfLifeDays != null)
@@ -2054,6 +2102,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Value<bool>? isActive,
     Value<bool>? isQuickKey,
     Value<bool>? isVatable,
+    Value<bool>? earnsPoints,
     Value<bool>? tracksExpiry,
     Value<int?>? expiryAlertDays,
     Value<int?>? defaultShelfLifeDays,
@@ -2080,6 +2129,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       isActive: isActive ?? this.isActive,
       isQuickKey: isQuickKey ?? this.isQuickKey,
       isVatable: isVatable ?? this.isVatable,
+      earnsPoints: earnsPoints ?? this.earnsPoints,
       tracksExpiry: tracksExpiry ?? this.tracksExpiry,
       expiryAlertDays: expiryAlertDays ?? this.expiryAlertDays,
       defaultShelfLifeDays: defaultShelfLifeDays ?? this.defaultShelfLifeDays,
@@ -2133,6 +2183,9 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     }
     if (isVatable.present) {
       map['is_vatable'] = Variable<bool>(isVatable.value);
+    }
+    if (earnsPoints.present) {
+      map['earns_points'] = Variable<bool>(earnsPoints.value);
     }
     if (tracksExpiry.present) {
       map['tracks_expiry'] = Variable<bool>(tracksExpiry.value);
@@ -2190,6 +2243,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
           ..write('isActive: $isActive, ')
           ..write('isQuickKey: $isQuickKey, ')
           ..write('isVatable: $isVatable, ')
+          ..write('earnsPoints: $earnsPoints, ')
           ..write('tracksExpiry: $tracksExpiry, ')
           ..write('expiryAlertDays: $expiryAlertDays, ')
           ..write('defaultShelfLifeDays: $defaultShelfLifeDays, ')
@@ -18457,6 +18511,7 @@ typedef $$ProductsTableCreateCompanionBuilder =
       Value<bool> isActive,
       Value<bool> isQuickKey,
       Value<bool> isVatable,
+      Value<bool> earnsPoints,
       Value<bool> tracksExpiry,
       Value<int?> expiryAlertDays,
       Value<int?> defaultShelfLifeDays,
@@ -18484,6 +18539,7 @@ typedef $$ProductsTableUpdateCompanionBuilder =
       Value<bool> isActive,
       Value<bool> isQuickKey,
       Value<bool> isVatable,
+      Value<bool> earnsPoints,
       Value<bool> tracksExpiry,
       Value<int?> expiryAlertDays,
       Value<int?> defaultShelfLifeDays,
@@ -18703,6 +18759,11 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<bool> get isVatable => $composableBuilder(
     column: $table.isVatable,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get earnsPoints => $composableBuilder(
+    column: $table.earnsPoints,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -18995,6 +19056,11 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get earnsPoints => $composableBuilder(
+    column: $table.earnsPoints,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get tracksExpiry => $composableBuilder(
     column: $table.tracksExpiry,
     builder: (column) => ColumnOrderings(column),
@@ -19135,6 +19201,11 @@ class $$ProductsTableAnnotationComposer
 
   GeneratedColumn<bool> get isVatable =>
       $composableBuilder(column: $table.isVatable, builder: (column) => column);
+
+  GeneratedColumn<bool> get earnsPoints => $composableBuilder(
+    column: $table.earnsPoints,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get tracksExpiry => $composableBuilder(
     column: $table.tracksExpiry,
@@ -19405,6 +19476,7 @@ class $$ProductsTableTableManager
                 Value<bool> isActive = const Value.absent(),
                 Value<bool> isQuickKey = const Value.absent(),
                 Value<bool> isVatable = const Value.absent(),
+                Value<bool> earnsPoints = const Value.absent(),
                 Value<bool> tracksExpiry = const Value.absent(),
                 Value<int?> expiryAlertDays = const Value.absent(),
                 Value<int?> defaultShelfLifeDays = const Value.absent(),
@@ -19430,6 +19502,7 @@ class $$ProductsTableTableManager
                 isActive: isActive,
                 isQuickKey: isQuickKey,
                 isVatable: isVatable,
+                earnsPoints: earnsPoints,
                 tracksExpiry: tracksExpiry,
                 expiryAlertDays: expiryAlertDays,
                 defaultShelfLifeDays: defaultShelfLifeDays,
@@ -19457,6 +19530,7 @@ class $$ProductsTableTableManager
                 Value<bool> isActive = const Value.absent(),
                 Value<bool> isQuickKey = const Value.absent(),
                 Value<bool> isVatable = const Value.absent(),
+                Value<bool> earnsPoints = const Value.absent(),
                 Value<bool> tracksExpiry = const Value.absent(),
                 Value<int?> expiryAlertDays = const Value.absent(),
                 Value<int?> defaultShelfLifeDays = const Value.absent(),
@@ -19482,6 +19556,7 @@ class $$ProductsTableTableManager
                 isActive: isActive,
                 isQuickKey: isQuickKey,
                 isVatable: isVatable,
+                earnsPoints: earnsPoints,
                 tracksExpiry: tracksExpiry,
                 expiryAlertDays: expiryAlertDays,
                 defaultShelfLifeDays: defaultShelfLifeDays,

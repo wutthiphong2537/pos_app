@@ -19,6 +19,7 @@ class Products extends Table {
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   BoolColumn get isQuickKey => boolean().withDefault(const Constant(false))();
   BoolColumn get isVatable => boolean().withDefault(const Constant(true))();
+  BoolColumn get earnsPoints => boolean().withDefault(const Constant(true))();
   BoolColumn get tracksExpiry => boolean().withDefault(const Constant(false))();
   IntColumn get expiryAlertDays => integer().nullable()();
   IntColumn get defaultShelfLifeDays => integer().nullable()();

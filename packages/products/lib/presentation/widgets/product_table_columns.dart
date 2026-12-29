@@ -9,7 +9,7 @@ abstract final class ProductTableColumns {
   static const double price = 100;
   static const double unit = 72;
   static const double stock = 80;
-  static const double status = 152;
+  static const double status = 184;
   static const double actions = 88;
 
   static const double minWidth =

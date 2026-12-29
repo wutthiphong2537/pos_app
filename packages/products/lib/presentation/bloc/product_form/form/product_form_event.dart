@@ -112,6 +112,15 @@ final class ProductFormQuickKeyChanged extends ProductFormEvent {
   List<Object?> get props => [isQuickKey];
 }
 
+final class ProductFormEarnsPointsChanged extends ProductFormEvent {
+  const ProductFormEarnsPointsChanged(this.earnsPoints);
+
+  final bool earnsPoints;
+
+  @override
+  List<Object?> get props => [earnsPoints];
+}
+
 final class ProductFormTracksExpiryChanged extends ProductFormEvent {
   const ProductFormTracksExpiryChanged(this.tracksExpiry);
 

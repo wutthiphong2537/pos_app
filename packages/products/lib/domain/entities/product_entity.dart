@@ -22,6 +22,7 @@ class ProductEntity {
     this.cost,
     this.isQuickKey = false,
     this.isVatable = true,
+    this.earnsPoints = true,
     this.tracksExpiry = false,
     this.expiryAlertDays,
     this.defaultShelfLifeDays,
@@ -48,6 +49,7 @@ class ProductEntity {
   final bool isActive;
   final bool isQuickKey;
   final bool isVatable;
+  final bool earnsPoints;
   final bool tracksExpiry;
   final int? expiryAlertDays;
   final int? defaultShelfLifeDays;
@@ -84,6 +86,7 @@ class ProductEntity {
     bool? isActive,
     bool? isQuickKey,
     bool? isVatable,
+    bool? earnsPoints,
     bool? tracksExpiry,
     int? expiryAlertDays,
     int? defaultShelfLifeDays,
@@ -112,6 +115,7 @@ class ProductEntity {
       isActive: isActive ?? this.isActive,
       isQuickKey: isQuickKey ?? this.isQuickKey,
       isVatable: isVatable ?? this.isVatable,
+      earnsPoints: earnsPoints ?? this.earnsPoints,
       tracksExpiry: tracksExpiry ?? this.tracksExpiry,
       expiryAlertDays: expiryAlertDays ?? this.expiryAlertDays,
       defaultShelfLifeDays: defaultShelfLifeDays ?? this.defaultShelfLifeDays,

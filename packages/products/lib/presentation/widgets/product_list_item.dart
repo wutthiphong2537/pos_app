@@ -170,6 +170,7 @@ class ProductListItem extends StatelessWidget {
                     isActive: product.isActive,
                     isQuickKey: product.isQuickKey,
                     isVatable: product.isVatable,
+                    earnsPoints: product.earnsPoints,
                     tracksExpiry: product.tracksExpiry,
                   ),
                 ),

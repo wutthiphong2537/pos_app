@@ -2557,11 +2557,13 @@ class FirebaseSyncService implements SyncService {
           data['imageUpdatedAt'],
         );
         final remoteImageUrl = data['imageUrl'] as String?;
+        final remoteEarnsPoints = data['earnsPoints'] as bool? ?? true;
         final productBodyChanged =
             local == null ||
             _epochSecond(local.updatedAt) < _epochSecond(remoteUpdatedAt) ||
             (local.syncStatus == 'synced' &&
-                _epochSecond(local.updatedAt) > _epochSecond(remoteUpdatedAt));
+                _epochSecond(local.updatedAt) > _epochSecond(remoteUpdatedAt)) ||
+            local.earnsPoints != remoteEarnsPoints;
         final imageChanged = _remoteImageChanged(
           local: local,
           remoteImageUrl: remoteImageUrl,
@@ -2593,6 +2595,7 @@ class FirebaseSyncService implements SyncService {
               isActive: Value(data['isActive'] as bool? ?? true),
               isQuickKey: Value(data['isQuickKey'] as bool? ?? false),
               isVatable: Value(data['isVatable'] as bool? ?? true),
+              earnsPoints: Value(remoteEarnsPoints),
               tracksExpiry: Value(data['tracksExpiry'] as bool? ?? false),
               expiryAlertDays: Value(
                 (data['expiryAlertDays'] as num?)?.toInt(),
@@ -2721,6 +2724,7 @@ class FirebaseSyncService implements SyncService {
       'isActive': product.isActive,
       'isQuickKey': product.isQuickKey,
       'isVatable': product.isVatable,
+      'earnsPoints': product.earnsPoints,
       'tracksExpiry': product.tracksExpiry,
       'expiryAlertDays': product.expiryAlertDays,
       'defaultShelfLifeDays': product.defaultShelfLifeDays,

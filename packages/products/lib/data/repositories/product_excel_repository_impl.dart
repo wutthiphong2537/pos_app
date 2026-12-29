@@ -347,6 +347,7 @@ class ProductExcelRepositoryImpl implements ProductExcelRepository {
       isActive: row.isActive ?? existing?.isActive ?? true,
       isQuickKey: existing?.isQuickKey ?? false,
       isVatable: existing?.isVatable ?? true,
+      earnsPoints: existing?.earnsPoints ?? true,
       tracksExpiry: row.tracksExpiry ?? existing?.tracksExpiry ?? false,
       expiryAlertDays: row.expiryAlertDays ?? existing?.expiryAlertDays,
       defaultShelfLifeDays:
