@@ -38,6 +38,8 @@ class CustomerDao extends DatabaseAccessor<AppDatabase>
   Future<Customer?> findById(String id) =>
       (select(customers)..where((row) => row.id.equals(id))).getSingleOrNull();
 
+  Future<List<Customer>> listAll() => select(customers).get();
+
   Future<Customer?> findActiveByCode(String code) {
     final normalized = code.trim();
     if (normalized.isEmpty) {

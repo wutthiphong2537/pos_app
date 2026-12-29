@@ -65,6 +65,23 @@ final class CartCleared extends CartEvent {
   const CartCleared();
 }
 
+final class CartLaundryFreeSet extends CartEvent {
+  const CartLaundryFreeSet({
+    required this.cardProductId,
+    required this.rewardCount,
+  });
+
+  final String cardProductId;
+  final int rewardCount;
+
+  @override
+  List<Object?> get props => [cardProductId, rewardCount];
+}
+
+final class CartLaundryRefreshRequested extends CartEvent {
+  const CartLaundryRefreshRequested();
+}
+
 final class CartCustomerSet extends CartEvent {
   const CartCustomerSet(this.customer);
 

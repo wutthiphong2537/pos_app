@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:products/domain/usecases/get_product_usecase.dart';
 
 import '../../../domain/coupons/coupon_code.dart';
 import '../../../domain/coupons/coupon_engine.dart';
@@ -8,6 +9,7 @@ import '../../../domain/entities/cart_item_entity.dart';
 import '../../../domain/manual_discount/manual_discount_engine.dart';
 import '../../../domain/promotions/promotion_engine.dart';
 import '../../../domain/repositories/coupon_repository.dart';
+import '../../../domain/repositories/laundry_repository.dart';
 import '../../../domain/repositories/manual_discount_repository.dart';
 import '../../../domain/repositories/promotion_repository.dart';
 import 'cart_event.dart';
@@ -19,6 +21,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     this._promotionRepository,
     this._manualDiscountRepository,
     this._couponRepository,
+    this._laundryRepository,
+    this._getProductUseCase,
   ) : super(const CartReady()) {
     on<CartProductAdded>(_onProductAdded);
     on<CartQuantityIncreased>(_onQuantityIncreased);
@@ -33,11 +37,15 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     on<CartCouponCleared>(_onCouponCleared);
     on<CartLineDiscountSet>(_onLineDiscountSet);
     on<CartBillDiscountSet>(_onBillDiscountSet);
+    on<CartLaundryFreeSet>(_onLaundryFreeSet);
+    on<CartLaundryRefreshRequested>(_onLaundryRefreshRequested);
   }
 
   final PromotionRepository _promotionRepository;
   final ManualDiscountRepository _manualDiscountRepository;
   final CouponRepository _couponRepository;
+  final LaundryRepository _laundryRepository;
+  final GetProductUseCase _getProductUseCase;
 
   Future<CartReady> _priced(CartReady state) async {
     final rules = await _promotionRepository.listRules();
@@ -48,7 +56,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
           PromoLineInput(
             productId: item.productId,
             categoryId: item.categoryId,
-            quantity: item.quantity,
+            quantity: item.paidQuantity,
             unitPriceSatang: bahtToSatang(item.unitPrice),
           ),
       ],
@@ -194,6 +202,14 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     }
 
     final item = current.items[index];
+    if (item.quantity <= item.laundryFreeQuantity) {
+      emit(
+        current.copyWith(
+          feedbackMessage: 'ลดจำนวนของรางวัลไม่ได้ เปลี่ยนสมาชิกเพื่อยกเลิกสิทธิ์',
+        ),
+      );
+      return;
+    }
     if (item.quantity <= 1) {
       await _emitPriced(
         current.copyWith(
@@ -229,6 +245,15 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       return;
     }
 
+    final item = current.items[index];
+    if (event.quantity < item.laundryFreeQuantity) {
+      emit(
+        current.copyWith(
+          feedbackMessage: 'ลดจำนวนของรางวัลไม่ได้ เปลี่ยนสมาชิกเพื่อยกเลิกสิทธิ์',
+        ),
+      );
+      return;
+    }
     if (event.quantity <= 0) {
       await _emitPriced(
         current.copyWith(
@@ -242,7 +267,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       return;
     }
 
-    final updated = current.items[index].copyWith(quantity: event.quantity);
+    final updated = item.copyWith(quantity: event.quantity);
     await _emitPriced(
       current.copyWith(
         items: _withItemMovedToTop(current.items, updated),
@@ -268,6 +293,17 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     Emitter<CartState> emit,
   ) async {
     final current = state as CartReady;
+    final removing = current.items
+        .where((item) => item.productId == event.productId)
+        .firstOrNull;
+    if (removing != null && removing.laundryFreeQuantity > 0) {
+      emit(
+        current.copyWith(
+          feedbackMessage: 'ลบของรางวัลไม่ได้ เปลี่ยนสมาชิกเพื่อยกเลิกสิทธิ์',
+        ),
+      );
+      return;
+    }
     final items = current.items
         .where((item) => item.productId != event.productId)
         .toList();
@@ -293,15 +329,128 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     Emitter<CartState> emit,
   ) async {
     final current = state as CartReady;
+    final clearedItems = [
+      for (final item in current.items)
+        if (item.paidQuantity > 0)
+          item.copyWith(laundryFreeQuantity: 0, clearLaundryCard: true),
+    ];
     if (event.customer == null) {
       await _emitPriced(
-        current.copyWith(clearCustomer: true, clearFeedback: true),
+        current.copyWith(
+          items: clearedItems,
+          clearCustomer: true,
+          laundryCards: const [],
+          clearFeedback: true,
+        ),
         emit,
       );
       return;
     }
+    await _laundryRepository.refreshCustomer(event.customer!.id);
+    final cards = await _laundryRepository.cardsForCustomer(event.customer!.id);
+    final enabled = await _laundryRepository.enabledProductIds();
     await _emitPriced(
-      current.copyWith(customer: event.customer, clearFeedback: true),
+      current.copyWith(
+        items: clearedItems,
+        customer: event.customer,
+        laundryCards: cards,
+        laundryEnabledProductIds: enabled,
+        clearFeedback: true,
+      ),
+      emit,
+    );
+  }
+
+  Future<void> _onLaundryRefreshRequested(
+    CartLaundryRefreshRequested event,
+    Emitter<CartState> emit,
+  ) async {
+    final current = state as CartReady;
+    final customer = current.customer;
+    if (customer == null) return;
+    await _laundryRepository.refreshCustomer(customer.id);
+    final cards = await _laundryRepository.cardsForCustomer(customer.id);
+    final enabled = await _laundryRepository.enabledProductIds();
+    emit(
+      current.copyWith(
+        laundryCards: cards,
+        laundryEnabledProductIds: enabled,
+      ),
+    );
+  }
+
+  Future<void> _onLaundryFreeSet(
+    CartLaundryFreeSet event,
+    Emitter<CartState> emit,
+  ) async {
+    final current = state as CartReady;
+    if (current.customer == null) {
+      emit(current.copyWith(feedbackMessage: 'ใช้สิทธิ์ได้เมื่อเลือกสมาชิก'));
+      return;
+    }
+    final card = current.laundryCards
+        .where((entry) => entry.productId == event.cardProductId)
+        .firstOrNull;
+    if (card == null || card.rewards <= 0 && event.rewardCount > 0) {
+      emit(current.copyWith(feedbackMessage: 'ยังไม่มีสิทธิ์ของบัตรนี้'));
+      return;
+    }
+    final nextRewards = event.rewardCount.clamp(0, card.rewards);
+    final freeUnits = nextRewards * card.rewardQuantity;
+    final product = await _getProductUseCase(card.rewardProductId);
+    if (product == null) {
+      emit(current.copyWith(feedbackMessage: 'ไม่พบสินค้าหรือบริการของรางวัล'));
+      return;
+    }
+    final items = [...current.items];
+    final index = items.indexWhere(
+      (item) => item.productId == card.rewardProductId,
+    );
+    if (index < 0) {
+      if (freeUnits == 0) return;
+      if (product.stock < freeUnits) {
+        emit(current.copyWith(feedbackMessage: 'สต็อกของรางวัลไม่พอ'));
+        return;
+      }
+      items.insert(
+        0,
+        CartItemEntity(
+          productId: product.id,
+          productName: product.name,
+          barcode: product.barcode,
+          unit: product.unit,
+          categoryId: product.categoryId,
+          unitPrice: product.price,
+          quantity: freeUnits,
+          availableStock: product.stock,
+          imageLocalPath: product.imageLocalPath,
+          imageUrl: product.imageUrl,
+          laundryFreeQuantity: freeUnits,
+          laundryCardProductId: card.productId,
+          laundryRewardQuantity: card.rewardQuantity,
+        ),
+      );
+    } else {
+      final existing = items[index];
+      final paid = existing.paidQuantity;
+      final nextQuantity = paid + freeUnits;
+      if (nextQuantity == 0) {
+        items.removeAt(index);
+      } else if (product.stock < nextQuantity) {
+        emit(current.copyWith(feedbackMessage: 'สต็อกของรางวัลไม่พอ'));
+        return;
+      } else {
+        items[index] = existing.copyWith(
+          quantity: nextQuantity,
+          laundryFreeQuantity: freeUnits,
+          laundryCardProductId: freeUnits == 0 ? null : card.productId,
+          laundryRewardQuantity: card.rewardQuantity,
+          clearLaundryCard: freeUnits == 0,
+        );
+      }
+    }
+    await _emitPriced(
+      current.copyWith(items: items, clearFeedback: true),
       emit,
     );
   }
@@ -377,7 +526,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         PromoLineInput(
           productId: item.productId,
           categoryId: item.categoryId,
-          quantity: item.quantity,
+          quantity: item.paidQuantity,
           unitPriceSatang: bahtToSatang(item.unitPrice),
         ),
     ];

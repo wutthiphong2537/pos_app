@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../daos/category_dao.dart';
 import '../daos/coupon_dao.dart';
 import '../daos/customer_dao.dart';
+import '../daos/laundry_dao.dart';
 import '../daos/location_count_dao.dart';
 import '../daos/manual_discount_settings_dao.dart';
 import '../daos/money_service_dao.dart';
@@ -26,6 +27,8 @@ import '../tables/coupon_campaigns.dart';
 import '../tables/coupon_redemptions.dart';
 import '../tables/coupons.dart';
 import '../tables/customers.dart';
+import '../tables/laundry_cards.dart';
+import '../tables/laundry_services.dart';
 import '../tables/loyalty_settings.dart';
 import '../tables/manual_discount_settings.dart';
 import '../tables/money_service_orders.dart';
@@ -72,6 +75,8 @@ part 'app_database.g.dart';
     Coupons,
     CouponRedemptions,
     ReceiptCouponSettings,
+    LaundryServices,
+    LaundryCards,
   ],
   daos: [
     CategoryDao,
@@ -88,6 +93,7 @@ part 'app_database.g.dart';
     MoneyServiceDao,
     PromotionDao,
     CouponDao,
+    LaundryDao,
     SyncOutboxDao,
     SyncLogDao,
     SyncEntityDao,
@@ -97,7 +103,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 22;
+  int get schemaVersion => 24;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -240,6 +246,17 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 22) {
         await m.addColumn(sales, sales.receiptCouponCode);
+      }
+      if (from < 23) {
+        await m.createTable(laundryServices);
+        await m.createTable(laundryCards);
+        await m.addColumn(sales, sales.laundryJson);
+      }
+      if (from < 24) {
+        await m.addColumn(laundryServices, laundryServices.goal);
+        await m.addColumn(laundryServices, laundryServices.rewardProductId);
+        await m.addColumn(laundryServices, laundryServices.rewardProductName);
+        await m.addColumn(laundryServices, laundryServices.rewardQuantity);
       }
     },
   );

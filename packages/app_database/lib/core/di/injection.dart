@@ -3,6 +3,7 @@ import 'package:injectable/injectable.dart';
 import '../../daos/category_dao.dart';
 import '../../daos/coupon_dao.dart';
 import '../../daos/customer_dao.dart';
+import '../../daos/laundry_dao.dart';
 import '../../daos/location_count_dao.dart';
 import '../../daos/manual_discount_settings_dao.dart';
 import '../../daos/money_service_dao.dart';
@@ -58,6 +59,9 @@ abstract class AppDatabaseRegisterModule {
 
   @lazySingleton
   CustomerDao customerDao(AppDatabase database) => database.customerDao;
+
+  @lazySingleton
+  LaundryDao laundryDao(AppDatabase database) => database.laundryDao;
 
   @lazySingleton
   MoneyServiceDao moneyServiceDao(AppDatabase database) =>

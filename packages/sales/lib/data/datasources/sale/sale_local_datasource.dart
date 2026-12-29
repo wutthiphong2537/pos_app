@@ -30,6 +30,7 @@ abstract interface class SaleLocalDataSource {
     int pointsToRedeem = 0,
     ManualDiscountCheckout manualDiscount = const ManualDiscountCheckout(),
     String? couponCode,
+    String? saleId,
   });
 
   Future<List<SaleSummaryEntity>> getRecentSales({int limit = 50});
@@ -56,6 +57,7 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
     this._couponRepository,
     this._couponDao,
     this._cloudAccountService,
+    this._laundryDao,
   );
 
   final db.SaleDao _saleDao;
@@ -69,6 +71,7 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
   final CouponRepository _couponRepository;
   final db.CouponDao _couponDao;
   final CloudAccountService _cloudAccountService;
+  final db.LaundryDao _laundryDao;
   final Uuid _uuid = const Uuid();
 
   @override
@@ -80,6 +83,7 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
     int pointsToRedeem = 0,
     ManualDiscountCheckout manualDiscount = const ManualDiscountCheckout(),
     String? couponCode,
+    String? saleId,
   }) async {
     if (items.isEmpty) {
       throw const UnknownException(message: 'ตะกร้าว่าง ไม่สามารถชำระเงินได้');
@@ -94,7 +98,7 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
         PromoLineInput(
           productId: item.productId,
           categoryId: product?.categoryId ?? item.categoryId,
-          quantity: item.quantity,
+          quantity: item.paidQuantity,
           unitPriceSatang: bahtToSatang(item.unitPrice),
         ),
       );
@@ -249,14 +253,64 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
       }
     }
 
-    final saleId = _uuid.v4();
+    final resolvedSaleId = saleId ?? _uuid.v4();
     final now = DateTime.now();
     final changeAmount = paymentMethod.recordsChange
         ? amountReceived - totalAmount
         : 0.0;
 
+    final laundryServices = await _laundryDao.listServices();
+    final laundryLines = <Map<String, Object>>[];
+    final laundrySummary = <String>[];
+    if (attached != null) {
+      for (final service in laundryServices) {
+        final earn = items
+            .where((item) => item.productId == service.productId)
+            .firstOrNull;
+        final reward = items
+            .where(
+              (item) =>
+                  item.productId == service.rewardProductId &&
+                  (service.rewardProductId == service.productId ||
+                      item.laundryCardProductId == service.productId),
+            )
+            .firstOrNull;
+        final lineNet = earn == null
+            ? 0.0
+            : earn.subtotal - (lineDiscountByProduct[earn.productId] ?? 0);
+        final stampPaid =
+            service.enabled && earn != null && totalAmount > 0 && lineNet > 0
+            ? earn.paidQuantity
+            : 0;
+        final rewardUnits = reward?.laundryFreeQuantity ?? 0;
+        final rewardQuantity = service.rewardQuantity < 1
+            ? 1
+            : service.rewardQuantity;
+        final freeQty = rewardUnits ~/ rewardQuantity;
+        if (stampPaid <= 0 && freeQty <= 0) continue;
+        final rewardPrice = reward?.unitPrice ?? earn?.unitPrice ?? 0;
+        laundryLines.add({
+          'productId': service.productId,
+          'paidQty': stampPaid,
+          'freeQty': freeQty,
+          'rewardSatang': bahtToSatang(rewardPrice * rewardUnits),
+          'goal': service.goal < 2 ? 10 : service.goal,
+          'rewardProductId': service.rewardProductId,
+          'rewardQuantity': rewardQuantity,
+        });
+        if (stampPaid > 0) {
+          laundrySummary.add('${service.name}: ได้ $stampPaid ตรา');
+        }
+        if (freeQty > 0) {
+          laundrySummary.add(
+            '${service.name}: ใช้สิทธิ์ $freeQty ครั้ง ได้ ${service.rewardProductName}',
+          );
+        }
+      }
+    }
+
     final sale = db.SalesCompanion.insert(
-      id: saleId,
+      id: resolvedSaleId,
       totalAmount: totalAmount,
       cashReceived: Value(amountReceived),
       changeAmount: Value(changeAmount),
@@ -285,27 +339,40 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
       couponCampaignId: Value(coupon.isApplied ? coupon.campaignId : null),
       couponName: Value(coupon.isApplied ? coupon.name : null),
       couponDiscount: Value(coupon.discountBaht),
+      laundryJson: Value(jsonEncode(laundryLines)),
       createdAt: now,
     );
 
-    final saleItems = items
-        .map(
-          (item) => db.SaleItemsCompanion.insert(
+    final saleItems = <db.SaleItemsCompanion>[
+      for (final item in items) ...[
+        if (item.paidQuantity > 0)
+          db.SaleItemsCompanion.insert(
             id: _uuid.v4(),
-            saleId: saleId,
+            saleId: resolvedSaleId,
             productId: Value(item.productId),
             productName: item.productName,
             barcode: Value(item.barcode),
             unitPrice: item.unitPrice,
-            quantity: item.quantity,
+            quantity: item.paidQuantity,
             subtotal: item.subtotal,
             manualDiscount: Value(lineDiscountByProduct[item.productId] ?? 0),
             manualDiscountReason: Value(item.manualDiscountReason),
             manualDiscountKind: Value(item.manualDiscountKind.storageValue),
             manualDiscountValue: Value(item.manualDiscountValue),
           ),
-        )
-        .toList();
+        if (item.laundryFreeQuantity > 0)
+          db.SaleItemsCompanion.insert(
+            id: _uuid.v4(),
+            saleId: resolvedSaleId,
+            productId: Value(item.productId),
+            productName: '${item.productName} (ฟรี)',
+            barcode: Value(item.barcode),
+            unitPrice: 0,
+            quantity: item.laundryFreeQuantity,
+            subtotal: 0,
+          ),
+      ],
+    ];
 
     final stockMovements = <db.StockMovementsCompanion>[];
     for (final item in items) {
@@ -319,7 +386,7 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
           productId: item.productId,
           quantity: item.quantity,
           referenceType: 'sale',
-          referenceId: saleId,
+          referenceId: resolvedSaleId,
           createdAt: now,
           allowNegative: true,
         );
@@ -330,7 +397,7 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
           quantity: item.quantity,
           primaryLocationId: product.primaryLocationId,
           referenceType: 'sale',
-          referenceId: saleId,
+          referenceId: resolvedSaleId,
           createdAt: now,
           allowNegative: true,
         );
@@ -341,9 +408,9 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
     final outboxEntry = db.SyncOutboxCompanion.insert(
       id: _uuid.v4(),
       entityType: 'sale',
-      entityId: saleId,
+      entityId: resolvedSaleId,
       payload: jsonEncode({
-        'saleId': saleId,
+        'saleId': resolvedSaleId,
         'totalAmount': totalAmount,
         'cashReceived': amountReceived,
         'changeAmount': changeAmount,
@@ -370,7 +437,7 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
       final campaign = await _couponDao.findCampaign(coupon.campaignId);
       await _couponDao.markUsed(
         code: coupon.code,
-        saleId: saleId,
+        saleId: resolvedSaleId,
         usedAt: now,
         unique: campaign?.codeMode == 'unique',
       );
@@ -381,7 +448,7 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
           campaignId: coupon.campaignId,
           code: coupon.code,
           customerId: attached.id,
-          saleId: saleId,
+          saleId: resolvedSaleId,
           discountSatang: coupon.discountSatang,
           kind: 'redeem',
           createdAt: now,
@@ -413,7 +480,7 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
           payload: jsonEncode({
             'customerId': attached.id,
             'delta': delta,
-            'saleId': saleId,
+            'saleId': resolvedSaleId,
             'reason': delta >= 0 ? 'sale_earn' : 'sale_redeem',
           }),
         );
@@ -465,26 +532,36 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
         await _cloudAccountService.restoreSession();
 
     return CompletedSaleEntity(
-      saleId: saleId,
+      saleId: resolvedSaleId,
       totalAmount: totalAmount,
       cashReceived: amountReceived,
       changeAmount: changeAmount,
       paymentMethod: paymentMethod,
       createdAt: now,
-      items: items
-          .map(
-            (item) => SaleReceiptItemEntity(
+      items: [
+        for (final item in items) ...[
+          if (item.paidQuantity > 0)
+            SaleReceiptItemEntity(
               productName: item.productName,
               barcode: item.barcode,
               unit: item.unit,
               unitPrice: item.unitPrice,
-              quantity: item.quantity,
+              quantity: item.paidQuantity,
               subtotal: item.subtotal,
               manualDiscount: lineDiscountByProduct[item.productId] ?? 0,
               manualDiscountReason: item.manualDiscountReason,
             ),
-          )
-          .toList(),
+          if (item.laundryFreeQuantity > 0)
+            SaleReceiptItemEntity(
+              productName: '${item.productName} (ฟรี)',
+              barcode: item.barcode,
+              unit: item.unit,
+              unitPrice: 0,
+              quantity: item.laundryFreeQuantity,
+              subtotal: 0,
+            ),
+        ],
+      ],
       subtotalAmount: subtotal,
       promoDiscount: promo.promoDiscountBaht,
       couponDiscount: coupon.discountBaht,
@@ -500,6 +577,7 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
       cashierName: cashier?.displayName.trim() ?? '',
       customerCode: attached?.code,
       customerName: attached?.name,
+      laundrySummary: laundrySummary,
     );
   }
 

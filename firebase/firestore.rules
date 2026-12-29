@@ -31,6 +31,17 @@ service cloud.firestore {
       return isStaff() && get(userPath()).data.role == 'manager';
     }
 
+    // Keep reward balances outside the writable tablet sync tree.
+    // Only Functions can change them or access the lookup index and holds.
+    match /laundry/default/services/{productId} {
+      allow read: if isStaff();
+    }
+    match /laundry/default/members/{memberId}/cards/{productId} {
+      allow read: if isStaff();
+    }
+    match /laundry/default/members/{memberId}/ledger/{entryId} {
+      allow read: if isManager();
+    }
 
     // ---------------------------------------------------------------------
     // POS tablet sync — active staff (cashier + manager) may read/write

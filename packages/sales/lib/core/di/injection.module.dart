@@ -9,6 +9,7 @@ import 'package:app_database/app_database.dart' as _i524;
 import 'package:app_sync/app_sync.dart' as _i453;
 import 'package:common/common.dart' as _i107;
 import 'package:injectable/injectable.dart' as _i526;
+import 'package:products/domain/usecases/get_product_usecase.dart' as _i422;
 import 'package:products/products.dart' as _i561;
 import 'package:sales/data/datasources/sale/sale_local_datasource.dart'
     as _i751;
@@ -17,6 +18,7 @@ import 'package:sales/data/printers/device_receipt_printer.dart' as _i445;
 import 'package:sales/data/printers/imin_built_in_printer.dart' as _i267;
 import 'package:sales/data/repositories/coupon_repository_impl.dart' as _i945;
 import 'package:sales/data/repositories/customer_repository_impl.dart' as _i40;
+import 'package:sales/data/repositories/laundry_repository_impl.dart' as _i554;
 import 'package:sales/data/repositories/manual_discount_repository_impl.dart'
     as _i980;
 import 'package:sales/data/repositories/promotion_repository_impl.dart'
@@ -26,6 +28,7 @@ import 'package:sales/data/repositories/sales_display_preferences_impl.dart'
     as _i178;
 import 'package:sales/domain/repositories/coupon_repository.dart' as _i338;
 import 'package:sales/domain/repositories/customer_repository.dart' as _i639;
+import 'package:sales/domain/repositories/laundry_repository.dart' as _i434;
 import 'package:sales/domain/repositories/manual_discount_repository.dart'
     as _i809;
 import 'package:sales/domain/repositories/promotion_repository.dart' as _i296;
@@ -59,6 +62,11 @@ class SalesPackageModule extends _i526.MicroPackageModule {
           gh<_i524.SyncOutboxDao>(),
           gh<_i453.SyncService>(),
         ));
+    gh.lazySingleton<_i434.LaundryRepository>(() => _i554.LaundryRepositoryImpl(
+          gh<_i524.LaundryDao>(),
+          gh<_i524.SaleDao>(),
+          gh<_i453.LaundryCloudService>(),
+        ));
     gh.lazySingleton<_i809.ManualDiscountRepository>(
         () => _i980.ManualDiscountRepositoryImpl(
               gh<_i524.ManualDiscountSettingsDao>(),
@@ -90,6 +98,17 @@ class SalesPackageModule extends _i526.MicroPackageModule {
           gh<_i107.StoreSettingsRepository>(),
           gh<_i107.PrintProfileRepository>(),
         ));
+    gh.factory<_i386.CartBloc>(() => _i386.CartBloc(
+          gh<_i296.PromotionRepository>(),
+          gh<_i809.ManualDiscountRepository>(),
+          gh<_i338.CouponRepository>(),
+          gh<_i434.LaundryRepository>(),
+          gh<_i422.GetProductUseCase>(),
+        ));
+    gh.factory<_i888.PrintCouponUseCase>(() => _i888.PrintCouponUseCase(
+          gh<_i798.ReceiptPrinter>(),
+          gh<_i107.StoreSettingsRepository>(),
+        ));
     gh.lazySingleton<_i751.SaleLocalDataSource>(
         () => _i751.SaleLocalDataSourceImpl(
               gh<_i524.SaleDao>(),
@@ -103,19 +122,12 @@ class SalesPackageModule extends _i526.MicroPackageModule {
               gh<_i338.CouponRepository>(),
               gh<_i524.CouponDao>(),
               gh<_i453.CloudAccountService>(),
+              gh<_i524.LaundryDao>(),
             ));
-    gh.factory<_i386.CartBloc>(() => _i386.CartBloc(
-          gh<_i296.PromotionRepository>(),
-          gh<_i809.ManualDiscountRepository>(),
-          gh<_i338.CouponRepository>(),
-        ));
-    gh.factory<_i888.PrintCouponUseCase>(() => _i888.PrintCouponUseCase(
-          gh<_i798.ReceiptPrinter>(),
-          gh<_i107.StoreSettingsRepository>(),
-        ));
     gh.lazySingleton<_i44.SaleRepository>(() => _i999.SaleRepositoryImpl(
           gh<_i751.SaleLocalDataSource>(),
           gh<_i453.SyncService>(),
+          gh<_i434.LaundryRepository>(),
         ));
     gh.factory<_i331.OpenCashDrawerUseCase>(
         () => _i331.OpenCashDrawerUseCase(gh<_i798.ReceiptPrinter>()));

@@ -15,6 +15,7 @@ class CompleteSaleParams {
     this.pointsToRedeem = 0,
     this.manualDiscount = const ManualDiscountCheckout(),
     this.couponCode,
+    this.saleId,
   });
 
   final List<CartItemEntity> items;
@@ -24,6 +25,7 @@ class CompleteSaleParams {
   final int pointsToRedeem;
   final ManualDiscountCheckout manualDiscount;
   final String? couponCode;
+  final String? saleId;
 }
 
 @injectable
@@ -43,6 +45,7 @@ class CompleteSaleUseCase
       pointsToRedeem: params.pointsToRedeem,
       manualDiscount: params.manualDiscount,
       couponCode: params.couponCode,
+      saleId: params.saleId,
     );
   }
 }

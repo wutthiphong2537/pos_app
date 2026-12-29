@@ -20,6 +20,7 @@ import '../../core/firebase/firestore_paths.dart';
 import '../../domain/entities/sync_history_entry.dart';
 import '../../domain/entities/sync_log_entry.dart';
 import '../../domain/entities/sync_overview.dart';
+import '../../domain/laundry_cloud_service.dart';
 import '../../domain/sync_service.dart';
 
 @LazySingleton(as: SyncService)
@@ -38,6 +39,7 @@ class FirebaseSyncService implements SyncService {
     this._saleDao,
     this._productStockByLocationDao,
     this._printProfileRepository,
+    this._laundryCloudService,
     this._firestore,
     this._storage,
     this._auth,
@@ -77,6 +79,7 @@ class FirebaseSyncService implements SyncService {
   final SaleDao _saleDao;
   final ProductStockByLocationDao _productStockByLocationDao;
   final PrintProfileRepository _printProfileRepository;
+  final LaundryCloudService _laundryCloudService;
   final FirebaseFirestore _firestore;
   final FirebaseStorage _storage;
   final FirebaseAuth _auth;
@@ -854,6 +857,7 @@ class FirebaseSyncService implements SyncService {
       'couponName': sale.couponName,
       'couponDiscount': sale.couponDiscount,
       'receiptCouponCode': sale.receiptCouponCode,
+      'laundry': _decodeLaundry(sale.laundryJson),
       'subtotalAmount': sale.subtotalAmount > 0
           ? sale.subtotalAmount
           : sale.totalAmount +
@@ -889,6 +893,15 @@ class FirebaseSyncService implements SyncService {
     }
 
     await _syncEntityDao.markSaleSynced(saleId);
+    final customerId = sale.customerId;
+    if (customerId != null && customerId.isNotEmpty) {
+      try {
+        await _laundryCloudService.reconcileSale(saleId);
+        await _laundryCloudService.pullCards(customerId);
+      } on Object {
+        // Cards refresh on the next sync.
+      }
+    }
   }
 
   Future<void> _pushProduct(String productId) async {
@@ -1445,6 +1458,13 @@ class FirebaseSyncService implements SyncService {
     }
     if (include(const ['customer', 'customer_points', 'loyalty_settings'])) {
       await _pullLoyaltySettings();
+    }
+    if (include(const ['customer', 'sale', 'loyalty_settings'])) {
+      try {
+        await _laundryCloudService.pullAll();
+      } on Object {
+        // Keep selling with the last cached stamp cards.
+      }
     }
     if (include(const ['manual_discount_settings', 'sale'])) {
       await _pullManualDiscountSettings();
@@ -2073,6 +2093,13 @@ class FirebaseSyncService implements SyncService {
     listen(_paths.receiptSettingsDoc(), 'receipt');
     listen(_paths.moneyServiceSettingsDoc(), 'money_services');
     listen(_paths.receiptCouponSettingsDoc(), 'receipt_coupon');
+    unawaited(() async {
+      try {
+        await _laundryCloudService.pullAll();
+      } on Object {
+        // Cards stay on the last local cache until the next sync.
+      }
+    }());
 
     _customersSub = _firestore
         .collection(_paths.customersCollection())
@@ -2611,6 +2638,7 @@ class FirebaseSyncService implements SyncService {
           .startAfterDocument(snapshot.docs.last)
           .limit(pageSize);
     }
+
   }
 
   Future<void> _deleteLocalProductImage(String? localPath) async {
@@ -2700,6 +2728,19 @@ class FirebaseSyncService implements SyncService {
     const groups = {'farmer', 'villager', 'student', 'general'};
     final raw = value is String ? value.trim() : '';
     return groups.contains(raw) ? raw : 'general';
+  }
+
+  List<Map<String, dynamic>> _decodeLaundry(String raw) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const [];
+      return [
+        for (final item in decoded)
+          if (item is Map) Map<String, dynamic>.from(item),
+      ];
+    } on Object {
+      return const [];
+    }
   }
 
   List<Map<String, dynamic>> _decodeAppliedPromotions(String raw) {

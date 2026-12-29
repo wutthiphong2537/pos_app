@@ -9,6 +9,7 @@ import 'package:app_database/core/di/injection.dart' as _i137;
 import 'package:app_database/daos/category_dao.dart' as _i890;
 import 'package:app_database/daos/coupon_dao.dart' as _i897;
 import 'package:app_database/daos/customer_dao.dart' as _i534;
+import 'package:app_database/daos/laundry_dao.dart' as _i671;
 import 'package:app_database/daos/location_count_dao.dart' as _i713;
 import 'package:app_database/daos/manual_discount_settings_dao.dart' as _i546;
 import 'package:app_database/daos/money_service_dao.dart' as _i345;
@@ -54,6 +55,8 @@ class AppDatabasePackageModule extends _i526.MicroPackageModule {
         () => appDatabaseRegisterModule.staffDao(gh<_i632.AppDatabase>()));
     gh.lazySingleton<_i534.CustomerDao>(
         () => appDatabaseRegisterModule.customerDao(gh<_i632.AppDatabase>()));
+    gh.lazySingleton<_i671.LaundryDao>(
+        () => appDatabaseRegisterModule.laundryDao(gh<_i632.AppDatabase>()));
     gh.lazySingleton<_i345.MoneyServiceDao>(() =>
         appDatabaseRegisterModule.moneyServiceDao(gh<_i632.AppDatabase>()));
     gh.lazySingleton<_i267.PromotionDao>(

@@ -9,4 +9,5 @@ export 'domain/entities/cloud_account.dart';
 export 'domain/entities/sync_history_entry.dart';
 export 'domain/entities/sync_log_entry.dart';
 export 'domain/entities/sync_overview.dart';
+export 'domain/laundry_cloud_service.dart';
 export 'domain/sync_service.dart';

@@ -17,6 +17,9 @@ class CartItemEntity {
     this.manualDiscountKind = ManualDiscountKind.none,
     this.manualDiscountValue = 0,
     this.manualDiscountReason,
+    this.laundryFreeQuantity = 0,
+    this.laundryCardProductId,
+    this.laundryRewardQuantity = 1,
   });
 
   final String productId;
@@ -32,8 +35,14 @@ class CartItemEntity {
   final ManualDiscountKind manualDiscountKind;
   final double manualDiscountValue;
   final String? manualDiscountReason;
+  final int laundryFreeQuantity;
+  final String? laundryCardProductId;
+  final int laundryRewardQuantity;
 
-  double get subtotal => unitPrice * quantity;
+  int get paidQuantity =>
+      (quantity - laundryFreeQuantity).clamp(0, quantity);
+
+  double get subtotal => unitPrice * paidQuantity;
 
   CartItemEntity copyWith({
     int? quantity,
@@ -41,7 +50,16 @@ class CartItemEntity {
     double? manualDiscountValue,
     String? manualDiscountReason,
     bool clearManualDiscount = false,
+    int? laundryFreeQuantity,
+    String? laundryCardProductId,
+    int? laundryRewardQuantity,
+    bool clearLaundryCard = false,
   }) {
+    final nextQuantity = quantity ?? this.quantity;
+    final nextFree = (laundryFreeQuantity ?? this.laundryFreeQuantity).clamp(
+      0,
+      nextQuantity,
+    );
     return CartItemEntity(
       productId: productId,
       productName: productName,
@@ -49,7 +67,7 @@ class CartItemEntity {
       unit: unit,
       categoryId: categoryId,
       unitPrice: unitPrice,
-      quantity: quantity ?? this.quantity,
+      quantity: nextQuantity,
       availableStock: availableStock,
       imageLocalPath: imageLocalPath,
       imageUrl: imageUrl,
@@ -62,6 +80,12 @@ class CartItemEntity {
       manualDiscountReason: clearManualDiscount
           ? null
           : (manualDiscountReason ?? this.manualDiscountReason),
+      laundryFreeQuantity: nextFree,
+      laundryCardProductId: clearLaundryCard
+          ? null
+          : (laundryCardProductId ?? this.laundryCardProductId),
+      laundryRewardQuantity:
+          laundryRewardQuantity ?? this.laundryRewardQuantity,
     );
   }
 }
@@ -128,6 +152,7 @@ class CompletedSaleEntity {
     this.cashierName = '',
     this.customerCode,
     this.customerName,
+    this.laundrySummary = const [],
   });
 
   final String saleId;
@@ -152,6 +177,7 @@ class CompletedSaleEntity {
   final String cashierName;
   final String? customerCode;
   final String? customerName;
+  final List<String> laundrySummary;
 
   static CompletedSaleEntity sample() {
     return CompletedSaleEntity(

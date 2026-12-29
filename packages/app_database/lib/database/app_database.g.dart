@@ -4015,6 +4015,18 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _laundryJsonMeta = const VerificationMeta(
+    'laundryJson',
+  );
+  @override
+  late final GeneratedColumn<String> laundryJson = GeneratedColumn<String>(
+    'laundry_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
   late final GeneratedColumn<String> status = GeneratedColumn<String>(
@@ -4095,6 +4107,7 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
     couponName,
     couponDiscount,
     receiptCouponCode,
+    laundryJson,
     status,
     createdAt,
     syncStatus,
@@ -4395,6 +4408,15 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
         ),
       );
     }
+    if (data.containsKey('laundry_json')) {
+      context.handle(
+        _laundryJsonMeta,
+        laundryJson.isAcceptableOrUnknown(
+          data['laundry_json']!,
+          _laundryJsonMeta,
+        ),
+      );
+    }
     if (data.containsKey('status')) {
       context.handle(
         _statusMeta,
@@ -4566,6 +4588,10 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
         DriftSqlType.string,
         data['${effectivePrefix}receipt_coupon_code'],
       ),
+      laundryJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}laundry_json'],
+      )!,
       status: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}status'],
@@ -4626,6 +4652,7 @@ class Sale extends DataClass implements Insertable<Sale> {
   final String? couponName;
   final double couponDiscount;
   final String? receiptCouponCode;
+  final String laundryJson;
   final String status;
   final DateTime createdAt;
   final String syncStatus;
@@ -4665,6 +4692,7 @@ class Sale extends DataClass implements Insertable<Sale> {
     this.couponName,
     required this.couponDiscount,
     this.receiptCouponCode,
+    required this.laundryJson,
     required this.status,
     required this.createdAt,
     required this.syncStatus,
@@ -4749,6 +4777,7 @@ class Sale extends DataClass implements Insertable<Sale> {
     if (!nullToAbsent || receiptCouponCode != null) {
       map['receipt_coupon_code'] = Variable<String>(receiptCouponCode);
     }
+    map['laundry_json'] = Variable<String>(laundryJson);
     map['status'] = Variable<String>(status);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['sync_status'] = Variable<String>(syncStatus);
@@ -4832,6 +4861,7 @@ class Sale extends DataClass implements Insertable<Sale> {
       receiptCouponCode: receiptCouponCode == null && nullToAbsent
           ? const Value.absent()
           : Value(receiptCouponCode),
+      laundryJson: Value(laundryJson),
       status: Value(status),
       createdAt: Value(createdAt),
       syncStatus: Value(syncStatus),
@@ -4895,6 +4925,7 @@ class Sale extends DataClass implements Insertable<Sale> {
       receiptCouponCode: serializer.fromJson<String?>(
         json['receiptCouponCode'],
       ),
+      laundryJson: serializer.fromJson<String>(json['laundryJson']),
       status: serializer.fromJson<String>(json['status']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
@@ -4945,6 +4976,7 @@ class Sale extends DataClass implements Insertable<Sale> {
       'couponName': serializer.toJson<String?>(couponName),
       'couponDiscount': serializer.toJson<double>(couponDiscount),
       'receiptCouponCode': serializer.toJson<String?>(receiptCouponCode),
+      'laundryJson': serializer.toJson<String>(laundryJson),
       'status': serializer.toJson<String>(status),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'syncStatus': serializer.toJson<String>(syncStatus),
@@ -4987,6 +5019,7 @@ class Sale extends DataClass implements Insertable<Sale> {
     Value<String?> couponName = const Value.absent(),
     double? couponDiscount,
     Value<String?> receiptCouponCode = const Value.absent(),
+    String? laundryJson,
     String? status,
     DateTime? createdAt,
     String? syncStatus,
@@ -5042,6 +5075,7 @@ class Sale extends DataClass implements Insertable<Sale> {
     receiptCouponCode: receiptCouponCode.present
         ? receiptCouponCode.value
         : this.receiptCouponCode,
+    laundryJson: laundryJson ?? this.laundryJson,
     status: status ?? this.status,
     createdAt: createdAt ?? this.createdAt,
     syncStatus: syncStatus ?? this.syncStatus,
@@ -5143,6 +5177,9 @@ class Sale extends DataClass implements Insertable<Sale> {
       receiptCouponCode: data.receiptCouponCode.present
           ? data.receiptCouponCode.value
           : this.receiptCouponCode,
+      laundryJson: data.laundryJson.present
+          ? data.laundryJson.value
+          : this.laundryJson,
       status: data.status.present ? data.status.value : this.status,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       syncStatus: data.syncStatus.present
@@ -5191,6 +5228,7 @@ class Sale extends DataClass implements Insertable<Sale> {
           ..write('couponName: $couponName, ')
           ..write('couponDiscount: $couponDiscount, ')
           ..write('receiptCouponCode: $receiptCouponCode, ')
+          ..write('laundryJson: $laundryJson, ')
           ..write('status: $status, ')
           ..write('createdAt: $createdAt, ')
           ..write('syncStatus: $syncStatus, ')
@@ -5235,6 +5273,7 @@ class Sale extends DataClass implements Insertable<Sale> {
     couponName,
     couponDiscount,
     receiptCouponCode,
+    laundryJson,
     status,
     createdAt,
     syncStatus,
@@ -5280,6 +5319,7 @@ class Sale extends DataClass implements Insertable<Sale> {
           other.couponName == this.couponName &&
           other.couponDiscount == this.couponDiscount &&
           other.receiptCouponCode == this.receiptCouponCode &&
+          other.laundryJson == this.laundryJson &&
           other.status == this.status &&
           other.createdAt == this.createdAt &&
           other.syncStatus == this.syncStatus &&
@@ -5321,6 +5361,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
   final Value<String?> couponName;
   final Value<double> couponDiscount;
   final Value<String?> receiptCouponCode;
+  final Value<String> laundryJson;
   final Value<String> status;
   final Value<DateTime> createdAt;
   final Value<String> syncStatus;
@@ -5361,6 +5402,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     this.couponName = const Value.absent(),
     this.couponDiscount = const Value.absent(),
     this.receiptCouponCode = const Value.absent(),
+    this.laundryJson = const Value.absent(),
     this.status = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.syncStatus = const Value.absent(),
@@ -5402,6 +5444,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     this.couponName = const Value.absent(),
     this.couponDiscount = const Value.absent(),
     this.receiptCouponCode = const Value.absent(),
+    this.laundryJson = const Value.absent(),
     this.status = const Value.absent(),
     required DateTime createdAt,
     this.syncStatus = const Value.absent(),
@@ -5445,6 +5488,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     Expression<String>? couponName,
     Expression<double>? couponDiscount,
     Expression<String>? receiptCouponCode,
+    Expression<String>? laundryJson,
     Expression<String>? status,
     Expression<DateTime>? createdAt,
     Expression<String>? syncStatus,
@@ -5493,6 +5537,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
       if (couponName != null) 'coupon_name': couponName,
       if (couponDiscount != null) 'coupon_discount': couponDiscount,
       if (receiptCouponCode != null) 'receipt_coupon_code': receiptCouponCode,
+      if (laundryJson != null) 'laundry_json': laundryJson,
       if (status != null) 'status': status,
       if (createdAt != null) 'created_at': createdAt,
       if (syncStatus != null) 'sync_status': syncStatus,
@@ -5536,6 +5581,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     Value<String?>? couponName,
     Value<double>? couponDiscount,
     Value<String?>? receiptCouponCode,
+    Value<String>? laundryJson,
     Value<String>? status,
     Value<DateTime>? createdAt,
     Value<String>? syncStatus,
@@ -5581,6 +5627,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
       couponName: couponName ?? this.couponName,
       couponDiscount: couponDiscount ?? this.couponDiscount,
       receiptCouponCode: receiptCouponCode ?? this.receiptCouponCode,
+      laundryJson: laundryJson ?? this.laundryJson,
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
       syncStatus: syncStatus ?? this.syncStatus,
@@ -5702,6 +5749,9 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     if (receiptCouponCode.present) {
       map['receipt_coupon_code'] = Variable<String>(receiptCouponCode.value);
     }
+    if (laundryJson.present) {
+      map['laundry_json'] = Variable<String>(laundryJson.value);
+    }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
@@ -5759,6 +5809,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
           ..write('couponName: $couponName, ')
           ..write('couponDiscount: $couponDiscount, ')
           ..write('receiptCouponCode: $receiptCouponCode, ')
+          ..write('laundryJson: $laundryJson, ')
           ..write('status: $status, ')
           ..write('createdAt: $createdAt, ')
           ..write('syncStatus: $syncStatus, ')
@@ -16219,6 +16270,896 @@ class ReceiptCouponSettingsCompanion
   }
 }
 
+class $LaundryServicesTable extends LaundryServices
+    with TableInfo<$LaundryServicesTable, LaundryService> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LaundryServicesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _enabledMeta = const VerificationMeta(
+    'enabled',
+  );
+  @override
+  late final GeneratedColumn<bool> enabled = GeneratedColumn<bool>(
+    'enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _goalMeta = const VerificationMeta('goal');
+  @override
+  late final GeneratedColumn<int> goal = GeneratedColumn<int>(
+    'goal',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(10),
+  );
+  static const VerificationMeta _rewardProductIdMeta = const VerificationMeta(
+    'rewardProductId',
+  );
+  @override
+  late final GeneratedColumn<String> rewardProductId = GeneratedColumn<String>(
+    'reward_product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _rewardProductNameMeta = const VerificationMeta(
+    'rewardProductName',
+  );
+  @override
+  late final GeneratedColumn<String> rewardProductName =
+      GeneratedColumn<String>(
+        'reward_product_name',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(''),
+      );
+  static const VerificationMeta _rewardQuantityMeta = const VerificationMeta(
+    'rewardQuantity',
+  );
+  @override
+  late final GeneratedColumn<int> rewardQuantity = GeneratedColumn<int>(
+    'reward_quantity',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    productId,
+    name,
+    enabled,
+    goal,
+    rewardProductId,
+    rewardProductName,
+    rewardQuantity,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'laundry_services';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LaundryService> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('enabled')) {
+      context.handle(
+        _enabledMeta,
+        enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta),
+      );
+    }
+    if (data.containsKey('goal')) {
+      context.handle(
+        _goalMeta,
+        goal.isAcceptableOrUnknown(data['goal']!, _goalMeta),
+      );
+    }
+    if (data.containsKey('reward_product_id')) {
+      context.handle(
+        _rewardProductIdMeta,
+        rewardProductId.isAcceptableOrUnknown(
+          data['reward_product_id']!,
+          _rewardProductIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reward_product_name')) {
+      context.handle(
+        _rewardProductNameMeta,
+        rewardProductName.isAcceptableOrUnknown(
+          data['reward_product_name']!,
+          _rewardProductNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reward_quantity')) {
+      context.handle(
+        _rewardQuantityMeta,
+        rewardQuantity.isAcceptableOrUnknown(
+          data['reward_quantity']!,
+          _rewardQuantityMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {productId};
+  @override
+  LaundryService map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LaundryService(
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      enabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}enabled'],
+      )!,
+      goal: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}goal'],
+      )!,
+      rewardProductId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reward_product_id'],
+      )!,
+      rewardProductName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reward_product_name'],
+      )!,
+      rewardQuantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reward_quantity'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+    );
+  }
+
+  @override
+  $LaundryServicesTable createAlias(String alias) {
+    return $LaundryServicesTable(attachedDatabase, alias);
+  }
+}
+
+class LaundryService extends DataClass implements Insertable<LaundryService> {
+  final String productId;
+  final String name;
+  final bool enabled;
+  final int goal;
+  final String rewardProductId;
+  final String rewardProductName;
+  final int rewardQuantity;
+  final DateTime? updatedAt;
+  const LaundryService({
+    required this.productId,
+    required this.name,
+    required this.enabled,
+    required this.goal,
+    required this.rewardProductId,
+    required this.rewardProductName,
+    required this.rewardQuantity,
+    this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['product_id'] = Variable<String>(productId);
+    map['name'] = Variable<String>(name);
+    map['enabled'] = Variable<bool>(enabled);
+    map['goal'] = Variable<int>(goal);
+    map['reward_product_id'] = Variable<String>(rewardProductId);
+    map['reward_product_name'] = Variable<String>(rewardProductName);
+    map['reward_quantity'] = Variable<int>(rewardQuantity);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    return map;
+  }
+
+  LaundryServicesCompanion toCompanion(bool nullToAbsent) {
+    return LaundryServicesCompanion(
+      productId: Value(productId),
+      name: Value(name),
+      enabled: Value(enabled),
+      goal: Value(goal),
+      rewardProductId: Value(rewardProductId),
+      rewardProductName: Value(rewardProductName),
+      rewardQuantity: Value(rewardQuantity),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+    );
+  }
+
+  factory LaundryService.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LaundryService(
+      productId: serializer.fromJson<String>(json['productId']),
+      name: serializer.fromJson<String>(json['name']),
+      enabled: serializer.fromJson<bool>(json['enabled']),
+      goal: serializer.fromJson<int>(json['goal']),
+      rewardProductId: serializer.fromJson<String>(json['rewardProductId']),
+      rewardProductName: serializer.fromJson<String>(json['rewardProductName']),
+      rewardQuantity: serializer.fromJson<int>(json['rewardQuantity']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'productId': serializer.toJson<String>(productId),
+      'name': serializer.toJson<String>(name),
+      'enabled': serializer.toJson<bool>(enabled),
+      'goal': serializer.toJson<int>(goal),
+      'rewardProductId': serializer.toJson<String>(rewardProductId),
+      'rewardProductName': serializer.toJson<String>(rewardProductName),
+      'rewardQuantity': serializer.toJson<int>(rewardQuantity),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+    };
+  }
+
+  LaundryService copyWith({
+    String? productId,
+    String? name,
+    bool? enabled,
+    int? goal,
+    String? rewardProductId,
+    String? rewardProductName,
+    int? rewardQuantity,
+    Value<DateTime?> updatedAt = const Value.absent(),
+  }) => LaundryService(
+    productId: productId ?? this.productId,
+    name: name ?? this.name,
+    enabled: enabled ?? this.enabled,
+    goal: goal ?? this.goal,
+    rewardProductId: rewardProductId ?? this.rewardProductId,
+    rewardProductName: rewardProductName ?? this.rewardProductName,
+    rewardQuantity: rewardQuantity ?? this.rewardQuantity,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+  );
+  LaundryService copyWithCompanion(LaundryServicesCompanion data) {
+    return LaundryService(
+      productId: data.productId.present ? data.productId.value : this.productId,
+      name: data.name.present ? data.name.value : this.name,
+      enabled: data.enabled.present ? data.enabled.value : this.enabled,
+      goal: data.goal.present ? data.goal.value : this.goal,
+      rewardProductId: data.rewardProductId.present
+          ? data.rewardProductId.value
+          : this.rewardProductId,
+      rewardProductName: data.rewardProductName.present
+          ? data.rewardProductName.value
+          : this.rewardProductName,
+      rewardQuantity: data.rewardQuantity.present
+          ? data.rewardQuantity.value
+          : this.rewardQuantity,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LaundryService(')
+          ..write('productId: $productId, ')
+          ..write('name: $name, ')
+          ..write('enabled: $enabled, ')
+          ..write('goal: $goal, ')
+          ..write('rewardProductId: $rewardProductId, ')
+          ..write('rewardProductName: $rewardProductName, ')
+          ..write('rewardQuantity: $rewardQuantity, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    productId,
+    name,
+    enabled,
+    goal,
+    rewardProductId,
+    rewardProductName,
+    rewardQuantity,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LaundryService &&
+          other.productId == this.productId &&
+          other.name == this.name &&
+          other.enabled == this.enabled &&
+          other.goal == this.goal &&
+          other.rewardProductId == this.rewardProductId &&
+          other.rewardProductName == this.rewardProductName &&
+          other.rewardQuantity == this.rewardQuantity &&
+          other.updatedAt == this.updatedAt);
+}
+
+class LaundryServicesCompanion extends UpdateCompanion<LaundryService> {
+  final Value<String> productId;
+  final Value<String> name;
+  final Value<bool> enabled;
+  final Value<int> goal;
+  final Value<String> rewardProductId;
+  final Value<String> rewardProductName;
+  final Value<int> rewardQuantity;
+  final Value<DateTime?> updatedAt;
+  final Value<int> rowid;
+  const LaundryServicesCompanion({
+    this.productId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.goal = const Value.absent(),
+    this.rewardProductId = const Value.absent(),
+    this.rewardProductName = const Value.absent(),
+    this.rewardQuantity = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LaundryServicesCompanion.insert({
+    required String productId,
+    required String name,
+    this.enabled = const Value.absent(),
+    this.goal = const Value.absent(),
+    this.rewardProductId = const Value.absent(),
+    this.rewardProductName = const Value.absent(),
+    this.rewardQuantity = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : productId = Value(productId),
+       name = Value(name);
+  static Insertable<LaundryService> custom({
+    Expression<String>? productId,
+    Expression<String>? name,
+    Expression<bool>? enabled,
+    Expression<int>? goal,
+    Expression<String>? rewardProductId,
+    Expression<String>? rewardProductName,
+    Expression<int>? rewardQuantity,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (productId != null) 'product_id': productId,
+      if (name != null) 'name': name,
+      if (enabled != null) 'enabled': enabled,
+      if (goal != null) 'goal': goal,
+      if (rewardProductId != null) 'reward_product_id': rewardProductId,
+      if (rewardProductName != null) 'reward_product_name': rewardProductName,
+      if (rewardQuantity != null) 'reward_quantity': rewardQuantity,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LaundryServicesCompanion copyWith({
+    Value<String>? productId,
+    Value<String>? name,
+    Value<bool>? enabled,
+    Value<int>? goal,
+    Value<String>? rewardProductId,
+    Value<String>? rewardProductName,
+    Value<int>? rewardQuantity,
+    Value<DateTime?>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return LaundryServicesCompanion(
+      productId: productId ?? this.productId,
+      name: name ?? this.name,
+      enabled: enabled ?? this.enabled,
+      goal: goal ?? this.goal,
+      rewardProductId: rewardProductId ?? this.rewardProductId,
+      rewardProductName: rewardProductName ?? this.rewardProductName,
+      rewardQuantity: rewardQuantity ?? this.rewardQuantity,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (enabled.present) {
+      map['enabled'] = Variable<bool>(enabled.value);
+    }
+    if (goal.present) {
+      map['goal'] = Variable<int>(goal.value);
+    }
+    if (rewardProductId.present) {
+      map['reward_product_id'] = Variable<String>(rewardProductId.value);
+    }
+    if (rewardProductName.present) {
+      map['reward_product_name'] = Variable<String>(rewardProductName.value);
+    }
+    if (rewardQuantity.present) {
+      map['reward_quantity'] = Variable<int>(rewardQuantity.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LaundryServicesCompanion(')
+          ..write('productId: $productId, ')
+          ..write('name: $name, ')
+          ..write('enabled: $enabled, ')
+          ..write('goal: $goal, ')
+          ..write('rewardProductId: $rewardProductId, ')
+          ..write('rewardProductName: $rewardProductName, ')
+          ..write('rewardQuantity: $rewardQuantity, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LaundryCardsTable extends LaundryCards
+    with TableInfo<$LaundryCardsTable, LaundryCard> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LaundryCardsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _customerIdMeta = const VerificationMeta(
+    'customerId',
+  );
+  @override
+  late final GeneratedColumn<String> customerId = GeneratedColumn<String>(
+    'customer_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _balanceMeta = const VerificationMeta(
+    'balance',
+  );
+  @override
+  late final GeneratedColumn<int> balance = GeneratedColumn<int>(
+    'balance',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    customerId,
+    productId,
+    name,
+    balance,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'laundry_cards';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LaundryCard> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('customer_id')) {
+      context.handle(
+        _customerIdMeta,
+        customerId.isAcceptableOrUnknown(data['customer_id']!, _customerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_customerIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('balance')) {
+      context.handle(
+        _balanceMeta,
+        balance.isAcceptableOrUnknown(data['balance']!, _balanceMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {customerId, productId};
+  @override
+  LaundryCard map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LaundryCard(
+      customerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      balance: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}balance'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+    );
+  }
+
+  @override
+  $LaundryCardsTable createAlias(String alias) {
+    return $LaundryCardsTable(attachedDatabase, alias);
+  }
+}
+
+class LaundryCard extends DataClass implements Insertable<LaundryCard> {
+  final String customerId;
+  final String productId;
+  final String name;
+  final int balance;
+  final DateTime? updatedAt;
+  const LaundryCard({
+    required this.customerId,
+    required this.productId,
+    required this.name,
+    required this.balance,
+    this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['customer_id'] = Variable<String>(customerId);
+    map['product_id'] = Variable<String>(productId);
+    map['name'] = Variable<String>(name);
+    map['balance'] = Variable<int>(balance);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    return map;
+  }
+
+  LaundryCardsCompanion toCompanion(bool nullToAbsent) {
+    return LaundryCardsCompanion(
+      customerId: Value(customerId),
+      productId: Value(productId),
+      name: Value(name),
+      balance: Value(balance),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+    );
+  }
+
+  factory LaundryCard.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LaundryCard(
+      customerId: serializer.fromJson<String>(json['customerId']),
+      productId: serializer.fromJson<String>(json['productId']),
+      name: serializer.fromJson<String>(json['name']),
+      balance: serializer.fromJson<int>(json['balance']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'customerId': serializer.toJson<String>(customerId),
+      'productId': serializer.toJson<String>(productId),
+      'name': serializer.toJson<String>(name),
+      'balance': serializer.toJson<int>(balance),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+    };
+  }
+
+  LaundryCard copyWith({
+    String? customerId,
+    String? productId,
+    String? name,
+    int? balance,
+    Value<DateTime?> updatedAt = const Value.absent(),
+  }) => LaundryCard(
+    customerId: customerId ?? this.customerId,
+    productId: productId ?? this.productId,
+    name: name ?? this.name,
+    balance: balance ?? this.balance,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+  );
+  LaundryCard copyWithCompanion(LaundryCardsCompanion data) {
+    return LaundryCard(
+      customerId: data.customerId.present
+          ? data.customerId.value
+          : this.customerId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      name: data.name.present ? data.name.value : this.name,
+      balance: data.balance.present ? data.balance.value : this.balance,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LaundryCard(')
+          ..write('customerId: $customerId, ')
+          ..write('productId: $productId, ')
+          ..write('name: $name, ')
+          ..write('balance: $balance, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(customerId, productId, name, balance, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LaundryCard &&
+          other.customerId == this.customerId &&
+          other.productId == this.productId &&
+          other.name == this.name &&
+          other.balance == this.balance &&
+          other.updatedAt == this.updatedAt);
+}
+
+class LaundryCardsCompanion extends UpdateCompanion<LaundryCard> {
+  final Value<String> customerId;
+  final Value<String> productId;
+  final Value<String> name;
+  final Value<int> balance;
+  final Value<DateTime?> updatedAt;
+  final Value<int> rowid;
+  const LaundryCardsCompanion({
+    this.customerId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.balance = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LaundryCardsCompanion.insert({
+    required String customerId,
+    required String productId,
+    required String name,
+    this.balance = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : customerId = Value(customerId),
+       productId = Value(productId),
+       name = Value(name);
+  static Insertable<LaundryCard> custom({
+    Expression<String>? customerId,
+    Expression<String>? productId,
+    Expression<String>? name,
+    Expression<int>? balance,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (customerId != null) 'customer_id': customerId,
+      if (productId != null) 'product_id': productId,
+      if (name != null) 'name': name,
+      if (balance != null) 'balance': balance,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LaundryCardsCompanion copyWith({
+    Value<String>? customerId,
+    Value<String>? productId,
+    Value<String>? name,
+    Value<int>? balance,
+    Value<DateTime?>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return LaundryCardsCompanion(
+      customerId: customerId ?? this.customerId,
+      productId: productId ?? this.productId,
+      name: name ?? this.name,
+      balance: balance ?? this.balance,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (customerId.present) {
+      map['customer_id'] = Variable<String>(customerId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (balance.present) {
+      map['balance'] = Variable<int>(balance.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LaundryCardsCompanion(')
+          ..write('customerId: $customerId, ')
+          ..write('productId: $productId, ')
+          ..write('name: $name, ')
+          ..write('balance: $balance, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -16260,6 +17201,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $CouponRedemptionsTable(this);
   late final $ReceiptCouponSettingsTable receiptCouponSettings =
       $ReceiptCouponSettingsTable(this);
+  late final $LaundryServicesTable laundryServices = $LaundryServicesTable(
+    this,
+  );
+  late final $LaundryCardsTable laundryCards = $LaundryCardsTable(this);
   late final Index idxStorageLocationsCode = Index(
     'idx_storage_locations_code',
     'CREATE UNIQUE INDEX idx_storage_locations_code ON storage_locations (code)',
@@ -16349,6 +17294,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final PromotionDao promotionDao = PromotionDao(this as AppDatabase);
   late final CouponDao couponDao = CouponDao(this as AppDatabase);
+  late final LaundryDao laundryDao = LaundryDao(this as AppDatabase);
   late final SyncOutboxDao syncOutboxDao = SyncOutboxDao(this as AppDatabase);
   late final SyncLogDao syncLogDao = SyncLogDao(this as AppDatabase);
   late final SyncEntityDao syncEntityDao = SyncEntityDao(this as AppDatabase);
@@ -16380,6 +17326,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     coupons,
     couponRedemptions,
     receiptCouponSettings,
+    laundryServices,
+    laundryCards,
     idxStorageLocationsCode,
     idxProductsBarcode,
     idxProductsSku,
@@ -20297,6 +21245,7 @@ typedef $$SalesTableCreateCompanionBuilder =
       Value<String?> couponName,
       Value<double> couponDiscount,
       Value<String?> receiptCouponCode,
+      Value<String> laundryJson,
       Value<String> status,
       required DateTime createdAt,
       Value<String> syncStatus,
@@ -20339,6 +21288,7 @@ typedef $$SalesTableUpdateCompanionBuilder =
       Value<String?> couponName,
       Value<double> couponDiscount,
       Value<String?> receiptCouponCode,
+      Value<String> laundryJson,
       Value<String> status,
       Value<DateTime> createdAt,
       Value<String> syncStatus,
@@ -20544,6 +21494,11 @@ class $$SalesTableFilterComposer extends Composer<_$AppDatabase, $SalesTable> {
 
   ColumnFilters<String> get receiptCouponCode => $composableBuilder(
     column: $table.receiptCouponCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get laundryJson => $composableBuilder(
+    column: $table.laundryJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -20773,6 +21728,11 @@ class $$SalesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get laundryJson => $composableBuilder(
+    column: $table.laundryJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
@@ -20966,6 +21926,11 @@ class $$SalesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get laundryJson => $composableBuilder(
+    column: $table.laundryJson,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
@@ -21070,6 +22035,7 @@ class $$SalesTableTableManager
                 Value<String?> couponName = const Value.absent(),
                 Value<double> couponDiscount = const Value.absent(),
                 Value<String?> receiptCouponCode = const Value.absent(),
+                Value<String> laundryJson = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
@@ -21110,6 +22076,7 @@ class $$SalesTableTableManager
                 couponName: couponName,
                 couponDiscount: couponDiscount,
                 receiptCouponCode: receiptCouponCode,
+                laundryJson: laundryJson,
                 status: status,
                 createdAt: createdAt,
                 syncStatus: syncStatus,
@@ -21154,6 +22121,7 @@ class $$SalesTableTableManager
                 Value<String?> couponName = const Value.absent(),
                 Value<double> couponDiscount = const Value.absent(),
                 Value<String?> receiptCouponCode = const Value.absent(),
+                Value<String> laundryJson = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 required DateTime createdAt,
                 Value<String> syncStatus = const Value.absent(),
@@ -21194,6 +22162,7 @@ class $$SalesTableTableManager
                 couponName: couponName,
                 couponDiscount: couponDiscount,
                 receiptCouponCode: receiptCouponCode,
+                laundryJson: laundryJson,
                 status: status,
                 createdAt: createdAt,
                 syncStatus: syncStatus,
@@ -26852,6 +27821,477 @@ typedef $$ReceiptCouponSettingsTableProcessedTableManager =
       ReceiptCouponSetting,
       PrefetchHooks Function()
     >;
+typedef $$LaundryServicesTableCreateCompanionBuilder =
+    LaundryServicesCompanion Function({
+      required String productId,
+      required String name,
+      Value<bool> enabled,
+      Value<int> goal,
+      Value<String> rewardProductId,
+      Value<String> rewardProductName,
+      Value<int> rewardQuantity,
+      Value<DateTime?> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$LaundryServicesTableUpdateCompanionBuilder =
+    LaundryServicesCompanion Function({
+      Value<String> productId,
+      Value<String> name,
+      Value<bool> enabled,
+      Value<int> goal,
+      Value<String> rewardProductId,
+      Value<String> rewardProductName,
+      Value<int> rewardQuantity,
+      Value<DateTime?> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$LaundryServicesTableFilterComposer
+    extends Composer<_$AppDatabase, $LaundryServicesTable> {
+  $$LaundryServicesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get goal => $composableBuilder(
+    column: $table.goal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rewardProductId => $composableBuilder(
+    column: $table.rewardProductId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rewardProductName => $composableBuilder(
+    column: $table.rewardProductName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rewardQuantity => $composableBuilder(
+    column: $table.rewardQuantity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LaundryServicesTableOrderingComposer
+    extends Composer<_$AppDatabase, $LaundryServicesTable> {
+  $$LaundryServicesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get goal => $composableBuilder(
+    column: $table.goal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rewardProductId => $composableBuilder(
+    column: $table.rewardProductId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rewardProductName => $composableBuilder(
+    column: $table.rewardProductName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rewardQuantity => $composableBuilder(
+    column: $table.rewardQuantity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LaundryServicesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LaundryServicesTable> {
+  $$LaundryServicesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<bool> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<int> get goal =>
+      $composableBuilder(column: $table.goal, builder: (column) => column);
+
+  GeneratedColumn<String> get rewardProductId => $composableBuilder(
+    column: $table.rewardProductId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get rewardProductName => $composableBuilder(
+    column: $table.rewardProductName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rewardQuantity => $composableBuilder(
+    column: $table.rewardQuantity,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$LaundryServicesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LaundryServicesTable,
+          LaundryService,
+          $$LaundryServicesTableFilterComposer,
+          $$LaundryServicesTableOrderingComposer,
+          $$LaundryServicesTableAnnotationComposer,
+          $$LaundryServicesTableCreateCompanionBuilder,
+          $$LaundryServicesTableUpdateCompanionBuilder,
+          (
+            LaundryService,
+            BaseReferences<
+              _$AppDatabase,
+              $LaundryServicesTable,
+              LaundryService
+            >,
+          ),
+          LaundryService,
+          PrefetchHooks Function()
+        > {
+  $$LaundryServicesTableTableManager(
+    _$AppDatabase db,
+    $LaundryServicesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LaundryServicesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LaundryServicesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LaundryServicesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> productId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<bool> enabled = const Value.absent(),
+                Value<int> goal = const Value.absent(),
+                Value<String> rewardProductId = const Value.absent(),
+                Value<String> rewardProductName = const Value.absent(),
+                Value<int> rewardQuantity = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LaundryServicesCompanion(
+                productId: productId,
+                name: name,
+                enabled: enabled,
+                goal: goal,
+                rewardProductId: rewardProductId,
+                rewardProductName: rewardProductName,
+                rewardQuantity: rewardQuantity,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String productId,
+                required String name,
+                Value<bool> enabled = const Value.absent(),
+                Value<int> goal = const Value.absent(),
+                Value<String> rewardProductId = const Value.absent(),
+                Value<String> rewardProductName = const Value.absent(),
+                Value<int> rewardQuantity = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LaundryServicesCompanion.insert(
+                productId: productId,
+                name: name,
+                enabled: enabled,
+                goal: goal,
+                rewardProductId: rewardProductId,
+                rewardProductName: rewardProductName,
+                rewardQuantity: rewardQuantity,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LaundryServicesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LaundryServicesTable,
+      LaundryService,
+      $$LaundryServicesTableFilterComposer,
+      $$LaundryServicesTableOrderingComposer,
+      $$LaundryServicesTableAnnotationComposer,
+      $$LaundryServicesTableCreateCompanionBuilder,
+      $$LaundryServicesTableUpdateCompanionBuilder,
+      (
+        LaundryService,
+        BaseReferences<_$AppDatabase, $LaundryServicesTable, LaundryService>,
+      ),
+      LaundryService,
+      PrefetchHooks Function()
+    >;
+typedef $$LaundryCardsTableCreateCompanionBuilder =
+    LaundryCardsCompanion Function({
+      required String customerId,
+      required String productId,
+      required String name,
+      Value<int> balance,
+      Value<DateTime?> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$LaundryCardsTableUpdateCompanionBuilder =
+    LaundryCardsCompanion Function({
+      Value<String> customerId,
+      Value<String> productId,
+      Value<String> name,
+      Value<int> balance,
+      Value<DateTime?> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$LaundryCardsTableFilterComposer
+    extends Composer<_$AppDatabase, $LaundryCardsTable> {
+  $$LaundryCardsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get customerId => $composableBuilder(
+    column: $table.customerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get balance => $composableBuilder(
+    column: $table.balance,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LaundryCardsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LaundryCardsTable> {
+  $$LaundryCardsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get customerId => $composableBuilder(
+    column: $table.customerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get balance => $composableBuilder(
+    column: $table.balance,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LaundryCardsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LaundryCardsTable> {
+  $$LaundryCardsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get customerId => $composableBuilder(
+    column: $table.customerId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get balance =>
+      $composableBuilder(column: $table.balance, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$LaundryCardsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LaundryCardsTable,
+          LaundryCard,
+          $$LaundryCardsTableFilterComposer,
+          $$LaundryCardsTableOrderingComposer,
+          $$LaundryCardsTableAnnotationComposer,
+          $$LaundryCardsTableCreateCompanionBuilder,
+          $$LaundryCardsTableUpdateCompanionBuilder,
+          (
+            LaundryCard,
+            BaseReferences<_$AppDatabase, $LaundryCardsTable, LaundryCard>,
+          ),
+          LaundryCard,
+          PrefetchHooks Function()
+        > {
+  $$LaundryCardsTableTableManager(_$AppDatabase db, $LaundryCardsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LaundryCardsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LaundryCardsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LaundryCardsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> customerId = const Value.absent(),
+                Value<String> productId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> balance = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LaundryCardsCompanion(
+                customerId: customerId,
+                productId: productId,
+                name: name,
+                balance: balance,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String customerId,
+                required String productId,
+                required String name,
+                Value<int> balance = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LaundryCardsCompanion.insert(
+                customerId: customerId,
+                productId: productId,
+                name: name,
+                balance: balance,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LaundryCardsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LaundryCardsTable,
+      LaundryCard,
+      $$LaundryCardsTableFilterComposer,
+      $$LaundryCardsTableOrderingComposer,
+      $$LaundryCardsTableAnnotationComposer,
+      $$LaundryCardsTableCreateCompanionBuilder,
+      $$LaundryCardsTableUpdateCompanionBuilder,
+      (
+        LaundryCard,
+        BaseReferences<_$AppDatabase, $LaundryCardsTable, LaundryCard>,
+      ),
+      LaundryCard,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -26912,4 +28352,8 @@ class $AppDatabaseManager {
       $$CouponRedemptionsTableTableManager(_db, _db.couponRedemptions);
   $$ReceiptCouponSettingsTableTableManager get receiptCouponSettings =>
       $$ReceiptCouponSettingsTableTableManager(_db, _db.receiptCouponSettings);
+  $$LaundryServicesTableTableManager get laundryServices =>
+      $$LaundryServicesTableTableManager(_db, _db.laundryServices);
+  $$LaundryCardsTableTableManager get laundryCards =>
+      $$LaundryCardsTableTableManager(_db, _db.laundryCards);
 }

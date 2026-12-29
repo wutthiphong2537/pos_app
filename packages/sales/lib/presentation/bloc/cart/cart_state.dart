@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../../domain/coupons/coupon_engine.dart';
 import '../../../domain/entities/cart_customer_entity.dart';
 import '../../../domain/entities/cart_item_entity.dart';
+import '../../../domain/laundry/laundry_math.dart';
 import '../../../domain/manual_discount/manual_discount_engine.dart';
 import '../../../domain/promotions/promotion_engine.dart';
 
@@ -27,6 +28,8 @@ final class CartReady extends CartState {
     this.billManualDiscountReason,
     this.manualDiscountApprovedByUid,
     this.manualDiscountApprovedByName,
+    this.laundryCards = const [],
+    this.laundryEnabledProductIds = const {},
   });
 
   final List<CartItemEntity> items;
@@ -41,6 +44,8 @@ final class CartReady extends CartState {
   final String? billManualDiscountReason;
   final String? manualDiscountApprovedByUid;
   final String? manualDiscountApprovedByName;
+  final List<LaundryCardView> laundryCards;
+  final Set<String> laundryEnabledProductIds;
 
   double get listSubtotal =>
       items.fold<double>(0, (sum, item) => sum + item.subtotal);
@@ -98,6 +103,8 @@ final class CartReady extends CartState {
     String? manualDiscountApprovedByUid,
     String? manualDiscountApprovedByName,
     bool clearManualDiscountApproval = false,
+    List<LaundryCardView>? laundryCards,
+    Set<String>? laundryEnabledProductIds,
   }) {
     return CartReady(
       items: items ?? this.items,
@@ -126,6 +133,9 @@ final class CartReady extends CartState {
       manualDiscountApprovedByName: clearManualDiscountApproval
           ? null
           : (manualDiscountApprovedByName ?? this.manualDiscountApprovedByName),
+      laundryCards: laundryCards ?? this.laundryCards,
+      laundryEnabledProductIds:
+          laundryEnabledProductIds ?? this.laundryEnabledProductIds,
     );
   }
 
@@ -144,5 +154,7 @@ final class CartReady extends CartState {
     billManualDiscountReason,
     manualDiscountApprovedByUid,
     manualDiscountRules.enabled,
+    laundryCards,
+    laundryEnabledProductIds,
   ];
 }

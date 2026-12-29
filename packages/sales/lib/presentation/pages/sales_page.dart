@@ -12,8 +12,10 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../domain/coupons/coupon_code.dart';
 import '../../domain/entities/cart_item_entity.dart';
+import '../../domain/laundry/laundry_math.dart';
 import '../../domain/entities/payment_method.dart';
 import '../../domain/loyalty/loyalty_points.dart';
+import '../../domain/repositories/laundry_repository.dart';
 import '../../domain/loyalty/member_card_scan.dart';
 import '../../domain/manual_discount/manual_discount_engine.dart';
 import '../../domain/repositories/customer_repository.dart';
@@ -115,6 +117,7 @@ class _SalesViewState extends State<_SalesView> {
   void initState() {
     super.initState();
     unawaited(_loadDisplayPreferences());
+    unawaited(GetIt.I<LaundryRepository>().recoverAbandonedHold());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.read<CartBloc>().add(const CartPromosRequested());
@@ -487,16 +490,21 @@ class _SalesViewState extends State<_SalesView> {
       payable = subtotal - preview.discountBaht;
     }
 
-    final result = await CashPaymentDialog.show(
-      context: context,
-      totalAmount: payable,
-    );
-    if (!context.mounted || result == null) {
-      return;
+    late final PaymentMethod method;
+    var amountReceived = payable;
+    if (payable <= 0) {
+      method = PaymentMethod.cash;
+    } else {
+      final result = await CashPaymentDialog.show(
+        context: context,
+        totalAmount: payable,
+      );
+      if (!context.mounted || result == null) {
+        return;
+      }
+      method = result.paymentMethod;
+      amountReceived = result.amountReceived;
     }
-
-    final method = result.paymentMethod;
-    var amountReceived = result.amountReceived;
 
     if (method == PaymentMethod.promptPay) {
       final promptPayId = await GetIt.I<GetPromptPayIdUseCase>()();
@@ -531,6 +539,57 @@ class _SalesViewState extends State<_SalesView> {
         couponCode: cartState.couponResult.isApplied
             ? cartState.couponResult.code
             : null,
+      ),
+    );
+  }
+
+  Future<void> _onUseLaundryReward(
+    BuildContext context,
+    LaundryCardView card,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('ใช้สิทธิ์บัตรประทับตรา'),
+        content: Text(
+          'ยืนยันใช้สิทธิ์ 1 ครั้ง ได้ ${card.rewardLabel}',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('ยกเลิก'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('ยืนยัน'),
+          ),
+        ],
+      ),
+    );
+    if (!context.mounted || confirmed != true) return;
+    final cart = context.read<CartBloc>().state;
+    final used = cart is CartReady
+        ? cart.items
+              .where(
+                (item) =>
+                    item.laundryCardProductId == card.productId ||
+                    (item.productId == card.productId &&
+                        item.productId == card.rewardProductId),
+              )
+              .fold<int>(
+                0,
+                (sum, item) =>
+                    sum +
+                    item.laundryFreeQuantity ~/
+                        (item.laundryRewardQuantity < 1
+                            ? 1
+                            : item.laundryRewardQuantity),
+              )
+        : 0;
+    context.read<CartBloc>().add(
+      CartLaundryFreeSet(
+        cardProductId: card.productId,
+        rewardCount: used + 1,
       ),
     );
   }
@@ -800,6 +859,11 @@ class _SalesViewState extends State<_SalesView> {
                               line.productId: line.discountBaht,
                           },
                           customer: cart.customer,
+                          laundryCards: cart.laundryCards,
+                          laundryEnabledProductIds:
+                              cart.laundryEnabledProductIds,
+                          onUseLaundryReward: (item) =>
+                              unawaited(_onUseLaundryReward(context, item)),
                           isCheckoutLoading: isLoading,
                           showImages: _showCartImages,
                           onShowImagesChanged: _setShowCartImages,

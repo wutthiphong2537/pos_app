@@ -36,6 +36,7 @@ class Sales extends Table {
   TextColumn get couponName => text().nullable()();
   RealColumn get couponDiscount => real().withDefault(const Constant(0))();
   TextColumn get receiptCouponCode => text().nullable()();
+  TextColumn get laundryJson => text().withDefault(const Constant('[]'))();
   TextColumn get status => text().withDefault(const Constant('completed'))();
   DateTimeColumn get createdAt => dateTime()();
   TextColumn get syncStatus => text().withDefault(const Constant('pending'))();

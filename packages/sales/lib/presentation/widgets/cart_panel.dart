@@ -6,6 +6,7 @@ import 'package:products/products.dart';
 import '../../domain/customer_group.dart';
 import '../../domain/entities/cart_customer_entity.dart';
 import '../../domain/entities/cart_item_entity.dart';
+import '../../domain/laundry/laundry_math.dart';
 import '../../domain/promotions/promotion_engine.dart';
 
 class CartPanel extends StatefulWidget {
@@ -39,6 +40,9 @@ class CartPanel extends StatefulWidget {
     this.couponCode,
     this.onApplyCoupon,
     this.onClearCoupon,
+    this.laundryCards = const [],
+    this.laundryEnabledProductIds = const {},
+    this.onUseLaundryReward,
   });
 
   final List<CartItemEntity> items;
@@ -69,6 +73,9 @@ class CartPanel extends StatefulWidget {
   final String? couponCode;
   final VoidCallback? onApplyCoupon;
   final VoidCallback? onClearCoupon;
+  final List<LaundryCardView> laundryCards;
+  final Set<String> laundryEnabledProductIds;
+  final ValueChanged<LaundryCardView>? onUseLaundryReward;
 
   @override
   State<CartPanel> createState() => _CartPanelState();
@@ -162,6 +169,21 @@ class _CartPanelState extends State<CartPanel> {
               onClear: widget.onClearCustomer,
             ),
           ),
+          if (widget.customer != null && widget.laundryCards.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.md.w,
+                0,
+                AppSpacing.md.w,
+                AppSpacing.sm.h,
+              ),
+              child: _LaundryCartCards(
+                cards: widget.laundryCards,
+                items: widget.items,
+                enabledProductIds: widget.laundryEnabledProductIds,
+                onUseReward: widget.onUseLaundryReward,
+              ),
+            ),
           Padding(
             padding: EdgeInsets.fromLTRB(
               AppSpacing.md.w,
@@ -580,6 +602,13 @@ class _CartLineItem extends StatelessWidget {
                         color: AppColors.error,
                       ),
                     ),
+                  if (item.laundryFreeQuantity > 0)
+                    Text(
+                      'ฟรี ${item.laundryFreeQuantity}',
+                      style: AppTypography.captionM.copyWith(
+                        color: AppColors.selectedOnSurface,
+                      ),
+                    ),
                 ],
               ),
             ],
@@ -706,6 +735,88 @@ class _CustomerRow extends StatelessWidget {
             tooltip: 'ล้างสมาชิก',
             foregroundColor: AppColors.onSurfaceVariant,
             onPressed: onClear,
+          ),
+      ],
+    );
+  }
+}
+
+class _LaundryCartCards extends StatelessWidget {
+  const _LaundryCartCards({
+    required this.cards,
+    required this.items,
+    required this.enabledProductIds,
+    this.onUseReward,
+  });
+
+  final List<LaundryCardView> cards;
+  final List<CartItemEntity> items;
+  final Set<String> enabledProductIds;
+  final ValueChanged<LaundryCardView>? onUseReward;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final card in cards)
+          Padding(
+            padding: EdgeInsets.only(bottom: AppSpacing.xs.h),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                border: Border.all(color: AppColors.outline),
+                borderRadius: BorderRadius.circular(AppRadius.sm.r),
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(AppSpacing.sm.w),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(card.name, style: AppTypography.bodyS),
+                    Text(card.progressLabel, style: AppTypography.captionM),
+                    if (card.pendingStamps > 0)
+                      Text(
+                        'รอซิงค์ ${card.pendingStamps} ตรา',
+                        style: AppTypography.captionM,
+                      ),
+                    if (card.rewards > 0)
+                      Builder(
+                        builder: (context) {
+                          final used = items
+                              .where(
+                                (entry) =>
+                                    entry.laundryCardProductId ==
+                                        card.productId ||
+                                    (entry.productId == card.rewardProductId &&
+                                        entry.laundryCardProductId == null &&
+                                        entry.productId == card.productId),
+                              )
+                              .fold<int>(
+                                0,
+                                (sum, entry) =>
+                                    sum +
+                                    entry.laundryFreeQuantity ~/
+                                        (entry.laundryRewardQuantity < 1
+                                            ? 1
+                                            : entry.laundryRewardQuantity),
+                              );
+                          return CommonButton(
+                            label: used > 0
+                                ? 'ใช้สิทธิ์แล้ว $used'
+                                : 'ใช้สิทธิ์ ได้ ${card.rewardLabel}',
+                            expand: false,
+                            variant: CommonButtonVariant.secondary,
+                            onPressed: onUseReward == null
+                                ? null
+                                : () => onUseReward!(card),
+                          );
+                        },
+                      ),
+                  ],
+                ),
+              ),
+            ),
           ),
       ],
     );

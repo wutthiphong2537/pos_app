@@ -265,6 +265,9 @@ class ReceiptBlockRenderer {
           }
 
         case 'footerText':
+          for (final laundryLine in sale.laundrySummary) {
+            lines.add(line(laundryLine));
+          }
           final raw = block
               .stringProp('content', fallback: layout.footerText)
               .trim();

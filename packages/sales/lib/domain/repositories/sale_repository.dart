@@ -12,6 +12,7 @@ abstract interface class SaleRepository {
     int pointsToRedeem = 0,
     ManualDiscountCheckout manualDiscount = const ManualDiscountCheckout(),
     String? couponCode,
+    String? saleId,
   });
 
   Future<List<SaleSummaryEntity>> getRecentSales({int limit = 50});
