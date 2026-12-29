@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../domain/usecases/get_active_storage_locations_usecase.dart';
 import '../../../../domain/usecases/get_categories_usecase.dart';
 import '../../../../domain/usecases/get_product_usecase.dart';
+import '../../../../domain/usecases/suggest_next_product_sku_usecase.dart';
 import 'product_form_event.dart';
 import 'product_form_state.dart';
 
@@ -14,6 +15,7 @@ class ProductFormBloc extends Bloc<ProductFormEvent, ProductFormState> {
     this._getProductUseCase,
     this._getCategoriesUseCase,
     this._getActiveStorageLocationsUseCase,
+    this._suggestNextProductSkuUseCase,
   ) : super(const ProductFormLoading()) {
     on<ProductFormInitialized>(_onInitialized);
     on<ProductFormNameChanged>(_onNameChanged);
@@ -39,6 +41,7 @@ class ProductFormBloc extends Bloc<ProductFormEvent, ProductFormState> {
   final GetProductUseCase _getProductUseCase;
   final GetCategoriesUseCase _getCategoriesUseCase;
   final GetActiveStorageLocationsUseCase _getActiveStorageLocationsUseCase;
+  final SuggestNextProductSkuUseCase _suggestNextProductSkuUseCase;
   final Uuid _uuid = const Uuid();
 
   Future<void> _onInitialized(
@@ -55,12 +58,13 @@ class ProductFormBloc extends Bloc<ProductFormEvent, ProductFormState> {
       if (productId == null) {
         final defaultLocationId =
             storageLocations.isEmpty ? null : storageLocations.first.id;
+        final sku = await _suggestNextProductSkuUseCase();
         emit(
           ProductFormReady(
             productId: _uuid.v4(),
             name: '',
             barcode: '',
-            sku: '',
+            sku: sku,
             categories: categories,
             unit: 'ชิ้น',
             price: '',

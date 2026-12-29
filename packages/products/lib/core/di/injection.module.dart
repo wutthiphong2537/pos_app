@@ -48,6 +48,8 @@ import 'package:products/domain/usecases/print_product_labels_usecase.dart'
     as _i527;
 import 'package:products/domain/usecases/save_category_usecase.dart' as _i706;
 import 'package:products/domain/usecases/save_product_usecase.dart' as _i520;
+import 'package:products/domain/usecases/suggest_next_product_sku_usecase.dart'
+    as _i912;
 import 'package:products/domain/usecases/watch_active_products_usecase.dart'
     as _i686;
 import 'package:products/domain/usecases/watch_categories_usecase.dart'
@@ -101,6 +103,8 @@ class ProductsPackageModule extends _i526.MicroPackageModule {
         () => _i422.GetProductUseCase(gh<_i183.ProductRepository>()));
     gh.factory<_i520.SaveProductUseCase>(
         () => _i520.SaveProductUseCase(gh<_i183.ProductRepository>()));
+    gh.factory<_i912.SuggestNextProductSkuUseCase>(() =>
+        _i912.SuggestNextProductSkuUseCase(gh<_i183.ProductRepository>()));
     gh.factory<_i686.WatchActiveProductsUseCase>(
         () => _i686.WatchActiveProductsUseCase(gh<_i183.ProductRepository>()));
     gh.factory<_i552.WatchProductsUseCase>(
@@ -148,11 +152,6 @@ class ProductsPackageModule extends _i526.MicroPackageModule {
         () => _i706.SaveCategoryUseCase(gh<_i249.CategoryRepository>()));
     gh.factory<_i691.WatchCategoriesUseCase>(
         () => _i691.WatchCategoriesUseCase(gh<_i249.CategoryRepository>()));
-    gh.factory<_i547.ProductFormBloc>(() => _i547.ProductFormBloc(
-          gh<_i422.GetProductUseCase>(),
-          gh<_i366.GetCategoriesUseCase>(),
-          gh<_i848.GetActiveStorageLocationsUseCase>(),
-        ));
     gh.factory<_i47.CategoryListBloc>(() => _i47.CategoryListBloc(
           gh<_i691.WatchCategoriesUseCase>(),
           gh<_i277.MoveCategoryUseCase>(),
@@ -172,6 +171,12 @@ class ProductsPackageModule extends _i526.MicroPackageModule {
     gh.factory<_i757.CategorySaveBloc>(() => _i757.CategorySaveBloc(
           gh<_i706.SaveCategoryUseCase>(),
           gh<_i376.DeleteCategoryUseCase>(),
+        ));
+    gh.factory<_i547.ProductFormBloc>(() => _i547.ProductFormBloc(
+          gh<_i422.GetProductUseCase>(),
+          gh<_i366.GetCategoriesUseCase>(),
+          gh<_i848.GetActiveStorageLocationsUseCase>(),
+          gh<_i912.SuggestNextProductSkuUseCase>(),
         ));
   }
 }
