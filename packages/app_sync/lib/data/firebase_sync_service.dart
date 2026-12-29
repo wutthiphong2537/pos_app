@@ -2534,6 +2534,8 @@ class FirebaseSyncService implements SyncService {
         .orderBy(FieldPath.documentId)
         .limit(pageSize);
 
+    final remoteProductIds = <String>{};
+
     while (true) {
       final snapshot = await query.get();
       if (snapshot.docs.isEmpty) {
@@ -2541,6 +2543,7 @@ class FirebaseSyncService implements SyncService {
       }
 
       for (final doc in snapshot.docs) {
+        remoteProductIds.add(doc.id);
         processedProducts++;
         _reportProgress('products', processedProducts, totalProducts);
         final data = doc.data();
@@ -2639,6 +2642,24 @@ class FirebaseSyncService implements SyncService {
           .limit(pageSize);
     }
 
+    for (final entry in localById.entries) {
+      final local = entry.value;
+      if (local.syncStatus == 'pending') {
+        continue;
+      }
+      if (remoteProductIds.contains(entry.key)) {
+        continue;
+      }
+      await _deleteLocalProductImage(local.imageLocalPath);
+      await _syncEntityDao.deleteProductById(entry.key);
+      _addHistoryItem(
+        entityType: 'product',
+        entityId: entry.key,
+        title: local.name,
+        subtitle: 'ลบตามคลาวด์',
+        direction: 'pull',
+      );
+    }
   }
 
   Future<void> _deleteLocalProductImage(String? localPath) async {

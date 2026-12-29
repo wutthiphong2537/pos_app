@@ -97,6 +97,9 @@ class SyncEntityDao extends DatabaseAccessor<AppDatabase>
     await into(products).insertOnConflictUpdate(product);
   }
 
+  Future<void> deleteProductById(String id) =>
+      (delete(products)..where((row) => row.id.equals(id))).go();
+
   Future<void> upsertCategoryFromRemote(CategoriesCompanion category) async {
     await into(categories).insertOnConflictUpdate(category);
   }
