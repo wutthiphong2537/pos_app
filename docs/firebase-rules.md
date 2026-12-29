@@ -20,12 +20,12 @@
 
 | ไฟล์                                                      | ใช้กับ                                                                                                   |
 | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| [`firebase/firestore.rules`](../firebase/firestore.rules) | แท็บเล็ตและเว็บ (staff active: อ่าน/เขียน `stores/**` สำหรับ sync), เว็บ UI จำกัด manager, money-monthly |
+| [`firebase/firestore.rules`](../firebase/firestore.rules) | แท็บเล็ตและเว็บ (staff active: อ่าน/เขียน `stores/**` สำหรับ sync), เว็บ UI จำกัด manager, การเงินร้านรายเดือนที่ `moneyMonthly` |
 | [`firebase/storage.rules`](../firebase/storage.rules)     | อ่าน/เขียน `stores/**`: staff ที่ active (cashier + manager)                                            |
 
-## ใช้ project ร่วมกับ money-monthly และ pos_web
+## ใช้ project ร่วมกับ pos_web
 
-- money-monthly (`moneyMonthly/shop/**`) — block rules เดิม ห้ามลบ
+- การเงินร้านรายเดือน (`moneyMonthly/shop/**`) — ผู้จัดการอ่านและเขียนจาก `/app/shop-finance`; แคชเชียร์และบัญชีที่ไม่มีโปรไฟล์ผู้จัดการเข้าไม่ได้
 - pos_web (หลังบ้าน ผู้จัดการเท่านั้น) — แก้ `products`, `categories`, `storage_locations`; อ่าน `product_stock_by_location`, `product_batches`, `product_location_assignments`, `sales`; `counters/sales` ใช้กับหน้าขายเว็บที่ซ่อนอยู่
 
 ## เปิด Email/Password (ทำครั้งเดียวต่อโปรเจกต์)

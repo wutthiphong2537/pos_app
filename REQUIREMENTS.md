@@ -1,7 +1,7 @@
 # POS Mini Mart — Requirements
 
 > เอกสารเก็บ requirement ก่อนเริ่มพัฒนา `pos_app`  
-> อัปเดตล่าสุด: 2026-12-29 (pull สินค้าใช้ earnsPoints แม้ updatedAt เท่ากัน)
+> อัปเดตล่าสุด: 2026-12-29 (หน้าการเงินร้านรายเดือนดึงยอดขายจากบิลของเดือนนั้น)
 
 ---
 
@@ -768,7 +768,7 @@ Master ตำแหน่ง + สต็อกแยกตามตำแหน�
 - [x] **ภาพรวมบัญชี (เว็บ)** — `/app/accounting` KPI + กำไรขาดทุน + บัญชีสำคัญจาก GL จริง มีคำอธิบายแต่ละส่วน + dialog วงจรชีวิต (เอกสาร → JV → GL → ภาพรวม / ขาย·ค่าใช้จ่าย·ใบซื้อ); งบทดลอง/ปิดงวด/VAT ยังไม่ทำ
 - [ ] **ขายบนเว็บ** — โค้ด `features/sell` + rules `counters/sales` ยังอยู่ แต่ซ่อน route ไว้ (ยังไม่เปิดใช้)
 - [x] แท็บเล็ตไม่เขียนทับการแก้จากเว็บ: การขาย/ปรับสต็อก enqueue outbox `product_stock` → push เฉพาะ `stock` (ถ้า doc ยังไม่มีจึง push ทั้ง doc); การเปลี่ยนสต็อกไม่ขยับ `products.updatedAt` และ `markProductSynced` ไม่ขยับ `updatedAt` แล้ว; pull สต็อกตามตำแหน่งไม่ mark สินค้าเป็น pending; push/pull `isVatable` และ `earnsPoints`; pull สินค้าเขียน `earnsPoints` เมื่อค่าบนเครื่องต่างจากคลาวด์ แม้ `updatedAt` เท่ากัน
-- [x] Rules รวม (แท็บเล็ต + เว็บ + money-monthly) — deploy แล้วที่ `pos-app-3f0c4` (`firestore:rules`, `firestore:indexes`, `storage`). Anonymous ไม่มีสิทธิ์อะไรเลย; แท็บเล็ตใช้บัญชี cashier หรือ manager ที่ active
+- [x] Rules รวม (แท็บเล็ต + เว็บ + การเงินร้านรายเดือน) — ชุดที่ deploy ล่าสุดอยู่ที่ `pos-app-3f0c4` (`firestore:rules`, `firestore:indexes`, `storage`). Anonymous ไม่มีสิทธิ์อะไรเลย; แท็บเล็ตใช้บัญชี cashier หรือ manager ที่ active. หน้า `/app/shop-finance` ย้ายมาเว็บ POS แล้ว ยอดขายรายเดือนดึงจากบิลที่ชำระแล้วและยอดระบบเดิมของเดือนนั้น และ rules ใหม่ให้เฉพาะผู้จัดการอ่านเขียน `moneyMonthly/shop/**` — ยังไม่ deploy จนกว่าจะสั่ง
 - [x] ลบ anonymous user + ปิด Anonymous provider — ทำแล้ว 2026-11-06 (`pos_web/scripts/delete-anonymous-users.mjs --apply`); เหลือบัญชี Email/Password จริง + `users/{uid}`
 
 ### Tech (draft)

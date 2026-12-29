@@ -3,7 +3,7 @@ rules_version = '2';
 // Single rules file for Firebase project pos-app-3f0c4, shared by:
 //   1. POS tablet (Flutter, pos_app)  — signed in with cashier or manager
 //   2. POS web (React, pos_web)        — Email/Password managers (back office) with users/{uid} profile
-//   3. money-monthly (shop-finance)    — Google sign-in owners / viewers
+//   3. shop finance on POS web         — managers read/write moneyMonthly
 // Anonymous Auth is not used anymore; anonymous sessions get no access.
 // Keep pos_app/firebase/firestore.rules identical to this file.
 // Deploy manually after review: firebase deploy --only firestore:rules,firestore:indexes
@@ -224,33 +224,15 @@ service cloud.firestore {
     }
 
     // ---------------------------------------------------------------------
-    // money-monthly web app (shop-finance.html) — unchanged.
-    // Owners edit; emails in moneyMonthly/shop.viewerEmails can only read.
+    // Shop finance on POS web (/app/shop-finance).
+    // Managers read and write moneyMonthly/shop and months/{YYYY-MM}.
     // ---------------------------------------------------------------------
-    function isMoneyOwner() {
-      return request.auth != null
-        && request.auth.token.email_verified == true
-        && request.auth.token.email in [
-          'wutthiphong.thu.phyton@gmail.com',
-          'wutthiphong.thu@gmail.com'
-        ];
-    }
-
-    function isMoneyViewer() {
-      return request.auth != null
-        && request.auth.token.email_verified == true
-        && exists(/databases/$(database)/documents/moneyMonthly/shop)
-        && request.auth.token.email in
-          get(/databases/$(database)/documents/moneyMonthly/shop).data.viewerEmails;
-    }
-
     match /moneyMonthly/shop {
-      allow read: if isMoneyOwner() || isMoneyViewer();
-      allow write: if isMoneyOwner();
+      allow read, write: if isManager();
 
       match /months/{monthKey} {
-        allow read: if isMoneyOwner() || isMoneyViewer();
-        allow write: if isMoneyOwner() && monthKey.matches('^[0-9]{4}-[0-9]{2}$');
+        allow read: if isManager();
+        allow write: if isManager() && monthKey.matches('^[0-9]{4}-[0-9]{2}$');
       }
     }
   }
