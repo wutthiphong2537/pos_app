@@ -31,6 +31,7 @@ service cloud.firestore {
       return isStaff() && get(userPath()).data.role == 'manager';
     }
 
+
     // ---------------------------------------------------------------------
     // POS tablet sync — active staff (cashier + manager) may read/write
     // under stores/**. Web UI still gates managers only; finer cashier
@@ -104,8 +105,10 @@ service cloud.firestore {
     //          stores/{storeId}/coupons/{code},
     //          stores/{storeId}/coupon_redemptions/{id}
     //          (web manager writes campaigns/codes; tablet updates used status + redemptions)
-    // Receipt:   stores/{storeId}/settings/receipt
+    // Receipt:   stores/{storeId}/receipt_profiles/{id},
+    //            stores/{storeId}/settings/receipt (web manager writes; tablet pull-only)
     // Manual discount: stores/{storeId}/settings/manual_discount
+    // Receipt coupon: stores/{storeId}/settings/receipt_coupon (tablet pull-only)
     // Money svc: stores/{storeId}/settings/money_services,
     //            stores/{storeId}/money_service_orders/{id},
     //            stores/{storeId}/counters/money_service_orders
@@ -118,7 +121,7 @@ service cloud.firestore {
     // Legacy daily sales: stores/{storeId}/legacy_daily_sales/{yyyy-MM-dd}
     //            (web manager only; tablet does not read or write)
     // Sales void: web manager sets sales/{id}.status = voided;
-    //            tablet pulls voided bills and restores stock/points
+    //            tablet live-listens, restores stock/points/coupons, then pushes
     // ---------------------------------------------------------------------
     match /stores/{storeId}/products/{productId} {
       allow read: if isStaff();

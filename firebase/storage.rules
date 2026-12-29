@@ -21,12 +21,11 @@ service firebase.storage {
       return isStaff() && firestore.get(webUserPath()).data.role == 'manager';
     }
 
-    // Managers (tablet sync + web) upload / delete product images; any staff
-    // may read them. Anonymous sessions get nothing. The web client limits
-    // uploads to images under 5 MB.
+    // Active staff (manager web + cashier/manager tablet) upload images and
+    // purchase attachments; any staff may read. Anonymous gets nothing.
     match /stores/{storeId}/{allPaths=**} {
       allow read: if isStaff();
-      allow write: if isManager();
+      allow write: if isStaff();
     }
 
     // Release APK + version.json for in-app OTA (upload via gcloud/admin).

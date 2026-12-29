@@ -21,7 +21,7 @@
 | ไฟล์                                                      | ใช้กับ                                                                                                   |
 | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | [`firebase/firestore.rules`](../firebase/firestore.rules) | แท็บเล็ตและเว็บ (staff active: อ่าน/เขียน `stores/**` สำหรับ sync), เว็บ UI จำกัด manager, money-monthly |
-| [`firebase/storage.rules`](../firebase/storage.rules)     | อ่าน: staff ที่ active, เขียน: manager                                                                   |
+| [`firebase/storage.rules`](../firebase/storage.rules)     | อ่าน/เขียน `stores/**`: staff ที่ active (cashier + manager)                                            |
 
 ## ใช้ project ร่วมกับ money-monthly และ pos_web
 
@@ -42,7 +42,8 @@ npm run test:rules
 firebase deploy --only firestore:rules,firestore:indexes,storage
 ```
 
-ครั้งแรก Firebase จะขอสิทธิ์ให้ Storage อ่าน Firestore (rules เช็ค `users/{uid}`) — กดยืนยัน
+ครั้งแรก Firebase จะขอสิทธิ์ให้ Storage อ่าน Firestore (rules เช็ค `users/{uid}`) — กดยืนยัน  
+ถ้า CLI ไม่ถาม: ใน IAM ให้ `service-910609944755@gcp-sa-firebasestorage.iam.gserviceaccount.com` มี role **Firebase Rules Firestore Service Agent** (`roles/firebaserules.firestoreServiceAgent`)
 
 ## ลำดับ rollout
 
