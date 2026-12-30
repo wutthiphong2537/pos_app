@@ -39,6 +39,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     on<CartBillDiscountSet>(_onBillDiscountSet);
     on<CartLaundryFreeSet>(_onLaundryFreeSet);
     on<CartLaundryRefreshRequested>(_onLaundryRefreshRequested);
+    on<CartPointsSet>(_onPointsSet);
+    on<CartLoyaltyRulesChanged>(_onLoyaltyRulesChanged);
   }
 
   final PromotionRepository _promotionRepository;
@@ -124,7 +126,34 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   }
 
   Future<void> _emitPriced(CartReady next, Emitter<CartState> emit) async {
-    emit(await _priced(next));
+    emit(_capPoints(await _priced(next)));
+  }
+
+  CartReady _capPoints(CartReady state) =>
+      state.copyWith(pointsToRedeem: state.redeem.points);
+
+  void _onPointsSet(CartPointsSet event, Emitter<CartState> emit) {
+    final current = state as CartReady;
+    final fresh = event.customer;
+    if (fresh != null && fresh.id != current.customer?.id) return;
+    emit(
+      _capPoints(
+        current.copyWith(
+          customer: fresh,
+          pointsToRedeem: event.points,
+          loyaltyRules: event.rules,
+          clearFeedback: true,
+        ),
+      ),
+    );
+  }
+
+  void _onLoyaltyRulesChanged(
+    CartLoyaltyRulesChanged event,
+    Emitter<CartState> emit,
+  ) {
+    final current = state as CartReady;
+    emit(_capPoints(current.copyWith(loyaltyRules: event.rules)));
   }
 
   Future<void> _onProductAdded(
@@ -205,7 +234,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     if (item.quantity <= item.laundryFreeQuantity) {
       emit(
         current.copyWith(
-          feedbackMessage: 'ลดจำนวนของรางวัลไม่ได้ เปลี่ยนสมาชิกเพื่อยกเลิกสิทธิ์',
+          feedbackMessage:
+              'ลดจำนวนของรางวัลไม่ได้ เปลี่ยนสมาชิกเพื่อยกเลิกสิทธิ์',
         ),
       );
       return;
@@ -249,7 +279,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     if (event.quantity < item.laundryFreeQuantity) {
       emit(
         current.copyWith(
-          feedbackMessage: 'ลดจำนวนของรางวัลไม่ได้ เปลี่ยนสมาชิกเพื่อยกเลิกสิทธิ์',
+          feedbackMessage:
+              'ลดจำนวนของรางวัลไม่ได้ เปลี่ยนสมาชิกเพื่อยกเลิกสิทธิ์',
         ),
       );
       return;
@@ -332,7 +363,11 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     final clearedItems = [
       for (final item in current.items)
         if (item.paidQuantity > 0)
-          item.copyWith(laundryFreeQuantity: 0, clearLaundryCard: true),
+          item.copyWith(
+            quantity: item.paidQuantity,
+            laundryFreeQuantity: 0,
+            clearLaundryCard: true,
+          ),
     ];
     if (event.customer == null) {
       await _emitPriced(
@@ -353,6 +388,10 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       current.copyWith(
         items: clearedItems,
         customer: event.customer,
+        // Live sync re-sends the same member; keep their chosen points.
+        pointsToRedeem: event.customer!.id == current.customer?.id
+            ? current.pointsToRedeem
+            : 0,
         laundryCards: cards,
         laundryEnabledProductIds: enabled,
         clearFeedback: true,
@@ -372,10 +411,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     final cards = await _laundryRepository.cardsForCustomer(customer.id);
     final enabled = await _laundryRepository.enabledProductIds();
     emit(
-      current.copyWith(
-        laundryCards: cards,
-        laundryEnabledProductIds: enabled,
-      ),
+      current.copyWith(laundryCards: cards, laundryEnabledProductIds: enabled),
     );
   }
 
@@ -408,10 +444,6 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     );
     if (index < 0) {
       if (freeUnits == 0) return;
-      if (product.stock < freeUnits) {
-        emit(current.copyWith(feedbackMessage: 'สต็อกของรางวัลไม่พอ'));
-        return;
-      }
       items.insert(
         0,
         CartItemEntity(
@@ -436,9 +468,6 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       final nextQuantity = paid + freeUnits;
       if (nextQuantity == 0) {
         items.removeAt(index);
-      } else if (product.stock < nextQuantity) {
-        emit(current.copyWith(feedbackMessage: 'สต็อกของรางวัลไม่พอ'));
-        return;
       } else {
         items[index] = existing.copyWith(
           quantity: nextQuantity,

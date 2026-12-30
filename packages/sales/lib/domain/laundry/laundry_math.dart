@@ -23,6 +23,7 @@ class LaundryCardView {
     required this.rewards,
     required this.debt,
     this.pendingStamps = 0,
+    this.color = 'purple',
   });
 
   final String productId;
@@ -36,19 +37,11 @@ class LaundryCardView {
   final int rewards;
   final int debt;
   final int pendingStamps;
+  final String color;
 
   String get rewardLabel {
     final qty = rewardQuantity > 1 ? ' $rewardQuantity' : '';
     return '$rewardProductName$qty';
-  }
-
-  String get progressLabel {
-    if (debt > 0) return 'ค้างชดเชย $debt ตรา';
-    if (rewards > 0) {
-      return 'ได้ $rewardLabel $rewards ครั้ง · สะสมรอบใหม่ $stamps/$goal';
-    }
-    final left = goal - stamps;
-    return 'สะสม $stamps/$goal · อีก $left ครั้งได้ $rewardLabel';
   }
 }
 
@@ -61,6 +54,7 @@ LaundryCardView laundryCardView({
   String? rewardProductName,
   int? rewardQuantity,
   int pendingStamps = 0,
+  String? color,
 }) {
   final safeGoal = normalizeLaundryGoal(goal);
   final safeRewardId =
@@ -85,6 +79,7 @@ LaundryCardView laundryCardView({
       rewards: 0,
       debt: -balance,
       pendingStamps: pendingStamps,
+      color: color ?? 'purple',
     );
   }
   return LaundryCardView(
@@ -99,5 +94,6 @@ LaundryCardView laundryCardView({
     rewards: balance ~/ safeGoal,
     debt: 0,
     pendingStamps: pendingStamps,
+    color: color ?? 'purple',
   );
 }

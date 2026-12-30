@@ -53,7 +53,10 @@ RedeemResult calculateRedeemDiscount({
   required double subtotalBaht,
   required LoyaltyRules rules,
 }) {
-  if (!rules.redeemEnabled || rules.redeemBahtPerPoint <= 0) {
+  if (!rules.redeemEnabled ||
+      rules.redeemBahtPerPoint <= 0 ||
+      pointsBalance <= 0 ||
+      subtotalBaht <= 0) {
     return const RedeemResult(points: 0, discountBaht: 0);
   }
   final maxBySubtotal = subtotalBaht.floor() ~/ rules.redeemBahtPerPoint;
@@ -63,6 +66,18 @@ RedeemResult calculateRedeemDiscount({
     discountBaht: (points * rules.redeemBahtPerPoint).toDouble(),
   );
 }
+
+/// Most points usable on a bill of [subtotalBaht].
+int maxRedeemablePoints({
+  required int pointsBalance,
+  required double subtotalBaht,
+  required LoyaltyRules rules,
+}) => calculateRedeemDiscount(
+  pointsRedeemed: pointsBalance,
+  pointsBalance: pointsBalance,
+  subtotalBaht: subtotalBaht,
+  rules: rules,
+).points;
 
 /// Reverse checkout delta (`earned − redeemed`) using snapshot on the sale row.
 int calculateVoidPointsDelta({

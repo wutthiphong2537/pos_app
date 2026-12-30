@@ -8,6 +8,7 @@ import '../../domain/entities/cart_customer_entity.dart';
 import '../../domain/entities/cart_item_entity.dart';
 import '../../domain/laundry/laundry_math.dart';
 import '../../domain/promotions/promotion_engine.dart';
+import 'cart_reward_buttons.dart';
 
 class CartPanel extends StatefulWidget {
   const CartPanel({
@@ -40,8 +41,11 @@ class CartPanel extends StatefulWidget {
     this.couponCode,
     this.onApplyCoupon,
     this.onClearCoupon,
+    this.pointsRedeemed = 0,
+    this.pointsDiscount = 0,
+    this.onRedeemPoints,
+    this.onClearPoints,
     this.laundryCards = const [],
-    this.laundryEnabledProductIds = const {},
     this.onUseLaundryReward,
   });
 
@@ -73,8 +77,11 @@ class CartPanel extends StatefulWidget {
   final String? couponCode;
   final VoidCallback? onApplyCoupon;
   final VoidCallback? onClearCoupon;
+  final int pointsRedeemed;
+  final double pointsDiscount;
+  final VoidCallback? onRedeemPoints;
+  final VoidCallback? onClearPoints;
   final List<LaundryCardView> laundryCards;
-  final Set<String> laundryEnabledProductIds;
   final ValueChanged<LaundryCardView>? onUseLaundryReward;
 
   @override
@@ -106,6 +113,8 @@ class _CartPanelState extends State<CartPanel> {
             billManualDiscount: widget.billManualDiscount,
             couponDiscount: widget.couponDiscount,
             couponName: widget.couponName,
+            pointsRedeemed: widget.pointsRedeemed,
+            pointsDiscount: widget.pointsDiscount,
             isExpanded: _isExpanded,
             onToggle: () => setState(() => _isExpanded = !_isExpanded),
           ),
@@ -153,6 +162,29 @@ class _CartPanelState extends State<CartPanel> {
                     onPressed: widget.onClearCoupon,
                   ),
                 ],
+                SizedBox(width: AppSpacing.sm.w),
+                CommonIconButton(
+                  icon: Icons.stars_outlined,
+                  variant: widget.pointsDiscount > 0
+                      ? CommonIconButtonVariant.primary
+                      : CommonIconButtonVariant.secondary,
+                  tooltip: widget.pointsDiscount > 0
+                      ? 'แก้แต้มที่ใช้ (-${widget.pointsDiscount.toStringAsFixed(2)})'
+                      : 'ใช้แต้ม',
+                  onPressed: widget.items.isEmpty
+                      ? null
+                      : widget.onRedeemPoints,
+                ),
+                if (widget.pointsDiscount > 0) ...[
+                  SizedBox(width: AppSpacing.xs.w),
+                  CommonIconButton(
+                    icon: Icons.close,
+                    variant: CommonIconButtonVariant.tertiary,
+                    foregroundColor: AppColors.error,
+                    tooltip: 'ยกเลิกการใช้แต้ม',
+                    onPressed: widget.onClearPoints,
+                  ),
+                ],
               ],
             ),
           ),
@@ -169,7 +201,7 @@ class _CartPanelState extends State<CartPanel> {
               onClear: widget.onClearCustomer,
             ),
           ),
-          if (widget.customer != null && widget.laundryCards.isNotEmpty)
+          if (widget.customer != null && widget.laundryCards.any((card) => card.rewards > 0))
             Padding(
               padding: EdgeInsets.fromLTRB(
                 AppSpacing.md.w,
@@ -177,10 +209,9 @@ class _CartPanelState extends State<CartPanel> {
                 AppSpacing.md.w,
                 AppSpacing.sm.h,
               ),
-              child: _LaundryCartCards(
+              child: CartRewardButtons(
                 cards: widget.laundryCards,
                 items: widget.items,
-                enabledProductIds: widget.laundryEnabledProductIds,
                 onUseReward: widget.onUseLaundryReward,
               ),
             ),
@@ -304,6 +335,8 @@ class _TotalsHeader extends StatelessWidget {
     required this.billManualDiscount,
     required this.couponDiscount,
     this.couponName,
+    required this.pointsRedeemed,
+    required this.pointsDiscount,
     required this.isExpanded,
     required this.onToggle,
   });
@@ -316,6 +349,8 @@ class _TotalsHeader extends StatelessWidget {
   final double billManualDiscount;
   final double couponDiscount;
   final String? couponName;
+  final int pointsRedeemed;
+  final double pointsDiscount;
   final bool isExpanded;
   final VoidCallback onToggle;
 
@@ -325,7 +360,8 @@ class _TotalsHeader extends StatelessWidget {
         promoDiscount +
         couponDiscount +
         lineManualDiscount +
-        billManualDiscount;
+        billManualDiscount +
+        pointsDiscount;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -381,6 +417,12 @@ class _TotalsHeader extends StatelessWidget {
                       icon: Icons.discount_outlined,
                       label: 'ลดมือท้ายบิล',
                       value: billManualDiscount,
+                    ),
+                  if (pointsDiscount > 0)
+                    _DiscountRow(
+                      icon: Icons.stars_outlined,
+                      label: 'ใช้ $pointsRedeemed แต้ม',
+                      value: pointsDiscount,
                     ),
                 ],
               ),
@@ -735,88 +777,6 @@ class _CustomerRow extends StatelessWidget {
             tooltip: 'ล้างสมาชิก',
             foregroundColor: AppColors.onSurfaceVariant,
             onPressed: onClear,
-          ),
-      ],
-    );
-  }
-}
-
-class _LaundryCartCards extends StatelessWidget {
-  const _LaundryCartCards({
-    required this.cards,
-    required this.items,
-    required this.enabledProductIds,
-    this.onUseReward,
-  });
-
-  final List<LaundryCardView> cards;
-  final List<CartItemEntity> items;
-  final Set<String> enabledProductIds;
-  final ValueChanged<LaundryCardView>? onUseReward;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final card in cards)
-          Padding(
-            padding: EdgeInsets.only(bottom: AppSpacing.xs.h),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                border: Border.all(color: AppColors.outline),
-                borderRadius: BorderRadius.circular(AppRadius.sm.r),
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(AppSpacing.sm.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(card.name, style: AppTypography.bodyS),
-                    Text(card.progressLabel, style: AppTypography.captionM),
-                    if (card.pendingStamps > 0)
-                      Text(
-                        'รอซิงค์ ${card.pendingStamps} ตรา',
-                        style: AppTypography.captionM,
-                      ),
-                    if (card.rewards > 0)
-                      Builder(
-                        builder: (context) {
-                          final used = items
-                              .where(
-                                (entry) =>
-                                    entry.laundryCardProductId ==
-                                        card.productId ||
-                                    (entry.productId == card.rewardProductId &&
-                                        entry.laundryCardProductId == null &&
-                                        entry.productId == card.productId),
-                              )
-                              .fold<int>(
-                                0,
-                                (sum, entry) =>
-                                    sum +
-                                    entry.laundryFreeQuantity ~/
-                                        (entry.laundryRewardQuantity < 1
-                                            ? 1
-                                            : entry.laundryRewardQuantity),
-                              );
-                          return CommonButton(
-                            label: used > 0
-                                ? 'ใช้สิทธิ์แล้ว $used'
-                                : 'ใช้สิทธิ์ ได้ ${card.rewardLabel}',
-                            expand: false,
-                            variant: CommonButtonVariant.secondary,
-                            onPressed: onUseReward == null
-                                ? null
-                                : () => onUseReward!(card),
-                          );
-                        },
-                      ),
-                  ],
-                ),
-              ),
-            ),
           ),
       ],
     );

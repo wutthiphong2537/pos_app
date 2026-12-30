@@ -4,6 +4,7 @@ import '../../../domain/coupons/coupon_engine.dart';
 import '../../../domain/entities/cart_customer_entity.dart';
 import '../../../domain/entities/cart_item_entity.dart';
 import '../../../domain/laundry/laundry_math.dart';
+import '../../../domain/loyalty/loyalty_points.dart';
 import '../../../domain/manual_discount/manual_discount_engine.dart';
 import '../../../domain/promotions/promotion_engine.dart';
 
@@ -30,6 +31,8 @@ final class CartReady extends CartState {
     this.manualDiscountApprovedByName,
     this.laundryCards = const [],
     this.laundryEnabledProductIds = const {},
+    this.pointsToRedeem = 0,
+    this.loyaltyRules = LoyaltyRules.defaults,
   });
 
   final List<CartItemEntity> items;
@@ -46,6 +49,10 @@ final class CartReady extends CartState {
   final String? manualDiscountApprovedByName;
   final List<LaundryCardView> laundryCards;
   final Set<String> laundryEnabledProductIds;
+
+  /// Points the cashier chose; [redeem] caps them to the current bill.
+  final int pointsToRedeem;
+  final LoyaltyRules loyaltyRules;
 
   double get listSubtotal =>
       items.fold<double>(0, (sum, item) => sum + item.subtotal);
@@ -66,6 +73,15 @@ final class CartReady extends CartState {
 
   double get totalAmount =>
       manualDiscountResult.afterManualBaht(afterCouponAmount);
+
+  RedeemResult get redeem => calculateRedeemDiscount(
+    pointsRedeemed: pointsToRedeem,
+    pointsBalance: customer?.pointsBalance ?? 0,
+    subtotalBaht: totalAmount,
+    rules: loyaltyRules,
+  );
+
+  double get payableAmount => totalAmount - redeem.discountBaht;
 
   int get totalQuantity =>
       items.fold<int>(0, (sum, item) => sum + item.quantity);
@@ -105,6 +121,8 @@ final class CartReady extends CartState {
     bool clearManualDiscountApproval = false,
     List<LaundryCardView>? laundryCards,
     Set<String>? laundryEnabledProductIds,
+    int? pointsToRedeem,
+    LoyaltyRules? loyaltyRules,
   }) {
     return CartReady(
       items: items ?? this.items,
@@ -136,6 +154,10 @@ final class CartReady extends CartState {
       laundryCards: laundryCards ?? this.laundryCards,
       laundryEnabledProductIds:
           laundryEnabledProductIds ?? this.laundryEnabledProductIds,
+      pointsToRedeem: clearCustomer
+          ? 0
+          : (pointsToRedeem ?? this.pointsToRedeem),
+      loyaltyRules: loyaltyRules ?? this.loyaltyRules,
     );
   }
 
@@ -156,5 +178,8 @@ final class CartReady extends CartState {
     manualDiscountRules.enabled,
     laundryCards,
     laundryEnabledProductIds,
+    pointsToRedeem,
+    loyaltyRules.redeemEnabled,
+    loyaltyRules.redeemBahtPerPoint,
   ];
 }

@@ -65,6 +65,10 @@ class LaundryRepositoryImpl implements LaundryRepository {
               .map((row) => row.rewardQuantity)
               .firstOrNull,
           pendingStamps: pending[productId] ?? 0,
+          color: services
+              .where((row) => row.productId == productId)
+              .map((row) => row.color)
+              .firstOrNull,
         ),
     ]..sort((a, b) => a.name.compareTo(b.name));
   }

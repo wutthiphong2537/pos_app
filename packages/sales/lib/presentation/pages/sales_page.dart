@@ -125,6 +125,7 @@ class _SalesViewState extends State<_SalesView> {
     _settingsSub = GetIt.I<SyncService>().settingsChangedStream.listen((_) {
       if (!mounted) return;
       context.read<CartBloc>().add(const CartPromosRequested());
+      unawaited(_refreshLoyaltyRules());
     });
     _customersSub = GetIt.I<SyncService>().customersChangedStream.listen((_) {
       unawaited(_refreshCartCustomer());
@@ -142,6 +143,12 @@ class _SalesViewState extends State<_SalesView> {
     unawaited(_customersSub?.cancel());
     unawaited(_couponsSub?.cancel());
     super.dispose();
+  }
+
+  Future<void> _refreshLoyaltyRules() async {
+    final rules = await GetIt.I<CustomerRepository>().getLoyaltyRules();
+    if (!mounted) return;
+    context.read<CartBloc>().add(CartLoyaltyRulesChanged(rules));
   }
 
   Future<void> _refreshCartCustomer() async {
@@ -453,6 +460,51 @@ class _SalesViewState extends State<_SalesView> {
     context.read<CartBloc>().add(CartCouponApplied(code));
   }
 
+  Future<void> _onRedeemPoints(BuildContext context) async {
+    final cart = context.read<CartBloc>().state as CartReady;
+    void notify(String message) => ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+
+    final selected = cart.customer;
+    if (selected == null) {
+      notify('ใช้แต้มได้เมื่อเลือกสมาชิกแล้วเท่านั้น');
+      return;
+    }
+    final repository = GetIt.I<CustomerRepository>();
+    final rules = await repository.getLoyaltyRules();
+    final customer = await repository.findActiveById(selected.id) ?? selected;
+    if (!context.mounted) return;
+    if (!rules.redeemEnabled || rules.redeemBahtPerPoint <= 0) {
+      notify('ร้านปิดการใช้แต้มอยู่');
+      return;
+    }
+    if (customer.pointsBalance <= 0) {
+      notify('${customer.name} ยังไม่มีแต้มสะสม');
+      return;
+    }
+    final maxPoints = maxRedeemablePoints(
+      pointsBalance: customer.pointsBalance,
+      subtotalBaht: cart.totalAmount,
+      rules: rules,
+    );
+    if (maxPoints <= 0) {
+      notify('ยอดบิลไม่พอสำหรับใช้แต้ม');
+      return;
+    }
+    final points = await RedeemPointsDialog.show(
+      context: context,
+      customer: customer,
+      subtotalBaht: cart.totalAmount,
+      rules: rules,
+      initialPoints: cart.redeem.points,
+    );
+    if (!context.mounted || points == null) return;
+    context.read<CartBloc>().add(
+      CartPointsSet(points: points, rules: rules, customer: customer),
+    );
+  }
+
   Future<void> _onCheckout(BuildContext context) async {
     final cartState = context.read<CartBloc>().state as CartReady;
     final limitError = manualDiscountLimitError(
@@ -465,29 +517,34 @@ class _SalesViewState extends State<_SalesView> {
       ).showSnackBar(SnackBar(content: Text(limitError)));
       return;
     }
-    final subtotal = cartState.totalAmount;
     final customer = cartState.customer;
     var pointsToRedeem = 0;
-    var payable = subtotal;
+    var payable = cartState.totalAmount;
 
-    if (customer != null) {
-      final rules = await GetIt.I<CustomerRepository>().getLoyaltyRules();
+    if (customer != null && cartState.redeem.points > 0) {
+      final repository = GetIt.I<CustomerRepository>();
+      final rules = await repository.getLoyaltyRules();
+      final fresh = await repository.findActiveById(customer.id);
       if (!context.mounted) return;
-      final redeemed = await RedeemPointsDialog.show(
-        context: context,
-        customer: customer,
-        subtotalBaht: subtotal,
+      final redeem = calculateRedeemDiscount(
+        pointsRedeemed: cartState.redeem.points,
+        pointsBalance: fresh?.pointsBalance ?? customer.pointsBalance,
+        subtotalBaht: cartState.totalAmount,
         rules: rules,
       );
-      if (!context.mounted || redeemed == null) return;
-      pointsToRedeem = redeemed;
-      final preview = calculateRedeemDiscount(
-        pointsRedeemed: pointsToRedeem,
-        pointsBalance: customer.pointsBalance,
-        subtotalBaht: subtotal,
-        rules: rules,
-      );
-      payable = subtotal - preview.discountBaht;
+      if (redeem.discountBaht != cartState.redeem.discountBaht) {
+        context.read<CartBloc>().add(
+          CartPointsSet(points: redeem.points, rules: rules, customer: fresh),
+        );
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('แต้มหรือกติกาแต้มเปลี่ยนไป ตรวจสอบยอดอีกครั้ง'),
+          ),
+        );
+        return;
+      }
+      pointsToRedeem = redeem.points;
+      payable = cartState.totalAmount - redeem.discountBaht;
     }
 
     late final PaymentMethod method;
@@ -836,7 +893,9 @@ class _SalesViewState extends State<_SalesView> {
 
                         return CartPanel(
                           items: cart.items,
-                          totalAmount: cart.totalAmount,
+                          totalAmount: cart.payableAmount,
+                          pointsRedeemed: cart.redeem.points,
+                          pointsDiscount: cart.redeem.discountBaht,
                           listSubtotal: cart.listSubtotal,
                           promoDiscount: cart.promoDiscount,
                           couponDiscount: cart.couponDiscount,
@@ -860,8 +919,6 @@ class _SalesViewState extends State<_SalesView> {
                           },
                           customer: cart.customer,
                           laundryCards: cart.laundryCards,
-                          laundryEnabledProductIds:
-                              cart.laundryEnabledProductIds,
                           onUseLaundryReward: (item) =>
                               unawaited(_onUseLaundryReward(context, item)),
                           isCheckoutLoading: isLoading,
@@ -885,6 +942,11 @@ class _SalesViewState extends State<_SalesView> {
                               unawaited(_onApplyCoupon(context)),
                           onClearCoupon: () => context.read<CartBloc>().add(
                             const CartCouponCleared(),
+                          ),
+                          onRedeemPoints: () =>
+                              unawaited(_onRedeemPoints(context)),
+                          onClearPoints: () => context.read<CartBloc>().add(
+                            CartPointsSet(points: 0, rules: cart.loyaltyRules),
                           ),
                           onPay: () => _onCheckout(context),
                           onSelectCustomer: () async {

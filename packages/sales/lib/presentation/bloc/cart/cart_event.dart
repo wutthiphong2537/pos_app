@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:products/products.dart';
 
 import '../../../domain/entities/cart_customer_entity.dart';
+import '../../../domain/loyalty/loyalty_points.dart';
 import '../../../domain/manual_discount/manual_discount_engine.dart';
 
 sealed class CartEvent extends Equatable {
@@ -106,6 +107,32 @@ final class CartCouponApplied extends CartEvent {
 
 final class CartCouponCleared extends CartEvent {
   const CartCouponCleared();
+}
+
+final class CartPointsSet extends CartEvent {
+  const CartPointsSet({
+    required this.points,
+    required this.rules,
+    this.customer,
+  });
+
+  final int points;
+  final LoyaltyRules rules;
+
+  /// Fresh copy of the selected member, used for the latest balance.
+  final CartCustomerEntity? customer;
+
+  @override
+  List<Object?> get props => [points, rules, customer];
+}
+
+final class CartLoyaltyRulesChanged extends CartEvent {
+  const CartLoyaltyRulesChanged(this.rules);
+
+  final LoyaltyRules rules;
+
+  @override
+  List<Object?> get props => [rules];
 }
 
 final class CartLineDiscountSet extends CartEvent {
