@@ -98,13 +98,6 @@ class SalesPackageModule extends _i526.MicroPackageModule {
           gh<_i107.StoreSettingsRepository>(),
           gh<_i107.PrintProfileRepository>(),
         ));
-    gh.factory<_i386.CartBloc>(() => _i386.CartBloc(
-          gh<_i296.PromotionRepository>(),
-          gh<_i809.ManualDiscountRepository>(),
-          gh<_i338.CouponRepository>(),
-          gh<_i434.LaundryRepository>(),
-          gh<_i422.GetProductUseCase>(),
-        ));
     gh.factory<_i888.PrintCouponUseCase>(() => _i888.PrintCouponUseCase(
           gh<_i798.ReceiptPrinter>(),
           gh<_i107.StoreSettingsRepository>(),
@@ -124,6 +117,14 @@ class SalesPackageModule extends _i526.MicroPackageModule {
               gh<_i453.CloudAccountService>(),
               gh<_i524.LaundryDao>(),
             ));
+    gh.factory<_i386.CartBloc>(() => _i386.CartBloc(
+          gh<_i296.PromotionRepository>(),
+          gh<_i809.ManualDiscountRepository>(),
+          gh<_i338.CouponRepository>(),
+          gh<_i434.LaundryRepository>(),
+          gh<_i422.GetProductUseCase>(),
+          gh<_i639.CustomerRepository>(),
+        ));
     gh.lazySingleton<_i44.SaleRepository>(() => _i999.SaleRepositoryImpl(
           gh<_i751.SaleLocalDataSource>(),
           gh<_i453.SyncService>(),

@@ -799,7 +799,7 @@ class _SalesViewState extends State<_SalesView> {
               ),
             ],
             child: Scaffold(
-              backgroundColor: AppColors.background,
+              backgroundColor: PastelColors.page,
               body: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -811,9 +811,9 @@ class _SalesViewState extends State<_SalesView> {
                         Padding(
                           padding: EdgeInsets.fromLTRB(
                             AppSpacing.md.w,
-                            AppSpacing.md.h,
+                            12.h,
                             AppSpacing.md.w,
-                            AppSpacing.sm.h,
+                            12.h,
                           ),
                           child:
                               BlocBuilder<SalesCatalogBloc, SalesCatalogState>(
@@ -883,7 +883,7 @@ class _SalesViewState extends State<_SalesView> {
                     ),
                   ),
                   SizedBox(
-                    width: 300.w,
+                    width: 310.w,
                     child: BlocBuilder<CartBloc, CartState>(
                       builder: (context, cartState) {
                         final cart = cartState as CartReady;
@@ -896,6 +896,9 @@ class _SalesViewState extends State<_SalesView> {
                           totalAmount: cart.payableAmount,
                           pointsRedeemed: cart.redeem.points,
                           pointsDiscount: cart.redeem.discountBaht,
+                          pointsToEarn: cart.canEarnPoints
+                              ? cart.pointsToEarn
+                              : null,
                           listSubtotal: cart.listSubtotal,
                           promoDiscount: cart.promoDiscount,
                           couponDiscount: cart.couponDiscount,
@@ -1041,12 +1044,12 @@ class _ProductGrid extends StatelessWidget {
             }
 
             return GridView.builder(
-              padding: EdgeInsets.only(bottom: AppSpacing.md.h),
+              padding: EdgeInsets.only(top: 2.h, bottom: AppSpacing.md.h),
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 5,
-                crossAxisSpacing: AppSpacing.sm.w,
-                mainAxisSpacing: AppSpacing.sm.h,
-                childAspectRatio: 0.78,
+                crossAxisSpacing: 10.w,
+                mainAxisSpacing: 10.h,
+                childAspectRatio: 0.74,
               ),
               itemCount: products.length,
               itemBuilder: (context, index) {

@@ -38,13 +38,19 @@ class SalesToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        _ToolbarIconButton(icon: Icons.tune_rounded, onPressed: onTunePressed),
+        _ToolbarIconButton(
+          icon: Icons.tune_rounded,
+          hue: 'teal',
+          tooltip: 'ตั้งค่าด่วน',
+          onPressed: onTunePressed,
+        ),
         SizedBox(width: AppSpacing.sm.w),
         CommonPopupDropdown<String?>(
           label: selectedCategoryLabel,
           value: selectedCategoryId,
           leadingIcon: Icons.filter_list_rounded,
           size: CommonDropdownSize.l,
+          palette: Pastel.of('blue'),
           onSelected: onCategorySelected,
           items: [
             const CommonDropdownOption<String?>(value: null, label: 'ทั้งหมด'),
@@ -57,21 +63,27 @@ class SalesToolbar extends StatelessWidget {
         ),
         SizedBox(width: AppSpacing.sm.w),
         _ToolbarIconButton(
-          icon: Icons.bolt_outlined,
+          icon: Icons.bolt_rounded,
+          hue: 'orange',
+          tooltip: 'จัดเรียงสินค้าลัด',
           onPressed: onQuickKeysPressed,
         ),
         SizedBox(width: AppSpacing.sm.w),
         _ToolbarIconButton(
-          icon: Icons.notifications_none_rounded,
+          icon: Icons.notifications_rounded,
+          hue: 'pink',
+          tooltip: 'แจ้งเตือนสต็อกใกล้หมด',
           badgeCount: lowStockCount,
           onPressed: onNotificationsPressed,
         ),
         SizedBox(width: AppSpacing.sm.w),
         _ToolbarIconButton(
-          icon: Icons.calculate_outlined,
+          icon: Icons.calculate_rounded,
+          hue: 'purple',
+          tooltip: 'เครื่องคิดเลข',
           onPressed: onCalculatorPressed,
         ),
-        SizedBox(width: AppSpacing.md.w),
+        SizedBox(width: 12.w),
         Expanded(
           child: _SalesSearchField(
             controller: searchController,
@@ -88,31 +100,26 @@ class SalesToolbar extends StatelessWidget {
 class _ToolbarIconButton extends StatelessWidget {
   const _ToolbarIconButton({
     required this.icon,
+    required this.hue,
+    required this.tooltip,
     this.badgeCount = 0,
     this.onPressed,
   });
 
   final IconData icon;
+  final String hue;
+  final String tooltip;
   final int badgeCount;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final button = SizedBox(
-      width: 40.w,
-      height: 40.w,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          padding: EdgeInsets.zero,
-          backgroundColor: AppColors.surface,
-          side: const BorderSide(color: AppColors.outline),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.sm.r),
-          ),
-        ),
-        child: Icon(icon, size: 18.sp, color: AppColors.onSurface),
-      ),
+    final button = PastelIconButton(
+      icon: icon,
+      palette: Pastel.of(hue),
+      tooltip: tooltip,
+      size: 42,
+      onPressed: onPressed,
     );
 
     if (badgeCount <= 0) {
@@ -124,25 +131,15 @@ class _ToolbarIconButton extends StatelessWidget {
       children: [
         button,
         Positioned(
-          top: -4.h,
-          right: -4.w,
-          child: Container(
-            constraints: BoxConstraints(minWidth: 16.w, minHeight: 16.w),
-            padding: EdgeInsets.symmetric(horizontal: 4.w),
-            decoration: BoxDecoration(
-              color: AppColors.error,
-              borderRadius: BorderRadius.circular(AppRadius.pill.r),
-              border: Border.all(color: AppColors.surface, width: 1),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              badgeCount > 99 ? '99+' : '$badgeCount',
-              style: AppTypography.captionM.copyWith(
-                color: AppColors.onPrimary,
-                fontSize: 10.sp,
-                fontWeight: FontWeight.w700,
-                height: 1,
-              ),
+          top: -6.h,
+          right: -6.w,
+          child: IgnorePointer(
+            child: PastelChip(
+              label: badgeCount > 99 ? '99+' : '$badgeCount',
+              background: PastelColors.danger,
+              foreground: Colors.white,
+              border: Colors.white,
+              fontSize: 9.5,
             ),
           ),
         ),
@@ -166,26 +163,32 @@ class _SalesSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 40.h,
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.sm.r),
-        border: Border.all(color: AppColors.outline),
+    final palette = Pastel.of('orange');
+    return ListenableBuilder(
+      listenable: focusNode,
+      builder: (context, child) => Container(
+        height: 42.w,
+        padding: EdgeInsets.only(left: 5.w),
+        decoration: BoxDecoration(
+          color: PastelColors.surface,
+          borderRadius: BorderRadius.circular(14.r),
+          boxShadow: Pastel.shadow(palette, alpha: 0.1, blur: 10, dy: 4),
+        ),
+        foregroundDecoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14.r),
+          border: Border.all(
+            color: focusNode.hasFocus ? palette.accent : palette.slotBorder,
+            width: focusNode.hasFocus ? 2 : 1,
+          ),
+        ),
+        child: child,
       ),
       child: Row(
         children: [
-          Container(
-            width: 44.w,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(AppRadius.sm.r),
-                bottomLeft: Radius.circular(AppRadius.sm.r),
-              ),
-            ),
-            child: Icon(Icons.search, size: 18.sp, color: AppColors.onPrimary),
+          PastelIconTile(
+            palette: palette,
+            icon: Icons.search_rounded,
+            size: 32,
           ),
           Expanded(
             child: TextField(
@@ -194,17 +197,20 @@ class _SalesSearchField extends StatelessWidget {
               textInputAction: TextInputAction.done,
               onChanged: onChanged,
               onSubmitted: onSubmitted,
-              style: AppTypography.bodyM,
+              cursorColor: palette.accentDark,
+              style: AppTypography.bodyM.copyWith(color: PastelColors.ink),
               decoration: InputDecoration(
                 hintText: 'สแกนบาร์โค้ด หรือค้นหาชื่อสินค้า',
+                hintMaxLines: 1,
                 hintStyle: AppTypography.bodyM.copyWith(
-                  color: AppColors.onSurfaceVariant,
+                  color: PastelColors.muted,
                   fontSize: 12.sp,
                 ),
+                filled: false,
                 border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md.w,
-                ),
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: EdgeInsets.symmetric(horizontal: 10.w),
                 isDense: true,
               ),
             ),

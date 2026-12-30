@@ -117,6 +117,16 @@ class _ShellPageState extends State<ShellPage> {
         .toList();
   }
 
+  /// Pastel hue of each shell branch.
+  String _hueFor(int branchIndex) => switch (branchIndex) {
+    0 => 'orange',
+    1 => 'green',
+    2 => 'blue',
+    3 => 'teal',
+    4 => 'pink',
+    _ => 'purple',
+  };
+
   int _selectedRailIndex(int shellIndex) {
     final destinations = _visibleDestinations;
     for (var i = 0; i < destinations.length; i++) {
@@ -188,6 +198,7 @@ class _ShellPageState extends State<ShellPage> {
                           icon: destination.icon,
                           selectedIcon: destination.selectedIcon,
                           label: destination.label,
+                          hue: _hueFor(destination.branchIndex),
                         ),
                     ],
                     selectedIndex: selectedIndex,

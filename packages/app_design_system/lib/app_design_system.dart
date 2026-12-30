@@ -25,6 +25,8 @@ export 'presentation/widgets/inputs/common_search_bar.dart';
 export 'presentation/widgets/inputs/common_switch.dart';
 export 'presentation/widgets/inputs/common_text_field.dart';
 export 'presentation/widgets/navigation/common_nav_bar.dart';
+export 'presentation/widgets/pastel/pastel_dialog.dart';
+export 'presentation/widgets/pastel/pastel_widgets.dart';
 export 'presentation/widgets/progress/common_loader.dart';
 export 'presentation/widgets/progress/common_pagination_dots.dart';
 export 'presentation/widgets/progress/common_progress_bar.dart';

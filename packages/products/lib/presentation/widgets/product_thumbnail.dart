@@ -12,6 +12,7 @@ class ProductThumbnail extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.borderRadius,
     this.backgroundColor,
+    this.placeholder,
   });
 
   final String? imageLocalPath;
@@ -20,6 +21,9 @@ class ProductThumbnail extends StatelessWidget {
   final BoxFit fit;
   final BorderRadius? borderRadius;
   final Color? backgroundColor;
+
+  /// Shown instead of the default placeholder when there is no image.
+  final Widget? placeholder;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +60,9 @@ class ProductThumbnail extends StatelessWidget {
             if (loadingProgress == null) {
               return child;
             }
+            if (placeholder != null) {
+              return placeholder!;
+            }
             return _Placeholder(
               label: placeholderLabel,
               borderRadius: radius,
@@ -63,20 +70,23 @@ class ProductThumbnail extends StatelessWidget {
               showSpinner: true,
             );
           },
-          errorBuilder: (_, _, _) => _Placeholder(
-            label: placeholderLabel,
-            borderRadius: radius,
-            backgroundColor: backgroundColor,
-          ),
+          errorBuilder: (_, _, _) =>
+              placeholder ??
+              _Placeholder(
+                label: placeholderLabel,
+                borderRadius: radius,
+                backgroundColor: backgroundColor,
+              ),
         ),
       );
     }
 
-    return _Placeholder(
-      label: placeholderLabel,
-      borderRadius: radius,
-      backgroundColor: backgroundColor,
-    );
+    return placeholder ??
+        _Placeholder(
+          label: placeholderLabel,
+          borderRadius: radius,
+          backgroundColor: backgroundColor,
+        );
   }
 }
 

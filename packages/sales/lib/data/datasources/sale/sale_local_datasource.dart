@@ -235,24 +235,20 @@ class SaleLocalDataSourceImpl implements SaleLocalDataSource {
       pointsRedeemed = redeem.points;
       pointsDiscount = redeem.discountBaht;
       final payable = afterManual - pointsDiscount;
-      var eligibleLineNet = 0.0;
-      var totalLineNet = 0.0;
+      final earnLines = <EarnLine>[];
       for (final item in items) {
         final product = await _productDao.findById(item.productId);
-        final lineNet =
-            item.subtotal - (lineDiscountByProduct[item.productId] ?? 0);
-        final safeNet = lineNet < 0 ? 0.0 : lineNet;
-        totalLineNet += safeNet;
-        if (product == null || product.earnsPoints) {
-          eligibleLineNet += safeNet;
-        }
+        earnLines.add(
+          EarnLine(
+            subtotal: item.subtotal,
+            lineDiscount: lineDiscountByProduct[item.productId] ?? 0,
+            earnsPoints: product?.earnsPoints ?? true,
+          ),
+        );
       }
-      pointsEarned = calculateEarnedPoints(
-        netBahtAfterDiscount: eligibleEarnBaseBaht(
-          payable: payable,
-          eligibleLineNet: eligibleLineNet,
-          totalLineNet: totalLineNet,
-        ),
+      pointsEarned = calculateBillEarnedPoints(
+        lines: earnLines,
+        payable: payable,
         rules: rules,
       );
     }

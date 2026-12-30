@@ -47,6 +47,45 @@ double eligibleEarnBaseBaht({
   return payable * (eligibleLineNet / totalLineNet);
 }
 
+/// One cart line as seen by point earning.
+class EarnLine {
+  const EarnLine({
+    required this.subtotal,
+    this.lineDiscount = 0,
+    this.earnsPoints = true,
+  });
+
+  final double subtotal;
+  final double lineDiscount;
+  final bool earnsPoints;
+}
+
+/// Points a member earns on a bill; shared by the cart preview and checkout.
+int calculateBillEarnedPoints({
+  required Iterable<EarnLine> lines,
+  required double payable,
+  required LoyaltyRules rules,
+}) {
+  var eligibleLineNet = 0.0;
+  var totalLineNet = 0.0;
+  for (final line in lines) {
+    final lineNet = line.subtotal - line.lineDiscount;
+    final safeNet = lineNet < 0 ? 0.0 : lineNet;
+    totalLineNet += safeNet;
+    if (line.earnsPoints) {
+      eligibleLineNet += safeNet;
+    }
+  }
+  return calculateEarnedPoints(
+    netBahtAfterDiscount: eligibleEarnBaseBaht(
+      payable: payable,
+      eligibleLineNet: eligibleLineNet,
+      totalLineNet: totalLineNet,
+    ),
+    rules: rules,
+  );
+}
+
 RedeemResult calculateRedeemDiscount({
   required int pointsRedeemed,
   required int pointsBalance,

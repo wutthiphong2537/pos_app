@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/theme/stamp_card_palette.dart';
 
 enum CommonDropdownSize { s, m, l }
 
@@ -189,6 +190,7 @@ class CommonPopupDropdown<T> extends StatelessWidget {
     this.leadingIcon,
     this.size = CommonDropdownSize.m,
     this.enabled = true,
+    this.palette,
   });
 
   final List<CommonDropdownOption<T>> items;
@@ -198,6 +200,9 @@ class CommonPopupDropdown<T> extends StatelessWidget {
   final IconData? leadingIcon;
   final CommonDropdownSize size;
   final bool enabled;
+
+  /// Pastel styling; `null` keeps the default look.
+  final StampCardPalette? palette;
 
   double get _height => switch (size) {
         CommonDropdownSize.s => 32.h,
@@ -236,21 +241,38 @@ class CommonPopupDropdown<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hue = palette;
+    final radius = BorderRadius.circular(
+      hue == null ? AppRadius.input.r : 14.r,
+    );
+    final fontSize = hue == null ? _fontSize : 14.sp;
+    final labelText = Text(
+      label,
+      maxLines: hue == null ? null : 1,
+      overflow: hue == null ? null : TextOverflow.ellipsis,
+      style: AppTypography.bodyM.copyWith(
+        fontSize: fontSize,
+        color: hue?.accentDark,
+        fontWeight: hue == null ? null : FontWeight.w600,
+      ),
+    );
     return PopupMenuButton<_PopupEntry<T>>(
       enabled: enabled && onSelected != null,
       onSelected: (entry) => onSelected?.call(entry.value),
       initialValue: _initialEntry,
       offset: Offset(0, _menuOffset),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.input.r),
-      ),
+      color: hue == null ? null : AppColors.surface,
+      shape: RoundedRectangleBorder(borderRadius: radius),
       itemBuilder: (context) => [
         for (final item in items)
           PopupMenuItem<_PopupEntry<T>>(
             value: _PopupEntry<T>(item.value),
             child: Text(
               item.label,
-              style: AppTypography.bodyM.copyWith(fontSize: _fontSize),
+              style: AppTypography.bodyM.copyWith(
+                fontSize: fontSize,
+                color: hue?.ink,
+              ),
             ),
           ),
       ],
@@ -258,9 +280,9 @@ class CommonPopupDropdown<T> extends StatelessWidget {
         height: _height,
         padding: EdgeInsets.symmetric(horizontal: 12.w),
         decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.input.r),
-          border: Border.all(color: AppColors.outline),
+          color: hue?.slotBg ?? AppColors.surface,
+          borderRadius: radius,
+          border: Border.all(color: hue?.slotBorder ?? AppColors.outline),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -269,19 +291,22 @@ class CommonPopupDropdown<T> extends StatelessWidget {
               Icon(
                 leadingIcon,
                 size: _iconSize,
-                color: AppColors.onSurface,
+                color: hue?.accentDark ?? AppColors.onSurface,
               ),
               SizedBox(width: AppSpacing.sm.w),
             ],
-            Text(
-              label,
-              style: AppTypography.bodyM.copyWith(fontSize: _fontSize),
-            ),
+            if (hue == null)
+              labelText
+            else
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: 110.w),
+                child: labelText,
+              ),
             SizedBox(width: AppSpacing.sm.w),
             Icon(
               Icons.keyboard_arrow_down_rounded,
               size: _chevronSize,
-              color: AppColors.onSurfaceVariant,
+              color: hue?.accentDark ?? AppColors.onSurfaceVariant,
             ),
           ],
         ),

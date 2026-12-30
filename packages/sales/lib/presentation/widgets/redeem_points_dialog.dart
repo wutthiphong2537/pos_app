@@ -5,9 +5,6 @@ import 'package:flutter/services.dart';
 import '../../domain/entities/cart_customer_entity.dart';
 import '../../domain/loyalty/loyalty_points.dart';
 
-const _accentInk = Color(0xFFB45309);
-const _savingInk = Color(0xFF1A7340);
-
 String _money(double value) => value == value.roundToDouble()
     ? value.toStringAsFixed(0)
     : value.toStringAsFixed(2);
@@ -124,146 +121,91 @@ class _RedeemPointsDialogState extends State<RedeemPointsDialog> {
   Widget build(BuildContext context) {
     final preview = _preview;
     final editing = widget.initialPoints > 0;
-    return Dialog(
-      backgroundColor: AppColors.surface,
-      surfaceTintColor: Colors.transparent,
-      insetPadding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.xl.w,
-        vertical: AppSpacing.md.h,
-      ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.xl.r),
-      ),
-      child: Focus(
-        autofocus: true,
-        onKeyEvent: _onKey,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: 560.w),
-          child: SingleChildScrollView(
-            padding: EdgeInsets.all(20.r),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+    final palette = Pastel.of('orange');
+    return Focus(
+      autofocus: true,
+      onKeyEvent: _onKey,
+      child: PastelDialog(
+        palette: palette,
+        icon: Icons.stars_rounded,
+        title: 'ใช้แต้มสะสม',
+        subtitle:
+            '${widget.customer.name} · 1 แต้ม = ${widget.rules.redeemBahtPerPoint} ฿',
+        maxWidth: 560,
+        showClose: true,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildHeader(context),
-                SizedBox(height: 16.h),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: _buildLeft(preview)),
-                    SizedBox(width: 16.w),
-                    SizedBox(
-                      width: 210.w,
-                      child: _Keypad(
-                        onDigit: _type,
-                        onBackspace: _backspace,
-                        onClear: () => _pick(0),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 18.h),
-                Row(
-                  children: [
-                    Expanded(
-                      child: CommonButton(
-                        label: editing ? 'ไม่ใช้แต้ม' : 'ยกเลิก',
-                        variant: CommonButtonVariant.secondary,
-                        onPressed: () =>
-                            Navigator.of(context).pop(editing ? 0 : null),
-                      ),
-                    ),
-                    SizedBox(width: 12.w),
-                    Expanded(
-                      flex: 2,
-                      child: CommonButton(
-                        label: _points > 0
-                            ? 'ใช้ $_points แต้ม ลด ${_money(preview.discountBaht)} ฿'
-                            : 'ใช้แต้ม',
-                        onPressed: _points > 0 ? _confirm : null,
-                      ),
-                    ),
-                  ],
+                Expanded(child: _buildLeft(preview)),
+                SizedBox(width: 16.w),
+                SizedBox(
+                  width: 210.w,
+                  child: _Keypad(
+                    onDigit: _type,
+                    onBackspace: _backspace,
+                    onClear: () => _pick(0),
+                  ),
                 ),
               ],
             ),
-          ),
+            SizedBox(height: 18.h),
+            Row(
+              spacing: 12.w,
+              children: [
+                Expanded(
+                  child: PastelButton(
+                    label: editing ? 'ไม่ใช้แต้ม' : 'ยกเลิก',
+                    palette: palette,
+                    variant: editing
+                        ? PastelButtonVariant.danger
+                        : PastelButtonVariant.secondary,
+                    onPressed: () =>
+                        Navigator.of(context).pop(editing ? 0 : null),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: PastelButton(
+                    label: _points > 0
+                        ? 'ใช้ $_points แต้ม ลด ${_money(preview.discountBaht)} ฿'
+                        : 'ใช้แต้ม',
+                    icon: Icons.check_circle_rounded,
+                    palette: palette,
+                    onPressed: _points > 0 ? _confirm : null,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 40.r,
-          height: 40.r,
-          decoration: BoxDecoration(
-            color: AppColors.primary,
-            borderRadius: BorderRadius.circular(AppRadius.md.r),
-          ),
-          child: Icon(
-            Icons.stars_rounded,
-            size: 24.r,
-            color: AppColors.onPrimary,
-          ),
-        ),
-        SizedBox(width: 12.w),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'ใช้แต้มสะสม',
-                style: AppTypography.headingH3.copyWith(
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w600,
-                  height: 1.35,
-                ),
-              ),
-              Text(
-                '${widget.customer.name} · 1 แต้ม = ${widget.rules.redeemBahtPerPoint} ฿',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodyS,
-              ),
-            ],
-          ),
-        ),
-        IconButton(
-          tooltip: 'ปิด',
-          onPressed: () => Navigator.of(context).pop(),
-          icon: Icon(
-            Icons.close_rounded,
-            size: 22.r,
-            color: AppColors.onSurfaceVariant,
-          ),
-        ),
-      ],
     );
   }
 
   Widget _buildLeft(RedeemResult preview) {
     final balance = widget.customer.pointsBalance;
     final limitedByBill = _max < balance;
+    final palette = Pastel.of('orange');
+    final saving = Pastel.of('green');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
+        PastelCard(
+          palette: palette,
+          radius: 18,
           padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFFFFE9D2), AppColors.highlightLightest],
-            ),
-            border: Border.all(color: AppColors.highlightLight),
-            borderRadius: BorderRadius.circular(14.r),
-          ),
           child: Column(
             children: [
               Text(
                 'จำนวนแต้มที่ใช้',
-                style: AppTypography.bodyS.copyWith(color: _accentInk),
+                style: AppTypography.actionM.copyWith(
+                  height: 1.4,
+                  color: palette.muted,
+                ),
               ),
               Row(
                 children: [
@@ -279,10 +221,11 @@ class _RedeemPointsDialogState extends State<RedeemPointsDialog> {
                         '$_points',
                         style: AppTypography.displayTitle.copyWith(
                           fontSize: 36.sp,
+                          height: 1.35,
                           fontWeight: FontWeight.w700,
                           color: _points > 0
-                              ? _accentInk
-                              : AppColors.neutralLightDarkest,
+                              ? palette.accentDark
+                              : palette.muted,
                         ),
                       ),
                     ),
@@ -302,7 +245,7 @@ class _RedeemPointsDialogState extends State<RedeemPointsDialog> {
                     : 'มีแต้มทั้งหมด $balance แต้ม',
                 textAlign: TextAlign.center,
                 style: AppTypography.bodyS.copyWith(
-                  color: _capped ? AppColors.warningDark : null,
+                  color: _capped ? PastelColors.dangerInk : palette.muted,
                   fontWeight: _capped ? FontWeight.w600 : null,
                 ),
               ),
@@ -311,21 +254,22 @@ class _RedeemPointsDialogState extends State<RedeemPointsDialog> {
         ),
         SizedBox(height: 10.h),
         Row(
+          spacing: 6.w,
           children: [
-            for (final value in _quickPicks) ...[
+            for (final value in _quickPicks)
               Expanded(
                 child: _QuickChip(
                   label: '$value',
+                  palette: palette,
                   selected: _points == value,
                   onTap: () => _pick(value),
                 ),
               ),
-              SizedBox(width: 6.w),
-            ],
             Expanded(
               flex: 2,
               child: _QuickChip(
                 label: 'ใช้สูงสุด ($_max)',
+                palette: saving,
                 selected: _points == _max,
                 onTap: () => _pick(_max),
               ),
@@ -336,8 +280,8 @@ class _RedeemPointsDialogState extends State<RedeemPointsDialog> {
         Container(
           padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
           decoration: BoxDecoration(
-            color: AppColors.background,
-            border: Border.all(color: AppColors.outline),
+            color: PastelColors.page,
+            border: Border.all(color: PastelColors.border),
             borderRadius: BorderRadius.circular(14.r),
           ),
           child: Column(
@@ -346,12 +290,12 @@ class _RedeemPointsDialogState extends State<RedeemPointsDialog> {
               _Line(
                 'ส่วนลดแต้ม',
                 '-${_money(preview.discountBaht)} ฿',
-                color: preview.points > 0 ? _savingInk : null,
+                color: preview.points > 0 ? saving.accentDark : null,
               ),
               _Line('แต้มคงเหลือหลังใช้', '${balance - preview.points} แต้ม'),
               Padding(
                 padding: EdgeInsets.symmetric(vertical: 6.h),
-                child: const Divider(height: 1, color: AppColors.outline),
+                child: const Divider(height: 1, color: PastelColors.border),
               ),
               Row(
                 children: [
@@ -359,6 +303,7 @@ class _RedeemPointsDialogState extends State<RedeemPointsDialog> {
                     'ยอดชำระ',
                     style: AppTypography.bodyM.copyWith(
                       fontWeight: FontWeight.w600,
+                      color: PastelColors.ink,
                     ),
                   ),
                   SizedBox(width: 8.w),
@@ -371,7 +316,7 @@ class _RedeemPointsDialogState extends State<RedeemPointsDialog> {
                         style: AppTypography.bodyM.copyWith(
                           fontSize: 20.sp,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          color: palette.accentDark,
                         ),
                       ),
                     ),
@@ -399,13 +344,18 @@ class _Line extends StatelessWidget {
       padding: EdgeInsets.symmetric(vertical: 2.h),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: AppTypography.bodyS)),
+          Expanded(
+            child: Text(
+              label,
+              style: AppTypography.bodyS.copyWith(color: PastelColors.muted),
+            ),
+          ),
           Text(
             value,
             style: AppTypography.bodyS.copyWith(
               fontSize: 13.sp,
               fontWeight: FontWeight.w600,
-              color: color ?? AppColors.onSurface,
+              color: color ?? PastelColors.ink,
             ),
           ),
         ],
@@ -423,14 +373,15 @@ class _StepButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = Pastel.of('orange');
     return IconButton.filled(
       tooltip: tooltip,
       onPressed: onTap,
       style: IconButton.styleFrom(
-        backgroundColor: AppColors.surface,
-        foregroundColor: _accentInk,
-        disabledBackgroundColor: AppColors.surface.withValues(alpha: 0.5),
-        disabledForegroundColor: AppColors.neutralLightDark,
+        backgroundColor: Colors.white,
+        foregroundColor: palette.accentDark,
+        disabledBackgroundColor: Colors.white.withValues(alpha: 0.5),
+        disabledForegroundColor: palette.slotBorder,
         fixedSize: Size.square(44.r),
       ),
       icon: Icon(icon, size: 22.r),
@@ -441,23 +392,24 @@ class _StepButton extends StatelessWidget {
 class _QuickChip extends StatelessWidget {
   const _QuickChip({
     required this.label,
+    required this.palette,
     required this.selected,
     required this.onTap,
   });
 
   final String label;
+  final StampCardPalette palette;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.highlightLightest : AppColors.surface,
+      color: selected ? Pastel.fill(palette) : palette.slotBg,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10.r),
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
         side: BorderSide(
-          color: selected ? AppColors.primary : AppColors.neutralLightDark,
-          width: selected ? 1.5 : 1,
+          color: selected ? Pastel.fill(palette) : palette.slotBorder,
         ),
       ),
       clipBehavior: Clip.antiAlias,
@@ -475,7 +427,7 @@ class _QuickChip extends StatelessWidget {
               style: AppTypography.bodyM.copyWith(
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w600,
-                color: selected ? _accentInk : AppColors.onSurface,
+                color: selected ? Colors.white : palette.accentDark,
               ),
             ),
           ),
@@ -496,16 +448,21 @@ class _Keypad extends StatelessWidget {
   final VoidCallback onBackspace;
   final VoidCallback onClear;
 
-  Widget _key(Widget child, VoidCallback onTap, {String? label}) {
+  Widget _key(
+    Widget child,
+    VoidCallback onTap, {
+    String? label,
+    StampCardPalette? palette,
+  }) {
     return Expanded(
       child: Semantics(
         button: true,
         label: label,
         child: Material(
-          color: AppColors.background,
+          color: palette?.bgMid ?? PastelColors.page,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md.r),
-            side: const BorderSide(color: AppColors.outline),
+            borderRadius: BorderRadius.circular(14.r),
+            side: BorderSide(color: palette?.slotBorder ?? PastelColors.border),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -527,54 +484,44 @@ class _Keypad extends StatelessWidget {
       style: AppTypography.bodyM.copyWith(
         fontSize: 22.sp,
         fontWeight: FontWeight.w600,
+        color: PastelColors.ink,
       ),
     ),
     () => onDigit(value),
   );
 
-  Widget _row(List<Widget> keys) => Row(
-    children: [
-      for (var i = 0; i < keys.length; i++) ...[
-        if (i > 0) SizedBox(width: 8.w),
-        keys[i],
-      ],
-    ],
-  );
+  Widget _row(List<Widget> keys) => Row(spacing: 8.w, children: keys);
 
   @override
   Widget build(BuildContext context) {
-    final rows = [
-      _row([_digit(1), _digit(2), _digit(3)]),
-      _row([_digit(4), _digit(5), _digit(6)]),
-      _row([_digit(7), _digit(8), _digit(9)]),
-      _row([
-        _key(
-          Text(
-            'ล้าง',
-            style: AppTypography.bodyM.copyWith(
-              color: AppColors.onSurfaceVariant,
-            ),
-          ),
-          onClear,
-        ),
-        _digit(0),
-        _key(
-          Icon(
-            Icons.backspace_outlined,
-            size: 20.r,
-            color: AppColors.onSurfaceVariant,
-          ),
-          onBackspace,
-          label: 'ลบตัวเลข',
-        ),
-      ]),
-    ];
+    final clear = Pastel.of('purple');
+    final back = Pastel.of('pink');
     return Column(
+      spacing: 8.h,
       children: [
-        for (var i = 0; i < rows.length; i++) ...[
-          if (i > 0) SizedBox(height: 8.h),
-          rows[i],
-        ],
+        _row([_digit(1), _digit(2), _digit(3)]),
+        _row([_digit(4), _digit(5), _digit(6)]),
+        _row([_digit(7), _digit(8), _digit(9)]),
+        _row([
+          _key(
+            Text(
+              'ล้าง',
+              style: AppTypography.bodyM.copyWith(
+                fontWeight: FontWeight.w600,
+                color: clear.accentDark,
+              ),
+            ),
+            onClear,
+            palette: clear,
+          ),
+          _digit(0),
+          _key(
+            Icon(Icons.backspace_rounded, size: 22.r, color: back.accentDark),
+            onBackspace,
+            label: 'ลบตัวเลข',
+            palette: back,
+          ),
+        ]),
       ],
     );
   }

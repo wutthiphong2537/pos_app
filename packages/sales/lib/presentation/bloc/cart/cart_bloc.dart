@@ -9,6 +9,7 @@ import '../../../domain/entities/cart_item_entity.dart';
 import '../../../domain/manual_discount/manual_discount_engine.dart';
 import '../../../domain/promotions/promotion_engine.dart';
 import '../../../domain/repositories/coupon_repository.dart';
+import '../../../domain/repositories/customer_repository.dart';
 import '../../../domain/repositories/laundry_repository.dart';
 import '../../../domain/repositories/manual_discount_repository.dart';
 import '../../../domain/repositories/promotion_repository.dart';
@@ -23,6 +24,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     this._couponRepository,
     this._laundryRepository,
     this._getProductUseCase,
+    this._customerRepository,
   ) : super(const CartReady()) {
     on<CartProductAdded>(_onProductAdded);
     on<CartQuantityIncreased>(_onQuantityIncreased);
@@ -48,6 +50,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   final CouponRepository _couponRepository;
   final LaundryRepository _laundryRepository;
   final GetProductUseCase _getProductUseCase;
+  final CustomerRepository _customerRepository;
 
   Future<CartReady> _priced(CartReady state) async {
     final rules = await _promotionRepository.listRules();
@@ -71,6 +74,9 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     var next = state.copyWith(
       promoResult: result,
       manualDiscountRules: discountRules,
+      loyaltyRules: state.customer == null
+          ? null
+          : await _customerRepository.getLoyaltyRules(),
     );
     if (!discountRules.enabled) {
       next = next.copyWith(
@@ -169,7 +175,10 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     final CartItemEntity updated;
     if (index >= 0) {
       final existing = current.items[index];
-      updated = existing.copyWith(quantity: existing.quantity + 1);
+      updated = existing.copyWith(
+        quantity: existing.quantity + 1,
+        earnsPoints: product.earnsPoints,
+      );
     } else {
       updated = CartItemEntity(
         productId: product.id,
@@ -182,6 +191,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         availableStock: product.stock,
         imageLocalPath: product.imageLocalPath,
         imageUrl: product.imageUrl,
+        earnsPoints: product.earnsPoints,
       );
     }
 
@@ -457,6 +467,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
           availableStock: product.stock,
           imageLocalPath: product.imageLocalPath,
           imageUrl: product.imageUrl,
+          earnsPoints: product.earnsPoints,
           laundryFreeQuantity: freeUnits,
           laundryCardProductId: card.productId,
           laundryRewardQuantity: card.rewardQuantity,

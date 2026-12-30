@@ -144,70 +144,88 @@ class _CashPaymentDialogState extends State<CashPaymentDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = _methodPalette(_method);
+    final received = _cashReceived;
     return Dialog(
-      backgroundColor: AppColors.surface,
-      insetPadding: EdgeInsets.symmetric(horizontal: AppSpacing.xl.w),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.lg.r),
+      backgroundColor: PastelColors.surface,
+      surfaceTintColor: Colors.transparent,
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.xl.w,
+        vertical: AppSpacing.md.h,
       ),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 440.w),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.lg.r),
+        constraints: BoxConstraints(maxWidth: 460.w),
+        child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _DialogHeader(method: _method, totalAmount: widget.totalAmount),
-              _PaymentMethodSelector(
-                selected: _method,
-                onChanged: (method) => setState(() {
-                  _method = method;
-                  _errorMessage = null;
-                }),
-              ),
-              if (_method == PaymentMethod.cash) ...[
-                _AmountDisplay(
-                  value: _displayText,
-                  errorMessage: _errorMessage,
-                ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.md.w,
-                    AppSpacing.sm.h,
-                    AppSpacing.md.w,
-                    AppSpacing.md.h,
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        flex: 3,
-                        child: _NumberPad(
-                          onDigit: _appendDigit,
-                          onBackspace: _backspace,
-                        ),
+              Padding(
+                padding: EdgeInsets.all(AppSpacing.md.r),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _PaymentMethodSelector(
+                      selected: _method,
+                      onChanged: (method) => setState(() {
+                        _method = method;
+                        _errorMessage = null;
+                      }),
+                    ),
+                    SizedBox(height: 12.h),
+                    if (_method == PaymentMethod.cash) ...[
+                      _AmountDisplay(
+                        value: _displayText,
+                        palette: palette,
+                        difference: received == null
+                            ? null
+                            : received - widget.totalAmount,
+                        errorMessage: _errorMessage,
                       ),
-                      SizedBox(width: AppSpacing.sm.w),
-                      Expanded(
-                        child: _QuickAmounts(
-                          onQuickAmount: _addQuickAmount,
-                          onFullAmount: _setFullAmount,
-                        ),
+                      SizedBox(height: 12.h),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 3,
+                            child: _NumberPad(
+                              onDigit: _appendDigit,
+                              onBackspace: _backspace,
+                            ),
+                          ),
+                          SizedBox(width: _padGap.w),
+                          Expanded(
+                            child: _QuickAmounts(
+                              palette: palette,
+                              onQuickAmount: _addQuickAmount,
+                              onFullAmount: _setFullAmount,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ] else
+                      _NonCashSummary(
+                        method: _method,
+                        totalAmount: widget.totalAmount,
+                      ),
+                    SizedBox(height: AppSpacing.md.h),
+                    _FooterBar(
+                      label: _method == PaymentMethod.promptPay
+                          ? 'แสดง QR รับเงิน'
+                          : 'ตกลง',
+                      icon: _method == PaymentMethod.promptPay
+                          ? Icons.qr_code_2_rounded
+                          : Icons.check_circle_rounded,
+                      palette: palette,
+                      canSubmit: _canSubmit,
+                      onSubmit: _submit,
+                    ),
+                  ],
                 ),
-              ] else
-                _NonCashSummary(
-                  method: _method,
-                  totalAmount: widget.totalAmount,
-                ),
-              _FooterBar(
-                label: _method == PaymentMethod.promptPay
-                    ? 'แสดง QR รับเงิน'
-                    : 'ตกลง',
-                canSubmit: _canSubmit,
-                onSubmit: _submit,
               ),
             ],
           ),
@@ -217,12 +235,22 @@ class _CashPaymentDialogState extends State<CashPaymentDialog> {
   }
 }
 
+const double _padGap = 8;
+
 IconData _methodIcon(PaymentMethod method) => switch (method) {
-  PaymentMethod.cash => Icons.payments_outlined,
-  PaymentMethod.transfer => Icons.account_balance_outlined,
-  PaymentMethod.promptPay => Icons.qr_code_2_outlined,
-  PaymentMethod.card => Icons.credit_card_outlined,
+  PaymentMethod.cash => Icons.payments_rounded,
+  PaymentMethod.transfer => Icons.account_balance_rounded,
+  PaymentMethod.promptPay => Icons.qr_code_2_rounded,
+  PaymentMethod.card => Icons.credit_card_rounded,
 };
+
+StampCardPalette _methodPalette(PaymentMethod method) =>
+    Pastel.of(switch (method) {
+      PaymentMethod.cash => 'orange',
+      PaymentMethod.transfer => 'teal',
+      PaymentMethod.promptPay => 'blue',
+      PaymentMethod.card => 'purple',
+    });
 
 String _methodShortLabel(PaymentMethod method) => switch (method) {
   PaymentMethod.cash => 'เงินสด',
@@ -239,30 +267,62 @@ class _DialogHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg.w,
-        vertical: AppSpacing.md.h,
-      ),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: AppColors.outline.withValues(alpha: 0.5)),
-        ),
-      ),
-      child: Row(
-        children: [
-          Icon(_methodIcon(method), color: AppColors.primary, size: 22.w),
-          SizedBox(width: AppSpacing.sm.w),
-          Text(method.label, style: AppTypography.headingH3),
-          const Spacer(),
-          Text(
-            'ยอด ${totalAmount.toStringAsFixed(2)} ฿',
-            style: AppTypography.bodyM.copyWith(
-              color: AppColors.onSurfaceVariant,
+    final palette = _methodPalette(method);
+    return DecoratedBox(
+      decoration: BoxDecoration(gradient: Pastel.surface(palette)),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(18.w, 14.h, 18.w, 14.h),
+        child: Row(
+          children: [
+            PastelIconTile(
+              palette: palette,
+              icon: _methodIcon(method),
+              size: 40,
             ),
-          ),
-        ],
+            SizedBox(width: 12.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'ชำระเงิน',
+                    style: AppTypography.bodyS.copyWith(color: palette.muted),
+                  ),
+                  Text(
+                    method.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.headingH3.copyWith(
+                      fontSize: 17.sp,
+                      height: 1.4,
+                      fontWeight: FontWeight.w700,
+                      color: palette.ink,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(width: AppSpacing.sm.w),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  'ยอดที่ต้องชำระ',
+                  style: AppTypography.bodyS.copyWith(color: palette.muted),
+                ),
+                Text(
+                  '${totalAmount.toStringAsFixed(2)} ฿',
+                  style: AppTypography.headingH3.copyWith(
+                    fontSize: 20.sp,
+                    height: 1.3,
+                    fontWeight: FontWeight.w700,
+                    color: palette.accentDark,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -279,27 +339,19 @@ class _PaymentMethodSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.md.w,
-        AppSpacing.md.h,
-        AppSpacing.md.w,
-        0,
-      ),
-      child: Row(
-        children: [
-          for (var i = 0; i < PaymentMethod.values.length; i++) ...[
-            if (i > 0) SizedBox(width: AppSpacing.xs.w),
-            Expanded(
-              child: _MethodChip(
-                method: PaymentMethod.values[i],
-                selected: PaymentMethod.values[i] == selected,
-                onTap: () => onChanged(PaymentMethod.values[i]),
-              ),
+    return Row(
+      children: [
+        for (var i = 0; i < PaymentMethod.values.length; i++) ...[
+          if (i > 0) SizedBox(width: AppSpacing.sm.w),
+          Expanded(
+            child: _MethodChip(
+              method: PaymentMethod.values[i],
+              selected: PaymentMethod.values[i] == selected,
+              onTap: () => onChanged(PaymentMethod.values[i]),
             ),
-          ],
+          ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -317,39 +369,62 @@ class _MethodChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(AppRadius.sm.r);
-    return Material(
-      color: selected ? AppColors.selectedSurface : AppColors.neutralLightLight,
-      borderRadius: radius,
-      child: InkWell(
-        onTap: onTap,
+    final palette = _methodPalette(method);
+    final radius = BorderRadius.circular(14.r);
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: Colors.transparent,
         borderRadius: radius,
-        child: Container(
-          padding: EdgeInsets.symmetric(vertical: AppSpacing.sm.h),
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
           decoration: BoxDecoration(
+            color: selected ? null : palette.slotBg,
+            gradient: selected ? Pastel.surface(palette) : null,
             borderRadius: radius,
-            border: Border.all(
-              color: selected ? AppColors.brand : AppColors.outline,
-              width: selected ? 1.5 : 1,
-            ),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                _methodIcon(method),
-                size: 18.sp,
-                color: selected ? AppColors.brand : AppColors.onSurfaceVariant,
-              ),
-              SizedBox(height: 2.h),
-              Text(
-                _methodShortLabel(method),
-                style: AppTypography.captionM.copyWith(
-                  color: selected ? AppColors.brand : AppColors.onSurface,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              padding: EdgeInsets.symmetric(vertical: 8.h),
+              foregroundDecoration: BoxDecoration(
+                borderRadius: radius,
+                border: Border.all(
+                  color: selected ? palette.accent : palette.slotBorder,
+                  width: selected ? 2 : 1,
                 ),
               ),
-            ],
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (selected)
+                    PastelIconTile(
+                      palette: palette,
+                      icon: _methodIcon(method),
+                      size: 28,
+                    )
+                  else
+                    SizedBox(
+                      height: 28.w,
+                      child: Icon(
+                        _methodIcon(method),
+                        size: 20.sp,
+                        color: palette.accent,
+                      ),
+                    ),
+                  SizedBox(height: 4.h),
+                  Text(
+                    _methodShortLabel(method),
+                    style: AppTypography.actionM.copyWith(
+                      height: 1.4,
+                      color: selected ? palette.ink : palette.muted,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -365,81 +440,145 @@ class _NonCashSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    final palette = _methodPalette(method);
+    return PastelCard(
+      palette: palette,
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.lg.w,
-        vertical: AppSpacing.xl.h,
+        vertical: 28.h,
       ),
-      child: Column(
-        children: [
-          Container(
-            width: 56.w,
-            height: 56.w,
-            decoration: BoxDecoration(
-              color: AppColors.selectedSurface,
-              borderRadius: BorderRadius.circular(AppRadius.md.r),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          children: [
+            PastelIconTile(
+              palette: palette,
+              icon: _methodIcon(method),
+              size: 56,
             ),
-            child: Icon(
-              _methodIcon(method),
-              size: 28.sp,
-              color: AppColors.brand,
+            SizedBox(height: 14.h),
+            Text(
+              'ยอดชำระ ${totalAmount.toStringAsFixed(2)} ฿',
+              textAlign: TextAlign.center,
+              style: AppTypography.headingH3.copyWith(
+                color: palette.ink,
+                fontSize: 22.sp,
+                height: 1.4,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
-          SizedBox(height: AppSpacing.md.h),
-          Text(
-            'ยอดชำระ ${totalAmount.toStringAsFixed(2)} ฿',
-            style: AppTypography.headingH3.copyWith(
-              color: AppColors.onSurface,
-              fontSize: 22.sp,
+            SizedBox(height: AppSpacing.xs.h),
+            Text(
+              method == PaymentMethod.promptPay
+                  ? 'กดปุ่มด้านล่างเพื่อแสดง QR รับเงิน'
+                  : 'ยืนยันรับชำระด้วย${method.label}เต็มจำนวน',
+              style: AppTypography.bodyS.copyWith(
+                color: palette.muted,
+                fontSize: 13.sp,
+              ),
+              textAlign: TextAlign.center,
             ),
-          ),
-          SizedBox(height: AppSpacing.xs.h),
-          Text(
-            method == PaymentMethod.promptPay
-                ? 'กดปุ่มด้านล่างเพื่อแสดง QR รับเงิน'
-                : 'ยืนยันรับชำระด้วย${method.label}เต็มจำนวน',
-            style: AppTypography.bodyS.copyWith(
-              color: AppColors.onSurfaceVariant,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
 class _AmountDisplay extends StatelessWidget {
-  const _AmountDisplay({required this.value, this.errorMessage});
+  const _AmountDisplay({
+    required this.value,
+    required this.palette,
+    this.difference,
+    this.errorMessage,
+  });
 
   final String value;
+  final StampCardPalette palette;
+
+  /// Cash received minus the total; `null` before any input.
+  final double? difference;
   final String? errorMessage;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg.w,
-        AppSpacing.lg.h,
-        AppSpacing.lg.w,
-        AppSpacing.sm.h,
-      ),
+    final diff = difference;
+    final change = Pastel.of('green');
+    return PastelCard(
+      palette: palette,
+      radius: 18,
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            value,
-            style: AppTypography.displayTitle.copyWith(
-              fontSize: 40.sp,
-              fontWeight: FontWeight.w600,
-              color: AppColors.onSurface,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'รับเงินมา',
+                      style: AppTypography.actionM.copyWith(
+                        height: 1.4,
+                        color: palette.muted,
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
+                    if (diff == null)
+                      Text(
+                        'ใส่จำนวนเงินที่รับ',
+                        style: AppTypography.bodyS.copyWith(
+                          color: palette.muted,
+                          height: 1.6,
+                        ),
+                      )
+                    else if (diff >= 0)
+                      PastelChip(
+                        label: 'เงินทอน ${diff.toStringAsFixed(2)} ฿',
+                        background: change.slotBg,
+                        foreground: change.accentDark,
+                        border: change.slotBorder,
+                        fontSize: 12,
+                      )
+                    else
+                      PastelChip(
+                        label: 'ขาดอีก ${(-diff).toStringAsFixed(2)} ฿',
+                        background: PastelColors.dangerBg,
+                        foreground: PastelColors.dangerInk,
+                        border: PastelColors.dangerBorder,
+                        fontSize: 12,
+                      ),
+                  ],
+                ),
+              ),
+              SizedBox(width: AppSpacing.sm.w),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: 220.w),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    value,
+                    maxLines: 1,
+                    style: AppTypography.displayTitle.copyWith(
+                      fontSize: 36.sp,
+                      height: 1.35,
+                      fontWeight: FontWeight.w700,
+                      color: diff == null ? palette.muted : palette.ink,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
           if (errorMessage != null) ...[
             SizedBox(height: AppSpacing.xs.h),
             Text(
               errorMessage!,
-              style: AppTypography.captionM.copyWith(color: AppColors.error),
+              style: AppTypography.bodyS.copyWith(
+                color: PastelColors.dangerInk,
+              ),
             ),
           ],
         ],
@@ -464,25 +603,24 @@ class _NumberPad extends StatelessWidget {
     ];
 
     return Column(
+      spacing: _padGap.w,
       children: [
-        for (final row in keys) ...[
+        for (final row in keys)
           Row(
+            spacing: _padGap.w,
             children: [
               for (final key in row)
                 Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.all(3.w),
-                    child: key == 'back'
-                        ? _PadButton(
-                            icon: Icons.backspace_outlined,
-                            onTap: onBackspace,
-                          )
-                        : _PadButton(label: key, onTap: () => onDigit(key)),
-                  ),
+                  child: key == 'back'
+                      ? _PadButton(
+                          icon: Icons.backspace_rounded,
+                          palette: Pastel.of('pink'),
+                          onTap: onBackspace,
+                        )
+                      : _PadButton(label: key, onTap: () => onDigit(key)),
                 ),
             ],
           ),
-        ],
       ],
     );
   }
@@ -490,10 +628,12 @@ class _NumberPad extends StatelessWidget {
 
 class _QuickAmounts extends StatelessWidget {
   const _QuickAmounts({
+    required this.palette,
     required this.onQuickAmount,
     required this.onFullAmount,
   });
 
+  final StampCardPalette palette;
   final ValueChanged<double> onQuickAmount;
   final VoidCallback onFullAmount;
 
@@ -505,56 +645,63 @@ class _QuickAmounts extends StatelessWidget {
       ('100', 100),
     ];
     return Column(
+      spacing: _padGap.w,
       children: [
         for (final entry in quick)
-          Padding(
-            padding: EdgeInsets.only(bottom: 6.h),
-            child: _PadButton(
-              label: entry.$1,
-              accent: true,
-              onTap: () => onQuickAmount(entry.$2),
-            ),
+          _PadButton(
+            label: entry.$1,
+            palette: palette,
+            onTap: () => onQuickAmount(entry.$2),
           ),
-        _PadButton(label: 'เต็ม', accent: true, onTap: onFullAmount),
+        _PadButton(
+          label: 'เต็ม',
+          palette: Pastel.of('green'),
+          onTap: onFullAmount,
+        ),
       ],
     );
   }
 }
 
 class _PadButton extends StatelessWidget {
-  const _PadButton({
-    this.label,
-    this.icon,
-    this.accent = false,
-    required this.onTap,
-  }) : assert(label != null || icon != null);
+  const _PadButton({this.label, this.icon, this.palette, required this.onTap})
+    : assert(label != null || icon != null);
 
   final String? label;
   final IconData? icon;
-  final bool accent;
+
+  /// Tints the key; `null` is a neutral digit key.
+  final StampCardPalette? palette;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final hue = palette;
     return SizedBox(
       height: 52.h,
       child: Material(
-        color: accent
-            ? AppColors.primary.withValues(alpha: 0.08)
-            : AppColors.neutralLightLight,
-        borderRadius: BorderRadius.circular(AppRadius.sm.r),
+        color: hue?.bgMid ?? PastelColors.page,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14.r),
+          side: BorderSide(color: hue?.slotBorder ?? PastelColors.border),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.sm.r),
           child: Center(
             child: icon != null
-                ? Icon(icon, size: 22.sp, color: AppColors.onSurfaceVariant)
+                ? Icon(
+                    icon,
+                    size: 22.sp,
+                    color: hue?.accentDark ?? PastelColors.muted,
+                  )
                 : Text(
                     label!,
                     style: AppTypography.headingH4.copyWith(
-                      fontSize: accent ? 15.sp : 18.sp,
-                      color: accent ? AppColors.primary : AppColors.onSurface,
-                      fontWeight: accent ? FontWeight.w600 : FontWeight.w500,
+                      fontSize: hue == null ? 20.sp : 16.sp,
+                      height: 1.4,
+                      color: hue?.accentDark ?? PastelColors.ink,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
           ),
@@ -567,41 +714,46 @@ class _PadButton extends StatelessWidget {
 class _FooterBar extends StatelessWidget {
   const _FooterBar({
     required this.label,
+    required this.icon,
+    required this.palette,
     required this.canSubmit,
     required this.onSubmit,
   });
 
   final String label;
+  final IconData icon;
+  final StampCardPalette palette;
   final bool canSubmit;
   final VoidCallback onSubmit;
 
   @override
   Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(14.r);
     return Container(
-      padding: EdgeInsets.all(AppSpacing.md.w),
+      height: 50.h,
       decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: AppColors.outline.withValues(alpha: 0.5)),
-        ),
+        borderRadius: radius,
+        boxShadow: canSubmit
+            ? Pastel.shadow(palette, alpha: 0.3, blur: 12, dy: 5)
+            : null,
       ),
-      child: SizedBox(
-        width: double.infinity,
-        height: 48.h,
-        child: FilledButton(
-          onPressed: canSubmit ? onSubmit : null,
-          style: FilledButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            disabledBackgroundColor: AppColors.highlightLight,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md.r),
-            ),
-          ),
-          child: Text(
-            label,
-            style: AppTypography.actionM.copyWith(
-              color: AppColors.onPrimary,
-              fontSize: 16.sp,
-            ),
+      child: FilledButton.icon(
+        onPressed: canSubmit ? onSubmit : null,
+        style: FilledButton.styleFrom(
+          backgroundColor: Pastel.fill(palette),
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: PastelColors.disabledBg,
+          disabledForegroundColor: PastelColors.disabledInk,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: radius),
+        ),
+        icon: Icon(icon, size: 20.sp),
+        label: Text(
+          label,
+          style: AppTypography.actionM.copyWith(
+            color: canSubmit ? Colors.white : PastelColors.disabledInk,
+            fontSize: 16.sp,
+            height: 1.4,
           ),
         ),
       ),

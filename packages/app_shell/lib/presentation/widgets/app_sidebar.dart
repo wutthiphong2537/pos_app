@@ -8,11 +8,13 @@ class AppSidebarDestination {
     required this.icon,
     required this.selectedIcon,
     required this.label,
+    this.hue = 'orange',
   });
 
   final IconData icon;
   final IconData selectedIcon;
   final String label;
+  final String hue;
 }
 
 /// DreamsPOS-style collapsible sidebar (Figma Sidebar 9:32528).
@@ -28,7 +30,7 @@ class AppSidebar extends StatelessWidget {
 
   static const double collapsedWidth = 80;
   static const double expandedWidth = 252;
-  static const double navIconSize = 18;
+  static const double navIconSize = 20;
 
   /// Show labels/padding once animated width clears the mid-point.
   static double get _labelRevealWidth => (collapsedWidth + expandedWidth) / 2;
@@ -47,8 +49,8 @@ class AppSidebar extends StatelessWidget {
       width: extended ? expandedWidth.w : collapsedWidth.w,
       clipBehavior: Clip.hardEdge,
       decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(right: BorderSide(color: AppColors.outline)),
+        color: PastelColors.surface,
+        border: Border(right: BorderSide(color: PastelColors.border)),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -64,14 +66,14 @@ class AppSidebar extends StatelessWidget {
               Expanded(
                 child: ListView(
                   padding: EdgeInsets.fromLTRB(
-                    showLabels ? AppSpacing.lg.w : AppSpacing.sm.w,
-                    AppSpacing.lg.h,
-                    showLabels ? AppSpacing.lg.w : AppSpacing.sm.w,
+                    showLabels ? AppSpacing.md.w : 14.w,
+                    AppSpacing.md.h,
+                    showLabels ? AppSpacing.md.w : 14.w,
                     AppSpacing.sm.h,
                   ),
                   children: [
                     for (var i = 0; i < destinations.length; i++) ...[
-                      if (i > 0) SizedBox(height: AppSpacing.xs.h),
+                      if (i > 0) SizedBox(height: AppSpacing.sm.h),
                       _SidebarItem(
                         destination: destinations[i],
                         selected: i == selectedIndex,
@@ -115,7 +117,7 @@ class _SidebarHeader extends StatelessWidget {
       height: 65.h,
       child: DecoratedBox(
         decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: AppColors.outline)),
+          border: Border(bottom: BorderSide(color: PastelColors.border)),
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(
@@ -124,12 +126,12 @@ class _SidebarHeader extends StatelessWidget {
           child: showLabels
               ? Row(
                   children: [
-                    Icon(
-                      Icons.shopping_bag_outlined,
-                      size: 22.w,
-                      color: AppColors.brand,
+                    PastelIconTile(
+                      palette: Pastel.of('orange'),
+                      icon: Icons.shopping_bag_rounded,
+                      size: 30,
                     ),
-                    SizedBox(width: AppSpacing.xs.w),
+                    SizedBox(width: AppSpacing.sm.w),
                     Expanded(
                       child: Text.rich(
                         TextSpan(
@@ -137,14 +139,14 @@ class _SidebarHeader extends StatelessWidget {
                             TextSpan(
                               text: 'Mini',
                               style: AppTypography.headingH3.copyWith(
-                                color: AppColors.neutralDarkDark,
+                                color: PastelColors.ink,
                                 fontSize: 18.sp,
                               ),
                             ),
                             TextSpan(
                               text: 'POS',
                               style: AppTypography.headingH3.copyWith(
-                                color: AppColors.brand,
+                                color: Pastel.of('orange').accentDark,
                                 fontSize: 14.sp,
                               ),
                             ),
@@ -167,7 +169,7 @@ class _SidebarHeader extends StatelessWidget {
                       icon: Icon(
                         Icons.chevron_left_rounded,
                         size: 22.w,
-                        color: AppColors.onSurfaceVariant,
+                        color: PastelColors.muted,
                       ),
                     ),
                   ],
@@ -185,7 +187,7 @@ class _SidebarHeader extends StatelessWidget {
                     icon: Icon(
                       Icons.menu_rounded,
                       size: 22.w,
-                      color: AppColors.neutralDarkDark,
+                      color: PastelColors.ink,
                     ),
                   ),
                 ),
@@ -210,26 +212,44 @@ class _SidebarItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.selectedOnSurface : AppColors.onSurface;
+    final palette = Pastel.of(destination.hue);
     final icon = selected ? destination.selectedIcon : destination.icon;
+    final radius = BorderRadius.circular(16.r);
 
     final child = AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       curve: Curves.easeOut,
       width: double.infinity,
       padding: EdgeInsets.symmetric(
-        horizontal: showLabel ? AppSpacing.sm.w + AppSpacing.xs.w : 0,
-        vertical: AppSpacing.sm.h,
+        horizontal: showLabel ? 10.w : 0,
+        vertical: showLabel ? 8.h : 14.w,
       ),
       decoration: BoxDecoration(
-        color: selected ? AppColors.selectedSurface : Colors.transparent,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
+        gradient: selected ? Pastel.surface(palette) : null,
+        color: selected ? null : Colors.transparent,
+        borderRadius: radius,
+        border: Border.all(
+          color: selected ? palette.slotBorder : Colors.transparent,
+        ),
       ),
       child: showLabel
           ? Row(
               children: [
-                Icon(icon, size: AppSidebar.navIconSize.w, color: color),
-                SizedBox(width: AppSpacing.sm.w),
+                Container(
+                  width: 32.w,
+                  height: 32.w,
+                  decoration: BoxDecoration(
+                    gradient: selected ? Pastel.accent(palette) : null,
+                    color: selected ? null : palette.slotBg,
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 18.sp,
+                    color: selected ? Colors.white : palette.accentDark,
+                  ),
+                ),
+                SizedBox(width: 10.w),
                 Expanded(
                   child: Text(
                     destination.label,
@@ -237,30 +257,27 @@ class _SidebarItem extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     softWrap: false,
                     style: AppTypography.bodyM.copyWith(
-                      fontWeight: FontWeight.w500,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                       fontSize: 14.sp,
                       height: 21 / 14,
-                      color: color,
+                      color: selected ? palette.ink : PastelColors.ink,
                     ),
                   ),
                 ),
               ],
             )
           : Center(
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Icon(icon, size: AppSidebar.navIconSize.w, color: color),
+              child: Icon(
+                icon,
+                size: AppSidebar.navIconSize.w,
+                color: palette.accentDark,
               ),
             ),
     );
 
     final tapTarget = Material(
       color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        child: child,
-      ),
+      child: InkWell(onTap: onTap, borderRadius: radius, child: child),
     );
 
     if (showLabel) {

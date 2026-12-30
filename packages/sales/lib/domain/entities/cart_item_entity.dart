@@ -20,6 +20,7 @@ class CartItemEntity {
     this.laundryFreeQuantity = 0,
     this.laundryCardProductId,
     this.laundryRewardQuantity = 1,
+    this.earnsPoints = true,
   });
 
   final String productId;
@@ -38,6 +39,7 @@ class CartItemEntity {
   final int laundryFreeQuantity;
   final String? laundryCardProductId;
   final int laundryRewardQuantity;
+  final bool earnsPoints;
 
   int get paidQuantity =>
       (quantity - laundryFreeQuantity).clamp(0, quantity);
@@ -54,6 +56,7 @@ class CartItemEntity {
     String? laundryCardProductId,
     int? laundryRewardQuantity,
     bool clearLaundryCard = false,
+    bool? earnsPoints,
   }) {
     final nextQuantity = quantity ?? this.quantity;
     final nextFree = (laundryFreeQuantity ?? this.laundryFreeQuantity).clamp(
@@ -86,6 +89,7 @@ class CartItemEntity {
           : (laundryCardProductId ?? this.laundryCardProductId),
       laundryRewardQuantity:
           laundryRewardQuantity ?? this.laundryRewardQuantity,
+      earnsPoints: earnsPoints ?? this.earnsPoints,
     );
   }
 }

@@ -78,7 +78,11 @@ class _ManualDiscountDialogState extends State<ManualDiscountDialog> {
     super.initState();
     _kind = widget.initialKind;
     _valueController = TextEditingController(
-      text: widget.initialValue > 0 ? widget.initialValue.toString() : '',
+      text: widget.initialValue <= 0
+          ? ''
+          : widget.initialValue == widget.initialValue.roundToDouble()
+          ? widget.initialValue.toInt().toString()
+          : widget.initialValue.toString(),
     );
     final reason = widget.initialReason?.trim() ?? '';
     _preset = kManualDiscountReasonPresets.contains(reason)
@@ -132,141 +136,301 @@ class _ManualDiscountDialogState extends State<ManualDiscountDialog> {
     ).pop(ManualDiscountDraft(kind: _kind, value: parsed, reason: _reason));
   }
 
+  void _setKind(ManualDiscountKind kind) => setState(() {
+    _kind = kind;
+    _errorMessage = null;
+  });
+
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: AppColors.surface,
-      insetPadding: EdgeInsets.symmetric(horizontal: AppSpacing.xl.w),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.lg.r),
+    final palette = Pastel.of('pink');
+    final isPercent = _kind == ManualDiscountKind.percent;
+    final parsed = double.tryParse(_valueController.text.trim()) ?? 0;
+    final preview = manualDiscountBaht(
+      kind: _kind,
+      value: parsed,
+      baseBaht: widget.baseBaht,
+    );
+    final overLimit = preview > widget.maxBaht + 0.0001;
+    final limit = Pastel.of(overLimit ? 'pink' : 'orange');
+
+    return PastelDialog(
+      palette: palette,
+      icon: Icons.discount_rounded,
+      title: widget.title,
+      subtitle: 'ยอดก่อนลด ${widget.baseBaht.toStringAsFixed(2)} ฿',
+      trailing: PastelChip(
+        label: 'สูงสุด ${widget.maxBaht.toStringAsFixed(2)} ฿',
+        background: Colors.white,
+        foreground: overLimit ? PastelColors.dangerInk : limit.accentDark,
+        border: overLimit ? PastelColors.dangerBorder : limit.slotBorder,
+        fontSize: 12,
       ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 400.w),
-        child: Padding(
-          padding: EdgeInsets.all(AppSpacing.lg.w),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                widget.title,
-                style: AppTypography.headingH3,
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: AppSpacing.xs.h),
-              Text(
-                'ยอดก่อนลด ${widget.baseBaht.toStringAsFixed(2)} ฿ · สูงสุด ${widget.maxBaht.toStringAsFixed(2)} ฿',
-                style: AppTypography.captionM.copyWith(
-                  color: AppColors.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: AppSpacing.md.h),
-              Row(
-                children: [
-                  Expanded(
-                    child: CommonButton(
-                      label: 'บาท',
-                      variant: _kind == ManualDiscountKind.amount
-                          ? CommonButtonVariant.primary
-                          : CommonButtonVariant.secondary,
-                      onPressed: () =>
-                          setState(() => _kind = ManualDiscountKind.amount),
-                    ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: EdgeInsets.all(4.r),
+            decoration: BoxDecoration(
+              color: PastelColors.page,
+              borderRadius: BorderRadius.circular(16.r),
+              border: Border.all(color: PastelColors.border),
+            ),
+            child: Row(
+              spacing: 4.w,
+              children: [
+                Expanded(
+                  child: _KindTab(
+                    label: 'ลดเป็นบาท',
+                    symbol: '฿',
+                    palette: palette,
+                    selected: _kind == ManualDiscountKind.amount,
+                    onTap: () => _setKind(ManualDiscountKind.amount),
                   ),
-                  SizedBox(width: AppSpacing.sm.w),
-                  Expanded(
-                    child: CommonButton(
-                      label: '%',
-                      variant: _kind == ManualDiscountKind.percent
-                          ? CommonButtonVariant.primary
-                          : CommonButtonVariant.secondary,
-                      onPressed: () =>
-                          setState(() => _kind = ManualDiscountKind.percent),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: AppSpacing.md.h),
-              CommonTextField(
-                controller: _valueController,
-                label: _kind == ManualDiscountKind.percent
-                    ? 'ส่วนลด (%)'
-                    : 'ส่วนลด (บาท)',
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
                 ),
-                inputFormatters: [
-                  TextInputFormatter.withFunction((oldValue, newValue) {
-                    if (newValue.text.isEmpty) return newValue;
-                    if (RegExp(r'^\d*\.?\d{0,2}$').hasMatch(newValue.text)) {
-                      return newValue;
-                    }
-                    return oldValue;
-                  }),
-                ],
-                onChanged: (_) => setState(() => _errorMessage = null),
-              ),
-              SizedBox(height: AppSpacing.md.h),
-              Wrap(
-                spacing: AppSpacing.xs.w,
-                runSpacing: AppSpacing.xs.h,
-                children: [
-                  for (final preset in kManualDiscountReasonPresets)
-                    ChoiceChip(
-                      label: Text(preset),
-                      selected: _preset == preset,
-                      onSelected: (_) => setState(() => _preset = preset),
-                    ),
-                ],
-              ),
-              if (_preset == 'อื่นๆ') ...[
-                SizedBox(height: AppSpacing.sm.h),
-                CommonTextField(
-                  controller: _reasonController,
-                  label: widget.requireReason ? 'เหตุผล' : 'เหตุผล (ถ้ามี)',
-                  onChanged: (_) => setState(() => _errorMessage = null),
-                ),
-              ],
-              if (_errorMessage != null) ...[
-                SizedBox(height: AppSpacing.sm.h),
-                Text(
-                  _errorMessage!,
-                  style: AppTypography.captionM.copyWith(
-                    color: AppColors.error,
+                Expanded(
+                  child: _KindTab(
+                    label: 'ลดเป็น %',
+                    symbol: '%',
+                    palette: Pastel.of('purple'),
+                    selected: isPercent,
+                    onTap: () => _setKind(ManualDiscountKind.percent),
                   ),
                 ),
               ],
-              SizedBox(height: AppSpacing.lg.h),
-              Row(
-                children: [
-                  Expanded(
-                    child: CommonButton(
-                      label: 'ล้างส่วนลด',
-                      variant: CommonButtonVariant.tertiary,
-                      onPressed: () => Navigator.of(context).pop(
-                        const ManualDiscountDraft(
-                          kind: ManualDiscountKind.none,
-                          value: 0,
+            ),
+          ),
+          SizedBox(height: 14.h),
+          const _FieldLabel('ส่วนลด'),
+          TextField(
+            controller: _valueController,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [
+              TextInputFormatter.withFunction((oldValue, newValue) {
+                if (newValue.text.isEmpty) return newValue;
+                if (RegExp(r'^\d*\.?\d{0,2}$').hasMatch(newValue.text)) {
+                  return newValue;
+                }
+                return oldValue;
+              }),
+            ],
+            onChanged: (_) => setState(() => _errorMessage = null),
+            cursorColor: palette.accentDark,
+            style: AppTypography.headingH4.copyWith(
+              fontSize: 24.sp,
+              height: 1.3,
+              color: palette.ink,
+            ),
+            decoration:
+                pastelInputDecoration(
+                  palette,
+                  hintText: '0',
+                  suffixIcon: Padding(
+                    padding: EdgeInsets.only(right: 14.w),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (isPercent && preview > 0) ...[
+                          PastelChip(
+                            label: '-${preview.toStringAsFixed(2)} ฿',
+                            background: Colors.white,
+                            foreground: overLimit
+                                ? PastelColors.dangerInk
+                                : palette.accentDark,
+                            border: palette.slotBorder,
+                            fontSize: 12,
+                          ),
+                          SizedBox(width: 10.w),
+                        ],
+                        Text(
+                          isPercent ? '%' : 'บาท',
+                          style: AppTypography.actionM.copyWith(
+                            fontSize: 15.sp,
+                            height: 1.4,
+                            color: palette.muted,
+                          ),
                         ),
+                      ],
+                    ),
+                  ),
+                ).copyWith(
+                  hintStyle: AppTypography.headingH4.copyWith(
+                    fontSize: 24.sp,
+                    height: 1.3,
+                    color: PastelColors.disabledInk,
+                  ),
+                ),
+          ),
+          SizedBox(height: 14.h),
+          _FieldLabel(widget.requireReason ? 'เหตุผล' : 'เหตุผล (ถ้ามี)'),
+          Wrap(
+            spacing: 8.w,
+            runSpacing: 8.h,
+            children: [
+              for (var i = 0; i < kManualDiscountReasonPresets.length; i++)
+                PastelChoiceChip(
+                  label: kManualDiscountReasonPresets[i],
+                  palette: Pastel.of(_reasonHues[i % _reasonHues.length]),
+                  selected: _preset == kManualDiscountReasonPresets[i],
+                  onTap: () => setState(() {
+                    _preset = kManualDiscountReasonPresets[i];
+                    _errorMessage = null;
+                  }),
+                ),
+            ],
+          ),
+          if (_preset == 'อื่นๆ') ...[
+            SizedBox(height: 10.h),
+            TextField(
+              controller: _reasonController,
+              onChanged: (_) => setState(() => _errorMessage = null),
+              cursorColor: palette.accentDark,
+              style: AppTypography.bodyM.copyWith(color: PastelColors.ink),
+              decoration: pastelInputDecoration(
+                Pastel.of('purple'),
+                hintText: 'ระบุเหตุผล',
+              ),
+            ),
+          ],
+          if (_errorMessage != null) ...[
+            SizedBox(height: 12.h),
+            PastelErrorBanner(message: _errorMessage!),
+          ],
+          SizedBox(height: 20.h),
+          Row(
+            spacing: 8.w,
+            children: [
+              Expanded(
+                child: PastelButton(
+                  label: 'ล้างส่วนลด',
+                  palette: palette,
+                  variant: PastelButtonVariant.danger,
+                  onPressed: () => Navigator.of(context).pop(
+                    const ManualDiscountDraft(
+                      kind: ManualDiscountKind.none,
+                      value: 0,
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: PastelButton(
+                  label: 'ยกเลิก',
+                  palette: palette,
+                  variant: PastelButtonVariant.secondary,
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ),
+              Expanded(
+                child: PastelButton(
+                  label: 'ใช้ส่วนลด',
+                  palette: palette,
+                  onPressed: _submit,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+const _reasonHues = ['green', 'orange', 'blue', 'purple'];
+
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(bottom: 6.h),
+    child: Text(
+      text,
+      style: AppTypography.actionM.copyWith(
+        fontSize: 13.sp,
+        height: 1.4,
+        color: PastelColors.ink,
+      ),
+    ),
+  );
+}
+
+class _KindTab extends StatelessWidget {
+  const _KindTab({
+    required this.label,
+    required this.symbol,
+    required this.palette,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final String symbol;
+  final StampCardPalette palette;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppRadius.md.r);
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: selected ? Pastel.surface(palette) : null,
+            borderRadius: radius,
+          ),
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              height: 44.h,
+              foregroundDecoration: selected
+                  ? BoxDecoration(
+                      borderRadius: radius,
+                      border: Border.all(color: palette.accent, width: 2),
+                    )
+                  : null,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 26.w,
+                    height: 26.w,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: selected ? Pastel.fill(palette) : palette.bgMid,
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    child: Text(
+                      symbol,
+                      style: AppTypography.headingH4.copyWith(
+                        fontSize: 14.sp,
+                        height: 1.3,
+                        color: selected ? Colors.white : palette.accentDark,
                       ),
                     ),
                   ),
-                  SizedBox(width: AppSpacing.sm.w),
-                  Expanded(
-                    child: CommonButton(
-                      label: 'ยกเลิก',
-                      variant: CommonButtonVariant.secondary,
-                      onPressed: () => Navigator.of(context).pop(),
+                  SizedBox(width: 8.w),
+                  Text(
+                    label,
+                    style: AppTypography.actionM.copyWith(
+                      fontSize: 14.sp,
+                      height: 1.4,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                      color: selected ? palette.ink : PastelColors.muted,
                     ),
-                  ),
-                  SizedBox(width: AppSpacing.sm.w),
-                  Expanded(
-                    child: CommonButton(label: 'ใช้ส่วนลด', onPressed: _submit),
                   ),
                 ],
               ),
-            ],
+            ),
           ),
         ),
       ),

@@ -83,6 +83,34 @@ final class CartReady extends CartState {
 
   double get payableAmount => totalAmount - redeem.discountBaht;
 
+  /// Whether this bill takes part in point earning.
+  bool get canEarnPoints =>
+      customer != null &&
+      items.isNotEmpty &&
+      loyaltyRules.earnEnabled &&
+      loyaltyRules.earnBahtPerPoint > 0;
+
+  /// Points the member will earn when this bill is paid.
+  int get pointsToEarn {
+    if (!canEarnPoints) return 0;
+    final lineDiscountByProduct = {
+      for (final line in manualDiscountResult.lines)
+        line.productId: line.discountBaht,
+    };
+    return calculateBillEarnedPoints(
+      lines: [
+        for (final item in items)
+          EarnLine(
+            subtotal: item.subtotal,
+            lineDiscount: lineDiscountByProduct[item.productId] ?? 0,
+            earnsPoints: item.earnsPoints,
+          ),
+      ],
+      payable: payableAmount,
+      rules: loyaltyRules,
+    );
+  }
+
   int get totalQuantity =>
       items.fold<int>(0, (sum, item) => sum + item.quantity);
 
@@ -179,6 +207,8 @@ final class CartReady extends CartState {
     laundryCards,
     laundryEnabledProductIds,
     pointsToRedeem,
+    loyaltyRules.earnEnabled,
+    loyaltyRules.earnBahtPerPoint,
     loyaltyRules.redeemEnabled,
     loyaltyRules.redeemBahtPerPoint,
   ];

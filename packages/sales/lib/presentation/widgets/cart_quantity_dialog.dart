@@ -1,5 +1,6 @@
 import 'package:app_design_system/app_design_system.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../domain/entities/cart_item_entity.dart';
 
@@ -48,80 +49,131 @@ class _CartQuantityDialogState extends State<CartQuantityDialog> {
     Navigator.of(context).pop(parsed);
   }
 
+  int? get _quantity => int.tryParse(_controller.text.trim());
+
+  void _step(int delta) {
+    final next = (_quantity ?? 0) + delta;
+    if (next < 0) return;
+    setState(() {
+      _errorMessage = null;
+      _controller.value = TextEditingValue(
+        text: '$next',
+        selection: TextSelection.collapsed(offset: '$next'.length),
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: AppColors.surface,
-      insetPadding: EdgeInsets.symmetric(horizontal: AppSpacing.xl.w),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.lg.r),
-      ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 360.w),
-        child: Padding(
-          padding: EdgeInsets.all(AppSpacing.lg.w),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    final item = widget.item;
+    final palette = Pastel.of('blue');
+    final stock = Pastel.of(item.availableStock <= 0 ? 'orange' : 'green');
+    final quantityStyle = AppTypography.headingH4.copyWith(
+      fontSize: 30.sp,
+      height: 1.3,
+      color: palette.ink,
+    );
+
+    return PastelDialog(
+      palette: palette,
+      icon: Icons.edit_rounded,
+      title: 'แก้ไขจำนวน',
+      subtitle: item.productName,
+      maxWidth: 400,
+      showClose: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: PastelChip(
+              label: item.availableStock <= 0
+                  ? 'คงเหลือ ${item.availableStock} ${item.unit} (ขายเกินได้)'
+                  : 'คงเหลือ ${item.availableStock} ${item.unit}',
+              background: stock.bgMid,
+              foreground: stock.accentDark,
+              border: stock.slotBorder,
+              fontSize: 12,
+            ),
+          ),
+          SizedBox(height: 14.h),
+          Row(
+            spacing: 12.w,
             children: [
-              Text(
-                'แก้ไขจำนวน',
-                style: AppTypography.headingH3,
-                textAlign: TextAlign.center,
+              PastelIconButton(
+                icon: Icons.remove_rounded,
+                palette: palette,
+                size: 52,
+                tooltip: 'ลดจำนวน',
+                onPressed: (_quantity ?? 0) > 0 ? () => _step(-1) : null,
               ),
-              SizedBox(height: AppSpacing.sm.h),
-              Text(
-                widget.item.productName,
-                style: AppTypography.bodyM,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              SizedBox(height: AppSpacing.xs.h),
-              Text(
-                widget.item.availableStock <= 0
-                    ? 'คงเหลือ ${widget.item.availableStock} ${widget.item.unit} (ขายเกินได้)'
-                    : 'คงเหลือ ${widget.item.availableStock} ${widget.item.unit}',
-                style: AppTypography.captionM.copyWith(
-                  color: AppColors.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: AppSpacing.lg.h),
-              CommonTextField(
-                controller: _controller,
-                label: 'จำนวน',
-                hintText: '0',
-                onChanged: (_) => setState(() => _errorMessage = null),
-              ),
-              if (_errorMessage != null) ...[
-                SizedBox(height: AppSpacing.sm.h),
-                Text(
-                  _errorMessage!,
-                  style: AppTypography.captionM.copyWith(
-                    color: AppColors.error,
+              Expanded(
+                child: Semantics(
+                  label: 'จำนวน',
+                  child: TextField(
+                    controller: _controller,
+                    textAlign: TextAlign.center,
+                    keyboardType: TextInputType.number,
+                    textInputAction: TextInputAction.done,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    onChanged: (_) => setState(() => _errorMessage = null),
+                    onSubmitted: (_) => _submit(),
+                    style: quantityStyle,
+                    decoration: pastelInputDecoration(palette, hintText: '0')
+                        .copyWith(
+                          hintStyle: quantityStyle.copyWith(
+                            color: palette.slotBorder,
+                          ),
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 8.w,
+                            vertical: 12.h,
+                          ),
+                        ),
                   ),
                 ),
-              ],
-              SizedBox(height: AppSpacing.lg.h),
-              Row(
-                children: [
-                  Expanded(
-                    child: CommonButton(
-                      label: 'ยกเลิก',
-                      variant: CommonButtonVariant.secondary,
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ),
-                  SizedBox(width: AppSpacing.sm.w),
-                  Expanded(
-                    child: CommonButton(label: 'ยืนยัน', onPressed: _submit),
-                  ),
-                ],
+              ),
+              PastelIconButton(
+                icon: Icons.add_rounded,
+                palette: palette,
+                size: 52,
+                tooltip: 'เพิ่มจำนวน',
+                onPressed: () => _step(1),
               ),
             ],
           ),
-        ),
+          SizedBox(height: 6.h),
+          Text(
+            'จำนวน (${item.unit})',
+            textAlign: TextAlign.center,
+            style: AppTypography.bodyS.copyWith(color: PastelColors.muted),
+          ),
+          if (_errorMessage != null) ...[
+            SizedBox(height: 12.h),
+            PastelErrorBanner(message: _errorMessage!),
+          ],
+          SizedBox(height: 18.h),
+          Row(
+            spacing: 10.w,
+            children: [
+              Expanded(
+                child: PastelButton(
+                  label: 'ยกเลิก',
+                  palette: palette,
+                  variant: PastelButtonVariant.secondary,
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ),
+              Expanded(
+                child: PastelButton(
+                  label: 'ยืนยัน',
+                  icon: Icons.check_circle_rounded,
+                  palette: palette,
+                  onPressed: _submit,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
