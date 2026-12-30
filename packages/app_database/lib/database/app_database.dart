@@ -106,9 +106,15 @@ class AppDatabase extends _$AppDatabase {
   int get schemaVersion => 26;
 
   @override
+  Migrator createMigrator() => _IdempotentMigrator(this);
+
+  @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (Migrator m) => m.createAll(),
-    onUpgrade: (Migrator m, int from, int to) async {
+    // Builds up to 1.0.0+25 migrated without a transaction, so a failed
+    // upgrade can leave columns and seed rows behind while the stored schema
+    // version stays old. Every step must be safe to re-run.
+    onUpgrade: (Migrator m, int from, int to) => transaction(() async {
       if (from < 2) {
         await m.addColumn(products, products.isQuickKey);
         await m.addColumn(products, products.imageLocalPath);
@@ -178,6 +184,7 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(sales, sales.redeemBahtPerPoint);
         await into(loyaltySettings).insert(
           LoyaltySettingsCompanion.insert(id: CustomerDao.loyaltySettingsRowId),
+          mode: InsertMode.insertOrIgnore,
         );
       }
       if (from < 14) {
@@ -188,6 +195,7 @@ class AppDatabase extends _$AppDatabase {
             id: MoneyServiceDao.settingsRowId,
             payloadJson: MoneyServiceSettingsSeed.payloadJson.trim(),
           ),
+          mode: InsertMode.insertOrIgnore,
         );
       }
       if (from < 15) {
@@ -227,6 +235,7 @@ class AppDatabase extends _$AppDatabase {
           ManualDiscountSettingsCompanion.insert(
             id: ManualDiscountSettingsDao.settingsRowId,
           ),
+          mode: InsertMode.insertOrIgnore,
         );
       }
       if (from < 19) {
@@ -261,11 +270,10 @@ class AppDatabase extends _$AppDatabase {
       if (from < 25) {
         await m.addColumn(products, products.earnsPoints);
       }
-      // Tables created in this same upgrade already include the column.
-      if (from >= 23 && from < 26) {
+      if (from < 26) {
         await m.addColumn(laundryServices, laundryServices.color);
       }
-    },
+    }),
   );
 
   Future<void> _migrateStorageLocationsV5() async {
@@ -515,5 +523,31 @@ class AppDatabase extends _$AppDatabase {
         databaseDirectory: getApplicationSupportDirectory,
       ),
     );
+  }
+}
+
+/// Skips columns that already exist, either because [createTable] made them
+/// earlier in the same upgrade or because an interrupted upgrade left them.
+class _IdempotentMigrator extends Migrator {
+  _IdempotentMigrator(super.database);
+
+  @override
+  Future<void> addColumn(
+    TableInfo<Table, dynamic> table,
+    GeneratedColumn<Object> column,
+  ) async {
+    final existing = await database
+        .customSelect(
+          'SELECT 1 FROM pragma_table_info(?) WHERE name = ?',
+          variables: [
+            Variable<String>(table.actualTableName),
+            Variable<String>(column.name),
+          ],
+        )
+        .getSingleOrNull();
+    if (existing != null) {
+      return;
+    }
+    await super.addColumn(table, column);
   }
 }
