@@ -82,6 +82,8 @@ class FirestorePaths {
 
   String receiptSettingsDoc() => '$storeDoc/settings/receipt';
 
+  String shelfLabelSettingsDoc() => '$storeDoc/settings/shelf_label';
+
   String receiptCouponSettingsDoc() => '$storeDoc/settings/receipt_coupon';
 
   String moneyServiceSettingsDoc() => '$storeDoc/settings/money_services';

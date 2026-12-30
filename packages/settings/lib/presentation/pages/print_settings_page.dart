@@ -75,7 +75,7 @@ class PrintSettingsPage extends StatelessWidget {
           SettingsSectionCard(
             icon: Icons.style_outlined,
             title: 'ป้ายราคา / ป้ายชั้นวาง',
-            description: 'โปรไฟล์เลย์เอาต์ PDF สำหรับพิมพ์จากหน้าสินค้า',
+            description: 'ตั้งค่าป้ายราคา และดูแบบป้ายชั้นวางจากเว็บ',
             trailing: CommonButton(
               label: 'เปิด',
               expand: false,

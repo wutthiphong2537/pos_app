@@ -12,3 +12,4 @@ export 'presentation/pages/categories_page.dart';
 export 'presentation/pages/product_form_page.dart';
 export 'presentation/pages/products_page.dart';
 export 'presentation/widgets/product_thumbnail.dart';
+export 'presentation/widgets/shelf_label_preview.dart';

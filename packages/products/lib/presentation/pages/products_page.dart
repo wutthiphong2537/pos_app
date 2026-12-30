@@ -22,6 +22,7 @@ import '../widgets/product_export_columns_dialog.dart';
 import '../widgets/product_import_preview_dialog.dart';
 import '../widgets/product_list_item.dart';
 import '../widgets/product_table_columns.dart';
+import '../widgets/shelf_label_print_dialog.dart';
 
 class ProductsPage extends StatefulWidget {
   const ProductsPage({super.key});
@@ -169,14 +170,18 @@ class _ProductsView extends StatelessWidget {
               ),
               SizedBox(width: AppSpacing.sm.w),
               _ToolbarIconButton(
-                tooltip: 'พิมพ์ป้ายชั้นวาง (รายการที่แสดง)',
+                tooltip: 'พิมพ์ป้ายชั้นวาง',
                 icon: Icons.view_agenda_outlined,
-                onPressed: visibleCount == 0
+                onPressed: ready == null || ready.products.isEmpty
                     ? null
-                    : () => _onPrintLabels(
-                          context,
-                          products: ready?.visibleProducts ?? const [],
-                          kind: ProductLabelKind.shelfTag,
+                    : () => unawaited(
+                          showShelfLabelPrintDialog(
+                            context,
+                            products: ready
+                                .copyWith(searchQuery: '')
+                                .visibleProducts,
+                            query: ready.searchQuery,
+                          ),
                         ),
               ),
               SizedBox(width: AppSpacing.sm.w),

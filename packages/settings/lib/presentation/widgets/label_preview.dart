@@ -42,30 +42,6 @@ class PriceTagPreview extends StatelessWidget {
   }
 }
 
-class ShelfTagPreview extends StatelessWidget {
-  const ShelfTagPreview({
-    super.key,
-    required this.layout,
-    required this.store,
-    this.sample = const LabelSampleProduct(),
-  });
-
-  final ShelfTagLayout layout;
-  final StoreSettings store;
-  final LabelSampleProduct sample;
-
-  @override
-  Widget build(BuildContext context) {
-    return _LabelPreviewShell(
-      title: 'ตัวอย่างป้ายชั้นวาง',
-      subtitle: 'ตาราง ${layout.gridColumns} × ${layout.gridRows} บน A4',
-      columns: layout.gridColumns,
-      rows: layout.gridRows,
-      card: _ShelfTagCard(layout: layout, store: store, sample: sample),
-    );
-  }
-}
-
 class _LabelPreviewShell extends StatelessWidget {
   const _LabelPreviewShell({
     required this.title,
@@ -171,60 +147,10 @@ class _PriceTagCard extends StatelessWidget {
   }
 }
 
-class _ShelfTagCard extends StatelessWidget {
-  const _ShelfTagCard({
-    required this.layout,
-    required this.store,
-    required this.sample,
-  });
-
-  final ShelfTagLayout layout;
-  final StoreSettings store;
-  final LabelSampleProduct sample;
-
-  @override
-  Widget build(BuildContext context) {
-    final code = sample.barcode.isNotEmpty ? sample.barcode : sample.sku;
-    final priceStyle = layout.largePrice
-        ? AppTypography.displayTitle
-        : AppTypography.headingH3;
-    return _TagCardFrame(
-      borderWidth: 1.5,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            store.storeName.isEmpty ? 'POS MINI MART' : store.storeName,
-            style: AppTypography.captionM,
-            textAlign: TextAlign.center,
-          ),
-          if (layout.showName)
-            Text(
-              sample.name,
-              style: AppTypography.bodyM.copyWith(fontWeight: FontWeight.w700),
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          if (layout.showPrice)
-            Text('${sample.price.toStringAsFixed(2)} ฿', style: priceStyle),
-          if (layout.showSku)
-            Text('SKU: ${sample.sku}', style: AppTypography.captionM),
-          if (layout.showBarcode && code.isNotEmpty) ...[
-            SizedBox(height: AppSpacing.sm.h),
-            _BarcodeStub(data: code, height: 44),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
 class _TagCardFrame extends StatelessWidget {
-  const _TagCardFrame({required this.child, this.borderWidth = 1});
+  const _TagCardFrame({required this.child});
 
   final Widget child;
-  final double borderWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -234,7 +160,7 @@ class _TagCardFrame extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.outline, width: borderWidth),
+        border: Border.all(color: AppColors.outline, width: 1),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),

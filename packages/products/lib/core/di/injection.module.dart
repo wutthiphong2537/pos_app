@@ -15,17 +15,22 @@ import 'package:products/data/datasources/product/product_local_datasource.dart'
     as _i1016;
 import 'package:products/data/excel/product_excel_codec.dart' as _i841;
 import 'package:products/data/labels/product_label_pdf_generator.dart' as _i878;
+import 'package:products/data/labels/shelf_label_pdf_generator.dart' as _i641;
 import 'package:products/data/repositories/category_repository_impl.dart'
     as _i615;
 import 'package:products/data/repositories/product_excel_repository_impl.dart'
     as _i804;
 import 'package:products/data/repositories/product_repository_impl.dart'
     as _i259;
+import 'package:products/data/repositories/shelf_label_print_repository_impl.dart'
+    as _i994;
 import 'package:products/data/storage/product_image_storage.dart' as _i842;
 import 'package:products/domain/repositories/category_repository.dart' as _i249;
 import 'package:products/domain/repositories/product_excel_repository.dart'
     as _i821;
 import 'package:products/domain/repositories/product_repository.dart' as _i183;
+import 'package:products/domain/repositories/shelf_label_print_repository.dart'
+    as _i896;
 import 'package:products/domain/usecases/deactivate_product_usecase.dart'
     as _i132;
 import 'package:products/domain/usecases/delete_category_usecase.dart' as _i376;
@@ -48,6 +53,8 @@ import 'package:products/domain/usecases/print_product_labels_usecase.dart'
     as _i527;
 import 'package:products/domain/usecases/save_category_usecase.dart' as _i706;
 import 'package:products/domain/usecases/save_product_usecase.dart' as _i520;
+import 'package:products/domain/usecases/shelf_label_print_usecases.dart'
+    as _i156;
 import 'package:products/domain/usecases/suggest_next_product_sku_usecase.dart'
     as _i912;
 import 'package:products/domain/usecases/watch_active_products_usecase.dart'
@@ -67,6 +74,8 @@ import 'package:products/presentation/bloc/product_import_export/save/product_im
     as _i766;
 import 'package:products/presentation/bloc/product_list/product_list_bloc.dart'
     as _i20;
+import 'package:products/presentation/bloc/shelf_label_print/shelf_label_print_bloc.dart'
+    as _i496;
 
 class ProductsPackageModule extends _i526.MicroPackageModule {
 // initializes the registration of main-scope dependencies inside of GetIt
@@ -74,6 +83,8 @@ class ProductsPackageModule extends _i526.MicroPackageModule {
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
     gh.factory<_i878.ProductLabelPdfGenerator>(
         () => _i878.ProductLabelPdfGenerator());
+    gh.factory<_i641.ShelfLabelPdfGenerator>(
+        () => _i641.ShelfLabelPdfGenerator());
     gh.lazySingleton<_i841.ProductExcelCodec>(() => _i841.ProductExcelCodec());
     gh.lazySingleton<_i842.ProductImageStorage>(
         () => _i842.ProductImageStorage());
@@ -124,12 +135,26 @@ class ProductsPackageModule extends _i526.MicroPackageModule {
               gh<_i524.CategoryDao>(),
               gh<_i524.SyncOutboxDao>(),
             ));
+    gh.lazySingleton<_i896.ShelfLabelPrintRepository>(
+        () => _i994.ShelfLabelPrintRepositoryImpl(
+              gh<_i107.ShelfLabelRepository>(),
+              gh<_i107.StoreSettingsRepository>(),
+              gh<_i524.StorageLocationDao>(),
+              gh<_i524.CategoryDao>(),
+              gh<_i524.PromotionDao>(),
+              gh<_i641.ShelfLabelPdfGenerator>(),
+            ));
     gh.lazySingleton<_i821.ProductExcelRepository>(
         () => _i804.ProductExcelRepositoryImpl(
               gh<_i841.ProductExcelCodec>(),
               gh<_i183.ProductRepository>(),
               gh<_i1016.ProductLocalDataSource>(),
             ));
+    gh.factory<_i156.LoadShelfLabelPrintContextUseCase>(() =>
+        _i156.LoadShelfLabelPrintContextUseCase(
+            gh<_i896.ShelfLabelPrintRepository>()));
+    gh.factory<_i156.PrintShelfLabelsUseCase>(() =>
+        _i156.PrintShelfLabelsUseCase(gh<_i896.ShelfLabelPrintRepository>()));
     gh.factory<_i579.ExportImportErrorsUseCase>(() =>
         _i579.ExportImportErrorsUseCase(gh<_i821.ProductExcelRepository>()));
     gh.factory<_i410.ExportProductTemplateUseCase>(() =>
@@ -142,6 +167,10 @@ class ProductsPackageModule extends _i526.MicroPackageModule {
         _i3.PreviewProductImportUseCase(gh<_i821.ProductExcelRepository>()));
     gh.lazySingleton<_i249.CategoryRepository>(() =>
         _i615.CategoryRepositoryImpl(gh<_i463.CategoryLocalDataSource>()));
+    gh.factory<_i496.ShelfLabelPrintBloc>(() => _i496.ShelfLabelPrintBloc(
+          gh<_i156.LoadShelfLabelPrintContextUseCase>(),
+          gh<_i156.PrintShelfLabelsUseCase>(),
+        ));
     gh.factory<_i376.DeleteCategoryUseCase>(
         () => _i376.DeleteCategoryUseCase(gh<_i249.CategoryRepository>()));
     gh.factory<_i366.GetCategoriesUseCase>(

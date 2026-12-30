@@ -12,6 +12,8 @@ import 'package:common/data/repositories/print_profile_repository_impl.dart'
     as _i786;
 import 'package:common/data/repositories/printer_settings_repository_impl.dart'
     as _i1056;
+import 'package:common/data/repositories/shelf_label_repository_impl.dart'
+    as _i481;
 import 'package:common/data/repositories/store_settings_repository_impl.dart'
     as _i160;
 import 'package:common/domain/repositories/payment_settings_repository.dart'
@@ -20,8 +22,12 @@ import 'package:common/domain/repositories/print_profile_repository.dart'
     as _i712;
 import 'package:common/domain/repositories/printer_settings_repository.dart'
     as _i482;
+import 'package:common/domain/repositories/shelf_label_repository.dart'
+    as _i369;
 import 'package:common/domain/repositories/store_settings_repository.dart'
     as _i196;
+import 'package:common/domain/usecases/get_shelf_label_settings_usecase.dart'
+    as _i35;
 import 'package:common/domain/usecases/payment_settings_usecases.dart' as _i420;
 import 'package:common/domain/usecases/print_profile_usecases.dart' as _i526;
 import 'package:common/domain/usecases/store_settings_usecases.dart' as _i512;
@@ -44,6 +50,8 @@ class CommonPackageModule extends _i526.MicroPackageModule {
         () => _i160.StoreSettingsRepositoryImpl(gh<_i460.SharedPreferences>()));
     gh.lazySingleton<_i482.PrinterSettingsRepository>(() =>
         _i1056.PrinterSettingsRepositoryImpl(gh<_i460.SharedPreferences>()));
+    gh.lazySingleton<_i369.ShelfLabelRepository>(
+        () => _i481.ShelfLabelRepositoryImpl(gh<_i460.SharedPreferences>()));
     gh.lazySingleton<_i712.PrintProfileRepository>(
         () => _i786.PrintProfileRepositoryImpl(gh<_i460.SharedPreferences>()));
     gh.lazySingleton<_i988.PaymentSettingsRepository>(() =>
@@ -67,6 +75,8 @@ class CommonPackageModule extends _i526.MicroPackageModule {
         _i512.GetStoreSettingsUseCase(gh<_i196.StoreSettingsRepository>()));
     gh.factory<_i512.SaveStoreSettingsUseCase>(() =>
         _i512.SaveStoreSettingsUseCase(gh<_i196.StoreSettingsRepository>()));
+    gh.factory<_i35.GetShelfLabelSettingsUseCase>(() =>
+        _i35.GetShelfLabelSettingsUseCase(gh<_i369.ShelfLabelRepository>()));
     gh.factory<_i420.GetPromptPayIdUseCase>(() =>
         _i420.GetPromptPayIdUseCase(gh<_i988.PaymentSettingsRepository>()));
     gh.factory<_i420.SavePromptPayIdUseCase>(() =>

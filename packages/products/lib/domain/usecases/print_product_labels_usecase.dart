@@ -5,7 +5,7 @@ import 'package:printing/printing.dart';
 import '../../data/labels/product_label_pdf_generator.dart';
 import '../entities/product_entity.dart';
 
-enum ProductLabelKind { priceTag, shelfTag }
+enum ProductLabelKind { priceTag }
 
 @injectable
 class PrintProductLabelsUseCase {
@@ -39,19 +39,7 @@ class PrintProductLabelsUseCase {
               PriceTagLayout.defaults(),
           store: store,
         ),
-      ProductLabelKind.shelfTag => await _pdf.generateShelfTags(
-          items: items,
-          layout: (await _printProfiles.getActiveProfile(
-            PrintDocumentKind.shelfTag,
-          ))
-                  .shelfTagLayout ??
-              ShelfTagLayout.defaults(),
-          store: store,
-        ),
     };
-    final filename = kind == ProductLabelKind.priceTag
-        ? 'price-tags.pdf'
-        : 'shelf-tags.pdf';
-    await Printing.sharePdf(bytes: bytes, filename: filename);
+    await Printing.sharePdf(bytes: bytes, filename: 'price-tags.pdf');
   }
 }

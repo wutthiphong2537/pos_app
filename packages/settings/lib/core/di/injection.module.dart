@@ -27,11 +27,18 @@ import 'package:settings/presentation/bloc/printer_settings/printer_settings_blo
     as _i255;
 import 'package:settings/presentation/bloc/receipt_settings/receipt_settings_bloc.dart'
     as _i288;
+import 'package:settings/presentation/bloc/shelf_label_settings/shelf_label_settings_bloc.dart'
+    as _i781;
 
 class SettingsPackageModule extends _i526.MicroPackageModule {
 // initializes the registration of main-scope dependencies inside of GetIt
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
+    gh.factory<_i781.ShelfLabelSettingsBloc>(() => _i781.ShelfLabelSettingsBloc(
+          gh<_i107.GetShelfLabelSettingsUseCase>(),
+          gh<_i107.GetStoreSettingsUseCase>(),
+          gh<_i453.SyncService>(),
+        ));
     gh.factory<_i255.PrinterSettingsBloc>(() => _i255.PrinterSettingsBloc(
           gh<_i107.PrinterSettingsRepository>(),
           gh<_i478.PrintReceiptUseCase>(),

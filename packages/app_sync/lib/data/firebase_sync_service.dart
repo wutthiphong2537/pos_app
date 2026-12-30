@@ -39,6 +39,7 @@ class FirebaseSyncService implements SyncService {
     this._saleDao,
     this._productStockByLocationDao,
     this._printProfileRepository,
+    this._shelfLabelRepository,
     this._laundryCloudService,
     this._firestore,
     this._storage,
@@ -79,6 +80,7 @@ class FirebaseSyncService implements SyncService {
   final SaleDao _saleDao;
   final ProductStockByLocationDao _productStockByLocationDao;
   final PrintProfileRepository _printProfileRepository;
+  final ShelfLabelRepository _shelfLabelRepository;
   final LaundryCloudService _laundryCloudService;
   final FirebaseFirestore _firestore;
   final FirebaseStorage _storage;
@@ -1471,6 +1473,7 @@ class FirebaseSyncService implements SyncService {
     }
     if (include(const ['receipt_settings'])) {
       await _pullReceiptSettings();
+      await _pullShelfLabelSettings();
     }
     if (include(const ['money_service_order', 'money_service_settings'])) {
       await _pullMoneyServiceSettings();
@@ -2108,6 +2111,7 @@ class FirebaseSyncService implements SyncService {
     listen(_paths.receiptSettingsDoc(), 'receipt');
     listen(_paths.moneyServiceSettingsDoc(), 'money_services');
     listen(_paths.receiptCouponSettingsDoc(), 'receipt_coupon');
+    listen(_paths.shelfLabelSettingsDoc(), 'shelf_label');
     unawaited(() async {
       try {
         await _laundryCloudService.pullAll();
@@ -2244,6 +2248,8 @@ class FirebaseSyncService implements SyncService {
               await _pullMoneyServiceSettings();
             case 'receipt_coupon':
               await _pullReceiptCouponSettings();
+            case 'shelf_label':
+              await _pullShelfLabelSettings();
           }
         }
         if (!_settingsChangedController.isClosed) {
@@ -2284,6 +2290,14 @@ class FirebaseSyncService implements SyncService {
         syncStatus: const Value('synced'),
       ),
     );
+  }
+
+  Future<void> _pullShelfLabelSettings() async {
+    final snap = await _firestore.doc(_paths.shelfLabelSettingsDoc()).get();
+    final data = snap.data();
+    if (data == null) return;
+    // Web is the only writer — always overwrite the local cache.
+    await _shelfLabelRepository.applyRemote(ShelfLabelSettings.fromJson(data));
   }
 
   Future<void> _pullReceiptCouponSettings() async {

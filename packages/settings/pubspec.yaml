@@ -27,6 +27,8 @@ dependencies:
     path: ../authentication
   common:
     path: ../common
+  products:
+    path: ../products
   sales:
     path: ../sales
 
