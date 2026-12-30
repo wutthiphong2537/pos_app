@@ -9,6 +9,7 @@ import 'package:app_shell/app_shell.dart';
 import 'package:app_sync/app_sync.dart';
 import 'package:authentication/authentication.dart';
 import 'package:common/common.dart';
+import 'package:customers/customers.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
@@ -39,6 +40,7 @@ final GetIt getIt = GetIt.instance;
     ExternalModule(AuthenticationPackageModule),
     ExternalModule(AppShellPackageModule),
     ExternalModule(SalesPackageModule),
+    ExternalModule(CustomersPackageModule),
     ExternalModule(ProductsPackageModule),
     ExternalModule(InventoryPackageModule),
     ExternalModule(MoneyServicesPackageModule),
@@ -53,8 +55,9 @@ Future<void> configureDependencies(String env) async {
 @module
 abstract class RegisterModule {
   @lazySingleton
-  GoRouterAuthRefreshNotifier goRouterAuthRefreshNotifier(AppEventBus eventBus) =>
-      GoRouterAuthRefreshNotifier(eventBus);
+  GoRouterAuthRefreshNotifier goRouterAuthRefreshNotifier(
+    AppEventBus eventBus,
+  ) => GoRouterAuthRefreshNotifier(eventBus);
 
   @lazySingleton
   GoRouter goRouter(GoRouterAuthRefreshNotifier refreshNotifier) =>

@@ -103,7 +103,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 25;
+  int get schemaVersion => 26;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -260,6 +260,10 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 25) {
         await m.addColumn(products, products.earnsPoints);
+      }
+      // Tables created in this same upgrade already include the column.
+      if (from >= 23 && from < 26) {
+        await m.addColumn(laundryServices, laundryServices.color);
       }
     },
   );

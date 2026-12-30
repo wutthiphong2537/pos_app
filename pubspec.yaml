@@ -19,6 +19,7 @@ workspace:
   - packages/splash
   - packages/authentication
   - packages/sales
+  - packages/customers
   - packages/products
   - packages/inventory
   - packages/reports

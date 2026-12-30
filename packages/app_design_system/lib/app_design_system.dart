@@ -9,6 +9,7 @@ export 'core/theme/app_spacing.dart';
 export 'core/theme/app_typography.dart';
 export 'core/theme/common_theme.dart';
 export 'core/theme/design_system_theme.dart';
+export 'core/theme/stamp_card_palette.dart';
 export 'presentation/widgets/badges/common_badge.dart';
 export 'presentation/widgets/badges/common_status_badge.dart';
 

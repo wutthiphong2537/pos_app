@@ -31,6 +31,8 @@ dependencies:
     path: ../authentication
   common:
     path: ../common
+  customers:
+    path: ../customers
   inventory:
     path: ../inventory
   money_services:

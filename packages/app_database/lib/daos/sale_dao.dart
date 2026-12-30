@@ -34,6 +34,12 @@ class SaleDao extends DatabaseAccessor<AppDatabase> with _$SaleDaoMixin {
   Future<Sale?> findById(String id) =>
       (select(sales)..where((row) => row.id.equals(id))).getSingleOrNull();
 
+  Future<List<Sale>> listByCustomerId(String customerId) =>
+      (select(sales)
+            ..where((row) => row.customerId.equals(customerId))
+            ..orderBy([(row) => OrderingTerm.desc(row.createdAt)]))
+          .get();
+
   Future<void> attachReceiptCouponCode({
     required String saleId,
     required String code,

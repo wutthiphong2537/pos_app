@@ -9,6 +9,7 @@ class LaundryServices extends Table {
   TextColumn get rewardProductId => text().withDefault(const Constant(''))();
   TextColumn get rewardProductName => text().withDefault(const Constant(''))();
   IntColumn get rewardQuantity => integer().withDefault(const Constant(1))();
+  TextColumn get color => text().withDefault(const Constant('purple'))();
   DateTimeColumn get updatedAt => dateTime().nullable()();
 
   @override

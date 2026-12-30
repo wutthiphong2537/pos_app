@@ -89,6 +89,11 @@ class LaundryCloudServiceImpl implements LaundryCloudService {
           rewardQuantity: Value(
             (doc.data()['rewardQuantity'] as num?)?.toInt() ?? 1,
           ),
+          color: Value(
+            doc.data()['color'] is String
+                ? doc.data()['color'] as String
+                : 'purple',
+          ),
           updatedAt: Value(_readDate(doc.data()['updatedAt'])),
         ),
     ]);

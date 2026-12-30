@@ -16412,6 +16412,16 @@ class $LaundryServicesTable extends LaundryServices
     requiredDuringInsert: false,
     defaultValue: const Constant(1),
   );
+  static const VerificationMeta _colorMeta = const VerificationMeta('color');
+  @override
+  late final GeneratedColumn<String> color = GeneratedColumn<String>(
+    'color',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('purple'),
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -16432,6 +16442,7 @@ class $LaundryServicesTable extends LaundryServices
     rewardProductId,
     rewardProductName,
     rewardQuantity,
+    color,
     updatedAt,
   ];
   @override
@@ -16501,6 +16512,12 @@ class $LaundryServicesTable extends LaundryServices
         ),
       );
     }
+    if (data.containsKey('color')) {
+      context.handle(
+        _colorMeta,
+        color.isAcceptableOrUnknown(data['color']!, _colorMeta),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -16544,6 +16561,10 @@ class $LaundryServicesTable extends LaundryServices
         DriftSqlType.int,
         data['${effectivePrefix}reward_quantity'],
       )!,
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -16565,6 +16586,7 @@ class LaundryService extends DataClass implements Insertable<LaundryService> {
   final String rewardProductId;
   final String rewardProductName;
   final int rewardQuantity;
+  final String color;
   final DateTime? updatedAt;
   const LaundryService({
     required this.productId,
@@ -16574,6 +16596,7 @@ class LaundryService extends DataClass implements Insertable<LaundryService> {
     required this.rewardProductId,
     required this.rewardProductName,
     required this.rewardQuantity,
+    required this.color,
     this.updatedAt,
   });
   @override
@@ -16586,6 +16609,7 @@ class LaundryService extends DataClass implements Insertable<LaundryService> {
     map['reward_product_id'] = Variable<String>(rewardProductId);
     map['reward_product_name'] = Variable<String>(rewardProductName);
     map['reward_quantity'] = Variable<int>(rewardQuantity);
+    map['color'] = Variable<String>(color);
     if (!nullToAbsent || updatedAt != null) {
       map['updated_at'] = Variable<DateTime>(updatedAt);
     }
@@ -16601,6 +16625,7 @@ class LaundryService extends DataClass implements Insertable<LaundryService> {
       rewardProductId: Value(rewardProductId),
       rewardProductName: Value(rewardProductName),
       rewardQuantity: Value(rewardQuantity),
+      color: Value(color),
       updatedAt: updatedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(updatedAt),
@@ -16620,6 +16645,7 @@ class LaundryService extends DataClass implements Insertable<LaundryService> {
       rewardProductId: serializer.fromJson<String>(json['rewardProductId']),
       rewardProductName: serializer.fromJson<String>(json['rewardProductName']),
       rewardQuantity: serializer.fromJson<int>(json['rewardQuantity']),
+      color: serializer.fromJson<String>(json['color']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
     );
   }
@@ -16634,6 +16660,7 @@ class LaundryService extends DataClass implements Insertable<LaundryService> {
       'rewardProductId': serializer.toJson<String>(rewardProductId),
       'rewardProductName': serializer.toJson<String>(rewardProductName),
       'rewardQuantity': serializer.toJson<int>(rewardQuantity),
+      'color': serializer.toJson<String>(color),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
     };
   }
@@ -16646,6 +16673,7 @@ class LaundryService extends DataClass implements Insertable<LaundryService> {
     String? rewardProductId,
     String? rewardProductName,
     int? rewardQuantity,
+    String? color,
     Value<DateTime?> updatedAt = const Value.absent(),
   }) => LaundryService(
     productId: productId ?? this.productId,
@@ -16655,6 +16683,7 @@ class LaundryService extends DataClass implements Insertable<LaundryService> {
     rewardProductId: rewardProductId ?? this.rewardProductId,
     rewardProductName: rewardProductName ?? this.rewardProductName,
     rewardQuantity: rewardQuantity ?? this.rewardQuantity,
+    color: color ?? this.color,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
   );
   LaundryService copyWithCompanion(LaundryServicesCompanion data) {
@@ -16672,6 +16701,7 @@ class LaundryService extends DataClass implements Insertable<LaundryService> {
       rewardQuantity: data.rewardQuantity.present
           ? data.rewardQuantity.value
           : this.rewardQuantity,
+      color: data.color.present ? data.color.value : this.color,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -16686,6 +16716,7 @@ class LaundryService extends DataClass implements Insertable<LaundryService> {
           ..write('rewardProductId: $rewardProductId, ')
           ..write('rewardProductName: $rewardProductName, ')
           ..write('rewardQuantity: $rewardQuantity, ')
+          ..write('color: $color, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -16700,6 +16731,7 @@ class LaundryService extends DataClass implements Insertable<LaundryService> {
     rewardProductId,
     rewardProductName,
     rewardQuantity,
+    color,
     updatedAt,
   );
   @override
@@ -16713,6 +16745,7 @@ class LaundryService extends DataClass implements Insertable<LaundryService> {
           other.rewardProductId == this.rewardProductId &&
           other.rewardProductName == this.rewardProductName &&
           other.rewardQuantity == this.rewardQuantity &&
+          other.color == this.color &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -16724,6 +16757,7 @@ class LaundryServicesCompanion extends UpdateCompanion<LaundryService> {
   final Value<String> rewardProductId;
   final Value<String> rewardProductName;
   final Value<int> rewardQuantity;
+  final Value<String> color;
   final Value<DateTime?> updatedAt;
   final Value<int> rowid;
   const LaundryServicesCompanion({
@@ -16734,6 +16768,7 @@ class LaundryServicesCompanion extends UpdateCompanion<LaundryService> {
     this.rewardProductId = const Value.absent(),
     this.rewardProductName = const Value.absent(),
     this.rewardQuantity = const Value.absent(),
+    this.color = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -16745,6 +16780,7 @@ class LaundryServicesCompanion extends UpdateCompanion<LaundryService> {
     this.rewardProductId = const Value.absent(),
     this.rewardProductName = const Value.absent(),
     this.rewardQuantity = const Value.absent(),
+    this.color = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : productId = Value(productId),
@@ -16757,6 +16793,7 @@ class LaundryServicesCompanion extends UpdateCompanion<LaundryService> {
     Expression<String>? rewardProductId,
     Expression<String>? rewardProductName,
     Expression<int>? rewardQuantity,
+    Expression<String>? color,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
   }) {
@@ -16768,6 +16805,7 @@ class LaundryServicesCompanion extends UpdateCompanion<LaundryService> {
       if (rewardProductId != null) 'reward_product_id': rewardProductId,
       if (rewardProductName != null) 'reward_product_name': rewardProductName,
       if (rewardQuantity != null) 'reward_quantity': rewardQuantity,
+      if (color != null) 'color': color,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -16781,6 +16819,7 @@ class LaundryServicesCompanion extends UpdateCompanion<LaundryService> {
     Value<String>? rewardProductId,
     Value<String>? rewardProductName,
     Value<int>? rewardQuantity,
+    Value<String>? color,
     Value<DateTime?>? updatedAt,
     Value<int>? rowid,
   }) {
@@ -16792,6 +16831,7 @@ class LaundryServicesCompanion extends UpdateCompanion<LaundryService> {
       rewardProductId: rewardProductId ?? this.rewardProductId,
       rewardProductName: rewardProductName ?? this.rewardProductName,
       rewardQuantity: rewardQuantity ?? this.rewardQuantity,
+      color: color ?? this.color,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -16821,6 +16861,9 @@ class LaundryServicesCompanion extends UpdateCompanion<LaundryService> {
     if (rewardQuantity.present) {
       map['reward_quantity'] = Variable<int>(rewardQuantity.value);
     }
+    if (color.present) {
+      map['color'] = Variable<String>(color.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -16840,6 +16883,7 @@ class LaundryServicesCompanion extends UpdateCompanion<LaundryService> {
           ..write('rewardProductId: $rewardProductId, ')
           ..write('rewardProductName: $rewardProductName, ')
           ..write('rewardQuantity: $rewardQuantity, ')
+          ..write('color: $color, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -27905,6 +27949,7 @@ typedef $$LaundryServicesTableCreateCompanionBuilder =
       Value<String> rewardProductId,
       Value<String> rewardProductName,
       Value<int> rewardQuantity,
+      Value<String> color,
       Value<DateTime?> updatedAt,
       Value<int> rowid,
     });
@@ -27917,6 +27962,7 @@ typedef $$LaundryServicesTableUpdateCompanionBuilder =
       Value<String> rewardProductId,
       Value<String> rewardProductName,
       Value<int> rewardQuantity,
+      Value<String> color,
       Value<DateTime?> updatedAt,
       Value<int> rowid,
     });
@@ -27962,6 +28008,11 @@ class $$LaundryServicesTableFilterComposer
 
   ColumnFilters<int> get rewardQuantity => $composableBuilder(
     column: $table.rewardQuantity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get color => $composableBuilder(
+    column: $table.color,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -28015,6 +28066,11 @@ class $$LaundryServicesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -28056,6 +28112,9 @@ class $$LaundryServicesTableAnnotationComposer
     column: $table.rewardQuantity,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => column);
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -28105,6 +28164,7 @@ class $$LaundryServicesTableTableManager
                 Value<String> rewardProductId = const Value.absent(),
                 Value<String> rewardProductName = const Value.absent(),
                 Value<int> rewardQuantity = const Value.absent(),
+                Value<String> color = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LaundryServicesCompanion(
@@ -28115,6 +28175,7 @@ class $$LaundryServicesTableTableManager
                 rewardProductId: rewardProductId,
                 rewardProductName: rewardProductName,
                 rewardQuantity: rewardQuantity,
+                color: color,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -28127,6 +28188,7 @@ class $$LaundryServicesTableTableManager
                 Value<String> rewardProductId = const Value.absent(),
                 Value<String> rewardProductName = const Value.absent(),
                 Value<int> rewardQuantity = const Value.absent(),
+                Value<String> color = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LaundryServicesCompanion.insert(
@@ -28137,6 +28199,7 @@ class $$LaundryServicesTableTableManager
                 rewardProductId: rewardProductId,
                 rewardProductName: rewardProductName,
                 rewardQuantity: rewardQuantity,
+                color: color,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),

@@ -40,6 +40,25 @@ class CustomerDao extends DatabaseAccessor<AppDatabase>
 
   Future<List<Customer>> listAll() => select(customers).get();
 
+  Future<List<Customer>> searchMembers({
+    required String query,
+    int limit = 200,
+  }) {
+    final q = query.trim().toLowerCase();
+    final statement = select(customers)
+      ..orderBy([(row) => OrderingTerm.asc(row.name)])
+      ..limit(limit);
+    if (q.isNotEmpty) {
+      statement.where(
+        (row) =>
+            row.phone.lower().contains(q) |
+            row.name.lower().contains(q) |
+            row.code.lower().contains(q),
+      );
+    }
+    return statement.get();
+  }
+
   Future<Customer?> findActiveByCode(String code) {
     final normalized = code.trim();
     if (normalized.isEmpty) {

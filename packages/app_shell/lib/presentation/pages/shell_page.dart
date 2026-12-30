@@ -13,10 +13,7 @@ import 'package:settings/settings.dart';
 import '../widgets/app_sidebar.dart';
 
 class ShellPage extends StatefulWidget {
-  const ShellPage({
-    required this.navigationShell,
-    super.key,
-  });
+  const ShellPage({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
 
@@ -39,6 +36,7 @@ class _NavDestination {
   final String label;
   final int branchIndex;
   final bool managerOnly;
+
   /// Temporarily hide from sidebar while keeping the shell branch/route.
   final bool hidden;
 }
@@ -67,10 +65,16 @@ class _ShellPageState extends State<ShellPage> {
       branchIndex: 2,
     ),
     _NavDestination(
+      icon: Icons.groups_outlined,
+      selectedIcon: Icons.groups,
+      label: 'Members',
+      branchIndex: 3,
+    ),
+    _NavDestination(
       icon: Icons.warehouse_outlined,
       selectedIcon: Icons.warehouse,
       label: 'Inventory',
-      branchIndex: 3,
+      branchIndex: 4,
       managerOnly: true,
       hidden: true,
     ),
@@ -78,14 +82,14 @@ class _ShellPageState extends State<ShellPage> {
       icon: Icons.bar_chart_outlined,
       selectedIcon: Icons.bar_chart,
       label: 'Reports',
-      branchIndex: 4,
+      branchIndex: 5,
       hidden: true,
     ),
     _NavDestination(
       icon: Icons.settings_outlined,
       selectedIcon: Icons.settings,
       label: 'Settings',
-      branchIndex: 5,
+      branchIndex: 6,
     ),
   ];
 
@@ -142,12 +146,14 @@ class _ShellPageState extends State<ShellPage> {
   @override
   Widget build(BuildContext context) {
     final destinations = _visibleDestinations;
-    final selectedIndex =
-        _selectedRailIndex(widget.navigationShell.currentIndex);
+    final selectedIndex = _selectedRailIndex(
+      widget.navigationShell.currentIndex,
+    );
 
     return BlocProvider(
-      create: (_) => GetIt.I<AppUpdateBloc>()
-        ..add(const AppUpdateCheckRequested(silent: true)),
+      create: (_) =>
+          GetIt.I<AppUpdateBloc>()
+            ..add(const AppUpdateCheckRequested(silent: true)),
       child: PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {

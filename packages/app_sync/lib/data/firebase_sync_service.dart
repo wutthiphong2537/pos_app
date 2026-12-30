@@ -1679,6 +1679,8 @@ class FirebaseSyncService implements SyncService {
     final needsCode = local.code.isEmpty || local.code.startsWith('TMP-');
 
     await _firestore.runTransaction((tx) async {
+      // Firestore requires every read before the first write.
+      final existing = await tx.get(ref);
       var code = local.code;
       if (needsCode) {
         final counter = await tx.get(counterRef);
@@ -1688,18 +1690,22 @@ class FirebaseSyncService implements SyncService {
         code = 'CU${next.toString().padLeft(6, '0')}';
         tx.set(counterRef, {'lastNumber': next, 'lastCustomerId': customerId});
       }
-      tx.set(ref, {
+      final payload = <String, dynamic>{
         'code': code,
         'name': local.name,
         'phone': local.phone,
         'email': local.email,
         'note': local.note,
         'isActive': local.isActive,
-        'pointsBalance': local.pointsBalance,
         'customerGroup': local.customerGroup,
         'createdAt': Timestamp.fromDate(local.createdAt),
         'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      };
+      // Existing members change points only through customer_points.
+      if (!existing.exists) {
+        payload['pointsBalance'] = local.pointsBalance;
+      }
+      tx.set(ref, payload, SetOptions(merge: true));
     });
 
     final remote = await ref.get();
@@ -1725,6 +1731,7 @@ class FirebaseSyncService implements SyncService {
   Future<void> _pushCustomerPoints(SyncOutboxData entry) async {
     final payload = jsonDecode(entry.payload) as Map<String, dynamic>;
     final delta = (payload['delta'] as num?)?.toInt() ?? 0;
+    final applyDelta = payload['applyDelta'] as bool? ?? true;
     if (delta == 0) return;
 
     final ref = _firestore.doc(_paths.customerDoc(entry.entityId));
@@ -1732,35 +1739,42 @@ class FirebaseSyncService implements SyncService {
     var customerCode = '';
     await _firestore.runTransaction((tx) async {
       final snap = await tx.get(ref);
-      if (!snap.exists) return;
+      if (!snap.exists) {
+        throw StateError('ยังไม่พบสมาชิกบนคลาวด์');
+      }
       final ledgerSnap = await tx.get(ledgerRef);
       customerCode = snap.data()?['code'] as String? ?? '';
       final current = (snap.data()?['pointsBalance'] as num?)?.toInt() ?? 0;
       if (ledgerSnap.exists) {
         return;
       }
-      final next = (current + delta).clamp(0, 1 << 30);
-      tx
-        ..update(ref, {
+      final next = applyDelta ? (current + delta).clamp(0, 1 << 30) : current;
+      if (applyDelta) {
+        tx.update(ref, {
           'pointsBalance': next,
           'updatedAt': FieldValue.serverTimestamp(),
-        })
-        ..set(ledgerRef, {
-          'customerId': entry.entityId,
-          'customerCode': customerCode,
-          'delta': delta,
-          'balanceAfter': next,
-          'reason':
-              payload['reason'] as String? ??
-              (delta >= 0 ? 'sale_earn' : 'sale_redeem'),
-          'saleId': payload['saleId'] as String?,
-          'source': 'tablet',
-          'createdAt': FieldValue.serverTimestamp(),
         });
+      }
+      tx.set(ledgerRef, {
+        'customerId': entry.entityId,
+        'customerCode': customerCode,
+        'delta': delta,
+        'balanceAfter': next,
+        'reason':
+            payload['reason'] as String? ??
+            (delta >= 0 ? 'sale_earn' : 'sale_redeem'),
+        'saleId': payload['saleId'] as String?,
+        'source': 'tablet',
+        'createdAt': FieldValue.serverTimestamp(),
+      });
     });
 
     final local = await _customerDao.findById(entry.entityId);
     if (local != null) {
+      final profilePending = await _syncOutboxDao.hasEntry(
+        entityType: 'customer',
+        entityId: entry.entityId,
+      );
       await _customerDao.upsert(
         CustomersCompanion(
           id: Value(local.id),
@@ -1771,9 +1785,10 @@ class FirebaseSyncService implements SyncService {
           note: Value(local.note),
           isActive: Value(local.isActive),
           pointsBalance: Value(local.pointsBalance),
+          customerGroup: Value(local.customerGroup),
           createdAt: Value(local.createdAt),
           updatedAt: Value(local.updatedAt),
-          syncStatus: const Value('synced'),
+          syncStatus: Value(profilePending ? 'pending' : 'synced'),
         ),
       );
     }
@@ -2562,7 +2577,8 @@ class FirebaseSyncService implements SyncService {
             local == null ||
             _epochSecond(local.updatedAt) < _epochSecond(remoteUpdatedAt) ||
             (local.syncStatus == 'synced' &&
-                _epochSecond(local.updatedAt) > _epochSecond(remoteUpdatedAt)) ||
+                _epochSecond(local.updatedAt) >
+                    _epochSecond(remoteUpdatedAt)) ||
             local.earnsPoints != remoteEarnsPoints;
         final imageChanged = _remoteImageChanged(
           local: local,

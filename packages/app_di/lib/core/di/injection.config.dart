@@ -18,6 +18,7 @@ import 'package:app_shell/app_shell.dart' as _i671;
 import 'package:app_sync/app_sync.dart' as _i453;
 import 'package:authentication/authentication.dart' as _i6;
 import 'package:common/common.dart' as _i107;
+import 'package:customers/customers.dart' as _i856;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:go_router/go_router.dart' as _i583;
 import 'package:injectable/injectable.dart' as _i526;
@@ -48,6 +49,7 @@ extension GetItInjectableX on _i174.GetIt {
     await _i6.AuthenticationPackageModule().init(gh);
     await _i671.AppShellPackageModule().init(gh);
     await _i1060.SalesPackageModule().init(gh);
+    await _i856.CustomersPackageModule().init(gh);
     await _i561.ProductsPackageModule().init(gh);
     await _i781.InventoryPackageModule().init(gh);
     await _i36.MoneyServicesPackageModule().init(gh);
