@@ -6,6 +6,7 @@ import '../../../domain/coupons/coupon_code.dart';
 import '../../../domain/coupons/coupon_engine.dart';
 import '../../../domain/customer_group.dart';
 import '../../../domain/entities/cart_item_entity.dart';
+import '../../../domain/laundry/laundry_math.dart';
 import '../../../domain/manual_discount/manual_discount_engine.dart';
 import '../../../domain/promotions/promotion_engine.dart';
 import '../../../domain/repositories/coupon_repository.dart';
@@ -370,15 +371,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     Emitter<CartState> emit,
   ) async {
     final current = state as CartReady;
-    final clearedItems = [
-      for (final item in current.items)
-        if (item.paidQuantity > 0)
-          item.copyWith(
-            quantity: item.paidQuantity,
-            laundryFreeQuantity: 0,
-            clearLaundryCard: true,
-          ),
-    ];
+    final clearedItems = _withoutLaundryRewards(current.items);
     if (event.customer == null) {
       await _emitPriced(
         current.copyWith(
@@ -394,20 +387,70 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     await _laundryRepository.refreshCustomer(event.customer!.id);
     final cards = await _laundryRepository.cardsForCustomer(event.customer!.id);
     final enabled = await _laundryRepository.enabledProductIds();
+    // Live sync re-sends the same member; keep their chosen points and rewards.
+    final sameMember = event.customer!.id == current.customer?.id;
     await _emitPriced(
       current.copyWith(
-        items: clearedItems,
+        items: sameMember
+            ? _capLaundryRewards(current.items, cards)
+            : clearedItems,
         customer: event.customer,
-        // Live sync re-sends the same member; keep their chosen points.
-        pointsToRedeem: event.customer!.id == current.customer?.id
-            ? current.pointsToRedeem
-            : 0,
+        pointsToRedeem: sameMember ? current.pointsToRedeem : 0,
         laundryCards: cards,
         laundryEnabledProductIds: enabled,
         clearFeedback: true,
       ),
       emit,
     );
+  }
+
+  /// Drops laundry stamp-card free units; lines that were only rewards go away.
+  List<CartItemEntity> _withoutLaundryRewards(List<CartItemEntity> items) {
+    return [
+      for (final item in items)
+        if (item.paidQuantity > 0)
+          item.copyWith(
+            quantity: item.paidQuantity,
+            laundryFreeQuantity: 0,
+            clearLaundryCard: true,
+          ),
+    ];
+  }
+
+  /// Keeps applied rewards for the same member, capped to what each refreshed
+  /// card still allows (rewards * rewardQuantity).
+  List<CartItemEntity> _capLaundryRewards(
+    List<CartItemEntity> items,
+    List<LaundryCardView> cards,
+  ) {
+    final next = <CartItemEntity>[];
+    for (final item in items) {
+      if (item.laundryFreeQuantity <= 0) {
+        next.add(item);
+        continue;
+      }
+      final card = cards
+          .where((entry) => entry.productId == item.laundryCardProductId)
+          .firstOrNull;
+      final allowed = card == null || card.rewards <= 0
+          ? 0
+          : card.rewards * (card.rewardQuantity < 1 ? 1 : card.rewardQuantity);
+      if (item.laundryFreeQuantity <= allowed) {
+        next.add(item);
+        continue;
+      }
+      final freeUnits = allowed;
+      final quantity = item.paidQuantity + freeUnits;
+      if (quantity <= 0) continue;
+      next.add(
+        item.copyWith(
+          quantity: quantity,
+          laundryFreeQuantity: freeUnits,
+          clearLaundryCard: freeUnits == 0,
+        ),
+      );
+    }
+    return next;
   }
 
   Future<void> _onLaundryRefreshRequested(
